@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": ["src/main.tsx", "index.html"],
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignore": ["server/**", "scripts/**", "evals/**"]
+}
