@@ -111,7 +111,17 @@ export async function exportDatabaseToJson(): Promise<string> {
   // Dynamically export all Dexie tables registered in the schema (16 tables)
   for (const table of db.tables) {
     try {
-      tablesData[table.name] = await table.toArray();
+      const rows = await table.toArray();
+      // Security: never export PIN hashes. A short PIN is cheap to brute-force offline from a
+      // plaintext backup. After restore the user logs in with the password (or the server verifies the PIN).
+      tablesData[table.name] =
+        table.name === 'auth_accounts'
+          ? rows.map((row) => {
+              if (!row || typeof row !== 'object') return row;
+              const { pinHash: _omitPinHash, ...rest } = row as Record<string, unknown>;
+              return rest;
+            })
+          : rows;
     } catch (e) {
       console.warn(`Failed to export table ${table.name}:`, e);
       tablesData[table.name] = [];

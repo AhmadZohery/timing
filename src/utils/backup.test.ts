@@ -105,6 +105,26 @@ describe('backup v3 round-trip (localStorage registry + Dexie)', () => {
     expect(await snapshotTables()).toEqual(before);
   });
 
+  it('never exports PIN hashes from auth_accounts', async () => {
+    await db.auth_accounts.put({
+      id: 'acc_1',
+      username: 'tester',
+      displayName: 'Tester',
+      passwordHash: 'pw_hash_value',
+      salt: 'salt_value',
+      pinHash: 'PIN_HASH_MUST_NOT_LEAK',
+      isOwner: false,
+      createdAt: new Date().toISOString(),
+    } as never);
+    const json = await exportDatabaseToJson();
+    expect(json).not.toContain('PIN_HASH_MUST_NOT_LEAK');
+    const parsed = JSON.parse(json);
+    const acc = parsed.tables.auth_accounts.find((a: { id: string }) => a.id === 'acc_1');
+    expect(acc).toBeDefined();
+    expect(acc.passwordHash).toBe('pw_hash_value');
+    expect('pinHash' in acc).toBe(false);
+  });
+
   it('still imports v2 backups (legacyLocalData) through the registry', async () => {
     const v2 = {
       version: 2,
