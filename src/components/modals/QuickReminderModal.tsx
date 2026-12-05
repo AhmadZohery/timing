@@ -231,6 +231,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                 badge: badgeUrl,
                 tag: 'midmar-instant-test',
                 renotify: true,
+                data: { url: '/?station=HOME', scheduledAt: Date.now() },
               } as any
             );
           } else {
@@ -243,6 +244,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                 icon: iconUrl,
                 badge: badgeUrl,
                 tag: 'midmar-instant-test',
+                data: { url: '/?station=HOME', scheduledAt: Date.now() },
               } as any
             );
           }

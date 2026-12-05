@@ -18,6 +18,13 @@ class NotificationService {
     const reg = await navigator.serviceWorker.ready;
 
     let actions: any[] = [];
+    const stationId =
+      type === 'WORK_START'
+        ? 'WORK_MICRO_SPRINT'
+        : type === 'GYM_ALERT'
+        ? 'GYM_ANCHOR'
+        : 'EVENING_SPRINT';
+
     if (type === 'WORK_START') {
       actions = [
         { action: 'start_timer', title: 'بدء الآن ▶' },
@@ -42,7 +49,7 @@ class NotificationService {
         badge: `${origin}/icons/notification-badge-96x96.png`,
         tag: 'station-alert',
         renotify: true,
-        data: { type },
+        data: { type, stationId, scheduledAt: Date.now(), url: `/?station=${stationId}` },
         actions,
       } as any);
     } catch (err) {

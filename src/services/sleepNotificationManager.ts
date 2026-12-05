@@ -85,7 +85,8 @@ class SleepNotificationManager {
           await this.showNotification(
             '🌙 اقترب موعد النوم والاستشفاء (خلال 45 دقيقة)',
             'حان وقت إغلاق الشاشات الزرقاء، قراءة سورة الملك وأذكار النوم لتستيقظ بكامل طاقتك لصلاة الفجر 🤍.',
-            'sleep-winddown'
+            'sleep-winddown',
+            { scheduledAt: now.getTime() }
           );
         }
       }
@@ -113,7 +114,8 @@ class SleepNotificationManager {
             await this.showNotification(
               '☕ قيلولة الظهر النبوية واستعادة النشاط الذهني (20 دقيقة)',
               '«قِيلُوا فَإِنَّ الشَّيَاطِينَ لَا تَقِيلُ».. استعد صفاء ذهنك وطاقتك لبقية اليوم. انقر لبدء مؤقت الاسترخاء 😴.',
-              'sleep-powernap'
+              'sleep-powernap',
+              { scheduledAt: now.getTime() }
             );
           }
         }
@@ -123,7 +125,12 @@ class SleepNotificationManager {
     }
   }
 
-  private async showNotification(title: string, body: string, tag: string) {
+  private async showNotification(
+    title: string,
+    body: string,
+    tag: string,
+    data?: Record<string, any>
+  ) {
     soundSynth.playBreakOverChime();
     haptic.vibrateLight();
 
@@ -143,6 +150,7 @@ class SleepNotificationManager {
           badge: badgeUrl,
           tag,
           renotify: true,
+          data: { url: '/?station=HOME', ...data },
           actions: [
             { action: 'open_sleep', title: 'فتح نافذة النوم والراحة 🌙' },
           ],
