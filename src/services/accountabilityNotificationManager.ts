@@ -139,7 +139,8 @@ class AccountabilityNotificationManager {
                   { action: 'mark_late_prayer', title: 'صليت الآن ✔' },
                   { action: 'open_prayer', title: 'مراجعة الصلوات 🕌' },
                 ],
-                'urgent_warning'
+                'urgent_warning',
+                { url: '/?station=HOME', prayerName: item.name, scheduledAt: item.time.getTime() }
               );
               break; // Don't spam multiple prayers at the exact same tick
             }
@@ -178,7 +179,8 @@ class AccountabilityNotificationManager {
                 'مضى نصف النهار ولم تسجل قراءة وردك بعد.. «أخذها بركة وتركها حسرة»، 15 دقيقة تصنع فارقاً عظيماً في بركة يومك.',
                 'late-wird-afternoon',
                 [{ action: 'open_wird', title: 'بدء قراءة الورد 📖' }],
-                'wird_adhkar'
+                'wird_adhkar',
+                { url: '/?station=COMMUTE_MORNING', scheduledAt: now.getTime() }
               );
             }
           }
@@ -194,7 +196,8 @@ class AccountabilityNotificationManager {
                 `متبقٍ ${remainingPages} صفحة لإتمام وردك اليومي.. ما زال بإمكانك قراءة ما تيسر من سورة البقرة لتنعم بحفظ الله وسكينته.`,
                 'late-wird-evening',
                 [{ action: 'open_wird', title: 'إتمام الورد القرآني 📖' }],
-                'wird_adhkar'
+                'wird_adhkar',
+                { url: '/?station=COMMUTE_MORNING', scheduledAt: now.getTime() }
               );
             }
           }
@@ -218,7 +221,8 @@ class AccountabilityNotificationManager {
                 'شارف اليوم على الانتهاء.. دقائق يسيرة لتسجيل إنجازاتك وتصفية ذهنك استعداداً لنوم عميق وبداية مشرقة لغدك.',
                 'late-evening-checkin',
                 [{ action: 'open_checkin', title: 'مراجعة اليوم 🌟' }],
-                'break_refocus'
+                'break_refocus',
+                { url: '/?station=RETROSPECTIVE_CHECKIN', scheduledAt: now.getTime() }
               );
             }
           }
@@ -238,6 +242,7 @@ class AccountabilityNotificationManager {
     let tag = '';
     let actions: Array<{ action: string; title: string }> = [];
     let category: 'urgent_warning' | 'wird_adhkar' | 'break_refocus' = 'urgent_warning';
+    let data: Record<string, any> = { scheduledAt: Date.now() };
 
     if (type === 'prayer') {
       title = '🕌 تجربة: تذكير استدراك صلاة العصر';
@@ -248,21 +253,24 @@ class AccountabilityNotificationManager {
         { action: 'open_prayer', title: 'مراجعة الصلوات 🕌' },
       ];
       category = 'urgent_warning';
+      data = { url: '/?station=HOME', prayerName: 'asr', scheduledAt: Date.now() };
     } else if (type === 'wird') {
       title = '📖 تجربة: تذكير ورد سورة البقرة المباركة';
       body = '«أخذها بركة وتركها حسرة ولا تستطيعها البطلة».. ما زال ورد سورة البقرة بانتظارك 🌱.';
       tag = 'test-late-wird';
       actions = [{ action: 'open_wird', title: 'بدء قراءة الورد 📖' }];
       category = 'wird_adhkar';
+      data = { url: '/?station=COMMUTE_MORNING', scheduledAt: Date.now() };
     } else {
       title = '🌙 تجربة: تذكير تفقد وإغلاق اليوم';
       body = 'شارف يومك على الانتهاء.. راجع إنجازاتك ودروعك لتنعم بذهن هادئ ونوم مستقر.';
       tag = 'test-late-checkin';
       actions = [{ action: 'open_checkin', title: 'مراجعة اليوم 🌟' }];
       category = 'break_refocus';
+      data = { url: '/?station=RETROSPECTIVE_CHECKIN', scheduledAt: Date.now() };
     }
 
-    return this.showNotification(title, body, tag, actions, category);
+    return this.showNotification(title, body, tag, actions, category, data);
   }
 
   /**
@@ -273,7 +281,8 @@ class AccountabilityNotificationManager {
     body: string,
     tag: string,
     actions: Array<{ action: string; title: string }> = [],
-    category: 'urgent_warning' | 'wird_adhkar' | 'break_refocus' = 'urgent_warning'
+    category: 'urgent_warning' | 'wird_adhkar' | 'break_refocus' = 'urgent_warning',
+    data?: Record<string, any>
   ): Promise<boolean> {
     if (category === 'wird_adhkar') {
       soundSynth.playWirdAdhkarChime();
@@ -309,6 +318,7 @@ class AccountabilityNotificationManager {
           badge: badgeUrl,
           tag,
           renotify: true,
+          data,
           actions,
         } as any);
         return true;
@@ -319,6 +329,7 @@ class AccountabilityNotificationManager {
         icon: iconUrl,
         badge: badgeUrl,
         tag,
+        data,
       } as any);
       return true;
     } catch (err) {

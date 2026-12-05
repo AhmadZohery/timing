@@ -172,6 +172,7 @@ class AutonomousNotificationScheduler {
                 tag: `pre-prayer-${p.name}`,
                 url: '/?station=HOME',
                 icon: DEFAULT_ALARM_ICON,
+                data: { prayerName: p.name, scheduledAt: p.time.getTime() },
               });
             }
           }
@@ -191,7 +192,7 @@ class AutonomousNotificationScheduler {
                 { action: 'mark_prayed', title: 'صليت في وقتها ✔' },
                 { action: 'snooze', title: 'سأصلي الآن 🤲' },
               ],
-              data: { prayer: p.name },
+              data: { prayerName: p.name, scheduledAt: adhanTime },
             });
           }
 
@@ -211,7 +212,7 @@ class AutonomousNotificationScheduler {
                   { action: 'mark_prayed', title: 'صليت الآن ✔' },
                   { action: 'snooze', title: 'تذكير بعد 10د ⏰' },
                 ],
-                data: { prayer: p.name },
+                data: { prayerName: p.name, scheduledAt: p.time.getTime() },
               });
             }
           }
@@ -232,6 +233,7 @@ class AutonomousNotificationScheduler {
             tag: 'jumuah-friday',
             url: '/?station=HOME',
             icon: DEFAULT_ALARM_ICON,
+            data: { prayerName: 'dhuhr', scheduledAt: todayTimes.dhuhr.getTime() },
           });
         }
       }
@@ -266,7 +268,7 @@ class AutonomousNotificationScheduler {
                 { action: 'mark_prayed', title: 'صليت في وقتها ✔' },
                 { action: 'snooze', title: 'سأصلي الآن 🤲' },
               ],
-              data: { prayer: tp.name },
+              data: { prayerName: tp.name, scheduledAt: adhanTime },
             });
           }
         }
@@ -287,6 +289,7 @@ class AutonomousNotificationScheduler {
             tag: 'wird-midday',
             url: '/?station=COMMUTE_MORNING',
             icon: DEFAULT_ALARM_ICON,
+            data: { scheduledAt: middayWirdToday.getTime() },
           });
         }
       }
@@ -306,6 +309,7 @@ class AutonomousNotificationScheduler {
             tag: 'evening-checkin',
             url: '/?station=RETROSPECTIVE_CHECKIN',
             icon: DEFAULT_ALARM_ICON,
+            data: { scheduledAt: checkinToday.getTime() },
           });
         }
       }
@@ -324,6 +328,7 @@ class AutonomousNotificationScheduler {
             tag: 'adhkar-morning',
             url: '/?station=COMMUTE_MORNING',
             icon: DEFAULT_ALARM_ICON,
+            data: { scheduledAt: morningToday },
           });
         }
 
@@ -337,6 +342,7 @@ class AutonomousNotificationScheduler {
             tag: 'adhkar-evening',
             url: '/?station=EVENING_SPRINT',
             icon: DEFAULT_ALARM_ICON,
+            data: { scheduledAt: eveningToday },
           });
         }
       }
@@ -359,6 +365,7 @@ class AutonomousNotificationScheduler {
               tag: 'fasting-monday',
               url: '/?station=HOME',
               icon: DEFAULT_ALARM_ICON,
+              data: { scheduledAt: eveningFastTime.getTime() },
             });
           } else if (dayOfWeek === 3) {
             alarms.push({
@@ -369,6 +376,7 @@ class AutonomousNotificationScheduler {
               tag: 'fasting-thursday',
               url: '/?station=HOME',
               icon: DEFAULT_ALARM_ICON,
+              data: { scheduledAt: eveningFastTime.getTime() },
             });
           }
         }
@@ -401,6 +409,7 @@ class AutonomousNotificationScheduler {
                 tag: 'station-work',
                 url: '/?station=WORK_MICRO_SPRINT',
                 icon: DEFAULT_ALARM_ICON,
+                data: { stationId: 'WORK_MICRO_SPRINT', scheduledAt: workStartTime.getTime() },
               });
             }
           }
@@ -433,6 +442,7 @@ class AutonomousNotificationScheduler {
                   tag: 'station-gym',
                   url: '/?station=GYM_ANCHOR',
                   icon: DEFAULT_ALARM_ICON,
+                  data: { stationId: 'GYM_ANCHOR', scheduledAt: sportTime.getTime() },
                 });
               }
             }
@@ -501,7 +511,7 @@ class AutonomousNotificationScheduler {
                       url: '/?station=HOME',
                       icon: DEFAULT_ALARM_ICON,
                       actions: [{ action: 'mark_done', title: 'جهزت كل حاجة ✔' }],
-                      data: { reminderId: rem.id, type: 'prep' },
+                      data: { reminderId: rem.id, type: 'prep', scheduledAt: prepTimestamp },
                     });
                   }
                 }
@@ -521,7 +531,7 @@ class AutonomousNotificationScheduler {
                     url: '/?station=HOME',
                     icon: DEFAULT_ALARM_ICON,
                     actions: [{ action: 'mark_done', title: 'تم الحضور / الإنجاز ✔' }],
-                    data: { reminderId: rem.id },
+                    data: { reminderId: rem.id, scheduledAt: reminderTime.getTime() },
                   });
                 }
               }
@@ -560,7 +570,7 @@ class AutonomousNotificationScheduler {
                 url: '/?station=WORK_MICRO_SPRINT',
                 icon: DEFAULT_ALARM_ICON,
                 actions: [{ action: 'start_task', title: 'ابدأ الآن 🚀' }],
-                data: { taskId: task.id },
+                data: { taskId: task.id, stationId: 'WORK_MICRO_SPRINT', scheduledAt: targetDate.getTime() },
               });
             }
           }
@@ -602,7 +612,7 @@ class AutonomousNotificationScheduler {
                 url: '/?station=WORK_MICRO_SPRINT',
                 icon: DEFAULT_ALARM_ICON,
                 actions: [{ action: 'start_study', title: 'ابدأ المذاكرة 🎓' }],
-                data: { courseId: course.id },
+                data: { courseId: course.id, stationId: 'WORK_MICRO_SPRINT', scheduledAt: courseAlarmTime.getTime() },
               });
             }
           }
@@ -692,7 +702,7 @@ class AutonomousNotificationScheduler {
               requireInteraction: true,
               vibrate: [500, 250, 500, 250, 500],
               showTrigger: new TimestampTrigger(targetTimeMs),
-              data: { url: '/' },
+              data: { url: '/', scheduledAt: targetTimeMs },
             } as any);
           } catch {}
         }

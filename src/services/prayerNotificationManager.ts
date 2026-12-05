@@ -173,7 +173,10 @@ class PrayerNotificationManager {
                 `اقترب موعد ${item.titleAr} ⏳ (خلال ${minutesUntilPrayer} دقائق)`,
                 `استعد بالوضوء والسكينة لصلاتك في أول وقتها.`,
                 `pre-prayer-${item.name}`,
-                'wird_adhkar'
+                'wird_adhkar',
+                undefined,
+                item.name,
+                item.time.getTime()
               );
             }
           }
@@ -189,7 +192,9 @@ class PrayerNotificationManager {
               `حيّ على الصلاة، حيّ على الفلاح.. بادر بالصلاة في أول وقتها لتنال البركة والسكينة.`,
               `adhan-${item.name}`,
               'prayer_adhan',
-              settings?.prayerAudioSettings
+              settings?.prayerAudioSettings,
+              item.name,
+              item.time.getTime()
             );
           }
         }
@@ -204,7 +209,10 @@ class PrayerNotificationManager {
                 `تذكير لطيف بـ ${item.titleAr} 🕌`,
                 `مضت ${followUpMinutes} دقيقة على الأذان.. هل أديت ${item.titleAr}؟ انقر لتسجيل صلاتك.`,
                 `follow1-${item.name}`,
-                'urgent_warning'
+                'urgent_warning',
+                undefined,
+                item.name,
+                item.time.getTime()
               );
             }
           }
@@ -220,7 +228,9 @@ class PrayerNotificationManager {
     body: string,
     tag: string,
     category: 'prayer_adhan' | 'urgent_warning' | 'wird_adhkar' = 'prayer_adhan',
-    prayerAudioSettings?: any
+    prayerAudioSettings?: any,
+    prayerName?: PrayerName,
+    scheduledAt?: number
   ) {
     if (category === 'prayer_adhan') {
       soundSynth.playPrayerNotification(prayerAudioSettings);
@@ -248,6 +258,18 @@ class PrayerNotificationManager {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const iconUrl = `${origin}/icons/icon-192x192.png`;
     const badgeUrl = `${origin}/icons/notification-badge-96x96.png`;
+    const notifData = {
+      url: '/?station=HOME',
+      ...(prayerName ? { prayerName } : {}),
+      ...(typeof scheduledAt === 'number' ? { scheduledAt } : {}),
+    };
+    const actions =
+      category === 'wird_adhkar'
+        ? [{ action: 'snooze', title: 'تذكير بعد 10 دقائق ⏰' }]
+        : [
+            { action: 'mark_prayed', title: 'صليت في وقتها ✔' },
+            { action: 'snooze', title: 'سأصلي الآن 🤲' },
+          ];
 
     try {
       if ('serviceWorker' in navigator) {
@@ -258,10 +280,8 @@ class PrayerNotificationManager {
           badge: badgeUrl,
           tag,
           renotify: true,
-          actions: [
-            { action: 'mark_prayed', title: 'صليت في وقتها ✔' },
-            { action: 'snooze', title: 'سأصلي الآن 🤲' },
-          ],
+          data: notifData,
+          actions,
         } as any);
         return;
       }
@@ -271,6 +291,7 @@ class PrayerNotificationManager {
         icon: iconUrl,
         badge: badgeUrl,
         tag,
+        data: notifData,
       } as any);
     } catch (err) {
       console.warn('Could not display prayer notification:', err);

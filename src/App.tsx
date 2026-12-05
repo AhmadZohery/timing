@@ -1,10 +1,17 @@
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db/db';
 import type { StationId, EnergyLevel } from './types';
 import { awardStationPoints, awardPrayerPoints, getBiologicalDate, type RewardResult } from './utils/gamification';
-import { calculatePrayerTimes, getNextPrayer } from './utils/prayerCalculator';
+import { calculatePrayerTimes } from './utils/prayerCalculator';
+import {
+  routeNotificationAction,
+  parseBootNotificationAction,
+  stripNotificationQueryParams,
+  type NotificationActionData,
+} from './services/notificationActionRouter';
+import { autonomousNotificationScheduler } from './services/autonomousNotificationScheduler';
 import { soundSynth } from './services/soundSynthesizer';
 import { haptic } from './services/vibrationService';
 import { useTranslation } from './i18n/LanguageContext';
@@ -268,6 +275,12 @@ export function App() {
     }
     return false;
   });
+  const [pendingBootAction] = useState<{ action: string; data: NotificationActionData } | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const parsed = parseBootNotificationAction(window.location.search);
+    if (!parsed || parsed.action === 'quick_reminder') return null;
+    return parsed;
+  });
   const [isCustomDeckModalOpen, setIsCustomDeckModalOpen] = useState(false);
   const [isCalendarShieldModalOpen, setIsCalendarShieldModalOpen] = useState(false);
   const [isQuickPinModalOpen, setIsQuickPinModalOpen] = useState(false);
@@ -429,38 +442,94 @@ export function App() {
     setTimeout(() => setRewardToast(null), 4000);
   };
 
-  // Handle Actionable Notification messages from Service Worker
+  // Latest-handler ref pattern for Service Worker & boot notification actions
+  const executeNotificationAction = async (
+    action: string,
+    data?: NotificationActionData | null
+  ) => {
+    const now = new Date();
+    const pLoc = userState?.settings?.prayerLocation;
+    const hasSavedLocation = Boolean(
+      pLoc &&
+        typeof pLoc.latitude === 'number' &&
+        Number.isFinite(pLoc.latitude) &&
+        typeof pLoc.longitude === 'number' &&
+        Number.isFinite(pLoc.longitude)
+    );
+    const prayerTimes =
+      hasSavedLocation && pLoc
+        ? calculatePrayerTimes(now, pLoc.latitude, pLoc.longitude, pLoc.calculationMethod)
+        : null;
+
+    const command = routeNotificationAction(action, data, now, prayerTimes);
+
+    switch (command.type) {
+      case 'complete_station': {
+        await handleCompleteStation(command.stationId, command.basePoints);
+        break;
+      }
+      case 'award_prayer': {
+        const res = await awardPrayerPoints(command.prayerName, command.status, command.isFriday);
+        autonomousNotificationScheduler.cancelPrayerAlarms(command.prayerName).catch(() => {});
+        setRewardToast(res.message || '🕌 تقبل الله صلاتك وتم حفظ درع الثبات!');
+        setTimeout(() => setRewardToast(null), 3500);
+        break;
+      }
+      case 'navigate': {
+        setActiveStation(command.station);
+        if (command.reason === 'missing_location') {
+          setRewardToast('📍 يرجى تحديد موقعك من لوحة المواقيت لتوثيق الصلوات بدقة');
+          setTimeout(() => setRewardToast(null), 4000);
+        }
+        break;
+      }
+      case 'defer_to_buffer': {
+        await handleDeferToBuffer(command.taskTitle, command.durationMin);
+        break;
+      }
+      case 'open_modal': {
+        if (command.modal === 'sleep_rest') {
+          setIsSleepRestModalOpen(true);
+        } else if (command.modal === 'quick_reminder') {
+          setIsQuickReminderOpen(true);
+        }
+        break;
+      }
+      case 'start_study': {
+        localStorage.setItem('midmar_work_view_mode', 'learning_tracker');
+        localStorage.setItem('midmar_learning_subtab', 'courses');
+        window.dispatchEvent(
+          new CustomEvent('midmar_switch_work_mode', {
+            detail: { mode: 'learning_tracker', subTab: 'courses' },
+          })
+        );
+        setActiveStation(command.station);
+        break;
+      }
+      case 'noop':
+      default:
+        break;
+    }
+  };
+
+  const notificationHandlerRef = useRef<(action: string, data?: NotificationActionData | null) => void>(
+    () => {}
+  );
+
+  useEffect(() => {
+    notificationHandlerRef.current = (action, data) => {
+      void executeNotificationAction(action, data);
+    };
+  });
+
+  // Handle Actionable Notification messages from Service Worker (registered once)
   useEffect(() => {
     const handleServiceWorkerMessage = (event: MessageEvent) => {
       if (event.data?.type === 'NOTIFICATION_ACTION') {
-        const action = event.data.action;
-        if (action === 'start_timer') {
-          setActiveStation('WORK_MICRO_SPRINT');
-        } else if (action === 'defer_to_buffer') {
-          handleDeferToBuffer('مهمة عبر الإشعار التفاعلي', 20);
-        } else if (action === 'mark_done') {
-          handleCompleteStation('GYM_ANCHOR', 15);
-        } else if (action === 'open_sleep') {
-          setIsSleepRestModalOpen(true);
-        } else if (action === 'open_wird' || action === 'open_prayer') {
-          setActiveStation('COMMUTE_MORNING');
-        } else if (action === 'open_checkin') {
-          setActiveStation('RETROSPECTIVE_CHECKIN');
-        } else if (action === 'mark_prayed' || action === 'mark_late_prayer') {
-          const now = new Date();
-          const pLoc = userState?.settings?.prayerLocation;
-          const pTimes = calculatePrayerTimes(
-            now,
-            pLoc?.latitude ?? 30.0444,
-            pLoc?.longitude ?? 31.2357,
-            pLoc?.calculationMethod ?? 'egyptian'
-          );
-          const currentP = getNextPrayer(pTimes);
-          awardPrayerPoints(currentP.name, 'on_time', pTimes.isFriday).then((res) => {
-            setRewardToast(res.message || '🕌 تقبل الله صلاتك وتم حفظ درع الثبات!');
-            setTimeout(() => setRewardToast(null), 3500);
-          });
-        }
+        notificationHandlerRef.current(
+          String(event.data.action || ''),
+          (event.data.data as NotificationActionData | undefined) ?? null
+        );
       }
     };
 
@@ -468,7 +537,26 @@ export function App() {
     return () => {
       navigator.serviceWorker?.removeEventListener('message', handleServiceWorkerMessage);
     };
-  }, [userState]);
+  }, []);
+
+  // Strip ?action=... query parameters once on mount after capturing boot intent
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const cleanedUrl = stripNotificationQueryParams(window.location.href);
+    if (cleanedUrl) {
+      window.history.replaceState(window.history.state, '', cleanedUrl);
+    }
+  }, []);
+
+  // Execute cold-boot ?action=... intent once auth & userState are loaded
+  const bootActionHandledRef = useRef(false);
+  useEffect(() => {
+    if (!pendingBootAction || bootActionHandledRef.current || !isAuthenticated || !userState) {
+      return;
+    }
+    bootActionHandledRef.current = true;
+    notificationHandlerRef.current(pendingBootAction.action, pendingBootAction.data);
+  }, [pendingBootAction, isAuthenticated, userState]);
 
   const completedStations = todayLog?.completedStations || [];
   const pendingBufferCount = bufferItems?.filter((i) => i.status === 'pending').length || 0;
