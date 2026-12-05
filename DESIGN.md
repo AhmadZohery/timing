@@ -42,9 +42,13 @@ Two modes:
 ### 2.2 Rules
 1. **No raw hex in `className` or `style`.** Use tokens. If a color is missing, add a token to `@theme` in the same PR.
 2. **White text only on `*-ink` tokens or obsidian.** Never on `habit-emerald` (#1eb814 ≈ 2.6:1, fails AA) or `habit-flame`.
-3. **Neutrals: use `zinc` only** (plus `zinc-850`). Do not mix `slate`, `gray`, `neutral`.
+3. **Neutrals: use `zinc` only** (plus `zinc-850`) in new code. Do not mix `slate`, `gray`, `neutral`. *(Legacy: `--text-main` #0f172a and scrollbars are slate — migrate when touched.)*
 4. Text on pastel surfaces uses `zinc-900`/`zinc-700` or the matching `*-ink-deep`.
 5. [PROPOSED] `habit-indigo: #5448e8` — referenced by the design skill but missing from `@theme`; add before using. Off-palette values like `#a824e0` are banned.
+6. **No text on gold (#f59e0b ≈ 2.1:1) or on pastel bento fills in white.** Gold is for icons/borders/ribbons.
+7. Other live tokens: `habit-teal` (accent, no white text — use `habit-teal-ink`) · `habit-violet` (#9000ff, accent only; on dark use `habit-violet-glow`) · `habit-lime` (highlight fills, dark text only) · `brand-50…950` (**deprecated** — legacy emerald scale; use `habit-*`) · `habit-primary` #0022ff (**restricted** — links/focus only, never a second brand color).
+8. **Glow** (`.glow-*`, `ring-glow-*`, `animate-glow-pulse`): allowed **only on obsidian/Sanctuary surfaces** for live states (now-playing, active prayer). Never on light canvas.
+9. **Dark mode:** every new surface defines light and `dark:` states (and must look right under the 4 `palette-*` classes). No component may be light-only.
 
 ---
 
@@ -63,7 +67,11 @@ Fonts are self-hosted (fontsource). Never add a Google Fonts `<link>` or a new f
 - **Weight ≤ 700 in source code.** Do not write `font-black` / `font-extrabold` / `font-[800]`. (CSS caps them in RTL as a safety net — that is not permission.)
 - **No `tracking-*` on Arabic** text. Letter-spacing breaks cursive joining.
 - **Vocalized text (tashkeel) ≥ 2.2 line-height:** use `.quranic-text` / `.tashkeel-text`; poetry `.poetic-calligraphy` (2.5). Body Arabic ≥ 1.8.
+- **Never clip tashkeel:** no `leading-none` / `leading-tight`, and no `truncate` / `line-clamp-*` / fixed height + `overflow-hidden` on vocalized text.
+- Small Arabic text (≤ 12px) is capped at weight 600 by CSS (`index.css`); when `text-micro` ships, add it to that selector.
+- **Amiri exists only in 400 and 700** — never request other weights (no faux bold).
 - Numbers: `tabular-nums`; wrap LTR numerics/times inside RTL with `<bdi dir="ltr">`.
+- **Numeral policy:** Western digits (0–9) for all UI data (times, counters, stats) in both locales; Arabic-Indic (٠–٩) only inside Qur'anic/classical text (e.g. ayah markers). *(Owner may revisit.)*
 
 ### 3.3 Scale [PROPOSED]
 | Token | Size | Use |
@@ -83,7 +91,8 @@ Labels: ≤ ~5 Arabic words. No emoji inside labels of controls.
 
 - Spacing: Tailwind 4px scale only (`p-3`, `gap-4`…). No `p-[13px]`.
 - **Radius [PROPOSED]:** `--radius-control: 14px` (buttons, inputs, chips-lg) · `--radius-card: 24px` (cards, bento) · `--radius-sheet: 28px` (sheets, modals) · `rounded-full` (pills, avatars). Nothing else (`18/22px` are legacy).
-- Elevation [LIVE]: `--shadow-photometric-sm|md|lg`. No ad-hoc `shadow-[...]`.
+- Elevation [LIVE]: `--shadow-photometric-sm|md|lg` — currently declared in `:root`, not `@theme`, so use `shadow-(--shadow-photometric-md)` until they are moved into `@theme`. No ad-hoc `shadow-[...]`.
+- Named radius exceptions (legacy, keep but don't copy): `habitline-pill-shell` 20px, `celestial-stage-curve` 36px.
 - **No cards inside cards.** Group with spacing and section headers instead.
 
 ---
@@ -94,7 +103,7 @@ Labels: ≤ ~5 Arabic words. No emoji inside labels of controls.
 - Directional icons (chevrons, arrows, back) must flip: `rtl:-scale-x-100` or the `Icon directional` primitive.
 - Design at **360 / 390 / 430 px** widths first; desktop is an enhancement.
 - Respect safe areas (`env(safe-area-inset-*)`) on dock, sheets and headers.
-- **Swipe sanctity:** horizontal swipe navigates stations. Never add `data-no-swipe` to outer wrappers; sheets drag on the Y axis only.
+- **Swipe sanctity:** horizontal swipe navigates stations. Never add `data-no-swipe` to outer wrappers — put it **on the inner horizontal scroller itself**. Never set `touch-action: none` / `pan-y` on station wrappers. Sheets drag on the Y axis only.
 
 ---
 
@@ -106,7 +115,7 @@ Labels: ≤ ~5 Arabic words. No emoji inside labels of controls.
 | `--ease-spring-pop` [LIVE] | cubic-bezier(0.34, 1.56, 0.64, 1) | small pops (badges, checks) |
 | Spring preset [PROPOSED] | `{ stiffness: 400, damping: 30 }` | Motion `layout`, `layoutId`, sheets |
 | Durations [PROPOSED] | fast 160ms · base 280ms · slow 420ms | — |
-| Press feedback | `scale: 0.97` | one value app-wide |
+| Press feedback | `scale: 0.97` | one value app-wide for new code (legacy: `tap-spring` 0.95, `bento-press` 0.975, `interactive-card` 0.985 — converge when touched) |
 
 Rules: animate `transform`/`opacity` only · honor `prefers-reduced-motion` · no `setTimeout`-driven fake animations · list add/remove uses AutoAnimate · enter/exit uses `AnimatePresence`.
 
@@ -114,11 +123,13 @@ Rules: animate `transform`/`opacity` only · honor `prefers-reduced-motion` · n
 
 ## 7. Interaction & feedback
 
-- **Touch targets ≥ 44×44 px** (use the `touch-target` utility / `IconButton`). Close buttons included.
+- **Touch targets ≥ 44×44 px** (use the `touch-target` utility / `IconButton`). Close buttons included. ⚠️ `touch-target` uses `::after` — it breaks if the element already uses `::after` or a parent has `overflow-hidden`; size the element itself in those cases.
+- **Focus:** never `outline-none` without a visible replacement; use the existing two-tone `--focus-ring`.
 - Every completion gives **tri-modal feedback**: visual (state change) + haptic (`vibrationService`) + optional sound (`soundSynth`). Confetti only for meaningful milestones (prayer on time, habit streak), fired from the tap origin.
 - **Toasts:** one system (Sonner) — never hand-rolled toast state.
 - **Overlays:** only via `Overlay` → `Modal` / `Sheet` primitives (portal, focus trap, Esc, scroll-lock, `role="dialog"` + `aria-modal` + label, dismiss on backdrop **pointerdown start**). Never write a new `fixed inset-0` outside `src/ui/`.
 - Icons: **lucide only.** Emoji are content (in user text, celebrations), never UI icons or arrows. Close = `X` icon, not `✕`.
+- **Only directional icons flip in RTL** (chevrons, arrows, back/forward). Never flip media play/pause, clocks, checks, or logos.
 - Every interactive element has an accessible name (`aria-label` for icon-only).
 
 ---
@@ -128,14 +139,16 @@ Rules: animate `transform`/`opacity` only · honor `prefers-reduced-motion` · n
 | Primitive | Notes |
 |---|---|
 | `Overlay` | base: portal, scroll-lock, focus, Esc, z-scale |
-| `Modal` / `Sheet` | `variant: light \| obsidian`; Sheet drags on Y only |
+| `Modal` / `Sheet` | `variant: light \| obsidian`; Sheet drags on Y only. ⚠️ `index.css` force-centers any `[role=dialog].fixed.inset-0` at ≤767px — `Sheet` must be exempted (scope that rule to `Modal`) |
 | `Button` / `IconButton` | sizes sm/md/lg, 44px hit area built-in; intents primary (green-ink), accent (flame-ink), neutral, ghost; IconButton requires `aria-label` |
-| `Card` | `surface`, `bento-{mint,lavender,rose,amber}`, `obsidian-stage` |
+| `Card` | wraps live classes: `surface-card-3d`, `bento-3d-{mint,lavender,rose,amber,sky}`, `celestial-obsidian-stage` |
 | `Chip` / `SegmentedControl` | `layoutId` indicator, spring preset |
 | `ListRow` | leading icon, title, meta, auto-flipping trailing chevron |
 | `ArabicText` | `body` / `ayah` (2.2, Amiri) / `poetry` (2.5); weight ≤ 700 enforced by type |
 | `Icon` | lucide wrapper with `directional` prop |
 | `SectionHeader`, `Badge` | — |
+
+Live surface classes these primitives must reuse (not re-invent): `modal-surface`, `sheet-surface`, `menu-surface`, `dock-obsidian`.
 
 **z-index scale [PROPOSED]:** dock 40 · header 50 · overlay 100 · toast 110. No `z-[120]`.
 
@@ -156,6 +169,9 @@ The codebase predates this file (≈1,750 raw hex values, 618 `font-black`, 144 
 - [ ] Overlays via `Overlay`/`Modal`/`Sheet` only; dialog role, label, Esc, focus return
 - [ ] Touch targets ≥ 44px; icon-only buttons have `aria-label`
 - [ ] Arabic weight ≤ 700 in source; vocalized text ≥ 2.2; no `tracking-*` on Arabic
+- [ ] Tashkeel never clipped (no `leading-tight`/`truncate`/`line-clamp` on vocalized text)
+- [ ] Light + dark states verified (and `palette-*` variants)
+- [ ] Visible focus state (no bare `outline-none`)
 - [ ] Logical properties only; directional icons flip in RTL; no emoji as UI icons
 - [ ] White text only on `*-ink` tokens or obsidian (WCAG AA)
 - [ ] Motion uses tokens, transform/opacity only, reduced-motion honored
