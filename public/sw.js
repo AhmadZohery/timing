@@ -154,6 +154,19 @@ function getValidIcon(icon) {
   return DEFAULT_ICON;
 }
 
+function buildNotificationActions(explicitActions, notifData) {
+  if (Array.isArray(explicitActions)) {
+    return explicitActions;
+  }
+  if (notifData && typeof notifData.stationId === 'string' && notifData.stationId.length > 0) {
+    return [
+      { action: 'mark_done', title: 'تم بحمد الله ✔' },
+      { action: 'snooze', title: 'تذكير بعد 10 دقائق ⏰' },
+    ];
+  }
+  return [{ action: 'snooze', title: 'تذكير بعد 10 دقائق ⏰' }];
+}
+
 let activeLocalTimeouts = [];
 
 function clearLocalTimeouts() {
@@ -172,16 +185,14 @@ function scheduleUpcomingLocalTimeouts(alarms) {
     if (delay > 0 && delay <= 4 * 60 * 60 * 1000) {
       const timeoutId = setTimeout(async () => {
         try {
+          const notifData = { url: alarm.url || './', ...alarm.data };
           await showDedupedNotification(alarm.title, {
             body: alarm.body,
             icon: getValidIcon(alarm.icon),
             badge: DEFAULT_BADGE,
             tag: alarm.tag,
-            actions: alarm.actions || [
-              { action: 'mark_done', title: 'تم بحمد الله ✔' },
-              { action: 'snooze', title: 'تذكير بعد 10 دقائق ⏰' },
-            ],
-            data: { url: alarm.url || './', ...alarm.data },
+            actions: buildNotificationActions(alarm.actions, notifData),
+            data: notifData,
           });
           await removeAlarmFromDB(alarm.id);
         } catch (e) {
@@ -202,16 +213,14 @@ async function checkDueAlarms() {
     // If alarm is due (within past 15 mins window and not future)
     if (now >= alarm.timestampMs && now - alarm.timestampMs <= 15 * 60 * 1000) {
       try {
+        const notifData = { url: alarm.url || './', ...alarm.data };
         await showDedupedNotification(alarm.title, {
           body: alarm.body,
           icon: getValidIcon(alarm.icon),
           badge: DEFAULT_BADGE,
           tag: alarm.tag,
-          actions: alarm.actions || [
-            { action: 'mark_done', title: 'تم بحمد الله ✔' },
-            { action: 'snooze', title: 'تذكير بعد 10 دقائق ⏰' },
-          ],
-          data: { url: alarm.url || './', ...alarm.data },
+          actions: buildNotificationActions(alarm.actions, notifData),
+          data: notifData,
         });
         await removeAlarmFromDB(alarm.id);
       } catch (e) {
@@ -362,6 +371,7 @@ self.addEventListener('message', (event) => {
           for (const alarm of data.alarms) {
             if (alarm.timestampMs > Date.now()) {
               try {
+                const notifData = { url: alarm.url || '/', ...alarm.data };
                 await self.registration.showNotification(alarm.title, {
                   body: alarm.body,
                   icon: getValidIcon(alarm.icon),
@@ -371,13 +381,10 @@ self.addEventListener('message', (event) => {
                   requireInteraction: false,
                   vibrate: [200, 100, 200],
                   showTrigger: new TimestampTrigger(alarm.timestampMs),
-                  actions: alarm.actions || [
-                    { action: 'mark_done', title: 'تم بحمد الله ✔' },
-                    { action: 'snooze', title: 'تذكير بعد 10 دقائق ⏰' },
-                  ],
-                  data: { url: alarm.url || '/', ...alarm.data },
+                  actions: buildNotificationActions(alarm.actions, notifData),
+                  data: notifData,
                 });
-              } catch (e) {
+              } catch {
                 fallbackAlarms.push(alarm);
               }
             }
@@ -524,8 +531,27 @@ self.addEventListener('notificationclick', (event) => {
         }
       }
       if (self.clients.openWindow) {
-        const sep = targetUrl.includes('?') ? '&' : '?';
-        return self.clients.openWindow(targetUrl + (action ? sep + 'action=' + action : ''));
+        let launchUrl = targetUrl;
+        try {
+          const url = new URL(targetUrl, self.location.href);
+          if (action) url.searchParams.set('action', action);
+          if (notifData.stationId) url.searchParams.set('stationId', String(notifData.stationId));
+          const prayerName = notifData.prayerName || notifData.prayer;
+          if (prayerName) url.searchParams.set('prayerName', String(prayerName));
+          if (notifData.scheduledAt !== undefined && notifData.scheduledAt !== null) {
+            url.searchParams.set('scheduledAt', String(notifData.scheduledAt));
+          }
+          for (const key of ['courseId', 'taskId', 'reminderId', 'type']) {
+            if (notifData[key] !== undefined && notifData[key] !== null) {
+              url.searchParams.set(key, String(notifData[key]));
+            }
+          }
+          launchUrl = url.href;
+        } catch {
+          const sep = targetUrl.includes('?') ? '&' : '?';
+          launchUrl = targetUrl + (action ? sep + 'action=' + encodeURIComponent(action) : '');
+        }
+        return self.clients.openWindow(launchUrl);
       }
     })
   );
@@ -545,16 +571,21 @@ self.addEventListener('push', (event) => {
     }
   }
 
+  const notifData = {
+    url: data.url || '/',
+    ...(data.data && typeof data.data === 'object' ? data.data : {}),
+    ...(data.stationId ? { stationId: data.stationId } : {}),
+    ...(data.prayerName ? { prayerName: data.prayerName } : {}),
+    ...(data.scheduledAt !== undefined ? { scheduledAt: data.scheduledAt } : {}),
+  };
+
   const options = {
     body: data.body,
     icon: getValidIcon(data.icon),
     badge: DEFAULT_BADGE,
     tag: data.tag || 'midmar-push',
-    actions: [
-      { action: 'mark_done', title: 'تم بحمد الله ✔' },
-      { action: 'snooze', title: 'تأجيل 10 دقائق ⏰' },
-    ],
-    data: { url: data.url || '/' },
+    actions: buildNotificationActions(data.actions, notifData),
+    data: notifData,
   };
 
   event.waitUntil(showDedupedNotification(data.title, options));

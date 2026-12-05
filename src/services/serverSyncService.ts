@@ -89,18 +89,25 @@ export class ServerSyncService {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 1200);
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('midmar_server_sync_token') : null;
+      const headers: Record<string, string> = { 'Accept': 'application/json' };
+      if (token && token.trim()) {
+        headers['Authorization'] = `Bearer ${token.trim()}`;
+      }
       const res = await fetch('/api/status', {
         method: 'GET',
-        headers: { 'Accept': 'application/json' },
+        headers,
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
       if (res.ok) {
         const data = await res.json();
+        // Only the authenticated status response carries ok:true; the public probe ({ status: 'ok' })
+        // must not mark sync as online, otherwise sync/push calls would fail with 401.
         this.isOnline = data.ok === true;
         this.aiConfiguredOnServer = data.aiConfigured === true;
         this.notify();
-        return true;
+        return this.isOnline;
       }
     } catch {
       // Server not reachable (e.g. running purely on GitHub Pages or offline)
@@ -662,7 +669,12 @@ export class ServerSyncService {
 
     try {
       // 1. Get VAPID public key from server
-      const keyRes = await fetch('/api/push/vapid-public-key');
+      const authHeaders = this.getAuthHeaders();
+      const keyHeaders: Record<string, string> = {};
+      if (authHeaders['Authorization']) {
+        keyHeaders['Authorization'] = authHeaders['Authorization'];
+      }
+      const keyRes = await fetch('/api/push/vapid-public-key', { headers: keyHeaders });
       if (!keyRes.ok) return false;
       const keyData = await keyRes.json();
       if (!keyData.publicKey) return false;
@@ -703,7 +715,7 @@ export class ServerSyncService {
       // 3. Register subscription on server (ensures server always has fresh active device endpoint)
       await fetch('/api/push/subscribe', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.getAuthHeaders(),
         body: JSON.stringify({ profileId, subscription: sub.toJSON() }),
       });
 
@@ -726,7 +738,7 @@ export class ServerSyncService {
 
       const res = await fetch('/api/push/schedule', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.getAuthHeaders(),
         body: JSON.stringify({ profileId, alarms }),
       });
 
@@ -745,7 +757,7 @@ export class ServerSyncService {
     try {
       await fetch('/api/push/cancel', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.getAuthHeaders(),
         body: JSON.stringify({ tag, profileId }),
       });
     } catch {}
@@ -764,7 +776,7 @@ export class ServerSyncService {
 
       const res = await fetch('/api/push/test', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.getAuthHeaders(),
         body: JSON.stringify({ delaySeconds, profileId }),
       });
 

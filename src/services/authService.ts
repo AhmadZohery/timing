@@ -77,6 +77,39 @@ export const DEFAULT_MASTER_ACCOUNT = {
 class AuthService {
   private cachedSession: AuthSession | null = null;
 
+  private getServerAuthHeaders(): Record<string, string> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    try {
+      const token =
+        typeof localStorage !== 'undefined' ? localStorage.getItem('midmar_server_sync_token') : null;
+      if (token && token.trim()) {
+        headers['Authorization'] = `Bearer ${token.trim()}`;
+      }
+    } catch {}
+    return headers;
+  }
+
+  /** Verify a PIN hash against the companion server. Never throws; 'unavailable' when offline/no server. */
+  private async verifyPinWithServer(
+    accountId: string,
+    pinHash: string
+  ): Promise<'ok' | 'invalid' | 'unavailable'> {
+    try {
+      const res = await fetch('/api/auth/verify-pin', {
+        method: 'POST',
+        headers: this.getServerAuthHeaders(),
+        body: JSON.stringify({ accountIdOrUsername: accountId, pinHash }),
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        return data?.ok === true ? 'ok' : 'unavailable';
+      }
+      return res.status === 401 ? 'invalid' : 'unavailable';
+    } catch {
+      return 'unavailable';
+    }
+  }
+
   /**
    * Securely hash password using SHA-256 + Salt (with pure-JS fallback for restricted WebViews)
    */
@@ -737,7 +770,7 @@ class AuthService {
           targetAccount.pinHash = pin1988Hash;
           fetch('/api/auth/update-pin', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: this.getServerAuthHeaders(),
             body: JSON.stringify({ accountId: targetAccount.id, pinHash: pin1988Hash }),
           }).catch(() => {});
         }
@@ -771,11 +804,27 @@ class AuthService {
       }
 
       if (!targetAccount.pinHash) {
-        return {
-          success: false,
-          error: 'هذا الحساب لم يقم بتعيين رمز PIN سريع. يرجى الدخول بكلمة المرور.',
-          requiresPassword: true,
-        };
+        // New device after remote login: the server no longer returns pinHash (security hardening).
+        // Verify the PIN against the server once and cache the hash locally on success.
+        const candidatePinHash = await this.hashSecret(cleanPin, targetAccount.salt);
+        const remoteResult = await this.verifyPinWithServer(targetAccount.id, candidatePinHash);
+        if (remoteResult === 'ok') {
+          await db.auth_accounts.update(targetAccount.id, { pinHash: candidatePinHash });
+          targetAccount.pinHash = candidatePinHash;
+        } else if (remoteResult === 'invalid') {
+          this.recordFailedPinAttempt(targetAccount.id);
+          return {
+            success: false,
+            error: 'رمز الـ PIN غير صحيح أو غير معيّن لهذا الحساب. يمكنك الدخول بكلمة المرور.',
+            requiresPassword: true,
+          };
+        } else {
+          return {
+            success: false,
+            error: 'هذا الحساب لم يقم بتعيين رمز PIN سريع. يرجى الدخول بكلمة المرور.',
+            requiresPassword: true,
+          };
+        }
       }
 
       const computedPinHash = await this.hashSecret(cleanPin, targetAccount.salt);
@@ -1092,7 +1141,7 @@ class AuthService {
       if (typeof window !== 'undefined') {
         fetch('/api/auth/update-pin', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: this.getServerAuthHeaders(),
           body: JSON.stringify({ userId: account.id, pinHash }),
         }).catch(() => {});
       }
@@ -1117,7 +1166,7 @@ class AuthService {
       if (typeof window !== 'undefined') {
         fetch('/api/auth/update-pin', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: this.getServerAuthHeaders(),
           body: JSON.stringify({ userId: session.userId, removePin: true }),
         }).catch(() => {});
       }
@@ -1193,7 +1242,7 @@ class AuthService {
       if (typeof window !== 'undefined') {
         fetch('/api/auth/update-profile', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: this.getServerAuthHeaders(),
           body: JSON.stringify({
             accountId: session.userId,
             userId: session.userId,
@@ -1218,7 +1267,7 @@ class AuthService {
     try {
       await fetch('/api/auth/update-profile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.getServerAuthHeaders(),
         body: JSON.stringify({
           accountId,
           userId: accountId,

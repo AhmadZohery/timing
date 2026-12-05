@@ -9,6 +9,7 @@ import {
   initPostgres,
   isPgConnected,
   pgCreateUser,
+  pgHasOwner,
   pgFindUserByIdentifier,
   pgFindUserById,
   pgListUsers,
@@ -28,9 +29,55 @@ import {
   pgUpdateUserProfile,
   pgSetUserOnboardingCompleted,
 } from './postgres.mjs';
+import {
+  AI_PROMPT_MAX_LENGTH,
+  constantTimeCompare,
+  validateStartupSecurity,
+  evaluateRequestAuth,
+  resolveAssignedRole,
+  resolveAuthPepper,
+  fakeSaltFor,
+  toPublicUser,
+  resolveClientIp,
+  parseCorsAllowList,
+  corsOriginFor,
+  sanitizeRelativeUrl,
+} from './security.mjs';
+
+export { constantTimeCompare };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const SERVER_API_SECRET = (process.env.SERVER_API_SECRET || process.env.MIDMAR_AUTH_SECRET || '').trim();
+const OWNER_EMAIL = (process.env.OWNER_EMAIL || '').trim();
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+const CORS_ALLOW_LIST = parseCorsAllowList(process.env.CORS_ORIGINS);
+
+const startupSecurityCheck = validateStartupSecurity({
+  nodeEnv: NODE_ENV,
+  serverApiSecret: SERVER_API_SECRET,
+});
+if (!startupSecurityCheck.ok) {
+  console.error(`❌ [Security Fatal] ${startupSecurityCheck.error}`);
+  process.exit(1);
+}
+
+const EPHEMERAL_DEV_PEPPER = crypto.randomBytes(32).toString('hex');
+const AUTH_PEPPER = resolveAuthPepper({
+  authPepper: process.env.AUTH_PEPPER,
+  serverApiSecret: SERVER_API_SECRET,
+  fallbackSecret: EPHEMERAL_DEV_PEPPER,
+});
+
+let APP_VERSION = '0.0.0';
+try {
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf-8'));
+  if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) {
+    APP_VERSION = pkg.version.trim();
+  }
+} catch {}
 
 // Initialize PostgreSQL Schema on boot (Non-blocking self-healing)
 initPostgres().catch((err) => console.error('[PostgreSQL Auto-Boot]', err.message));
@@ -155,7 +202,7 @@ setInterval(async () => {
       title: alarm.title,
       body: alarm.body,
       tag: alarm.tag,
-      url: alarm.url || '/',
+      url: sanitizeRelativeUrl(alarm.url),
       icon: '/icons/icon-192x192.png',
       badge: '/icons/notification-badge-96x96.png',
     });
@@ -238,18 +285,26 @@ const MIME_TYPES = {
 function parseJsonBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
+    let aborted = false;
     req.on('data', (chunk) => {
+      if (aborted) return;
       body += chunk;
       if (body.length > 20 * 1024 * 1024) {
         // 20MB limit
+        aborted = true;
+        const err = new Error('Payload too large');
+        err.statusCode = 413;
         req.destroy();
-        reject(new Error('Payload too large'));
+        reject(err);
       }
     });
     req.on('end', () => {
+      if (aborted) return;
       try {
         resolve(body ? JSON.parse(body) : {});
-      } catch (err) {
+      } catch {
+        const err = new Error('Invalid JSON payload');
+        err.statusCode = 400;
         reject(err);
       }
     });
@@ -257,22 +312,34 @@ function parseJsonBody(req) {
   });
 }
 
-// Helper to send JSON responses
-function sendJson(res, statusCode, data) {
+// Helper to send JSON responses with CORS allow-list and Vary: Origin
+function sendJson(req, res, statusCode, data) {
   const json = JSON.stringify(data);
-  res.writeHead(statusCode, {
+  const allowedOrigin = corsOriginFor(req?.headers?.origin, CORS_ALLOW_LIST);
+  const headers = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  });
+    'Vary': 'Origin',
+  };
+  if (allowedOrigin) {
+    headers['Access-Control-Allow-Origin'] = allowedOrigin;
+  }
+  res.writeHead(statusCode, headers);
   res.end(json);
+}
+
+function sendRouteError(req, res, err, label = 'Server Error') {
+  if (err && (err.statusCode === 400 || err.statusCode === 413)) {
+    return sendJson(req, res, err.statusCode, { ok: false, error: err.message });
+  }
+  console.error(`[${label}]`, err?.message || err);
+  return sendJson(req, res, 500, { ok: false, error: 'Internal server error' });
 }
 
 // ----------------------------------------------------------------------------
 // Authentication & Security Guards for Protected Endpoints
 // ----------------------------------------------------------------------------
-const SERVER_API_SECRET = (process.env.SERVER_API_SECRET || process.env.MIDMAR_AUTH_SECRET || '').trim();
 
 // Sliding window IP rate limiter
 const rateLimitMap = new Map();
@@ -309,42 +376,57 @@ setInterval(() => {
   }
 }, 60000);
 
-export function constantTimeCompare(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  const hashA = crypto.createHash('sha256').update(a).digest();
-  const hashB = crypto.createHash('sha256').update(b).digest();
-  return crypto.timingSafeEqual(hashA, hashB);
-}
+let hasWarnedLoopbackNoSecret = false;
 
 function verifyRequestAuth(req) {
-  if (SERVER_API_SECRET) {
-    const authHeader = req.headers['authorization'] || '';
-    if (!authHeader.startsWith('Bearer ')) {
-      return { authorized: false, status: 401, error: 'Unauthorized: Missing Bearer token' };
-    }
-    const token = authHeader.slice(7).trim();
-    if (!constantTimeCompare(token, SERVER_API_SECRET)) {
-      return { authorized: false, status: 403, error: 'Forbidden: Invalid authorization token' };
-    }
-    return { authorized: true };
+  const decision = evaluateRequestAuth({
+    authHeader: req.headers['authorization'],
+    serverApiSecret: SERVER_API_SECRET,
+    nodeEnv: NODE_ENV,
+    remoteAddress: req.socket?.remoteAddress,
+  });
+  if (decision.warnLoopback && !hasWarnedLoopbackNoSecret) {
+    hasWarnedLoopbackNoSecret = true;
+    console.warn(
+      '⚠️ [Security Warning] SERVER_API_SECRET is not set in non-production mode; allowing unauthenticated loopback-only requests.'
+    );
   }
-  return { authorized: true };
+  return decision;
 }
 
 // Native Node HTTP Server
 const server = http.createServer(async (req, res) => {
   // CORS Preflight
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
+    const requestOrigin = req.headers['origin'];
+    const allowedOrigin = corsOriginFor(requestOrigin, CORS_ALLOW_LIST);
+    const headers = {
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    });
+      'Vary': 'Origin',
+    };
+    if (allowedOrigin) {
+      headers['Access-Control-Allow-Origin'] = allowedOrigin;
+      res.writeHead(204, headers);
+      res.end();
+      return;
+    }
+    if (requestOrigin) {
+      res.writeHead(403, headers);
+      res.end();
+      return;
+    }
+    res.writeHead(204, headers);
     res.end();
     return;
   }
 
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  let url;
+  try {
+    url = new URL(req.url || '/', 'http://localhost');
+  } catch {
+    return sendJson(req, res, 400, { ok: false, error: 'Invalid request URL' });
+  }
   const pathname = url.pathname;
 
   // --------------------------------------------------------------------------
@@ -353,15 +435,24 @@ const server = http.createServer(async (req, res) => {
 
   // 1. Health & Status
   if (pathname === '/api/status' && req.method === 'GET') {
+    const auth = verifyRequestAuth(req);
+    if (!auth.authorized) {
+      return sendJson(req, res, 200, {
+        status: 'ok',
+        version: APP_VERSION,
+      });
+    }
+
     const deepseekKey = process.env.DEEPSEEK_API_KEY ? 'configured' : 'missing';
     const geminiKey = process.env.GEMINI_API_KEY ? 'configured' : 'missing';
     const subs = isPgConnected() ? await pgGetAllPushSubscriptions() : getSubscriptions();
     const totalSubs = Object.values(subs).reduce((acc, arr) => acc + (arr?.length || 0), 0);
     const usersCount = isPgConnected() ? await pgCountUsers() : (fs.existsSync(path.resolve(DATA_DIR, 'users.json')) ? 1 : 0);
 
-    return sendJson(res, 200, {
+    return sendJson(req, res, 200, {
       ok: true,
       status: 'online',
+      version: APP_VERSION,
       serverTime: new Date().toISOString(),
       uptimeSeconds: Math.floor(process.uptime()),
       database: {
@@ -390,61 +481,81 @@ const server = http.createServer(async (req, res) => {
 
   // 1.1 Register New User
   if (pathname === '/api/auth/register' && req.method === 'POST') {
+    const clientIp = resolveClientIp(req, TRUST_PROXY);
+    if (!checkRateLimit(`register_${clientIp}`, 10, 60000)) {
+      return sendJson(req, res, 429, { ok: false, error: 'تم تجاوز الحد الأقصى لمحاولات التسجيل، يرجى الانتظار دقيقة' });
+    }
     try {
       const payload = await parseJsonBody(req);
       const { id, username, email, displayName, passwordHash, salt, pinHash, onboardingCompleted } = payload;
 
-      if (!username || !passwordHash || !salt) {
-        return sendJson(res, 400, { ok: false, error: 'بيانات التسجيل غير مكتملة' });
+      const cleanUsername = typeof username === 'string' ? username.trim() : '';
+      const cleanEmail = typeof email === 'string' && email.trim() ? email.trim().toLowerCase() : '';
+
+      if (
+        !cleanUsername ||
+        typeof passwordHash !== 'string' ||
+        !passwordHash.trim() ||
+        typeof salt !== 'string' ||
+        !salt.trim()
+      ) {
+        return sendJson(req, res, 400, { ok: false, error: 'بيانات التسجيل غير مكتملة' });
       }
 
       if (isPgConnected()) {
-        const existing = await pgFindUserByIdentifier(username);
+        const existing = await pgFindUserByIdentifier(cleanUsername);
         if (existing) {
-          return sendJson(res, 409, { ok: false, error: 'اسم المستخدم مسجل مسبقاً في قاعدة البيانات' });
+          return sendJson(req, res, 409, { ok: false, error: 'اسم المستخدم مسجل مسبقاً في قاعدة البيانات' });
         }
-        if (email) {
-          const existingEmail = await pgFindUserByIdentifier(email);
+        if (cleanEmail) {
+          const existingEmail = await pgFindUserByIdentifier(cleanEmail);
           if (existingEmail) {
-            return sendJson(res, 409, { ok: false, error: 'البريد الإلكتروني مسجل مسبقاً' });
+            return sendJson(req, res, 409, { ok: false, error: 'البريد الإلكتروني مسجل مسبقاً' });
           }
         }
-        const isTargetOwner = 
-          (username && (username.toLowerCase().trim() === 'ahmad' || username.toLowerCase().trim() === 'ahmadzohery' || username.toLowerCase().trim() === 'zohery')) ||
-          (email && email.toLowerCase().trim() === 'ahmadzohery@gmail.com');
-        const assignedRole = isTargetOwner ? 'owner' : 'user';
+        const ownerExists = await pgHasOwner();
+        const assignedRole = resolveAssignedRole({
+          email: cleanEmail,
+          ownerEmail: OWNER_EMAIL,
+          ownerExists,
+        });
 
         const user = await pgCreateUser({
           id: id || `user_${Date.now()}_${crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 7)}`,
-          username,
-          email: email || `${username.toLowerCase()}@local.app`,
-          displayName: displayName || username,
+          username: cleanUsername,
+          email: cleanEmail || `${cleanUsername.toLowerCase()}@local.app`,
+          displayName: (typeof displayName === 'string' && displayName.trim()) || cleanUsername,
           passwordHash,
           salt,
           pinHash: pinHash || null,
           role: assignedRole,
           onboardingCompleted: Boolean(onboardingCompleted),
         });
-        return sendJson(res, 201, { ok: true, user, storage: 'postgresql' });
+        return sendJson(req, res, 201, { ok: true, user: toPublicUser(user), storage: 'postgresql' });
       } else {
         const usersFile = path.resolve(DATA_DIR, 'users.json');
         let users = [];
         if (fs.existsSync(usersFile)) {
           try { users = JSON.parse(fs.readFileSync(usersFile, 'utf-8')); } catch {}
         }
-        if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
-          return sendJson(res, 409, { ok: false, error: 'اسم المستخدم مسجل مسبقاً' });
+        if (users.some((u) => u.username.toLowerCase() === cleanUsername.toLowerCase())) {
+          return sendJson(req, res, 409, { ok: false, error: 'اسم المستخدم مسجل مسبقاً' });
         }
-        const isTargetOwner = 
-          (username && (username.toLowerCase().trim() === 'ahmad' || username.toLowerCase().trim() === 'ahmadzohery' || username.toLowerCase().trim() === 'zohery')) ||
-          (email && email.toLowerCase().trim() === 'ahmadzohery@gmail.com');
-        const assignedRole = isTargetOwner ? 'owner' : 'user';
+        if (cleanEmail && users.some((u) => (u.email || '').toLowerCase() === cleanEmail)) {
+          return sendJson(req, res, 409, { ok: false, error: 'البريد الإلكتروني مسجل مسبقاً' });
+        }
+        const ownerExists = users.some((u) => u.role === 'owner');
+        const assignedRole = resolveAssignedRole({
+          email: cleanEmail,
+          ownerEmail: OWNER_EMAIL,
+          ownerExists,
+        });
 
         const user = {
           id: id || `user_${Date.now()}_${crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : ''}`,
-          username,
-          email: email || `${username.toLowerCase()}@local.app`,
-          displayName: displayName || username,
+          username: cleanUsername,
+          email: cleanEmail || `${cleanUsername.toLowerCase()}@local.app`,
+          displayName: (typeof displayName === 'string' && displayName.trim()) || cleanUsername,
           passwordHash,
           salt,
           pinHash: pinHash || null,
@@ -454,24 +565,24 @@ const server = http.createServer(async (req, res) => {
         };
         users.push(user);
         fs.writeFileSync(usersFile, JSON.stringify(users, null, 2), 'utf-8');
-        return sendJson(res, 201, { ok: true, user, storage: 'file' });
+        return sendJson(req, res, 201, { ok: true, user: toPublicUser(user), storage: 'file' });
       }
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Auth Register Error');
     }
   }
 
   // 1.2 Login with Username/Email & Password
   if (pathname === '/api/auth/login' && req.method === 'POST') {
-    const clientIp = req.socket?.remoteAddress || 'unknown';
+    const clientIp = resolveClientIp(req, TRUST_PROXY);
     if (!checkRateLimit(`login_${clientIp}`, 10, 60000)) {
-      return sendJson(res, 429, { ok: false, error: 'تم تجاوز الحد الأقصى لمحاولات تسجيل الدخول، يرجى الانتظار دقيقة' });
+      return sendJson(req, res, 429, { ok: false, error: 'تم تجاوز الحد الأقصى لمحاولات تسجيل الدخول، يرجى الانتظار دقيقة' });
     }
     try {
       const payload = await parseJsonBody(req);
       const { usernameOrEmail, passwordHash, requestSaltOnly } = payload;
-      if (!usernameOrEmail) {
-        return sendJson(res, 400, { ok: false, error: 'يرجى إدخال اسم المستخدم أو البريد' });
+      if (typeof usernameOrEmail !== 'string' || !usernameOrEmail.trim()) {
+        return sendJson(req, res, 400, { ok: false, error: 'يرجى إدخال اسم المستخدم أو البريد' });
       }
 
       let user = null;
@@ -482,52 +593,57 @@ const server = http.createServer(async (req, res) => {
         if (fs.existsSync(usersFile)) {
           try {
             const users = JSON.parse(fs.readFileSync(usersFile, 'utf-8'));
-            user = users.find((u) => u.username.toLowerCase() === usernameOrEmail.toLowerCase() || u.email?.toLowerCase() === usernameOrEmail.toLowerCase());
+            const cleanQuery = usernameOrEmail.trim().toLowerCase();
+            user = users.find((u) => u.username.toLowerCase() === cleanQuery || u.email?.toLowerCase() === cleanQuery);
           } catch {}
         }
       }
 
-      if (!user) {
-        return sendJson(res, 404, { ok: false, error: 'الحساب غير موجود' });
-      }
-
       if (requestSaltOnly) {
-        return sendJson(res, 200, { ok: true, salt: user.salt });
+        const salt = user && user.salt ? user.salt : fakeSaltFor(usernameOrEmail, AUTH_PEPPER);
+        return sendJson(req, res, 200, { ok: true, salt });
       }
 
       if (!passwordHash || typeof passwordHash !== 'string' || !passwordHash.trim()) {
-        return sendJson(res, 400, { ok: false, error: 'كلمة المرور مطلوبة' });
+        return sendJson(req, res, 400, { ok: false, error: 'كلمة المرور مطلوبة' });
       }
 
-      const isPasswordValid = constantTimeCompare(user.passwordHash, passwordHash);
+      const candidateHash = user && typeof user.passwordHash === 'string' ? user.passwordHash : '0'.repeat(64);
+      const isPasswordValid = constantTimeCompare(candidateHash, passwordHash) && Boolean(user);
       if (!isPasswordValid) {
-        return sendJson(res, 401, { ok: false, error: 'اسم المستخدم أو كلمة المرور غير صحيحة' });
+        return sendJson(req, res, 401, { ok: false, error: 'اسم المستخدم أو كلمة المرور غير صحيحة' });
       }
 
       if (isPgConnected()) {
         await pgUpdateUserLogin(user.id);
       }
 
-      const safeUser = { ...user };
-      delete safeUser.passwordHash;
-      safeUser.onboardingCompleted = Boolean(user.onboardingCompleted ?? user.onboarding_completed);
-      return sendJson(res, 200, { ok: true, user: safeUser, storage: isPgConnected() ? 'postgresql' : 'file' });
+      return sendJson(req, res, 200, {
+        ok: true,
+        user: toPublicUser(user),
+        storage: isPgConnected() ? 'postgresql' : 'file',
+      });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Auth Login Error');
     }
   }
 
   // 1.3 Verify PIN for Scoped Account
   if (pathname === '/api/auth/verify-pin' && req.method === 'POST') {
-    const clientIp = req.socket?.remoteAddress || 'unknown';
+    const clientIp = resolveClientIp(req, TRUST_PROXY);
     if (!checkRateLimit(`pin_${clientIp}`, 10, 60000)) {
-      return sendJson(res, 429, { ok: false, error: 'تم تجاوز الحد الأقصى لمحاولات إدخال الـ PIN، يرجى الانتظار دقيقة' });
+      return sendJson(req, res, 429, { ok: false, error: 'تم تجاوز الحد الأقصى لمحاولات إدخال الـ PIN، يرجى الانتظار دقيقة' });
     }
     try {
       const payload = await parseJsonBody(req);
       const { accountIdOrUsername, pinHash } = payload;
-      if (!accountIdOrUsername || !pinHash) {
-        return sendJson(res, 400, { ok: false, error: 'بيانات التحقق من الـ PIN ناقصة' });
+      if (
+        typeof accountIdOrUsername !== 'string' ||
+        !accountIdOrUsername.trim() ||
+        typeof pinHash !== 'string' ||
+        !pinHash.trim()
+      ) {
+        return sendJson(req, res, 400, { ok: false, error: 'بيانات التحقق من الـ PIN ناقصة' });
       }
 
       let user = null;
@@ -538,60 +654,55 @@ const server = http.createServer(async (req, res) => {
         if (fs.existsSync(usersFile)) {
           try {
             const users = JSON.parse(fs.readFileSync(usersFile, 'utf-8'));
-            user = users.find((u) => u.id === accountIdOrUsername || u.username.toLowerCase() === accountIdOrUsername.toLowerCase());
+            const cleanQuery = accountIdOrUsername.trim().toLowerCase();
+            user = users.find((u) => u.id === accountIdOrUsername || u.username.toLowerCase() === cleanQuery);
           } catch {}
         }
       }
 
-      if (!user) {
-        return sendJson(res, 404, { ok: false, error: 'الحساب غير موجود' });
-      }
-
-      if (!user.pinHash) {
-        return sendJson(res, 400, { ok: false, error: 'لم يتم تفعيل رمز الـ PIN لهذا الحساب' });
-      }
-
-      if (!constantTimeCompare(user.pinHash, pinHash)) {
-        return sendJson(res, 401, { ok: false, error: 'رمز الـ PIN غير صحيح' });
+      const candidatePinHash =
+        user && typeof user.pinHash === 'string' && user.pinHash.length > 0 ? user.pinHash : '0'.repeat(64);
+      const isPinValid = constantTimeCompare(candidatePinHash, pinHash) && Boolean(user && user.pinHash);
+      if (!isPinValid) {
+        return sendJson(req, res, 401, { ok: false, error: 'بيانات التحقق غير صحيحة' });
       }
 
       if (isPgConnected()) {
         await pgUpdateUserLogin(user.id);
       }
 
-      const safeUser = { ...user };
-      delete safeUser.passwordHash;
-      return sendJson(res, 200, { ok: true, user: safeUser, storage: isPgConnected() ? 'postgresql' : 'file' });
+      return sendJson(req, res, 200, {
+        ok: true,
+        user: toPublicUser(user),
+        storage: isPgConnected() ? 'postgresql' : 'file',
+      });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Auth Verify-PIN Error');
     }
   }
 
   // 1.4 List All Registered Users on Server (For Device Switcher / Multi-Account)
   if (pathname === '/api/auth/users' && req.method === 'GET') {
+    const auth = verifyRequestAuth(req);
+    if (!auth.authorized) {
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
+    }
     try {
       if (isPgConnected()) {
-        const users = await pgListUsers();
-        return sendJson(res, 200, { ok: true, users, source: 'postgresql' });
+        const users = (await pgListUsers()).map(toPublicUser);
+        return sendJson(req, res, 200, { ok: true, users, source: 'postgresql' });
       } else {
         const usersFile = path.resolve(DATA_DIR, 'users.json');
         let users = [];
         if (fs.existsSync(usersFile)) {
           try {
-            users = JSON.parse(fs.readFileSync(usersFile, 'utf-8')).map((u) => ({
-              id: u.id,
-              username: u.username,
-              displayName: u.displayName,
-              role: u.role,
-              hasPin: Boolean(u.pinHash),
-              lastLoginAt: u.lastLoginAt,
-            }));
+            users = JSON.parse(fs.readFileSync(usersFile, 'utf-8')).map(toPublicUser);
           } catch {}
         }
-        return sendJson(res, 200, { ok: true, users, source: 'file' });
+        return sendJson(req, res, 200, { ok: true, users, source: 'file' });
       }
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Auth Users List Error');
     }
   }
 
@@ -599,14 +710,14 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/auth/update-pin' && req.method === 'POST') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
       const accountId = payload.accountId || payload.userId;
       const nextPinHash = payload.removePin ? null : (payload.pinHash || null);
       if (!accountId) {
-        return sendJson(res, 400, { ok: false, error: 'معرف الحساب مطلوب' });
+        return sendJson(req, res, 400, { ok: false, error: 'معرف الحساب مطلوب' });
       }
 
       if (isPgConnected()) {
@@ -624,9 +735,9 @@ const server = http.createServer(async (req, res) => {
           } catch {}
         }
       }
-      return sendJson(res, 200, { ok: true, message: 'تم تحديث رمز PIN بنجاح على السيرفر' });
+      return sendJson(req, res, 200, { ok: true, message: 'تم تحديث رمز PIN بنجاح على السيرفر' });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Auth Update-PIN Error');
     }
   }
 
@@ -634,14 +745,14 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/auth/update-profile' && req.method === 'POST') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
       const accountId = payload.accountId || payload.userId;
       const { displayName, username, email, onboardingCompleted } = payload;
       if (!accountId) {
-        return sendJson(res, 400, { ok: false, error: 'معرف الحساب مطلوب' });
+        return sendJson(req, res, 400, { ok: false, error: 'معرف الحساب مطلوب' });
       }
 
       if (isPgConnected()) {
@@ -666,9 +777,9 @@ const server = http.createServer(async (req, res) => {
           } catch {}
         }
       }
-      return sendJson(res, 200, { ok: true, message: 'تم تحديث الملف الشخصي بنجاح' });
+      return sendJson(req, res, 200, { ok: true, message: 'تم تحديث الملف الشخصي بنجاح' });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Auth Update-Profile Error');
     }
   }
 
@@ -676,9 +787,9 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/push/vapid-public-key' && req.method === 'GET') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
-    return sendJson(res, 200, {
+    return sendJson(req, res, 200, {
       ok: true,
       publicKey: vapidKeys.publicKey,
     });
@@ -688,7 +799,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/push/subscribe' && req.method === 'POST') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
@@ -696,7 +807,7 @@ const server = http.createServer(async (req, res) => {
       const subscription = payload.subscription;
 
       if (!subscription || !subscription.endpoint) {
-        return sendJson(res, 400, { ok: false, error: 'Valid subscription required' });
+        return sendJson(req, res, 400, { ok: false, error: 'Valid subscription required' });
       }
 
       if (isPgConnected()) {
@@ -718,12 +829,12 @@ const server = http.createServer(async (req, res) => {
         console.log(`📱 [Push Registered] Device subscribed for profile "${profileId}"`);
       }
 
-      return sendJson(res, 200, {
+      return sendJson(req, res, 200, {
         ok: true,
         message: 'تم تفعيل استقبال إشعارات السيرفر لهذا الجهاز بنجاح',
       });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Push Subscribe Error');
     }
   }
 
@@ -731,7 +842,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/push/schedule' && req.method === 'POST') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
@@ -752,7 +863,7 @@ const server = http.createServer(async (req, res) => {
       const kept = currentAlarms.filter((a) => a.profileId !== profileId || (a.sent && now - a.timestampMs < 24 * 60 * 60 * 1000));
 
       for (const a of incomingAlarms) {
-        if (a.timestampMs > now) {
+        if (a && a.timestampMs > now) {
           const alarmObj = {
             id: a.id,
             profileId,
@@ -760,7 +871,7 @@ const server = http.createServer(async (req, res) => {
             body: a.body,
             timestampMs: a.timestampMs,
             tag: a.tag,
-            url: a.url || '/',
+            url: sanitizeRelativeUrl(a.url),
             sent: false,
             scheduledAt: new Date().toISOString(),
           };
@@ -777,13 +888,13 @@ const server = http.createServer(async (req, res) => {
       }
 
       saveScheduledAlarms(kept);
-      return sendJson(res, 200, {
+      return sendJson(req, res, 200, {
         ok: true,
         message: `تمت جدولة ${incomingAlarms.length} تنبيهاً على خادم الدفع السحابي`,
         activeAlarmsCount: kept.filter((a) => !a.sent).length,
       });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Push Schedule Error');
     }
   }
 
@@ -791,14 +902,14 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/push/cancel' && req.method === 'POST') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
       const tag = payload.tag;
       const profileId = payload.profileId;
 
-      if (!tag) return sendJson(res, 400, { ok: false, error: 'Tag required' });
+      if (!tag) return sendJson(req, res, 400, { ok: false, error: 'Tag required' });
 
       if (isPgConnected()) {
         try {
@@ -815,9 +926,9 @@ const server = http.createServer(async (req, res) => {
       });
 
       saveScheduledAlarms(filtered);
-      return sendJson(res, 200, { ok: true, message: 'Alarm cancelled from server schedule' });
+      return sendJson(req, res, 200, { ok: true, message: 'Alarm cancelled from server schedule' });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Push Cancel Error');
     }
   }
 
@@ -825,7 +936,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/push/test' && req.method === 'POST') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
@@ -835,7 +946,7 @@ const server = http.createServer(async (req, res) => {
       const userSubs = subsMap[profileId] || (profileId !== 'default' ? subsMap['default'] : []) || [];
 
       if (userSubs.length === 0) {
-        return sendJson(res, 400, {
+        return sendJson(req, res, 400, {
           ok: false,
           error: 'لا يوجد جهاز مشترك في الإشعارات لهذا الحساب. يرجى تفعيل الإشعارات في التطبيق أولاً.',
         });
@@ -860,12 +971,12 @@ const server = http.createServer(async (req, res) => {
         }
       }, delaySeconds * 1000);
 
-      return sendJson(res, 200, {
+      return sendJson(req, res, 200, {
         ok: true,
         message: `تم إطلاق أمر التنبيه! اقفل شاشة هاتفك الآن وانتظر ${delaySeconds} ثوانٍ.`,
       });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Push Test Error');
     }
   }
 
@@ -873,12 +984,12 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/sync/push' && req.method === 'POST') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
       const profileId = payload.profileId || payload.userId || 'default';
-      const cleanProfileId = profileId.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const cleanProfileId = String(profileId).replace(/[^a-zA-Z0-9_-]/g, '_');
       const clientTimestamp = payload.timestamp || Date.now();
 
       let pgSaved = false;
@@ -902,7 +1013,7 @@ const server = http.createServer(async (req, res) => {
       };
 
       fs.writeFileSync(targetFile, JSON.stringify(record, null, 2), 'utf-8');
-      return sendJson(res, 200, {
+      return sendJson(req, res, 200, {
         ok: true,
         message: pgSaved
           ? 'تم حفظ ومزامنة البيانات بنجاح في قاعدة بيانات بوستجري المركزية'
@@ -912,7 +1023,7 @@ const server = http.createServer(async (req, res) => {
         sizeBytes: Buffer.byteLength(JSON.stringify(record)),
       });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Sync Push Error');
     }
   }
 
@@ -920,7 +1031,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/sync/pull' && req.method === 'GET') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const profileId = url.searchParams.get('profileId') || url.searchParams.get('userId') || 'default';
@@ -931,7 +1042,7 @@ const server = http.createServer(async (req, res) => {
         try {
           const pgRecord = await pgGetUserSyncData(cleanProfileId);
           if (pgRecord) {
-            return sendJson(res, 200, {
+            return sendJson(req, res, 200, {
               ok: true,
               profileId: cleanProfileId,
               data: pgRecord.data,
@@ -949,14 +1060,14 @@ const server = http.createServer(async (req, res) => {
       // 2. Fallback to local disk file
       const targetFile = path.resolve(DATA_DIR, `sync_${cleanProfileId}.json`);
       if (!fs.existsSync(targetFile)) {
-        return sendJson(res, 404, { ok: false, message: 'لا توجد بيانات محفوظة لهذا الحساب على السيرفر بعد' });
+        return sendJson(req, res, 404, { ok: false, message: 'لا توجد بيانات محفوظة لهذا الحساب على السيرفر بعد' });
       }
 
       const raw = fs.readFileSync(targetFile, 'utf-8');
       const record = JSON.parse(raw);
-      return sendJson(res, 200, { ok: true, ...record, storage: 'file' });
+      return sendJson(req, res, 200, { ok: true, ...record, storage: 'file' });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Sync Pull Error');
     }
   }
 
@@ -964,7 +1075,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/sync/backup' && req.method === 'POST') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
@@ -973,14 +1084,14 @@ const server = http.createServer(async (req, res) => {
       const targetFile = path.resolve(BACKUPS_DIR, filename);
 
       fs.writeFileSync(targetFile, JSON.stringify(payload, null, 2), 'utf-8');
-      return sendJson(res, 200, {
+      return sendJson(req, res, 200, {
         ok: true,
         filename,
         timestamp,
         message: 'تم حفظ نسخة احتياطية مشفرة على قرص السيرفر',
       });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Sync Backup Error');
     }
   }
 
@@ -988,7 +1099,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/sync/backups' && req.method === 'GET') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const files = fs.readdirSync(BACKUPS_DIR)
@@ -1003,9 +1114,9 @@ const server = http.createServer(async (req, res) => {
         })
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-      return sendJson(res, 200, { ok: true, backups: files });
+      return sendJson(req, res, 200, { ok: true, backups: files });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Sync Backups List Error');
     }
   }
 
@@ -1013,22 +1124,22 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/sync/backup/') && req.method === 'GET') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const rawFilename = pathname.slice('/api/sync/backup/'.length);
       const safeFilename = path.basename(decodeURIComponent(rawFilename));
       if (!safeFilename.endsWith('.json')) {
-        return sendJson(res, 400, { ok: false, error: 'نوع الملف غير صالح' });
+        return sendJson(req, res, 400, { ok: false, error: 'نوع الملف غير صالح' });
       }
       const targetFile = path.resolve(BACKUPS_DIR, safeFilename);
       if (!fs.existsSync(targetFile)) {
-        return sendJson(res, 404, { ok: false, error: 'ملف النسخة الاحتياطية غير موجود' });
+        return sendJson(req, res, 404, { ok: false, error: 'ملف النسخة الاحتياطية غير موجود' });
       }
       const content = JSON.parse(fs.readFileSync(targetFile, 'utf-8'));
-      return sendJson(res, 200, { ok: true, filename: safeFilename, data: content });
+      return sendJson(req, res, 200, { ok: true, filename: safeFilename, data: content });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Sync Backup Read Error');
     }
   }
 
@@ -1036,15 +1147,15 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/sync/delta' && req.method === 'POST') {
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
       const { clientDeviceId = 'unknown_client', userId = 'default_user', lastSyncTimestamp = 0, changes = {} } = payload;
       const safeUserId = String(userId || 'default_user').replace(/[^a-zA-Z0-9_-]/g, '_');
       const deltaFile = path.resolve(DATA_DIR, `delta_${safeUserId}.json`);
-      if (!deltaFile.startsWith(DATA_DIR)) {
-        return sendJson(res, 403, { ok: false, error: 'Forbidden path' });
+      if (!deltaFile.startsWith(DATA_DIR + path.sep)) {
+        return sendJson(req, res, 403, { ok: false, error: 'Forbidden path' });
       }
 
       let deltaStore = {};
@@ -1093,40 +1204,50 @@ const server = http.createServer(async (req, res) => {
 
       fs.writeFileSync(deltaFile, JSON.stringify(deltaStore, null, 2), 'utf-8');
 
-      return sendJson(res, 200, {
+      return sendJson(req, res, 200, {
         ok: true,
         serverSyncTimestamp: now,
         serverChanges,
       });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      return sendRouteError(req, res, err, 'Sync Delta Error');
     }
   }
 
   // 11. Token-Saving AI Proxy (with server-side LRU Cache & prompt compression)
   if (pathname === '/api/ai/proxy' && req.method === 'POST') {
-    const clientIp = req.socket?.remoteAddress || 'unknown';
-    if (!checkRateLimit(clientIp, 30, 60000)) {
-      return sendJson(res, 429, { ok: false, error: 'تم تجاوز حد الطلبات المسموح به للذكاء الاصطناعي (Rate limit exceeded)' });
+    const clientIp = resolveClientIp(req, TRUST_PROXY);
+    if (!checkRateLimit(`ai_${clientIp}`, 30, 60000)) {
+      return sendJson(req, res, 429, { ok: false, error: 'تم تجاوز حد الطلبات المسموح به للذكاء الاصطناعي (Rate limit exceeded)' });
     }
     const auth = verifyRequestAuth(req);
     if (!auth.authorized) {
-      return sendJson(res, auth.status, { ok: false, error: auth.error });
+      return sendJson(req, res, auth.status, { ok: false, error: auth.error });
     }
     try {
       const payload = await parseJsonBody(req);
-      const userPrompt = (payload.prompt || '').trim();
-      const systemPrompt = (payload.systemPrompt || '').trim();
-      const maxTokens = Math.min(250, payload.maxTokens || 150); // Strict token ceiling
+      const userPrompt = typeof payload.prompt === 'string' ? payload.prompt.trim() : '';
+      const systemPrompt = typeof payload.systemPrompt === 'string' ? payload.systemPrompt.trim() : '';
+      const rawMaxTokens = Number(payload.maxTokens);
+      const maxTokens = Number.isFinite(rawMaxTokens) && rawMaxTokens > 0
+        ? Math.min(250, Math.floor(rawMaxTokens))
+        : 150; // Strict token ceiling
 
       if (!userPrompt) {
-        return sendJson(res, 400, { ok: false, error: 'User prompt is required' });
+        return sendJson(req, res, 400, { ok: false, error: 'User prompt is required' });
+      }
+
+      if (userPrompt.length > AI_PROMPT_MAX_LENGTH || systemPrompt.length > AI_PROMPT_MAX_LENGTH) {
+        return sendJson(req, res, 413, {
+          ok: false,
+          error: `Prompt exceeds maximum length of ${AI_PROMPT_MAX_LENGTH} characters`,
+        });
       }
 
       // Check In-Memory Server LRU Cache (0 Tokens, 0ms latency)
       const cacheKey = `${systemPrompt}:::${userPrompt}`.toLowerCase();
       if (aiResponseCache.has(cacheKey)) {
-        return sendJson(res, 200, {
+        return sendJson(req, res, 200, {
           ok: true,
           text: aiResponseCache.get(cacheKey),
           cached: true,
@@ -1135,26 +1256,26 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // Check server environment variables for keys
-      const apiKey = process.env.DEEPSEEK_API_KEY || payload.apiKey;
-      const geminiKey = process.env.GEMINI_API_KEY;
+      // Server-side environment variables only (no client payload.apiKey fallback)
+      const deepseekKey = (process.env.DEEPSEEK_API_KEY || '').trim();
+      const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
 
-      if (!apiKey && !geminiKey) {
-        return sendJson(res, 400, {
+      if (!deepseekKey && !geminiKey) {
+        return sendJson(req, res, 503, {
           ok: false,
-          error: 'No AI API key found on server or request payload',
+          error: 'AI service is not configured on server',
         });
       }
 
       let responseText = '';
 
-      if (process.env.DEEPSEEK_API_KEY || (apiKey && !geminiKey)) {
+      if (deepseekKey) {
         // DeepSeek Call with strict token compression
         const dsRes = await fetch('https://api.deepseek.com/chat/completions', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey.trim()}`,
+            Authorization: `Bearer ${deepseekKey}`,
           },
           body: JSON.stringify({
             model: 'deepseek-chat',
@@ -1168,18 +1289,21 @@ const server = http.createServer(async (req, res) => {
         });
 
         if (!dsRes.ok) {
-          const errData = await dsRes.json().catch(() => ({}));
-          throw new Error(errData.error?.message || `DeepSeek API returned HTTP ${dsRes.status}`);
+          console.error('[AI Proxy] DeepSeek upstream failure:', dsRes.status);
+          return sendJson(req, res, 502, { ok: false, error: 'AI upstream request failed' });
         }
 
         const data = await dsRes.json();
         responseText = data.choices?.[0]?.message?.content || '';
       } else if (geminiKey) {
         // Gemini Call with strict token compression
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey.trim()}`;
-        const gmRes = await fetch(url, {
+        const geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+        const gmRes = await fetch(geminiUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': geminiKey,
+          },
           body: JSON.stringify({
             ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
             contents: [{ parts: [{ text: userPrompt }] }],
@@ -1191,8 +1315,8 @@ const server = http.createServer(async (req, res) => {
         });
 
         if (!gmRes.ok) {
-          const errData = await gmRes.json().catch(() => ({}));
-          throw new Error(errData.error?.message || `Gemini API returned HTTP ${gmRes.status}`);
+          console.error('[AI Proxy] Gemini upstream failure:', gmRes.status);
+          return sendJson(req, res, 502, { ok: false, error: 'AI upstream request failed' });
         }
 
         const data = await gmRes.json();
@@ -1204,14 +1328,18 @@ const server = http.createServer(async (req, res) => {
         setAiCache(cacheKey, responseText);
       }
 
-      return sendJson(res, 200, {
+      return sendJson(req, res, 200, {
         ok: true,
         text: responseText,
         cached: false,
         tokensConsumed: Math.round(userPrompt.length / 4 + responseText.length / 4),
       });
     } catch (err) {
-      return sendJson(res, 500, { ok: false, error: err.message });
+      if (err && (err.statusCode === 400 || err.statusCode === 413)) {
+        return sendJson(req, res, err.statusCode, { ok: false, error: err.message });
+      }
+      console.error('[AI Proxy Error]', err?.message || 'Unknown error');
+      return sendJson(req, res, 502, { ok: false, error: 'AI proxy request failed' });
     }
   }
 

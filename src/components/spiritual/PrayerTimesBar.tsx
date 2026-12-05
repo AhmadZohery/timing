@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
 import {
@@ -19,6 +19,9 @@ import {
   getNextPrayer,
   formatPrayerTime,
   calculateNightIntervals,
+  getLocalDayKey,
+  dateFromLocalDayKey,
+  getOnlinePrayerSyncSessionKey,
   PRESET_CITIES,
   detectDefaultCityFromTimezone,
   type CalculatedPrayerTimes,
@@ -295,70 +298,130 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
   }, [isCityPickerOpen]);
 
   const activeCity = PRESET_CITIES.find((c) => c.id === selectedCityId) || PRESET_CITIES[6]; // Dubai default
+  const locCity = loc?.city;
+  const locLat = loc?.latitude;
+  const locLng = loc?.longitude;
+  const locMethod = loc?.calculationMethod;
+  const resolvedLat = locLat ?? activeCity.lat;
+  const resolvedLng = locLng ?? activeCity.lng;
+  const resolvedMethod = (locMethod ?? activeCity.defaultMethod) as
+    | 'egyptian'
+    | 'umm_al_qura'
+    | 'mwl'
+    | 'karachi'
+    | 'isna';
+  const resolvedLocationId = locCity ?? activeCity.id;
 
   const [prayerTimes, setPrayerTimes] = useState<CalculatedPrayerTimes>(() => {
     return calculatePrayerTimes(
       new Date(),
-      loc?.latitude ?? activeCity.lat,
-      loc?.longitude ?? activeCity.lng,
-      (loc?.calculationMethod ?? activeCity.defaultMethod) as any
+      resolvedLat,
+      resolvedLng,
+      resolvedMethod
     );
   });
 
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+  const dayKey = useMemo(() => getLocalDayKey(currentTime), [currentTime]);
 
-  // Update clock every minute
+  // Update clock every minute and immediately when app/tab becomes visible again
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 60000);
-    return () => clearInterval(timer);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        setCurrentTime(new Date());
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      clearInterval(timer);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
   }, []);
 
-  // Optional background synchronization of official online prayer times (once per session, non-blocking)
+  // Optional background synchronization of official online prayer times (keyed by day + location, non-blocking)
   useEffect(() => {
     let isMounted = true;
-    const sessionKey = 'midmar_online_prayer_synced_session';
-    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(sessionKey)) {
-      return;
-    }
+    const sessionKey = getOnlinePrayerSyncSessionKey(
+      dayKey,
+      resolvedLocationId,
+      resolvedLat,
+      resolvedLng,
+      resolvedMethod
+    );
+    const alreadySynced =
+      typeof sessionStorage !== 'undefined' && Boolean(sessionStorage.getItem(sessionKey));
+
+    const targetDate = dateFromLocalDayKey(dayKey);
+    const locConfig =
+      locCity && locLat !== undefined && locLng !== undefined && locMethod
+        ? {
+            city: locCity,
+            latitude: locLat,
+            longitude: locLng,
+            calculationMethod: locMethod,
+          }
+        : undefined;
 
     const timer = setTimeout(async () => {
       try {
-        const activeLoc = await autoDetectAndSyncPrayerLocation(loc);
-        const lat = activeLoc?.latitude ?? activeCity.lat;
-        const lng = activeLoc?.longitude ?? activeCity.lng;
-        const method = activeLoc?.calculationMethod ?? activeCity.defaultMethod;
-
-        if (activeLoc?.city && activeLoc.city !== selectedCityId) {
-          setSelectedCityId(activeLoc.city);
+        if (alreadySynced) {
+          // Already synced this day+location in this session: restore the cached official timings
+          // (served from local cache, no network) instead of leaving the offline fallback shown.
+          const cachedTimes = await fetchAladhanPrayerTimings(resolvedLat, resolvedLng, resolvedMethod, targetDate);
+          if (cachedTimes && isMounted) {
+            setPrayerTimes(cachedTimes);
+            setIsOnlineLive(true);
+          }
+          return;
         }
 
-        const onlineTimes = await fetchAladhanPrayerTimings(lat, lng, method);
+        const activeLoc = await autoDetectAndSyncPrayerLocation(locConfig);
+        const lat = activeLoc?.latitude ?? resolvedLat;
+        const lng = activeLoc?.longitude ?? resolvedLng;
+        const method = activeLoc?.calculationMethod ?? resolvedMethod;
+
+        if (activeLoc?.city) {
+          setSelectedCityId((prev) => (prev !== activeLoc.city ? activeLoc.city : prev));
+        }
+
+        const onlineTimes = await fetchAladhanPrayerTimings(lat, lng, method, targetDate);
         if (onlineTimes && isMounted) {
           setPrayerTimes(onlineTimes);
           setIsOnlineLive(true);
-          sessionStorage.setItem(sessionKey, 'true');
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem(sessionKey, 'true');
+          }
         }
       } catch {}
-    }, 1200);
+    }, alreadySynced ? 0 : 1200);
 
     return () => {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, []);
+  }, [dayKey, resolvedLocationId, resolvedLat, resolvedLng, resolvedMethod, locCity, locLat, locLng, locMethod]);
 
-  // Recalculate or fallback offline calculation when city changes
+  // Recalculate offline prayer times immediately when location or local calendar day changes (local-first fallback)
   useEffect(() => {
     const times = calculatePrayerTimes(
-      new Date(),
-      loc?.latitude ?? activeCity.lat,
-      loc?.longitude ?? activeCity.lng,
-      (loc?.calculationMethod ?? activeCity.defaultMethod) as any
+      dateFromLocalDayKey(dayKey),
+      resolvedLat,
+      resolvedLng,
+      resolvedMethod
     );
     setPrayerTimes(times);
-  }, [selectedCityId, loc, activeCity]);
+    setIsOnlineLive(false);
+  }, [dayKey, resolvedLat, resolvedLng, resolvedMethod]);
 
   const nextPrayer = getNextPrayer(prayerTimes, currentTime, isAr);
 
