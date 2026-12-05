@@ -31,6 +31,7 @@ import { db } from '../../db/db';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { renderInsightHtml } from '../../utils/safeHtml';
 
 interface AiCoachModalProps {
   isOpen: boolean;
@@ -972,10 +973,9 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
                   {userDNA.keyInsights.map((insight, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 text-xs text-slate-700 dark:text-zinc-300 leading-relaxed"
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 text-xs text-slate-700 dark:text-zinc-300 leading-relaxed [&_strong]:font-bold [&_strong]:text-indigo-700 dark:[&_strong]:text-indigo-400"
                       dangerouslySetInnerHTML={{
-                        __html: insight
-                          .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-indigo-700 dark:text-indigo-400">$1</strong>'),
+                        __html: renderInsightHtml(insight),
                       }}
                     />
                   ))}
