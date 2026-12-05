@@ -1,5 +1,5 @@
-import type { PrayerName, StationId } from '../types';
-import type { CalculatedPrayerTimes } from '../utils/prayerCalculator';
+import type { PrayerLocationConfig, PrayerName, StationId } from '../types';
+import { calculatePrayerTimes, type CalculatedPrayerTimes } from '../utils/prayerCalculator';
 
 export type ObligatoryPrayerName = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 
@@ -168,6 +168,59 @@ export function isWithinPrayerWindow(
   }
 
   return true;
+}
+
+export type QuickPrayerLogDecision =
+  | {
+      ok: true;
+      prayerName: ObligatoryPrayerName;
+      status: 'on_time' | 'late';
+      isFriday: boolean;
+    }
+  | {
+      ok: false;
+      reason: 'missing_location';
+    };
+
+/**
+ * Resolve whether quick-logging a prayer is on_time or late using the user's saved prayerLocation.
+ * Returns `{ ok: false, reason: 'missing_location' }` when no saved coordinates exist.
+ */
+export function resolveQuickPrayerLog(
+  prayer: PrayerName | string | null | undefined,
+  prayerLocation: PrayerLocationConfig | null | undefined,
+  now: Date = new Date()
+): QuickPrayerLogDecision {
+  const hasSavedLocation = Boolean(
+    prayerLocation &&
+      typeof prayerLocation.latitude === 'number' &&
+      Number.isFinite(prayerLocation.latitude) &&
+      typeof prayerLocation.longitude === 'number' &&
+      Number.isFinite(prayerLocation.longitude)
+  );
+  if (!hasSavedLocation || !prayerLocation) {
+    return { ok: false, reason: 'missing_location' };
+  }
+
+  const prayerTimes = calculatePrayerTimes(
+    now,
+    prayerLocation.latitude,
+    prayerLocation.longitude,
+    prayerLocation.calculationMethod
+  );
+  const prayerName: ObligatoryPrayerName = isObligatoryPrayer(prayer)
+    ? prayer
+    : getCurrentPrayerWindow(now, prayerTimes);
+  const status: 'on_time' | 'late' = isWithinPrayerWindow(prayerName, now, prayerTimes)
+    ? 'on_time'
+    : 'late';
+
+  return {
+    ok: true,
+    prayerName,
+    status,
+    isFriday: prayerTimes.isFriday,
+  };
 }
 
 /**

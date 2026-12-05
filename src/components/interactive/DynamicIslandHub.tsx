@@ -38,6 +38,8 @@ import {
   calculatePrayerTimes,
   getNextPrayer,
   calculateQiblaDirection,
+  getLocalDayKey,
+  dateFromLocalDayKey,
 } from '../../utils/prayerCalculator';
 import { resolveStationMetadata } from '../../utils/lifestyleEngine';
 import { checkIsFridaySalawatWindow, type TasbihPresetId } from '../../utils/tasbihEngine';
@@ -287,23 +289,49 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
     }
   });
 
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+  const dayKey = useMemo(() => getLocalDayKey(currentTime), [currentTime]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        setCurrentTime(new Date());
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      clearInterval(timer);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
+  }, []);
+
   // Calculate Prayer Times and Geodesic Qibla
   const prayerData = useMemo(() => {
-    const now = new Date();
+    const dayDate = dateFromLocalDayKey(dayKey);
     const pLoc = userState?.settings?.prayerLocation;
     const lat = pLoc?.latitude ?? 30.0444;
     const lng = pLoc?.longitude ?? 31.2357;
-    const fridayStatus = checkIsFridaySalawatWindow(now, pLoc);
+    const fridayStatus = checkIsFridaySalawatWindow(currentTime, pLoc);
     const pTimes = calculatePrayerTimes(
-      now,
+      dayDate,
       lat,
       lng,
       pLoc?.calculationMethod ?? 'egyptian'
     );
-    const nextP = getNextPrayer(pTimes);
+    const nextP = getNextPrayer(pTimes, currentTime);
     const qiblaAngle = calculateQiblaDirection(lat, lng);
     return { fridayStatus, nextP, pTimes, qiblaAngle };
-  }, [userState?.settings?.prayerLocation]);
+  }, [userState?.settings?.prayerLocation, dayKey, currentTime]);
 
   const { fridayStatus, nextP, pTimes, qiblaAngle } = prayerData;
   const isApproaching = nextP.minutesRemaining > 0 && nextP.minutesRemaining <= 15;
@@ -427,8 +455,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
 
   // Astronomical Celestial Sky Phase
   const celestialPhase = useMemo(() => {
-    const now = new Date();
-    if (now < pTimes.fajr) {
+    if (currentTime < pTimes.fajr) {
       return {
         labelAr: 'السَحَر والاستغفار',
         labelEn: 'Pre-Dawn Stillness',
@@ -436,7 +463,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
         color: 'text-indigo-300',
       };
     }
-    if (now >= pTimes.fajr && now < pTimes.sunrise) {
+    if (currentTime >= pTimes.fajr && currentTime < pTimes.sunrise) {
       return {
         labelAr: 'الغداة ونور الفجر',
         labelEn: 'Dawn Awakening',
@@ -444,7 +471,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
         color: 'text-teal-300',
       };
     }
-    if (now >= pTimes.sunrise && now < pTimes.dhuhr) {
+    if (currentTime >= pTimes.sunrise && currentTime < pTimes.dhuhr) {
       return {
         labelAr: 'ضحوة النهار وبركته',
         labelEn: 'Morning Radiance',
@@ -452,7 +479,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
         color: 'text-amber-300',
       };
     }
-    if (now >= pTimes.dhuhr && now < pTimes.asr) {
+    if (currentTime >= pTimes.dhuhr && currentTime < pTimes.asr) {
       return {
         labelAr: 'الظهيرة والزوال',
         labelEn: 'Midday Zenith',
@@ -460,7 +487,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
         color: 'text-emerald-300',
       };
     }
-    if (now >= pTimes.asr && now < pTimes.maghrib) {
+    if (currentTime >= pTimes.asr && currentTime < pTimes.maghrib) {
       return {
         labelAr: 'العشي والأصيل المبارك',
         labelEn: 'Golden Afternoon',
@@ -468,7 +495,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
         color: 'text-amber-300',
       };
     }
-    if (now >= pTimes.maghrib && now < pTimes.isha) {
+    if (currentTime >= pTimes.maghrib && currentTime < pTimes.isha) {
       return {
         labelAr: 'الشفق والمغرب',
         labelEn: 'Twilight Dusk',
@@ -482,7 +509,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
       icon: Moon,
       color: 'text-indigo-300',
     };
-  }, [pTimes]);
+  }, [pTimes, currentTime]);
 
   const handleOpen = () => {
     soundSynth.playIslandOpenSound();

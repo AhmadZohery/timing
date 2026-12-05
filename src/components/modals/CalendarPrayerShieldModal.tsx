@@ -12,6 +12,7 @@ import {
   Trash2,
   FileText,
 } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { db } from '../../db/db';
 import { parseICS } from '../../utils/icsParser';
@@ -21,7 +22,11 @@ import {
 } from '../../utils/prayerShield';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
-import { calculatePrayerTimes } from '../../utils/prayerCalculator';
+import {
+  calculatePrayerTimes,
+  getLocalDayKey,
+  dateFromLocalDayKey,
+} from '../../utils/prayerCalculator';
 import type { ExternalCalendarEvent, PrayerShieldBuffer, FocusSlot } from '../../types';
 
 interface CalendarPrayerShieldModalProps {
@@ -47,6 +52,33 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
   const [bufferBefore, setBufferBefore] = useState(15);
   const [bufferAfter, setBufferAfter] = useState(25);
 
+  const userState = useLiveQuery(() => db.user_state.get('current_user'), []);
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+  const dayKey = useMemo(() => getLocalDayKey(currentTime), [currentTime]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        setCurrentTime(new Date());
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      clearInterval(timer);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
+  }, []);
+
   // Load existing external events from Dexie on mount
   useEffect(() => {
     if (!isOpen) return;
@@ -62,7 +94,13 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
 
   // Compute today's prayer times map
   const prayerTimesMap: Record<string, Date | string> = useMemo(() => {
-    const pt = calculatePrayerTimes(new Date(), 24.7136, 46.6753, 'umm_al_qura');
+    const pLoc = userState?.settings?.prayerLocation;
+    const pt = calculatePrayerTimes(
+      dateFromLocalDayKey(dayKey),
+      pLoc?.latitude ?? 24.7136,
+      pLoc?.longitude ?? 46.6753,
+      pLoc?.calculationMethod ?? 'umm_al_qura'
+    );
     return {
       fajr: pt.fajr,
       dhuhr: pt.dhuhr,
@@ -70,7 +108,7 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
       maghrib: pt.maghrib,
       isha: pt.isha,
     };
-  }, []);
+  }, [userState?.settings?.prayerLocation, dayKey]);
 
   // Compute prayer shield buffers and conflicts
   const buffers: PrayerShieldBuffer[] = useMemo(() => {
@@ -79,14 +117,21 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
       parsedEvents,
       bufferBefore,
       bufferAfter,
-      new Date()
+      dateFromLocalDayKey(dayKey)
     );
-  }, [prayerTimesMap, parsedEvents, bufferBefore, bufferAfter]);
+  }, [prayerTimesMap, parsedEvents, bufferBefore, bufferAfter, dayKey]);
 
   // Compute optimal focus slots
   const focusSlots: FocusSlot[] = useMemo(() => {
-    return findConflictFreeFocusSlots(buffers, parsedEvents, 7, 22, 45, new Date());
-  }, [buffers, parsedEvents]);
+    return findConflictFreeFocusSlots(
+      buffers,
+      parsedEvents,
+      7,
+      22,
+      45,
+      dateFromLocalDayKey(dayKey)
+    );
+  }, [buffers, parsedEvents, dayKey]);
 
   // Summary statistics
   const totalConflicts = useMemo(() => {
