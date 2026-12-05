@@ -1,0 +1,164 @@
+# DESIGN.md — مِضمار (Midmar LifeOS)
+
+> **Who reads this:** every human and AI agent that writes UI in this repo. If something here conflicts with a component you see in the codebase, **this file wins** — the codebase contains legacy debt (see §9).
+> **Source of truth for values:** `src/index.css` `@theme`. This file explains *how* and *why* to use them.
+> Status legend: **[LIVE]** = token exists today · **[PROPOSED]** = approved direction, not yet in `index.css` (RFC-001 Wave 3).
+
+---
+
+## 1. Product character
+
+Midmar is a calm, local-first life OS for Muslim knowledge workers. It should feel like a **well-made instrument**, not a game or a marketing site.
+
+- **Calm over hype.** No glow, no purple→blue gradients, no "✨ 80+" labels. Delight is earned at moments of completion, not sprinkled everywhere.
+- **One clear next action.** Every screen answers "what should I do now?" before anything else (circadian-aware Next Best Action).
+- **Arabic first.** Layout, typography and iconography are designed RTL-first; English is the adaptation.
+- **Sacred content is treated with dignity.** Qur'an/hadith text gets space, the Amiri face, generous line-height, and no decorative noise around it.
+
+Two modes:
+| Mode | Used for | Surface |
+|---|---|---|
+| **Operate** | dashboards, trackers, stations | light `habit-bg` canvas, pastel bento cards, obsidian stage for the hero |
+| **Sanctuary** | Qur'an, adhkar, audio majlis | obsidian / deep surfaces, Amiri, minimal chrome |
+
+---
+
+## 2. Color
+
+### 2.1 Roles [LIVE]
+| Role | Token | Hex | Use |
+|---|---|---|---|
+| Canvas | `habit-bg` | #f7f7f7 | app background |
+| Stage | `habit-obsidian` | #141517 | hero cards, dock, sanctuary |
+| Success / primary action fill | `habit-green-ink` | #138508 | **white text allowed** |
+| Success accent (no text on it) | `habit-emerald` / `habit-green` | #1eb814 | rings, dots, icons only |
+| Energy accent fill | `habit-flame-ink` | #cc4400 | **white text allowed** |
+| Energy accent (no text on it) | `habit-flame` | #ff5500 | icons, streak flame |
+| Info | `habit-teal-ink` | #02789a | links, info chips |
+| Pastel surfaces | `habit-mint-soft`, `habit-mint`, `habit-lavender`, `habit-rose`, `habit-amber` | — | bento cards, never for text |
+| On-dark accents | `habit-violet-glow`, `habit-teal-glow` | — | text/strokes on obsidian only |
+| Gold | `habit-gold` | #f59e0b | Ijazah / milestone moments only |
+
+### 2.2 Rules
+1. **No raw hex in `className` or `style`.** Use tokens. If a color is missing, add a token to `@theme` in the same PR.
+2. **White text only on `*-ink` tokens or obsidian.** Never on `habit-emerald` (#1eb814 ≈ 2.6:1, fails AA) or `habit-flame`.
+3. **Neutrals: use `zinc` only** (plus `zinc-850`). Do not mix `slate`, `gray`, `neutral`.
+4. Text on pastel surfaces uses `zinc-900`/`zinc-700` or the matching `*-ink-deep`.
+5. [PROPOSED] `habit-indigo: #5448e8` — referenced by the design skill but missing from `@theme`; add before using. Off-palette values like `#a824e0` are banned.
+
+---
+
+## 3. Typography
+
+### 3.1 Families [LIVE]
+| Token | Family | Use |
+|---|---|---|
+| `font-sans` | IBM Plex Sans Arabic → Plus Jakarta Sans | all UI |
+| `font-quran` / `font-serif` | Amiri | Qur'an, hadith, poetry, duas |
+| `font-mono` | JetBrains Mono | timers, codes |
+
+Fonts are self-hosted (fontsource). Never add a Google Fonts `<link>` or a new family without Art Director approval.
+
+### 3.2 Arabic rules (non-negotiable)
+- **Weight ≤ 700 in source code.** Do not write `font-black` / `font-extrabold` / `font-[800]`. (CSS caps them in RTL as a safety net — that is not permission.)
+- **No `tracking-*` on Arabic** text. Letter-spacing breaks cursive joining.
+- **Vocalized text (tashkeel) ≥ 2.2 line-height:** use `.quranic-text` / `.tashkeel-text`; poetry `.poetic-calligraphy` (2.5). Body Arabic ≥ 1.8.
+- Numbers: `tabular-nums`; wrap LTR numerics/times inside RTL with `<bdi dir="ltr">`.
+
+### 3.3 Scale [PROPOSED]
+| Token | Size | Use |
+|---|---|---|
+| `text-micro` | 11px | meta, badges — **floor; 9px/10px are banned** |
+| `text-xs` | 12px | captions |
+| `text-sm` | 14px | secondary body |
+| `text-base` | 16px | body |
+| `text-lg` | 18px | card titles |
+| `text-xl`–`text-3xl` | 20–30px | section / hero |
+
+Labels: ≤ ~5 Arabic words. No emoji inside labels of controls.
+
+---
+
+## 4. Space, radius, elevation
+
+- Spacing: Tailwind 4px scale only (`p-3`, `gap-4`…). No `p-[13px]`.
+- **Radius [PROPOSED]:** `--radius-control: 14px` (buttons, inputs, chips-lg) · `--radius-card: 24px` (cards, bento) · `--radius-sheet: 28px` (sheets, modals) · `rounded-full` (pills, avatars). Nothing else (`18/22px` are legacy).
+- Elevation [LIVE]: `--shadow-photometric-sm|md|lg`. No ad-hoc `shadow-[...]`.
+- **No cards inside cards.** Group with spacing and section headers instead.
+
+---
+
+## 5. Layout & RTL
+
+- **Logical properties only:** `ms-/me-/ps-/pe-/start-/end-/text-start/text-end`. Never `ml-/mr-/pl-/pr-/left-/right-/text-left/text-right` (except for intentionally physical things like a progress fill direction — comment why).
+- Directional icons (chevrons, arrows, back) must flip: `rtl:-scale-x-100` or the `Icon directional` primitive.
+- Design at **360 / 390 / 430 px** widths first; desktop is an enhancement.
+- Respect safe areas (`env(safe-area-inset-*)`) on dock, sheets and headers.
+- **Swipe sanctity:** horizontal swipe navigates stations. Never add `data-no-swipe` to outer wrappers; sheets drag on the Y axis only.
+
+---
+
+## 6. Motion
+
+| Token | Value | Use |
+|---|---|---|
+| `--ease-signature` [LIVE] | cubic-bezier(0.16, 1, 0.3, 1) | default enter/move |
+| `--ease-spring-pop` [LIVE] | cubic-bezier(0.34, 1.56, 0.64, 1) | small pops (badges, checks) |
+| Spring preset [PROPOSED] | `{ stiffness: 400, damping: 30 }` | Motion `layout`, `layoutId`, sheets |
+| Durations [PROPOSED] | fast 160ms · base 280ms · slow 420ms | — |
+| Press feedback | `scale: 0.97` | one value app-wide |
+
+Rules: animate `transform`/`opacity` only · honor `prefers-reduced-motion` · no `setTimeout`-driven fake animations · list add/remove uses AutoAnimate · enter/exit uses `AnimatePresence`.
+
+---
+
+## 7. Interaction & feedback
+
+- **Touch targets ≥ 44×44 px** (use the `touch-target` utility / `IconButton`). Close buttons included.
+- Every completion gives **tri-modal feedback**: visual (state change) + haptic (`vibrationService`) + optional sound (`soundSynth`). Confetti only for meaningful milestones (prayer on time, habit streak), fired from the tap origin.
+- **Toasts:** one system (Sonner) — never hand-rolled toast state.
+- **Overlays:** only via `Overlay` → `Modal` / `Sheet` primitives (portal, focus trap, Esc, scroll-lock, `role="dialog"` + `aria-modal` + label, dismiss on backdrop **pointerdown start**). Never write a new `fixed inset-0` outside `src/ui/`.
+- Icons: **lucide only.** Emoji are content (in user text, celebrations), never UI icons or arrows. Close = `X` icon, not `✕`.
+- Every interactive element has an accessible name (`aria-label` for icon-only).
+
+---
+
+## 8. Primitives (target set — `src/ui/`)
+
+| Primitive | Notes |
+|---|---|
+| `Overlay` | base: portal, scroll-lock, focus, Esc, z-scale |
+| `Modal` / `Sheet` | `variant: light \| obsidian`; Sheet drags on Y only |
+| `Button` / `IconButton` | sizes sm/md/lg, 44px hit area built-in; intents primary (green-ink), accent (flame-ink), neutral, ghost; IconButton requires `aria-label` |
+| `Card` | `surface`, `bento-{mint,lavender,rose,amber}`, `obsidian-stage` |
+| `Chip` / `SegmentedControl` | `layoutId` indicator, spring preset |
+| `ListRow` | leading icon, title, meta, auto-flipping trailing chevron |
+| `ArabicText` | `body` / `ayah` (2.2, Amiri) / `poetry` (2.5); weight ≤ 700 enforced by type |
+| `Icon` | lucide wrapper with `directional` prop |
+| `SectionHeader`, `Badge` | — |
+
+**z-index scale [PROPOSED]:** dock 40 · header 50 · overlay 100 · toast 110. No `z-[120]`.
+
+---
+
+## 9. Legacy & migration policy
+
+The codebase predates this file (≈1,750 raw hex values, 618 `font-black`, 144 hand-rolled overlays at the time of writing).
+- **Do not mass-rewrite.** Migrate a component **when you touch it** for another reason.
+- New code must comply 100%. CI guardrails (ratchet) will block *new* violations.
+- Large visual changes to the Home dashboard IA require Owner approval (Level 4).
+
+---
+
+## 10. PR checklist (copy into PR description)
+
+- [ ] No raw hex / arbitrary color, radius, shadow, or `text-[Npx]` in new code
+- [ ] Overlays via `Overlay`/`Modal`/`Sheet` only; dialog role, label, Esc, focus return
+- [ ] Touch targets ≥ 44px; icon-only buttons have `aria-label`
+- [ ] Arabic weight ≤ 700 in source; vocalized text ≥ 2.2; no `tracking-*` on Arabic
+- [ ] Logical properties only; directional icons flip in RTL; no emoji as UI icons
+- [ ] White text only on `*-ink` tokens or obsidian (WCAG AA)
+- [ ] Motion uses tokens, transform/opacity only, reduced-motion honored
+- [ ] Horizontal station swipe still works; no `data-no-swipe` on wrappers
+- [ ] Verified at 360/390/430 px, ar + en
+- [ ] One primary action per card
