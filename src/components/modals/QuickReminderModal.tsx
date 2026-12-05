@@ -218,7 +218,8 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
         if ('serviceWorker' in navigator) {
           let reg = await navigator.serviceWorker.getRegistration();
           if (!reg) {
-            reg = await navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+            const swUrl = `${import.meta.env.BASE_URL || './'}sw.js`;
+            reg = await navigator.serviceWorker.register(swUrl).catch(() => undefined);
           }
           if (reg) {
             await reg.showNotification(
