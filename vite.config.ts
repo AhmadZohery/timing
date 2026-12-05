@@ -1,7 +1,8 @@
 import dns from 'node:dns'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { visualizer } from 'rollup-plugin-visualizer'
+import { defineConfig, type PluginOption } from 'vite'
 
 // Force IPv4 first to eliminate 5-10s Windows IPv6 DNS stall
 dns.setDefaultResultOrder('ipv4first')
@@ -23,13 +24,28 @@ function devApiFallbackPlugin() {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-  base: './',
-  plugins: [
+export default defineConfig(({ mode }) => {
+  const isAnalyze = process.env.ANALYZE === '1' || mode === 'analyze';
+  const plugins: PluginOption[] = [
     react(),
     tailwindcss(),
     devApiFallbackPlugin(),
-  ],
+  ];
+
+  if (isAnalyze) {
+    plugins.push(
+      visualizer({
+        filename: 'stats.html',
+        open: false,
+        gzipSize: true,
+        brotliSize: true,
+      }) as PluginOption,
+    );
+  }
+
+  return {
+    base: './',
+    plugins,
   optimizeDeps: {
     include: [
       'react',
@@ -103,4 +119,5 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 2000,
   },
+  };
 })
