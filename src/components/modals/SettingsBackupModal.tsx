@@ -363,6 +363,13 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
         jsonStr = await encryptBackupPayload(jsonStr, backupPassword.trim());
       } catch (err) {
         console.error('Failed to encrypt backup:', err);
+        // Never silently fall back to an unencrypted file when the user asked for encryption.
+        setImportStatus(
+          language === 'ar'
+            ? '❌ تعذّر تشفير النسخة الاحتياطية، ولم يتم تنزيل أي ملف. جرّب متصفحاً حديثاً أو صدّر بدون كلمة مرور.'
+            : '❌ Backup encryption failed, so no file was downloaded. Try a modern browser or export without a password.'
+        );
+        return;
       }
     }
     downloadBackupFile(jsonStr);
