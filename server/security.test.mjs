@@ -14,6 +14,10 @@ import {
   corsOriginFor,
   isSafeRelativeUrl,
   sanitizeRelativeUrl,
+  ALLOWED_ALARM_ACTIONS,
+  sanitizeAlarmData,
+  sanitizeAlarmActions,
+  buildPushNotificationPayload,
 } from './security.mjs';
 
 describe('server/security pure helpers', () => {
@@ -306,6 +310,167 @@ describe('server/security pure helpers', () => {
       expect(constantTimeCompare('abc', 'ab')).toBe(false);
       expect(constantTimeCompare(null, 'abc')).toBe(false);
       expect(AI_PROMPT_MAX_LENGTH).toBe(8000);
+    });
+  });
+
+  describe('sanitizeAlarmData', () => {
+    it('keeps only allowlisted keys with valid string values or numeric scheduledAt', () => {
+      const input = {
+        stationId: 'WORK_MICRO_SPRINT',
+        prayerName: 'fajr',
+        scheduledAt: 1765000000000,
+        type: 'prep',
+        courseId: 'course-101:part_2',
+        taskId: 'task.42',
+        reminderId: 'rem_99',
+      };
+      expect(sanitizeAlarmData(input)).toEqual(input);
+
+      expect(
+        sanitizeAlarmData({
+          scheduledAt: '2026-12-06T05:00:00.000Z',
+        })
+      ).toEqual({
+        scheduledAt: '2026-12-06T05:00:00.000Z',
+      });
+    });
+
+    it('drops unknown keys, prototype pollution keys, and invalid value types or characters', () => {
+      const malicious = Object.assign(Object.create(null), {
+        stationId: 'GYM_ANCHOR',
+        url: 'https://evil.com',
+        extra: 'bad',
+        prayerName: 'fajr<script>',
+        courseId: 'course with spaces',
+        taskId: '',
+        reminderId: 'a'.repeat(65),
+        type: 12345,
+        scheduledAt: Number.NaN,
+      });
+      malicious.__proto__ = { polluted: true };
+
+      expect(sanitizeAlarmData(malicious)).toEqual({
+        stationId: 'GYM_ANCHOR',
+      });
+
+      expect(sanitizeAlarmData({ stationId: 'a'.repeat(64) })).toEqual({
+        stationId: 'a'.repeat(64),
+      });
+      expect(sanitizeAlarmData({ scheduledAt: Infinity })).toEqual({});
+      expect(sanitizeAlarmData({ scheduledAt: true })).toEqual({});
+      expect(sanitizeAlarmData(null)).toEqual({});
+      expect(sanitizeAlarmData(['stationId'])).toEqual({});
+      expect(sanitizeAlarmData('string')).toEqual({});
+      expect(sanitizeAlarmData(new Date())).toEqual({});
+    });
+  });
+
+  describe('sanitizeAlarmActions', () => {
+    it('accepts all allowlisted actions up to 2 items and strips extra fields', () => {
+      const allActions = [
+        'mark_done',
+        'mark_prayed',
+        'mark_late_prayer',
+        'snooze',
+        'start_timer',
+        'defer_to_buffer',
+        'open_sleep',
+        'open_wird',
+        'open_prayer',
+        'open_checkin',
+        'start_task',
+        'start_study',
+      ];
+      expect(allActions.every((a) => ALLOWED_ALARM_ACTIONS.has(a))).toBe(true);
+
+      const result = sanitizeAlarmActions([
+        { action: 'mark_prayed', title: 'صليت في وقتها ✔', extra: 'drop-me' },
+        { action: 'snooze', title: 'تذكير بعد 10د ⏰' },
+        { action: 'start_task', title: 'Third action ignored' },
+      ]);
+      expect(result).toEqual([
+        { action: 'mark_prayed', title: 'صليت في وقتها ✔' },
+        { action: 'snooze', title: 'تذكير بعد 10د ⏰' },
+      ]);
+    });
+
+    it('drops invalid actions, oversized/empty/control titles, and non-arrays', () => {
+      const result = sanitizeAlarmActions([
+        { action: 'evil_action', title: 'Click me' },
+        { action: 'mark_done', title: 'a'.repeat(41) },
+        { action: 'mark_done', title: '   ' },
+        { action: 'mark_done', title: 'Line\nBreak' },
+        { action: 'mark_done', title: 123 },
+        'not-an-object',
+        null,
+        { action: 'start_study', title: '  ابدأ المذاكرة 🎓  ' },
+      ]);
+      expect(result).toEqual([{ action: 'start_study', title: 'ابدأ المذاكرة 🎓' }]);
+      expect(sanitizeAlarmActions(null)).toEqual([]);
+      expect(sanitizeAlarmActions({ action: 'snooze', title: 'Snooze' })).toEqual([]);
+      expect(sanitizeAlarmActions([{ action: 'snooze', title: 'x'.repeat(40) }])).toEqual([
+        { action: 'snooze', title: 'x'.repeat(40) },
+      ]);
+    });
+  });
+
+  describe('buildPushNotificationPayload', () => {
+    it('preserves sanitized data, actions, and safe relative url for sw.js', () => {
+      const payload = buildPushNotificationPayload({
+        title: 'صلاة الفجر',
+        body: 'حان الآن موعد الصلاة',
+        tag: 'adhan-fajr',
+        url: '/?station=HOME',
+        data: {
+          prayerName: 'fajr',
+          scheduledAt: 1765000000000,
+          injected: 'drop',
+        },
+        actions: [
+          { action: 'mark_prayed', title: 'صليت ✔' },
+          { action: 'bad_action', title: 'Bad' },
+          { action: 'snooze', title: 'تأجيل ⏰' },
+        ],
+      });
+
+      expect(payload).toEqual({
+        title: 'صلاة الفجر',
+        body: 'حان الآن موعد الصلاة',
+        tag: 'adhan-fajr',
+        url: '/?station=HOME',
+        icon: '/icons/icon-192x192.png',
+        badge: '/icons/notification-badge-96x96.png',
+        data: {
+          prayerName: 'fajr',
+          scheduledAt: 1765000000000,
+        },
+        actions: [
+          { action: 'mark_prayed', title: 'صليت ✔' },
+          { action: 'snooze', title: 'تأجيل ⏰' },
+        ],
+      });
+    });
+
+    it('omits empty data/actions and sanitizes unsafe url', () => {
+      const payload = buildPushNotificationPayload({
+        title: 'Reminder',
+        body: 'Check in',
+        tag: 'checkin',
+        url: 'https://evil.example/phish',
+        data: { evil: 'x' },
+        actions: [{ action: 'unknown', title: 'Nope' }],
+      });
+
+      expect(payload).toEqual({
+        title: 'Reminder',
+        body: 'Check in',
+        tag: 'checkin',
+        url: '/',
+        icon: '/icons/icon-192x192.png',
+        badge: '/icons/notification-badge-96x96.png',
+      });
+      expect(payload).not.toHaveProperty('data');
+      expect(payload).not.toHaveProperty('actions');
     });
   });
 });
