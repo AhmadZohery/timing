@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "analyze": "vite build --mode analyze",
     "lint": "oxlint",
+    "lint:ratchet": "node scripts/lint-ratchet.mjs",
     "typecheck": "tsc -b",
     "knip": "knip",
     "test": "vitest run",

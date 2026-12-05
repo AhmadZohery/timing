@@ -31,6 +31,10 @@ jobs:
       - name: Fast Rust-based oxlint linter
         run: npm run lint
 
+      # Baseline in .lint-baseline.json must only go down
+      - name: Lint warning ratchet check
+        run: npm run lint:ratchet
+
       - name: Automated Vitest test suite
         run: npm test
 
