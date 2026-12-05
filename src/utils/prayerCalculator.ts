@@ -620,4 +620,50 @@ export function getHijriDateDetails(date: Date = new Date()): HijriDateInfo {
   }
 }
 
+/**
+ * Returns the local calendar day key in `YYYY-MM-DD` format (immune to UTC date shifts).
+ */
+export function getLocalDayKey(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Reconstructs a local-noon Date from a `YYYY-MM-DD` day key.
+ * Using local noon avoids DST midnight transition edge cases.
+ */
+export function dateFromLocalDayKey(dayKey: string): Date {
+  const [yearStr, monthStr, dayStr] = dayKey.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day) ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return new Date();
+  }
+  return new Date(year, month - 1, day, 12, 0, 0, 0);
+}
+
+/**
+ * Builds the sessionStorage gate key for online Aladhan prayer sync,
+ * scoped by local calendar day and resolved location/method.
+ */
+export function getOnlinePrayerSyncSessionKey(
+  dayKey: string,
+  cityId: string,
+  lat: number,
+  lng: number,
+  method: string
+): string {
+  return `midmar_online_prayer_synced_${dayKey}_${cityId}_${lat.toFixed(2)}_${lng.toFixed(2)}_${method}`;
+}
 
