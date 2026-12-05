@@ -60,7 +60,7 @@ describe('ServerSyncService & Delta Sync (OPP-0101)', () => {
     service.destroy();
   });
 
-  it('recognizes unauthenticated { status: "ok" } and authenticated { ok: true } status payloads', async () => {
+  it('treats unauthenticated { status: "ok" } as not available and authenticated { ok: true } as available', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
       json: async () => ({}),
@@ -69,14 +69,14 @@ describe('ServerSyncService & Delta Sync (OPP-0101)', () => {
 
     const service = new ServerSyncService();
 
-    // 1. Unauthenticated production /api/status payload
+    // 1. Unauthenticated production /api/status payload: server reachable but sync NOT usable without a token
     fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({ status: 'ok', version: '0.0.0' }),
     });
     const unauthAvailable = await service.checkServerAvailability();
-    expect(unauthAvailable).toBe(true);
-    expect(service.getStatus().isServerAvailable).toBe(true);
+    expect(unauthAvailable).toBe(false);
+    expect(service.getStatus().isServerAvailable).toBe(false);
     expect(service.getStatus().aiConfigured).toBe(false);
 
     // 2. Authenticated payload with token

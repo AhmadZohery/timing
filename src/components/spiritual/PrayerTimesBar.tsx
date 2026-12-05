@@ -358,9 +358,8 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
       resolvedLng,
       resolvedMethod
     );
-    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(sessionKey)) {
-      return;
-    }
+    const alreadySynced =
+      typeof sessionStorage !== 'undefined' && Boolean(sessionStorage.getItem(sessionKey));
 
     const targetDate = dateFromLocalDayKey(dayKey);
     const locConfig =
@@ -375,6 +374,17 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
 
     const timer = setTimeout(async () => {
       try {
+        if (alreadySynced) {
+          // Already synced this day+location in this session: restore the cached official timings
+          // (served from local cache, no network) instead of leaving the offline fallback shown.
+          const cachedTimes = await fetchAladhanPrayerTimings(resolvedLat, resolvedLng, resolvedMethod, targetDate);
+          if (cachedTimes && isMounted) {
+            setPrayerTimes(cachedTimes);
+            setIsOnlineLive(true);
+          }
+          return;
+        }
+
         const activeLoc = await autoDetectAndSyncPrayerLocation(locConfig);
         const lat = activeLoc?.latitude ?? resolvedLat;
         const lng = activeLoc?.longitude ?? resolvedLng;
@@ -393,7 +403,7 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
           }
         }
       } catch {}
-    }, 1200);
+    }, alreadySynced ? 0 : 1200);
 
     return () => {
       isMounted = false;

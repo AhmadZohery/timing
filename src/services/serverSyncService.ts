@@ -102,7 +102,9 @@ export class ServerSyncService {
       clearTimeout(timeoutId);
       if (res.ok) {
         const data = await res.json();
-        this.isOnline = data.ok === true || data.status === 'ok';
+        // Only the authenticated status response carries ok:true; the public probe ({ status: 'ok' })
+        // must not mark sync as online, otherwise sync/push calls would fail with 401.
+        this.isOnline = data.ok === true;
         this.aiConfiguredOnServer = data.aiConfigured === true;
         this.notify();
         return this.isOnline;

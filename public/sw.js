@@ -541,6 +541,11 @@ self.addEventListener('notificationclick', (event) => {
           if (notifData.scheduledAt !== undefined && notifData.scheduledAt !== null) {
             url.searchParams.set('scheduledAt', String(notifData.scheduledAt));
           }
+          for (const key of ['courseId', 'taskId', 'reminderId', 'type']) {
+            if (notifData[key] !== undefined && notifData[key] !== null) {
+              url.searchParams.set(key, String(notifData[key]));
+            }
+          }
           launchUrl = url.href;
         } catch {
           const sep = targetUrl.includes('?') ? '&' : '?';
