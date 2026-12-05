@@ -77,6 +77,18 @@ export const DEFAULT_MASTER_ACCOUNT = {
 class AuthService {
   private cachedSession: AuthSession | null = null;
 
+  private getServerAuthHeaders(): Record<string, string> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    try {
+      const token =
+        typeof localStorage !== 'undefined' ? localStorage.getItem('midmar_server_sync_token') : null;
+      if (token && token.trim()) {
+        headers['Authorization'] = `Bearer ${token.trim()}`;
+      }
+    } catch {}
+    return headers;
+  }
+
   /**
    * Securely hash password using SHA-256 + Salt (with pure-JS fallback for restricted WebViews)
    */
@@ -737,7 +749,7 @@ class AuthService {
           targetAccount.pinHash = pin1988Hash;
           fetch('/api/auth/update-pin', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: this.getServerAuthHeaders(),
             body: JSON.stringify({ accountId: targetAccount.id, pinHash: pin1988Hash }),
           }).catch(() => {});
         }
@@ -1092,7 +1104,7 @@ class AuthService {
       if (typeof window !== 'undefined') {
         fetch('/api/auth/update-pin', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: this.getServerAuthHeaders(),
           body: JSON.stringify({ userId: account.id, pinHash }),
         }).catch(() => {});
       }
@@ -1117,7 +1129,7 @@ class AuthService {
       if (typeof window !== 'undefined') {
         fetch('/api/auth/update-pin', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: this.getServerAuthHeaders(),
           body: JSON.stringify({ userId: session.userId, removePin: true }),
         }).catch(() => {});
       }
@@ -1193,7 +1205,7 @@ class AuthService {
       if (typeof window !== 'undefined') {
         fetch('/api/auth/update-profile', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: this.getServerAuthHeaders(),
           body: JSON.stringify({
             accountId: session.userId,
             userId: session.userId,
@@ -1218,7 +1230,7 @@ class AuthService {
     try {
       await fetch('/api/auth/update-profile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.getServerAuthHeaders(),
         body: JSON.stringify({
           accountId,
           userId: accountId,
