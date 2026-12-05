@@ -143,10 +143,16 @@ export async function pgCreateUser({ id, username, email, displayName, passwordH
   const query = `
     INSERT INTO users (id, username, email, display_name, password_hash, salt, pin_hash, role, onboarding_completed)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-    RETURNING id, username, email, display_name AS "displayName", pin_hash AS "pinHash", role, created_at AS "createdAt", onboarding_completed AS "onboardingCompleted";
+    RETURNING id, username, email, display_name AS "displayName", (pin_hash IS NOT NULL) AS "hasPin", role, created_at AS "createdAt", onboarding_completed AS "onboardingCompleted";
   `;
   const res = await pool.query(query, [id, username.toLowerCase(), email.toLowerCase(), displayName, passwordHash, salt, pinHash, role, Boolean(onboardingCompleted)]);
   return res.rows[0];
+}
+
+export async function pgHasOwner() {
+  if (!isPostgresAvailable) return false;
+  const res = await pool.query("SELECT EXISTS(SELECT 1 FROM users WHERE role = 'owner') AS exists");
+  return Boolean(res.rows[0]?.exists);
 }
 
 export async function pgFindUserByIdentifier(identifier) {
@@ -183,6 +189,7 @@ export async function pgListUsers() {
   const query = `
     SELECT id, username, email, display_name AS "displayName", role, 
            (pin_hash IS NOT NULL) AS "hasPin",
+           created_at AS "createdAt",
            last_login_at AS "lastLoginAt",
            COALESCE(onboarding_completed, FALSE) AS "onboardingCompleted"
     FROM users
