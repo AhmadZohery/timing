@@ -42,6 +42,9 @@ import {
   parseCorsAllowList,
   corsOriginFor,
   sanitizeRelativeUrl,
+  sanitizeAlarmData,
+  sanitizeAlarmActions,
+  buildPushNotificationPayload,
 } from './security.mjs';
 
 export { constantTimeCompare };
@@ -198,14 +201,7 @@ setInterval(async () => {
       }
     }
 
-    const payload = JSON.stringify({
-      title: alarm.title,
-      body: alarm.body,
-      tag: alarm.tag,
-      url: sanitizeRelativeUrl(alarm.url),
-      icon: '/icons/icon-192x192.png',
-      badge: '/icons/notification-badge-96x96.png',
-    });
+    const payload = JSON.stringify(buildPushNotificationPayload(alarm));
 
     for (const sub of uniqueSubs) {
       try {
@@ -864,6 +860,8 @@ const server = http.createServer(async (req, res) => {
 
       for (const a of incomingAlarms) {
         if (a && a.timestampMs > now) {
+          const sanitizedData = sanitizeAlarmData(a.data);
+          const sanitizedActions = sanitizeAlarmActions(a.actions);
           const alarmObj = {
             id: a.id,
             profileId,
@@ -872,6 +870,8 @@ const server = http.createServer(async (req, res) => {
             timestampMs: a.timestampMs,
             tag: a.tag,
             url: sanitizeRelativeUrl(a.url),
+            ...(Object.keys(sanitizedData).length > 0 ? { data: sanitizedData } : {}),
+            ...(sanitizedActions.length > 0 ? { actions: sanitizedActions } : {}),
             sent: false,
             scheduledAt: new Date().toISOString(),
           };
