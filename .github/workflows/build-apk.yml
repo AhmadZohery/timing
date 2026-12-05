@@ -59,29 +59,27 @@ jobs:
 
           npx cap sync android
 
-      - name: Build & Sign Production APK with Persistent Keystore
+      - name: Build & Sign Production APK with Keystore from GitHub Secrets
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
+          set -euo pipefail
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
 
-          # Retrieve persistent keystore from 'latest' release if it exists, otherwise generate once
-          if gh release download latest -p "midmar-release.jks" --clobber 2>/dev/null; then
-            echo "Loaded persistent release keystore from GitHub Release."
-          else
-            echo "Generating initial persistent release keystore..."
-            keytool -genkeypair -v \
-              -keystore midmar-release.jks \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -alias midmar \
-              -storepass midmar2026 \
-              -keypass midmar2026 \
-              -dname "CN=Midmar LifeOS, OU=Engineering, O=Midmar, L=Cairo, S=Cairo, C=EG"
+          # SECURITY: the signing keystore lives ONLY in GitHub Secrets.
+          # Never generate a new key here and never publish the keystore anywhere.
+          if [ -z "${ANDROID_KEYSTORE_BASE64}" ] || [ -z "${ANDROID_KEYSTORE_PASSWORD}" ] || [ -z "${ANDROID_KEY_PASSWORD}" ] || [ -z "${ANDROID_KEY_ALIAS}" ]; then
+            echo "::error::Android signing secrets are missing. Refusing to build an APK with an unknown key."
+            exit 1
           fi
+          KEYSTORE_PATH="${RUNNER_TEMP}/midmar-release.jks"
+          echo "${ANDROID_KEYSTORE_BASE64}" | base64 -d > "${KEYSTORE_PATH}"
+          chmod 600 "${KEYSTORE_PATH}"
 
           # Locate Android build-tools (zipalign & apksigner)
           BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
@@ -91,14 +89,15 @@ jobs:
 
           "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
           "$BUILD_TOOLS_DIR/apksigner" sign \
-            --ks midmar-release.jks \
-            --ks-key-alias midmar \
-            --ks-pass pass:midmar2026 \
-            --key-pass pass:midmar2026 \
+            --ks "${KEYSTORE_PATH}" \
+            --ks-key-alias "${ANDROID_KEY_ALIAS}" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
             --out "$SIGNED_APK" \
             "$ALIGNED_APK"
 
-          cp midmar-release.jks ../midmar-release.jks
+          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$SIGNED_APK" | grep -E 'SHA-256 digest' || true
+          rm -f "${KEYSTORE_PATH}"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -114,8 +113,10 @@ jobs:
           COMMIT_COUNT=$(git rev-list --count HEAD)
           SHORT_SHA=$(git rev-parse --short HEAD)
           if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest midmar-lifeos.apk midmar-release.jks --clobber
+            gh release upload latest midmar-lifeos.apk --clobber
+            # Ensure the legacy public keystore asset is never present again
+            gh release delete-asset latest midmar-release.jks --yes 2>/dev/null || true
             gh release edit latest --title "مِضمار (Midmar LifeOS) — v1.0.${COMMIT_COUNT} (${SHORT_SHA})" --notes "نسخة أندرويد المحدثة تلقائياً (Signed Release APK — قابلة للتثبيت والتحديث المباشر فوق النسخة الحالية بدون فقدان البيانات)."
           else
-            gh release create latest midmar-lifeos.apk midmar-release.jks --title "مِضمار (Midmar LifeOS) — v1.0.${COMMIT_COUNT} (${SHORT_SHA})" --notes "نسخة أندرويد المحدثة تلقائياً (Signed Release APK — قابلة للتثبيت والتحديث المباشر فوق النسخة الحالية بدون فقدان البيانات)."
+            gh release create latest midmar-lifeos.apk --title "مِضمار (Midmar LifeOS) — v1.0.${COMMIT_COUNT} (${SHORT_SHA})" --notes "نسخة أندرويد المحدثة تلقائياً (Signed Release APK — قابلة للتثبيت والتحديث المباشر فوق النسخة الحالية بدون فقدان البيانات)."
           fi
