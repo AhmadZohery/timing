@@ -6,7 +6,7 @@ Welcome to **Midmar LifeOS** (`d:\timing`), an enterprise-grade digital product 
 
 ## 1. Universal Orientation
 - **Framework:** React 19 + TypeScript (ES2023 / Bundler) + Vite 8 + Tailwind CSS v4.
-- **Client Storage (Source of Truth):** Dexie.js (IndexedDB) via `src/db/db.ts` across 18 tables with 11 versioned schemas.
+- **Client Storage (Source of Truth):** Dexie.js (IndexedDB) via `src/db/db.ts` across 23 tables with 12 versioned schemas.
 - **Companion Backend:** Native Node.js HTTP server (`server/index.mjs`) + PostgreSQL 16 Alpine (`server/postgres.mjs`).
 - **Human Project Owner:** Ahmad (`AhmadZohery@gmail.com`). All Level 4–5 roadmap and architectural decisions require Owner approval.
 
@@ -48,6 +48,7 @@ node scripts/state.mjs compile
 ---
 
 ## 4. Architectural Pointers
+- **Design System (UI source of truth):** See [`DESIGN.md`](./DESIGN.md) — read before writing any UI.
 - **Always-On Rules:** See [`.agents/rules/`](file:///.agents/rules/)
 - **On-Demand Skills:** See [`.agents/skills/`](file:///.agents/skills/)
 - **Canonical State Store:** See [`project-management/state/`](file:///project-management/state/)
