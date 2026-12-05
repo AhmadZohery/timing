@@ -72,27 +72,45 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
   const [activePreviewKey, setActivePreviewKey] = useState<string | null>(null);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState(false);
   const previewTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      const current = userState?.settings?.notificationTones || soundSynth.getNotificationTonesConfig();
-      setConfig(current);
-    } else {
-      stopAnyPlayingPreview();
-    }
-    return () => {
-      stopAnyPlayingPreview();
-    };
-  }, [isOpen, userState]);
+  const isPreviewingRef = useRef(false);
+  const prevIsOpenRef = useRef(isOpen);
 
   const stopAnyPlayingPreview = () => {
-    soundSynth.stopAthanAudio();
+    if (isPreviewingRef.current) {
+      soundSynth.stopAthanAudio();
+      isPreviewingRef.current = false;
+    }
     if (previewTimerRef.current) {
       window.clearTimeout(previewTimerRef.current);
       previewTimerRef.current = null;
     }
     setActivePreviewKey(null);
   };
+
+  useEffect(() => {
+    const wasOpen = prevIsOpenRef.current;
+    prevIsOpenRef.current = isOpen;
+
+    if (isOpen) {
+      const current = userState?.settings?.notificationTones || soundSynth.getNotificationTonesConfig();
+      setConfig(current);
+    } else if (wasOpen) {
+      stopAnyPlayingPreview();
+    }
+  }, [isOpen, userState]);
+
+  useEffect(() => {
+    return () => {
+      if (isPreviewingRef.current) {
+        soundSynth.stopAthanAudio();
+        isPreviewingRef.current = false;
+      }
+      if (previewTimerRef.current) {
+        window.clearTimeout(previewTimerRef.current);
+        previewTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const handlePreviewTone = (category: NotificationSoundCategory, toneId: string) => {
     const key = `${category}:${toneId}`;
@@ -102,6 +120,7 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
     }
 
     stopAnyPlayingPreview();
+    isPreviewingRef.current = true;
     setActivePreviewKey(key);
     haptic.vibrateLight();
 
@@ -111,9 +130,11 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
     // If it's an Athan audio stream, let it preview for up to 8 seconds or until user stops it
     const durationMs = category === 'prayer_athan' && toneId !== 'spiritual_chime' ? 8500 : 2500;
     previewTimerRef.current = window.setTimeout(() => {
-      if (category === 'prayer_athan') {
+      if (category === 'prayer_athan' && isPreviewingRef.current) {
         soundSynth.stopAthanAudio();
       }
+      isPreviewingRef.current = false;
+      previewTimerRef.current = null;
       setActivePreviewKey(null);
     }, durationMs);
   };
