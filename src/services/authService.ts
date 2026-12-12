@@ -835,35 +835,6 @@ class AuthService {
   }
 
   /**
-   * One-click instant bypass login for local environment (localhost / 127.0.0.1)
-   */
-  public bypassLoginLocalOwner(): AuthSession {
-    if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.removeItem(EXPLICIT_LOCKED_KEY);
-    }
-    const session: AuthSession = {
-      token: `session_local_${Date.now()}`,
-      userId: DEFAULT_MASTER_ACCOUNT.id,
-      username: DEFAULT_MASTER_ACCOUNT.username,
-      displayName: DEFAULT_MASTER_ACCOUNT.displayName,
-      email: DEFAULT_MASTER_ACCOUNT.email,
-      expiresAt: Date.now() + 365 * 24 * 60 * 60 * 1000,
-      rememberMe: true,
-    };
-    this.cachedSession = session;
-    this.recordActivity();
-    try {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-      }
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(PERSISTENT_STORAGE_KEY, JSON.stringify(session));
-      }
-    } catch {}
-    return session;
-  }
-
-  /**
    * Create an authenticated session
    */
   private createSession(account: AuthAccount, rememberMe: boolean) {

@@ -186,8 +186,24 @@ export async function importDatabaseFromJson(jsonString: string): Promise<boolea
 
         if (Array.isArray(records) && records.length > 0) {
           // Tolerate malformed entries (e.g. `null`, primitives) instead of aborting the restore
-          const rows = records.filter((r) => r !== null && typeof r === 'object' && !Array.isArray(r));
+          let rows = records.filter((r) => r !== null && typeof r === 'object' && !Array.isArray(r));
           if (rows.length === 0) continue;
+          if (table.name === 'auth_accounts') {
+            // Backups never contain PIN hashes. On a same-device restore, keep the existing local
+            // PIN for the same account (same id + salt) so the user isn't forced to the password.
+            const existing = (await table.toArray()) as Array<Record<string, unknown>>;
+            const localPins = new Map(
+              existing
+                .filter((a) => typeof a.pinHash === 'string' && a.pinHash)
+                .map((a) => [`${String(a.id)}|${String(a.salt)}`, a.pinHash])
+            );
+            rows = rows.map((row) => {
+              const r = row as Record<string, unknown>;
+              if (r.pinHash) return r;
+              const pin = localPins.get(`${String(r.id)}|${String(r.salt)}`);
+              return pin ? { ...r, pinHash: pin } : r;
+            });
+          }
           await table.clear();
           await table.bulkAdd(rows);
         }

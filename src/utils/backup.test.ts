@@ -125,6 +125,24 @@ describe('backup v3 round-trip (localStorage registry + Dexie)', () => {
     expect('pinHash' in acc).toBe(false);
   });
 
+  it('keeps the local PIN on a same-device restore (same id + salt)', async () => {
+    const account = {
+      id: 'acc_pin',
+      username: 'pinuser',
+      displayName: 'Pin User',
+      passwordHash: 'pw',
+      salt: 'salt_same',
+      pinHash: 'LOCAL_PIN_HASH',
+      isOwner: false,
+      createdAt: new Date().toISOString(),
+    };
+    await db.auth_accounts.put(account as never);
+    const json = await exportDatabaseToJson();
+    expect(await importDatabaseFromJson(json)).toBe(true);
+    const restored = (await db.auth_accounts.get('acc_pin')) as unknown as Record<string, unknown>;
+    expect(restored.pinHash).toBe('LOCAL_PIN_HASH');
+  });
+
   it('still imports v2 backups (legacyLocalData) through the registry', async () => {
     const v2 = {
       version: 2,

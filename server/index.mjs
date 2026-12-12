@@ -186,9 +186,11 @@ setInterval(async () => {
   let changedDisk = false;
 
   for (const alarm of alarms) {
-    let userSubs = subsMap[alarm.profileId] || [];
-    if (userSubs.length === 0 && alarm.profileId !== 'default' && subsMap['default']) {
-      userSubs = subsMap['default'];
+    const ownSubs = (key) =>
+      typeof key === 'string' && Object.hasOwn(subsMap, key) && Array.isArray(subsMap[key]) ? subsMap[key] : [];
+    let userSubs = ownSubs(alarm.profileId);
+    if (userSubs.length === 0 && alarm.profileId !== 'default') {
+      userSubs = ownSubs('default');
     }
 
     // Deduplicate subscriptions by endpoint

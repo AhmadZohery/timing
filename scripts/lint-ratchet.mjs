@@ -37,7 +37,7 @@ if (typeof maxWarnings !== 'number' || !Number.isInteger(maxWarnings) || maxWarn
   process.exit(1);
 }
 
-const result = spawnSync('npx oxlint --format json', {
+const result = spawnSync('npx --no-install oxlint --format json', {
   cwd: ROOT_DIR,
   encoding: 'utf8',
   shell: true,

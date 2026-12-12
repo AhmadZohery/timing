@@ -196,6 +196,12 @@ const SECRET_SEGMENTS = new Set([
   'credential',
   'credentials',
   'auth',
+  // Two-segment names like `api_key`, `gemini_key`, `private_key`, `bearer_value`, `jwt`
+  'key',
+  'keys',
+  'bearer',
+  'jwt',
+  'private',
 ]);
 
 // ─────────────────────────────────────────────────────────────────────────────
