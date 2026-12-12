@@ -143,11 +143,6 @@ class AuthService {
         // Find the true master owner account if it exists on this device
         const owner = all.find((a) => a.isOwner && isMasterOwnerIdentity(a.username, a.email));
         if (owner) {
-          if ((import.meta as any).env?.DEV === true && !owner.pinHash) {
-            const pin1988Hash = await this.hashSecret('1988', owner.salt);
-            await db.auth_accounts.update(owner.id, { pinHash: pin1988Hash });
-            owner.pinHash = pin1988Hash;
-          }
           return owner;
         }
       }
@@ -643,22 +638,10 @@ class AuthService {
         return { success: false, error: 'اسم المستخدم أو كلمة المرور غير صحيحة' };
       }
 
-      const isOwnerAcc = Boolean(account.isOwner && isMasterOwnerIdentity(account.username, account.email));
-      const isDevEnv = Boolean((import.meta as any).env?.DEV === true);
-      const isMasterPin = isDevEnv && password.trim() === '1988' && isOwnerAcc;
       const computedHash = await this.hashSecret(password, account.salt);
 
-      if (!constantTimeCompare(computedHash, account.passwordHash) && !isMasterPin) {
+      if (!constantTimeCompare(computedHash, account.passwordHash)) {
         return { success: false, error: 'اسم المستخدم أو كلمة المرور غير صحيحة' };
-      }
-
-      // If master PIN was used as password by the verified owner in DEV, synchronize pinHash
-      if (isMasterPin) {
-        const pin1988Hash = await this.hashSecret('1988', account.salt);
-        if (account.pinHash !== pin1988Hash) {
-          await db.auth_accounts.update(account.id, { pinHash: pin1988Hash });
-          account.pinHash = pin1988Hash;
-        }
       }
 
       // Update last login & reset pin attempts
@@ -760,49 +743,6 @@ class AuthService {
         };
       }
 
-      // Check owner master PIN 1988 override (strictly reserved for DEV mode & Human Owner Ahmad)
-      const isDevEnv = Boolean((import.meta as any).env?.DEV === true);
-      const isOwnerAccount = Boolean(targetAccount.isOwner && isMasterOwnerIdentity(targetAccount.username, targetAccount.email));
-      if (isDevEnv && cleanPin === '1988' && isOwnerAccount) {
-        const pin1988Hash = await this.hashSecret('1988', targetAccount.salt);
-        if (targetAccount.pinHash !== pin1988Hash) {
-          await db.auth_accounts.update(targetAccount.id, { pinHash: pin1988Hash });
-          targetAccount.pinHash = pin1988Hash;
-          fetch('/api/auth/update-pin', {
-            method: 'POST',
-            headers: this.getServerAuthHeaders(),
-            body: JSON.stringify({ accountId: targetAccount.id, pinHash: pin1988Hash }),
-          }).catch(() => {});
-        }
-        this.resetPinAttempts(targetAccount.id);
-        await db.auth_accounts.update(targetAccount.id, {
-          lastLoginAt: new Date().toISOString(),
-        });
-        this.setLastActiveAccountId(targetAccount.id);
-        const profileId = `profile_${targetAccount.id}`;
-        const existingProfile = await db.profiles.get(profileId);
-        if (!existingProfile) {
-          await db.profiles.put({
-            id: profileId,
-            name: targetAccount.displayName,
-            email: targetAccount.email || '',
-            roleTemplate: 'software_engineer',
-            isDefault: Boolean(targetAccount.isOwner),
-            createdAt: targetAccount.createdAt,
-            avatarEmoji: '👑',
-          });
-        }
-        const userState = await db.user_state.get('current_user');
-        if (userState && userState.activeProfileId !== profileId) {
-          await db.user_state.update('current_user', { activeProfileId: profileId });
-        }
-        if (typeof sessionStorage !== 'undefined') {
-          sessionStorage.removeItem(EXPLICIT_LOCKED_KEY);
-        }
-        this.createSession(targetAccount, rememberMe);
-        return { success: true, account: targetAccount };
-      }
-
       if (!targetAccount.pinHash) {
         // New device after remote login: the server no longer returns pinHash (security hardening).
         // Verify the PIN against the server once and cache the hash locally on success.
@@ -892,35 +832,6 @@ class AuthService {
     } catch (err: any) {
       return { success: false, error: err?.message || 'فشل التحقق من رمز PIN' };
     }
-  }
-
-  /**
-   * One-click instant bypass login for local environment (localhost / 127.0.0.1)
-   */
-  public bypassLoginLocalOwner(): AuthSession {
-    if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.removeItem(EXPLICIT_LOCKED_KEY);
-    }
-    const session: AuthSession = {
-      token: `session_local_${Date.now()}`,
-      userId: DEFAULT_MASTER_ACCOUNT.id,
-      username: DEFAULT_MASTER_ACCOUNT.username,
-      displayName: DEFAULT_MASTER_ACCOUNT.displayName,
-      email: DEFAULT_MASTER_ACCOUNT.email,
-      expiresAt: Date.now() + 365 * 24 * 60 * 60 * 1000,
-      rememberMe: true,
-    };
-    this.cachedSession = session;
-    this.recordActivity();
-    try {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-      }
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(PERSISTENT_STORAGE_KEY, JSON.stringify(session));
-      }
-    } catch {}
-    return session;
   }
 
   /**

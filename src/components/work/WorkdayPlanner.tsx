@@ -34,7 +34,12 @@ import { useTranslation } from '../../i18n/LanguageContext';
 import { aiCoach } from '../../services/aiCoachService';
 import { getTodayWorkRhythm, DOMAIN_PRESETS, DEFAULT_WORK_RHYTHM_CONFIG } from '../../utils/workRhythm';
 import { recordDailyCourseProgress } from '../../utils/courseStudyEngine';
-import { calculatePrayerTimes, getNextPrayer } from '../../utils/prayerCalculator';
+import {
+  calculatePrayerTimes,
+  getNextPrayer,
+  getLocalDayKey,
+  dateFromLocalDayKey,
+} from '../../utils/prayerCalculator';
 import { autonomousNotificationScheduler } from '../../services/autonomousNotificationScheduler';
 function generatePresetTaskId(): string {
   return `wt_preset_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
@@ -95,17 +100,43 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
   const [customMinutes, setCustomMinutes] = useState(45);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
 
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+  const dayKey = useMemo(() => getLocalDayKey(currentTime), [currentTime]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        setCurrentTime(new Date());
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      clearInterval(timer);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
+  }, []);
+
   // Prayer-Aware Focus Block (التقريب الزمني الذكي للصلوات)
   const nextPrayer = useMemo(() => {
     const pLoc = userState?.settings?.prayerLocation;
     const pTimes = calculatePrayerTimes(
-      new Date(),
+      dateFromLocalDayKey(dayKey),
       pLoc?.latitude ?? 30.0444,
       pLoc?.longitude ?? 31.2357,
       pLoc?.calculationMethod ?? 'egyptian'
     );
-    return getNextPrayer(pTimes, new Date(), isAr);
-  }, [userState?.settings?.prayerLocation, isAr]);
+    return getNextPrayer(pTimes, currentTime, isAr);
+  }, [userState?.settings?.prayerLocation, dayKey, currentTime, isAr]);
 
   const prayerSprintMinutes = Math.max(5, (nextPrayer?.minutesRemaining ?? 30) - 2);
 

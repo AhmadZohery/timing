@@ -4,6 +4,7 @@ import {
   routeNotificationAction,
   getCurrentPrayerWindow,
   isWithinPrayerWindow,
+  resolveQuickPrayerLog,
   parseBootNotificationAction,
   stripNotificationQueryParams,
 } from './notificationActionRouter';
@@ -372,6 +373,93 @@ describe('notificationActionRouter', () => {
           'https://midmar.app/?station=HOME&action=mark_prayed&prayerName=dhuhr&scheduledAt=123#home'
         )
       ).toBe('/?station=HOME#home');
+    });
+  });
+
+  describe('resolveQuickPrayerLog (command palette decision)', () => {
+    const SAVED_RIYADH_LOC = {
+      city: 'riyadh',
+      latitude: 24.7136,
+      longitude: 46.6753,
+      calculationMethod: 'umm_al_qura' as const,
+    };
+
+    it('returns missing_location when prayerLocation is absent or lacks finite coordinates', () => {
+      expect(resolveQuickPrayerLog('dhuhr', undefined, TEST_DAY)).toEqual({
+        ok: false,
+        reason: 'missing_location',
+      });
+      expect(resolveQuickPrayerLog('fajr', null, TEST_DAY)).toEqual({
+        ok: false,
+        reason: 'missing_location',
+      });
+      expect(
+        resolveQuickPrayerLog(
+          'asr',
+          { city: 'bad', latitude: Number.NaN, longitude: 46.6753, calculationMethod: 'umm_al_qura' },
+          TEST_DAY
+        )
+      ).toEqual({
+        ok: false,
+        reason: 'missing_location',
+      });
+    });
+
+    it('awards on_time inside the prayer window using saved prayerLocation (not Cairo fallback)', () => {
+      const riyadhTimes = calculatePrayerTimes(TEST_DAY, 24.7136, 46.6753, 'umm_al_qura');
+      const duringDhuhr = atOffsetFrom(riyadhTimes.dhuhr, 15);
+
+      expect(resolveQuickPrayerLog('dhuhr', SAVED_RIYADH_LOC, duringDhuhr)).toEqual({
+        ok: true,
+        prayerName: 'dhuhr',
+        status: 'on_time',
+        isFriday: false,
+      });
+    });
+
+    it('marks prayer as late once its window has ended (e.g. Fajr after sunrise, Dhuhr after Asr)', () => {
+      const riyadhTimes = calculatePrayerTimes(TEST_DAY, 24.7136, 46.6753, 'umm_al_qura');
+
+      expect(
+        resolveQuickPrayerLog('fajr', SAVED_RIYADH_LOC, atOffsetFrom(riyadhTimes.sunrise, 10))
+      ).toEqual({
+        ok: true,
+        prayerName: 'fajr',
+        status: 'late',
+        isFriday: false,
+      });
+
+      expect(
+        resolveQuickPrayerLog('dhuhr', SAVED_RIYADH_LOC, atOffsetFrom(riyadhTimes.asr, 5))
+      ).toEqual({
+        ok: true,
+        prayerName: 'dhuhr',
+        status: 'late',
+        isFriday: false,
+      });
+    });
+
+    it('keeps Isha on_time in the pre-Fajr night window and preserves Friday flag', () => {
+      const riyadhTimes = calculatePrayerTimes(TEST_DAY, 24.7136, 46.6753, 'umm_al_qura');
+      const beforeFajr = atOffsetFrom(riyadhTimes.fajr, -45);
+
+      expect(resolveQuickPrayerLog('isha', SAVED_RIYADH_LOC, beforeFajr)).toEqual({
+        ok: true,
+        prayerName: 'isha',
+        status: 'on_time',
+        isFriday: false,
+      });
+
+      const fridayDay = new Date(2026, 5, 19, 12, 0, 0, 0);
+      const fridayTimes = calculatePrayerTimes(fridayDay, 24.7136, 46.6753, 'umm_al_qura');
+      expect(
+        resolveQuickPrayerLog('dhuhr', SAVED_RIYADH_LOC, atOffsetFrom(fridayTimes.dhuhr, 10))
+      ).toEqual({
+        ok: true,
+        prayerName: 'dhuhr',
+        status: 'on_time',
+        isFriday: true,
+      });
     });
   });
 });

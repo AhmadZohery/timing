@@ -109,10 +109,15 @@ export async function initPostgres() {
           timestamp_ms BIGINT NOT NULL,
           tag VARCHAR(64),
           url TEXT,
+          data JSONB,
+          actions JSONB,
           sent BOOLEAN DEFAULT FALSE,
           sent_at TIMESTAMP WITH TIME ZONE,
           created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
         );
+
+        ALTER TABLE scheduled_alarms ADD COLUMN IF NOT EXISTS data JSONB;
+        ALTER TABLE scheduled_alarms ADD COLUMN IF NOT EXISTS actions JSONB;
 
         CREATE INDEX IF NOT EXISTS idx_alarms_pending ON scheduled_alarms(sent, timestamp_ms);
       `);
@@ -315,24 +320,40 @@ export async function pgDeletePushSubscription(endpoint) {
 
 export async function pgSaveScheduledAlarm(alarm) {
   if (!isPostgresAvailable) return;
+  const dataJson = alarm.data && Object.keys(alarm.data).length > 0 ? JSON.stringify(alarm.data) : null;
+  const actionsJson =
+    Array.isArray(alarm.actions) && alarm.actions.length > 0 ? JSON.stringify(alarm.actions) : null;
   const query = `
-    INSERT INTO scheduled_alarms (id, profile_id, title, body, timestamp_ms, tag, url, sent)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    INSERT INTO scheduled_alarms (id, profile_id, title, body, timestamp_ms, tag, url, data, actions, sent)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10)
     ON CONFLICT (id) DO UPDATE
     SET title = EXCLUDED.title,
         body = EXCLUDED.body,
         timestamp_ms = EXCLUDED.timestamp_ms,
         tag = EXCLUDED.tag,
         url = EXCLUDED.url,
+        data = EXCLUDED.data,
+        actions = EXCLUDED.actions,
         sent = EXCLUDED.sent;
   `;
-  await pool.query(query, [alarm.id, alarm.profileId, alarm.title, alarm.body, alarm.timestampMs, alarm.tag, alarm.url, alarm.sent || false]);
+  await pool.query(query, [
+    alarm.id,
+    alarm.profileId,
+    alarm.title,
+    alarm.body,
+    alarm.timestampMs,
+    alarm.tag,
+    alarm.url,
+    dataJson,
+    actionsJson,
+    alarm.sent || false,
+  ]);
 }
 
 export async function pgGetPendingAlarms(nowMs) {
   if (!isPostgresAvailable) return [];
   const query = `
-    SELECT id, profile_id AS "profileId", title, body, timestamp_ms AS "timestampMs", tag, url, sent
+    SELECT id, profile_id AS "profileId", title, body, timestamp_ms AS "timestampMs", tag, url, data, actions, sent
     FROM scheduled_alarms
     WHERE sent = FALSE AND timestamp_ms <= $1 AND $1 - timestamp_ms <= 3600000;
   `;

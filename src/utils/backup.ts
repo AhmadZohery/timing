@@ -1,36 +1,109 @@
 import { db } from '../db/db';
 import { isWebCryptoAvailable } from './cryptoFallback';
 import { formatLocalDate } from './gamification';
+import {
+  classifyLocalKey,
+  isBackupableLocalKey,
+  MAX_LOCAL_TOTAL_LENGTH,
+  MAX_LOCAL_VALUE_LENGTH,
+} from './backupKeys';
+
+/** Current backup format. v3 = all registry-allowlisted localStorage keys under `localData`. */
+export const BACKUP_FORMAT_VERSION = 3;
 
 export interface UniversalBackupData {
   version: number;
   exportDate: string;
   tables: Record<string, any[]>;
+  /** v3+: category (a) localStorage keys (see backupKeys.ts). */
+  localData?: Record<string, string>;
+  /** v2 only (read on import for backwards compatibility; no longer written). */
   legacyLocalData?: Record<string, string | null>;
 }
 
-const SAFE_LEGACY_LOCAL_KEYS = new Set([
-  'midmar_theme_mode',
-  'midmar_theme_palette',
-  'midmar_language',
-  'midmar_movement_cat',
-  'midmar_win_1',
-  'midmar_win_2',
-  'midmar_win_3',
-  'midmar_tomorrow_anchor',
-  'midmar_retro_rating',
-  'midmar_retro_reflection',
-  'midmar_language_target',
-  'midmar_language_quota',
-  'midmar_luxury_theme',
-  'midmar_asr_method',
-]);
+const isDevBuild = (): boolean => {
+  try {
+    return Boolean(import.meta.env?.DEV);
+  } catch {
+    return false;
+  }
+};
 
-const FORBIDDEN_LOCAL_KEYS = new Set([
-  'midmar_auth_persistent_session',
-  'midmar_server_sync_token',
-  'midmar_ai_config',
-]);
+/**
+ * Collect every category (a) user-data localStorage key. Secrets and transient keys are
+ * never read into the backup. Unclassified `midmar_*` keys are excluded and reported in dev.
+ */
+export function collectBackupLocalData(): Record<string, string> {
+  const localData: Record<string, string> = {};
+  const unclassified: string[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith('midmar_')) continue;
+      const category = classifyLocalKey(key);
+      if (category === 'user') {
+        const val = localStorage.getItem(key);
+        if (val !== null) localData[key] = val;
+      } else if (category === 'unknown') {
+        unclassified.push(key);
+      }
+    }
+  } catch (e) {
+    console.warn('Failed to read localStorage for backup:', e);
+  }
+  if (unclassified.length > 0 && isDevBuild()) {
+    console.warn(
+      `[backup] ${unclassified.length} unclassified midmar_* localStorage key(s) were NOT exported. ` +
+        'Classify them in src/utils/backupKeys.ts:',
+      unclassified.sort()
+    );
+  }
+  return localData;
+}
+
+/**
+ * Restore only category (a) keys from a backup's local-data map. Secret and transient keys
+ * are ignored even if present (defense against crafted backups). Non-string values and
+ * oversized values are skipped; restoration stops once the total size budget is exhausted.
+ * Returns the number of keys written.
+ */
+export function restoreBackupLocalData(source: unknown): number {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return 0;
+  let written = 0;
+  let total = 0;
+  for (const [k, v] of Object.entries(source as Record<string, unknown>)) {
+    if (typeof v !== 'string') continue;
+    if (!isBackupableLocalKey(k)) continue;
+    if (v.length > MAX_LOCAL_VALUE_LENGTH) {
+      console.warn(`[backup] Skipped oversized value for ${k} (${v.length} chars).`);
+      continue;
+    }
+    if (total + v.length > MAX_LOCAL_TOTAL_LENGTH) {
+      console.warn('[backup] localStorage restore size budget exhausted; remaining keys skipped.');
+      break;
+    }
+    try {
+      localStorage.setItem(k, v);
+      total += v.length;
+      written++;
+    } catch (e) {
+      console.warn(`[backup] Failed to restore ${k}:`, e);
+    }
+  }
+  return written;
+}
+
+/**
+ * JSON replacer that drops binary values. No Dexie table stores Blob/ArrayBuffer today
+ * (offline audio lives in CacheStorage, not IndexedDB), but JSON.stringify would silently
+ * turn a Blob into `{}` and a typed array into an index map, so any future binary field is
+ * explicitly excluded from the JSON backup rather than exported as garbage.
+ */
+function binarySafeReplacer(_key: string, value: unknown): unknown {
+  if (typeof Blob !== 'undefined' && value instanceof Blob) return undefined;
+  if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) return undefined;
+  return value;
+}
 
 export async function exportDatabaseToJson(): Promise<string> {
   const tablesData: Record<string, any[]> = {};
@@ -38,45 +111,32 @@ export async function exportDatabaseToJson(): Promise<string> {
   // Dynamically export all Dexie tables registered in the schema (16 tables)
   for (const table of db.tables) {
     try {
-      tablesData[table.name] = await table.toArray();
+      const rows = await table.toArray();
+      // Security: never export PIN hashes. A short PIN is cheap to brute-force offline from a
+      // plaintext backup. After restore the user logs in with the password (or the server verifies the PIN).
+      tablesData[table.name] =
+        table.name === 'auth_accounts'
+          ? rows.map((row) => {
+              if (!row || typeof row !== 'object') return row;
+              const { pinHash: _omitPinHash, ...rest } = row as Record<string, unknown>;
+              return rest;
+            })
+          : rows;
     } catch (e) {
       console.warn(`Failed to export table ${table.name}:`, e);
       tablesData[table.name] = [];
     }
   }
 
-  // Preserve essential user preferences without leaking secrets
-  const localKeysToPreserve = [
-    'midmar_win_1',
-    'midmar_win_2',
-    'midmar_win_3',
-    'midmar_tomorrow_anchor',
-    'midmar_retro_rating',
-    'midmar_retro_reflection',
-    'midmar_language_target',
-    'midmar_language_quota',
-    'midmar_luxury_theme',
-    'midmar_asr_method',
-  ];
-
-  const legacyLocalData: Record<string, string | null> = {};
-  for (const key of localKeysToPreserve) {
-    try {
-      const val = localStorage.getItem(key);
-      if (val !== null) {
-        legacyLocalData[key] = val;
-      }
-    } catch {}
-  }
-
+  // Preserve all registry-allowlisted user data/settings without leaking secrets
   const backupData: UniversalBackupData = {
-    version: 2,
+    version: BACKUP_FORMAT_VERSION,
     exportDate: new Date().toISOString(),
     tables: tablesData,
-    legacyLocalData,
+    localData: collectBackupLocalData(),
   };
 
-  return JSON.stringify(backupData, null, 2);
+  return JSON.stringify(backupData, binarySafeReplacer, 2);
 }
 
 export function downloadBackupFile(jsonString: string) {
@@ -95,8 +155,8 @@ export function downloadBackupFile(jsonString: string) {
 export async function importDatabaseFromJson(jsonString: string): Promise<boolean> {
   try {
     const parsed = JSON.parse(jsonString);
-    const tablesData = parsed.tables || parsed.data;
-    if (!tablesData) {
+    const tablesData = parsed?.tables || parsed?.data;
+    if (!tablesData || typeof tablesData !== 'object') {
       throw new Error('ملف النسخ الاحتياطي غير صالح');
     }
 
@@ -125,26 +185,35 @@ export async function importDatabaseFromJson(jsonString: string): Promise<boolea
         }
 
         if (Array.isArray(records) && records.length > 0) {
+          // Tolerate malformed entries (e.g. `null`, primitives) instead of aborting the restore
+          let rows = records.filter((r) => r !== null && typeof r === 'object' && !Array.isArray(r));
+          if (rows.length === 0) continue;
+          if (table.name === 'auth_accounts') {
+            // Backups never contain PIN hashes. On a same-device restore, keep the existing local
+            // PIN for the same account (same id + salt) so the user isn't forced to the password.
+            const existing = (await table.toArray()) as Array<Record<string, unknown>>;
+            const localPins = new Map(
+              existing
+                .filter((a) => typeof a.pinHash === 'string' && a.pinHash)
+                .map((a) => [`${String(a.id)}|${String(a.salt)}`, a.pinHash])
+            );
+            rows = rows.map((row) => {
+              const r = row as Record<string, unknown>;
+              if (r.pinHash) return r;
+              const pin = localPins.get(`${String(r.id)}|${String(r.salt)}`);
+              return pin ? { ...r, pinHash: pin } : r;
+            });
+          }
           await table.clear();
-          await table.bulkAdd(records);
+          await table.bulkAdd(rows);
         }
       }
     });
 
-    // Restore preserved local preferences restricted to safe UI preference keys
-    if (parsed.legacyLocalData && typeof parsed.legacyLocalData === 'object') {
-      for (const [k, v] of Object.entries(parsed.legacyLocalData)) {
-        if (
-          typeof v === 'string' &&
-          SAFE_LEGACY_LOCAL_KEYS.has(k) &&
-          !FORBIDDEN_LOCAL_KEYS.has(k)
-        ) {
-          try {
-            localStorage.setItem(k, v);
-          } catch {}
-        }
-      }
-    }
+    // Restore local preferences restricted to the category (a) registry.
+    // v2 files carry `legacyLocalData`; v3+ carry `localData` (wins on conflict).
+    restoreBackupLocalData(parsed.legacyLocalData);
+    restoreBackupLocalData(parsed.localData);
 
     // Run seamless migration to ensure today's daily_logs has everything
     await migrateLocalStorageToDexie();

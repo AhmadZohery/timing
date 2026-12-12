@@ -28,7 +28,7 @@ import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { awardPrayerPoints } from '../../utils/gamification';
-import { calculatePrayerTimes } from '../../utils/prayerCalculator';
+import { resolveQuickPrayerLog } from '../../services/notificationActionRouter';
 
 interface CommandItem {
   id: string;
@@ -108,17 +108,29 @@ const QuickCommandPaletteModalContent: React.FC<QuickCommandPaletteModalProps> =
 
   const handleLogPrayer = async (prayer: PrayerName, prayerNameAr: string) => {
     const now = new Date();
-    const pLoc = userState?.settings?.prayerLocation;
-    const pTimes = calculatePrayerTimes(
-      now,
-      pLoc?.latitude ?? 30.0444,
-      pLoc?.longitude ?? 31.2357,
-      pLoc?.calculationMethod ?? 'egyptian'
-    );
-    const res = await awardPrayerPoints(prayer, 'on_time', pTimes.isFriday);
+    const decision = resolveQuickPrayerLog(prayer, userState?.settings?.prayerLocation, now);
+    if (!decision.ok) {
+      onRewardToast?.(
+        isAr
+          ? '📍 يرجى تحديد موقعك من لوحة المواقيت لتوثيق الصلوات بدقة'
+          : '📍 Please set your prayer location from the prayer times bar first'
+      );
+      onClose();
+      return;
+    }
+
+    const res = await awardPrayerPoints(decision.prayerName, decision.status, decision.isFriday);
     soundSynth.playCompletionChime();
     haptic.vibrateSprintCelebration();
-    onRewardToast?.(res.message || `🕌 تم تسجيل ${prayerNameAr} في وقتها بنجاح!`);
+    const fallbackMessage =
+      decision.status === 'on_time'
+        ? isAr
+          ? `🕌 تم تسجيل ${prayerNameAr} في وقتها بنجاح!`
+          : `🕌 Logged ${decision.prayerName} on time!`
+        : isAr
+          ? `🕌 تم تسجيل ${prayerNameAr} (قضاء / متأخرة). تقبل الله!`
+          : `🕌 Logged ${decision.prayerName} (late). May Allah accept!`;
+    onRewardToast?.(res.message || fallbackMessage);
     onClose();
   };
 

@@ -244,3 +244,132 @@ export function isSafeRelativeUrl(url) {
 export function sanitizeRelativeUrl(url) {
   return isSafeRelativeUrl(url) ? url : '/';
 }
+
+export const ALLOWED_ALARM_DATA_KEYS = [
+  'stationId',
+  'prayerName',
+  'scheduledAt',
+  'type',
+  'courseId',
+  'taskId',
+  'reminderId',
+];
+
+export const ALARM_DATA_MAX_VALUE_LENGTH = 64;
+const ALARM_DATA_VALUE_PATTERN = /^[A-Za-z0-9_\-:.]+$/;
+
+export const ALLOWED_ALARM_ACTIONS = new Set([
+  'mark_done',
+  'mark_prayed',
+  'mark_late_prayer',
+  'snooze',
+  'start_timer',
+  'defer_to_buffer',
+  'open_sleep',
+  'open_wird',
+  'open_prayer',
+  'open_checkin',
+  'start_task',
+  'start_study',
+]);
+
+export const ALARM_ACTION_MAX_ITEMS = 2;
+export const ALARM_ACTION_MAX_TITLE_LENGTH = 40;
+
+function isPlainObject(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+function hasControlChars(str) {
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+/**
+ * Sanitize alarm.data to an allowlisted plain object.
+ * Keeps only ALLOWED_ALARM_DATA_KEYS with safe string values (<= 64 chars matching /^[A-Za-z0-9_\-:.]+$/)
+ * or finite number for scheduledAt. Drops everything else.
+ */
+export function sanitizeAlarmData(data) {
+  if (!isPlainObject(data)) return {};
+  const sanitized = {};
+
+  for (const key of ALLOWED_ALARM_DATA_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
+    const value = data[key];
+    if (key === 'scheduledAt' && typeof value === 'number') {
+      if (Number.isFinite(value)) {
+        sanitized.scheduledAt = value;
+      }
+      continue;
+    }
+    if (
+      typeof value === 'string' &&
+      value.length > 0 &&
+      value.length <= ALARM_DATA_MAX_VALUE_LENGTH &&
+      ALARM_DATA_VALUE_PATTERN.test(value)
+    ) {
+      sanitized[key] = value;
+    }
+  }
+
+  return sanitized;
+}
+
+/**
+ * Sanitize alarm.actions to at most 2 valid { action, title } entries
+ * whose action is in ALLOWED_ALARM_ACTIONS and title is a non-empty string <= 40 chars.
+ */
+export function sanitizeAlarmActions(actions) {
+  if (!Array.isArray(actions)) return [];
+  const sanitized = [];
+
+  for (const item of actions) {
+    if (sanitized.length >= ALARM_ACTION_MAX_ITEMS) break;
+    if (!isPlainObject(item)) continue;
+
+    const action = item.action;
+    const rawTitle = item.title;
+    if (typeof action !== 'string' || !ALLOWED_ALARM_ACTIONS.has(action)) continue;
+    if (typeof rawTitle !== 'string' || hasControlChars(rawTitle)) continue;
+
+    const title = rawTitle.trim();
+    if (title.length === 0 || title.length > ALARM_ACTION_MAX_TITLE_LENGTH) continue;
+
+    sanitized.push({ action, title });
+  }
+
+  return sanitized;
+}
+
+/**
+ * Build the Web Push notification payload consumed by public/sw.js.
+ * Omits empty data/actions so sw.js fallback action logic remains intact.
+ */
+export function buildPushNotificationPayload(alarm) {
+  const safeData = sanitizeAlarmData(alarm?.data);
+  const safeActions = sanitizeAlarmActions(alarm?.actions);
+
+  const payload = {
+    title: alarm?.title,
+    body: alarm?.body,
+    tag: alarm?.tag,
+    url: sanitizeRelativeUrl(alarm?.url),
+    icon: '/icons/icon-192x192.png',
+    badge: '/icons/notification-badge-96x96.png',
+  };
+
+  if (Object.keys(safeData).length > 0) {
+    payload.data = safeData;
+  }
+  if (safeActions.length > 0) {
+    payload.actions = safeActions;
+  }
+
+  return payload;
+}
