@@ -48,6 +48,7 @@ import { soundSynth } from '../services/soundSynthesizer';
 import { haptic } from '../services/vibrationService';
 import { useTranslation } from '../i18n/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
+import { useOverlayBackHandler } from '../services/modalStore';
 
 export type HeaderPinActionId =
   | 'courses'
@@ -350,6 +351,9 @@ export const Header: React.FC<HeaderProps> = ({
   });
 
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+
+  useOverlayBackHandler('header-control-center', showControlCenter, () => setShowControlCenter(false));
+  useOverlayBackHandler('header-pin-modal', isPinModalOpen, () => setIsPinModalOpen(false));
 
   const handleTogglePin = (id: HeaderPinActionId) => {
     soundSynth.playTactileClick();
@@ -833,7 +837,7 @@ export const Header: React.FC<HeaderProps> = ({
       : 'Good Evening ✨';
 
   return (
-    <header className="sticky top-0 z-30 w-full px-2.5 sm:px-4 pt-2 pb-1 transition-colors duration-200">
+    <header className="sticky top-0 z-30 w-full px-2.5 sm:px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1 transition-colors duration-200">
       <div className={`w-full ${isFullWidth ? 'max-w-none' : 'max-w-[1720px] mx-auto'} rounded-[24px] sm:rounded-[20px] bg-[#141517] sm:bg-white/95 dark:bg-[#141517]/95 backdrop-blur-xl border border-white/10 sm:border-zinc-200/80 dark:border-white/10 shadow-xl shadow-black/15 sm:shadow-zinc-200/30 dark:shadow-black/40 px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300`}>
         {/* Avatar + Greeting on Mobile (< sm) / Logo & Brand on Desktop (sm+) */}
         <button

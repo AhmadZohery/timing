@@ -53,6 +53,7 @@ const QadaaPrayerTracker = lazyWithRetry(
   () => import('./QadaaPrayerTracker').then((m) => ({ default: m.QadaaPrayerTracker })),
   'QadaaPrayerTracker'
 );
+import { useOverlayStackSync } from '../../services/modalStore';
 
 interface CelestialTheme {
   celestialIcon: string;
@@ -216,6 +217,13 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
   const [isNawafilModalOpen, setIsNawafilModalOpen] = useState(false);
   const [nawafilModalTab, setNawafilModalTab] = useState<NafilaTab>('dhuha');
   const [isExtrasExpanded, setIsExtrasExpanded] = useState(false);
+
+  useOverlayStackSync([
+    ['prayer-city-picker', isCityPickerOpen, () => setIsCityPickerOpen(false)],
+    ['prayer-extras', isExtrasExpanded, () => setIsExtrasExpanded(false)],
+    ['prayer-action', selectedPrayerAction !== null, () => setSelectedPrayerAction(null)],
+    ['prayer-nawafil', isNawafilModalOpen, () => setIsNawafilModalOpen(false)],
+  ]);
 
   const isAutoAdhanEnabled = Boolean(
     userState?.settings?.prayerAudioSettings?.adhanEnabled &&

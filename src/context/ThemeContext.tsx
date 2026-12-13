@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { ThemePaletteId } from '../types';
 
 import { PALETTE_CONFIGS, type PaletteConfig } from '../constants/themePalettes';
+import { syncNativeStatusBar } from '../platform/nativeLifecycle';
 
 export type Theme = 'light' | 'dark';
 export { PALETTE_CONFIGS, type PaletteConfig };
@@ -36,6 +37,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       document.documentElement.classList.remove('dark');
       document.documentElement.style.colorScheme = 'light';
     }
+    const themeColor = theme === 'dark' ? '#141517' : '#f7f7f7';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      if (!meta.getAttribute('media')) {
+        meta.setAttribute('content', themeColor);
+      }
+    });
+    void syncNativeStatusBar(theme === 'dark');
   }, [theme]);
 
   useEffect(() => {

@@ -249,7 +249,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
   return (
     <div
       dir={isRTL ? 'rtl' : 'ltr'}
-      className="min-h-screen w-full celestial-obsidian-stage text-slate-100 flex flex-col justify-between p-4 sm:p-6 relative overflow-hidden select-none"
+      className="min-h-screen w-full celestial-obsidian-stage text-slate-100 flex flex-col justify-between px-4 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] relative overflow-hidden select-none"
     >
       {/* Ambient background glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] bg-amber-500/[0.06] blur-3xl rounded-full pointer-events-none" />

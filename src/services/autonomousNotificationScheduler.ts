@@ -4,6 +4,8 @@ import { getBiologicalDate, formatLocalDate } from '../utils/gamification';
 import { scheduleService } from './scheduleService';
 import { serverSync } from './serverSyncService';
 import type { PrayerName, CustomReminderItem, WorkdayTask } from '../types';
+import { isNative } from '../platform/native';
+import { nativeNotifications } from '../platform/nativeNotifications';
 
 export interface ScheduledAlarmItem {
   id: string;
@@ -33,7 +35,17 @@ class AutonomousNotificationScheduler {
    * Request system notification permissions with user gesture
    */
   public async requestPermission(): Promise<NotificationPermission> {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
+    if (typeof window === 'undefined') {
+      return 'denied';
+    }
+    if (isNative()) {
+      const perm = await nativeNotifications.requestPermission();
+      if (perm === 'granted') {
+        await this.scheduleAllUpcomingAlarms();
+      }
+      return perm;
+    }
+    if (!('Notification' in window)) {
       return 'denied';
     }
     if (Notification.permission === 'granted') {
@@ -60,16 +72,22 @@ class AutonomousNotificationScheduler {
     if (typeof window === 'undefined') {
       return 0;
     }
-    if (Notification.permission !== 'granted') {
+    const nativeRuntime = isNative();
+    if (nativeRuntime) {
+      const granted = await nativeNotifications.hasPermission();
+      if (!granted) {
+        return 0;
+      }
+    } else if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
       return 0;
     }
     if (this.isScheduling) return 0;
     this.isScheduling = true;
 
     try {
-      // 1. Resolve Service Worker registration with resilient fallback
+      // 1. Resolve Service Worker registration with resilient fallback (web only)
       let reg: ServiceWorkerRegistration | null = null;
-      if ('serviceWorker' in navigator) {
+      if (!nativeRuntime && 'serviceWorker' in navigator) {
         try {
           reg = await Promise.race([
             navigator.serviceWorker.ready,
@@ -104,7 +122,9 @@ class AutonomousNotificationScheduler {
             await db.user_state.update(userState.id, { settings: calmSettings });
             settings = calmSettings;
           }
-          if (reg) {
+          if (nativeRuntime) {
+            await nativeNotifications.cancelAll();
+          } else if (reg) {
             const targetWorker = reg.active || reg.waiting || reg.installing;
             targetWorker?.postMessage({ type: 'CLEAR_ALL_ALARMS' });
           }
@@ -629,34 +649,39 @@ class AutonomousNotificationScheduler {
         .filter((a) => a.timestampMs > Date.now())
         .sort((a, b) => a.timestampMs - b.timestampMs);
 
-      // A) Dispatch to local Service Worker if available
-      if (reg) {
-        const targetWorker = reg.active || reg.waiting || reg.installing;
-        if (targetWorker) {
-          targetWorker.postMessage({
-            type: 'SCHEDULE_ALARMS',
-            alarms: futureAlarms,
-          });
-        }
-
-        // Register Periodic Background Sync if available in browser
-        if ('periodicSync' in reg) {
-          try {
-            const status = await (navigator as any).permissions.query({
-              name: 'periodic-background-sync',
+      // A) Native Capacitor LocalNotifications (Android/iOS) OR Web Service Worker + Push
+      if (nativeRuntime) {
+        await nativeNotifications.schedule(futureAlarms, { replaceAll: true });
+      } else {
+        // Dispatch to local Service Worker if available
+        if (reg) {
+          const targetWorker = reg.active || reg.waiting || reg.installing;
+          if (targetWorker) {
+            targetWorker.postMessage({
+              type: 'SCHEDULE_ALARMS',
+              alarms: futureAlarms,
             });
-            if (status.state === 'granted') {
-              await (reg as any).periodicSync.register('midmar-alarms', {
-                minInterval: 15 * 60 * 1000,
-              });
-            }
-          } catch {}
-        }
-      }
+          }
 
-      // B) Sync schedule to Companion Server Push Dispatcher (wakes device even when browser is closed!)
-      const profileId = userState?.activeProfileId || 'default';
-      await serverSync.syncPushSchedule(futureAlarms, profileId).catch(() => {});
+          // Register Periodic Background Sync if available in browser
+          if ('periodicSync' in reg) {
+            try {
+              const status = await (navigator as any).permissions.query({
+                name: 'periodic-background-sync',
+              });
+              if (status.state === 'granted') {
+                await (reg as any).periodicSync.register('midmar-alarms', {
+                  minInterval: 15 * 60 * 1000,
+                });
+              }
+            } catch {}
+          }
+        }
+
+        // B) Sync schedule to Companion Server Push Dispatcher (wakes device even when browser is closed!)
+        const profileId = userState?.activeProfileId || 'default';
+        await serverSync.syncPushSchedule(futureAlarms, profileId).catch(() => {});
+      }
 
       this.lastScheduledDate = todayDateStr;
       console.log(`⏰ [AutonomousScheduler] Successfully scheduled ${futureAlarms.length} upcoming alarms (36h window).`);
@@ -678,12 +703,38 @@ class AutonomousNotificationScheduler {
     if (perm !== 'granted') {
       return {
         success: false,
-        message: 'يرجى تفعيل صلاحية الإشعارات أولاً في المتصفح.',
+        message: isNative()
+          ? 'يرجى تفعيل صلاحية الإشعارات أولاً في إعدادات الهاتف.'
+          : 'يرجى تفعيل صلاحية الإشعارات أولاً في المتصفح.',
       };
     }
 
     try {
       const targetTimeMs = Date.now() + delaySeconds * 1000;
+
+      if (isNative()) {
+        const scheduled = await nativeNotifications.schedule([
+          {
+            id: `test_lockscreen_${targetTimeMs}`,
+            tag: 'test-lockscreen-alert',
+            title: '🔔 تجربة تنبيه الشاشة المقفلة (مِضمار)',
+            body: 'ما شاء الله! التنبيه يعمل بدقة متناهية وشاشة هاتفك مقفلة والتطبيق مغلق.',
+            timestampMs: targetTimeMs,
+            url: '/?station=HOME',
+            data: { url: '/?station=HOME', scheduledAt: targetTimeMs },
+          },
+        ]);
+        if (scheduled === 0) {
+          return {
+            success: false,
+            message: 'تعذر جدولة التنبيه المحلي. تأكد من تفعيل الإشعارات وإذن المنبهات الدقيقة.',
+          };
+        }
+        return {
+          success: true,
+          message: `تم إطلاق أمر التنبيه! اقفل شاشة هاتفك الآن أو اخرج من التطبيق وانتظر ${delaySeconds} ثوانٍ.`,
+        };
+      }
 
       // 1. Trigger server-side push (most reliable for closed app / locked screen)
       serverSync.sendTestLockscreenPush(delaySeconds).catch(() => {});
@@ -733,6 +784,12 @@ class AutonomousNotificationScheduler {
    */
   public async cancelPrayerAlarms(prayerName: PrayerName) {
     try {
+      if (isNative()) {
+        await nativeNotifications.cancelByTags([`follow1-${prayerName}`, `follow2-${prayerName}`]);
+        await nativeNotifications.dismissDeliveredContaining(prayerName);
+        return;
+      }
+
       if ('serviceWorker' in navigator) {
         const reg = await navigator.serviceWorker.ready;
         if (reg.active) {
@@ -773,7 +830,9 @@ class AutonomousNotificationScheduler {
         await db.user_state.update(userState.id, { settings: calmSettings });
       }
 
-      if ('serviceWorker' in navigator) {
+      if (isNative()) {
+        await nativeNotifications.cancelAll();
+      } else if ('serviceWorker' in navigator) {
         const reg = await navigator.serviceWorker.ready.catch(() => null);
         if (reg) {
           const targetWorker = reg.active || reg.waiting || reg.installing;

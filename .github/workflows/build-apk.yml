@@ -38,7 +38,6 @@ jobs:
 
       - name: Scaffold Capacitor Android Project & Configure Icons/Permissions
         run: |
-          npm install --no-save @capacitor/core@^7.0.0 @capacitor/cli@^7.0.0 @capacitor/android@^7.0.0
           npx cap add android
 
           # Dynamic versionCode from commit count so every APK upgrades cleanly in-place
@@ -46,16 +45,18 @@ jobs:
           sed -i "s/versionCode 1/versionCode ${COMMIT_COUNT}/g" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"1.0.${COMMIT_COUNT}\"/g" android/app/build.gradle
 
-          # Copy high-res Midmar Royal Launcher Icons into all mipmap folders
+          # Copy high-res Midmar Royal Launcher Icons into all mipmap folders + monochrome status notification icon
           for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
             mkdir -p "android/app/src/main/res/$dir"
             cp public/icons/midmar-royal-512.png "android/app/src/main/res/$dir/ic_launcher.png"
             cp public/icons/midmar-royal-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
             cp public/icons/midmar-royal-maskable-512.png "android/app/src/main/res/$dir/ic_launcher_foreground.png"
           done
+          mkdir -p android/app/src/main/res/drawable
+          cp public/icons/notification-badge-96x96.png android/app/src/main/res/drawable/ic_stat_midmar.png
 
-          # Add WakeLock, Vibration, and Notifications permissions to AndroidManifest.xml
-          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.VIBRATE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>/' android/app/src/main/AndroidManifest.xml
+          # Add WakeLock, Vibration, Notifications, Exact Alarm, and Boot Restore permissions to AndroidManifest.xml
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>\n    <uses-permission android:name="android.permission.VIBRATE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" \/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" \/>/' android/app/src/main/AndroidManifest.xml
 
           npx cap sync android
 

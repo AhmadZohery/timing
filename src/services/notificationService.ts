@@ -1,6 +1,12 @@
+import { isNative } from '../platform/native';
+import { nativeNotifications } from '../platform/nativeNotifications';
+
 // Web Notification API with Actionable Buttons for Android & Wear OS
 class NotificationService {
   public async requestPermission(): Promise<boolean> {
+    if (isNative()) {
+      return (await nativeNotifications.requestPermission()) === 'granted';
+    }
     if (!('Notification' in window)) return false;
     if (Notification.permission === 'granted') return true;
 
@@ -8,15 +14,12 @@ class NotificationService {
     return perm === 'granted';
   }
 
-  // Show actionable notification via Service Worker registration
+  // Show actionable notification via native LocalNotifications or Service Worker registration
   public async showStationAlert(
     title: string,
     body: string,
     type: 'WORK_START' | 'GYM_ALERT' | 'EVENING_START'
   ) {
-    if (!('serviceWorker' in navigator)) return;
-    const reg = await navigator.serviceWorker.ready;
-
     let actions: any[] = [];
     const stationId =
       type === 'WORK_START'
@@ -40,6 +43,23 @@ class NotificationService {
         { action: 'start_timer', title: 'بدء الجلسة ▶' },
       ];
     }
+
+    if (isNative()) {
+      if (!(await nativeNotifications.hasPermission())) return;
+      await nativeNotifications.showImmediate({
+        id: `station_alert_${type}_${Date.now()}`,
+        tag: 'station-alert',
+        title,
+        body,
+        url: `/?station=${stationId}`,
+        actions,
+        data: { type, stationId, scheduledAt: Date.now(), url: `/?station=${stationId}` },
+      });
+      return;
+    }
+
+    if (!('serviceWorker' in navigator)) return;
+    const reg = await navigator.serviceWorker.ready;
 
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     try {

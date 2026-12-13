@@ -21,6 +21,7 @@ import { LanguageProvider } from './i18n/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { scheduleOfflineWarmup } from './utils/offlineWarmup';
+import { isNative } from './platform/native';
 
 // Initialize zero-cloud IndexedDB seed data & master owner credentials
 initializeDatabaseSeed()
@@ -43,8 +44,9 @@ if (typeof window !== 'undefined' && window.sessionStorage) {
   }, 4000);
 }
 
-// Register Service Worker for offline-first PWA & native notification icon/badge rendering
+// Register Service Worker for offline-first PWA & native notification icon/badge rendering (web only; native APK bundles assets & uses LocalNotifications)
 if (
+  !isNative() &&
   'serviceWorker' in navigator &&
   (window.location.protocol === 'https:' ||
     window.location.hostname === 'localhost' ||
