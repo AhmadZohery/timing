@@ -486,7 +486,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const renderPinnedAction = (id: HeaderPinActionId) => {
-    const baseBtnClass = "min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-2xl transition-all cursor-pointer shadow-2xs text-xs active:scale-95 shrink-0";
+    const baseBtnClass = "touch-target min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-2xl transition-all cursor-pointer shadow-2xs text-xs active:scale-95 shrink-0";
     switch (id) {
       case 'courses':
         if (!onOpenCourses) return null;
@@ -984,7 +984,7 @@ export const Header: React.FC<HeaderProps> = ({
                   haptic.vibrateLight();
                   onOpenQuickReminder();
                 }}
-                className="relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white active:scale-95 transition-all cursor-pointer"
+                className="touch-target relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white active:scale-95 transition-all cursor-pointer"
                 title={language === 'ar' ? 'مركز المنبهات والإشعارات والأذان' : 'Alarms & Notifications Hub'}
                 aria-label={language === 'ar' ? 'مركز المنبهات والإشعارات والأذان' : 'Alarms & Notifications Hub'}
               >
@@ -1010,7 +1010,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onOpenA2hsModal();
                 }
               }}
-              className="md:hidden w-10 h-10 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 flex items-center justify-center text-emerald-300 active:scale-95 transition-all cursor-pointer"
+              className="touch-target md:hidden w-10 h-10 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 flex items-center justify-center text-emerald-300 active:scale-95 transition-all cursor-pointer"
               title={language === 'ar' ? 'تثبيت أيقونة التطبيق على شاشة الموبايل' : 'Install App Icon'}
               aria-label={language === 'ar' ? 'تثبيت أيقونة التطبيق' : 'Install App'}
             >
@@ -1026,7 +1026,7 @@ export const Header: React.FC<HeaderProps> = ({
               haptic.vibrateLight();
               onOpenCommandPalette?.();
             }}
-            className="md:hidden w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white active:scale-95 transition-all cursor-pointer"
+            className="touch-target md:hidden w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white active:scale-95 transition-all cursor-pointer"
             title={language === 'ar' ? 'البحث الشامل والأوامر (⌘K)' : 'Quick Search (⌘K)'}
             aria-label={language === 'ar' ? 'البحث الشامل' : 'Search'}
           >
@@ -1047,12 +1047,13 @@ export const Header: React.FC<HeaderProps> = ({
                 haptic.vibrateLight();
                 setShowControlCenter(!showControlCenter);
               }}
-              className={`w-10 h-10 sm:w-auto sm:min-h-[38px] flex items-center justify-center gap-1.5 sm:px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all cursor-pointer shadow-xs ${
+              className={`touch-target w-10 h-10 sm:w-auto sm:min-h-[38px] flex items-center justify-center gap-1.5 sm:px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all cursor-pointer shadow-xs ${
                 showControlCenter
                   ? 'bg-habit-green-ink text-white border-[#1eb814] shadow-emerald-600/20 ring-2 ring-emerald-500/20'
                   : 'bg-white/10 sm:bg-[#141517] dark:bg-white/10 border-white/10 sm:border-[#141517] dark:border-white/10 text-white hover:opacity-90'
               }`}
               title={language === 'ar' ? 'مركز التحكم والإنتاجية' : 'Midmar Control Center'}
+              aria-label={language === 'ar' ? 'مركز التحكم والإنتاجية' : 'Midmar Control Center'}
             >
               <SlidersHorizontal className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${showControlCenter ? 'text-white' : 'text-[#bce8c2]'}`} />
               <span className="hidden sm:inline">{language === 'ar' ? 'مركز التحكم' : 'Control Center'}</span>
@@ -1745,9 +1746,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowControlCenter(false)}
-                      className="px-3.5 py-2 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer hover:opacity-90 transition-opacity"
+                      className="touch-target px-3.5 py-2 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer hover:opacity-90 transition-opacity inline-flex items-center gap-1.5"
                     >
-                      {language === 'ar' ? 'إغلاق ✕' : 'Close ✕'}
+                      <span>{language === 'ar' ? 'إغلاق' : 'Close'}</span>
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>

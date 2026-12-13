@@ -218,8 +218,8 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
-              aria-label="Close"
+              className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+              aria-label={t('close')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -377,8 +377,9 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                         e.stopPropagation();
                         handleDeleteGoal(goal.id);
                       }}
-                      className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 cursor-pointer transition-colors"
+                      className="touch-target text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 cursor-pointer transition-colors"
                       title={t('delete_goal_btn')}
+                      aria-label={t('delete_goal_btn')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

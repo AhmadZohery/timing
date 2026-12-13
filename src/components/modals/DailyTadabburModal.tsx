@@ -330,30 +330,33 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
               <button
                 type="button"
                 onClick={() => setReaderTheme('default')}
-                className={`p-1.5 rounded-xl cursor-pointer transition-all ${
+                className={`touch-target p-1.5 rounded-xl cursor-pointer transition-all ${
                   readerTheme === 'default' ? 'bg-white/25 shadow-xs' : 'opacity-60'
                 }`}
                 title={isAr ? 'المظهر التلقائي' : 'Default Theme'}
+                aria-label={isAr ? 'المظهر التلقائي' : 'Default Theme'}
               >
                 <Sun className="w-3.5 h-3.5 text-amber-400" />
               </button>
               <button
                 type="button"
                 onClick={() => setReaderTheme('sepia')}
-                className={`p-1.5 rounded-xl cursor-pointer transition-all ${
+                className={`touch-target p-1.5 rounded-xl cursor-pointer transition-all ${
                   readerTheme === 'sepia' ? 'bg-amber-200/30 text-amber-300 shadow-xs' : 'opacity-60'
                 }`}
                 title={isAr ? 'ورق المصحف الدافئ (Sepia)' : 'Sepia Paper'}
+                aria-label={isAr ? 'ورق المصحف الدافئ (Sepia)' : 'Sepia Paper'}
               >
                 <Feather className="w-3.5 h-3.5 text-amber-300" />
               </button>
               <button
                 type="button"
                 onClick={() => setReaderTheme('dark')}
-                className={`p-1.5 rounded-xl cursor-pointer transition-all ${
+                className={`touch-target p-1.5 rounded-xl cursor-pointer transition-all ${
                   readerTheme === 'dark' ? 'bg-white/25 text-zinc-100 shadow-xs' : 'opacity-60'
                 }`}
                 title={isAr ? 'المظهر الليلي الهادئ' : 'Night Velvet'}
+                aria-label={isAr ? 'المظهر الليلي الهادئ' : 'Night Velvet'}
               >
                 <Moon className="w-3.5 h-3.5 text-indigo-300" />
               </button>
@@ -364,7 +367,7 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors cursor-pointer"
+              className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors cursor-pointer"
               title={isAr ? 'إغلاق' : 'Close'}
             >
               <X className="w-5 h-5" />

@@ -179,8 +179,8 @@ export const MiniCrmDrawer: React.FC<MiniCrmDrawerProps> = ({
 
             <button
               onClick={onClose}
-              className={`p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer`}
-              aria-label="Close"
+              className={`touch-target p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer`}
+              aria-label={t('close')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -270,8 +270,9 @@ export const MiniCrmDrawer: React.FC<MiniCrmDrawerProps> = ({
 
                       <button
                         onClick={() => handleDeleteTemplate(tpl.id)}
-                        className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 cursor-pointer transition-colors"
+                        className="touch-target text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 cursor-pointer transition-colors"
                         title={t('delete_template')}
+                        aria-label={t('delete_template')}
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -393,8 +394,9 @@ export const MiniCrmDrawer: React.FC<MiniCrmDrawerProps> = ({
 
                       <button
                         onClick={() => handleDeleteLead(lead.id)}
-                        className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 cursor-pointer transition-colors"
+                        className="touch-target text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 cursor-pointer transition-colors"
                         title={t('delete_lead_btn')}
+                        aria-label={t('delete_lead_btn')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

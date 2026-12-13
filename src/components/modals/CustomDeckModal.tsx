@@ -153,7 +153,8 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            aria-label={isRTL ? 'إغلاق' : 'Close'}
+            className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

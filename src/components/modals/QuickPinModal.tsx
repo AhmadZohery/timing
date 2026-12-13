@@ -253,7 +253,8 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
               soundSynth.playTactileClick();
               onClose();
             }}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+            aria-label={isAr ? 'إغلاق' : 'Close'}
+            className="touch-target p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

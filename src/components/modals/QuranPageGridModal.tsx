@@ -112,8 +112,8 @@ export const QuranPageGridModal: React.FC<QuranPageGridModalProps> = ({
       <div className="relative z-10 w-full max-w-2xl rounded-2xl modal-surface border border-slate-200 dark:border-zinc-800 p-6 space-y-5 max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
-          className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer`}
-          aria-label="Close"
+          className={`touch-target absolute top-4 ${isRTL ? 'left-4' : 'right-4'} p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer`}
+          aria-label={isAr ? 'إغلاق' : 'Close'}
         >
           <X className="w-4 h-4" />
         </button>

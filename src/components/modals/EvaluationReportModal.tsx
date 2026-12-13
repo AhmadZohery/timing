@@ -512,7 +512,8 @@ ${actionText}`;
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl hover:bg-white/10 text-white/70 hover:text-white cursor-pointer transition-colors"
+              aria-label={isAr ? 'إغلاق' : 'Close'}
+              className="touch-target p-2 rounded-xl hover:bg-white/10 text-white/70 hover:text-white cursor-pointer transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -592,9 +593,10 @@ ${actionText}`;
                     <button
                       type="button"
                       onClick={() => setAiAnalysisResult(null)}
-                      className="text-slate-400 hover:text-slate-600 text-[10px] cursor-pointer"
+                      aria-label={isAr ? 'إغلاق' : 'Close'}
+                      className="touch-target text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
                     >
-                      ✕
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   <div className="whitespace-pre-line font-medium text-slate-800 dark:text-zinc-200">

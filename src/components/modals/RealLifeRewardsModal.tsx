@@ -194,8 +194,9 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
               haptic.vibrateLight();
               onClose();
             }}
-            className="p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer shrink-0"
+            className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer shrink-0"
             title={isAr ? 'إغلاق' : 'Close'}
+            aria-label={isAr ? 'إغلاق' : 'Close'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -370,7 +371,8 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
                               <button
                                 onClick={(e) => handleDeleteReward(reward.id, e)}
                                 title={isAr ? 'حذف من القائمة' : 'Delete'}
-                                className="p-1 rounded-lg text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors cursor-pointer"
+                                aria-label={isAr ? 'حذف من القائمة' : 'Delete'}
+                                className="touch-target p-1 rounded-lg text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

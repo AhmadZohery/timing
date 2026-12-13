@@ -211,7 +211,7 @@ export const LifeWisdomModal: React.FC<LifeWisdomModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopy(item)}
-                        className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 transition-colors cursor-pointer"
+                        className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 transition-colors cursor-pointer"
                         title={isAr ? 'نسخ الفكرة' : 'Copy'}
                         aria-label={isAr ? 'نسخ الفكرة' : 'Copy'}
                       >
@@ -221,7 +221,7 @@ export const LifeWisdomModal: React.FC<LifeWisdomModalProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleBookmark(item.id)}
-                        className={`min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
+                        className={`touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                           isBookmarked
                             ? 'text-cyan-600 bg-cyan-50 dark:bg-cyan-950/40'
                             : 'text-slate-400 hover:text-cyan-600'

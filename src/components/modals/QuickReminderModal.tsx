@@ -637,7 +637,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                 onClose();
               }}
               aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-95"
+              className="touch-target w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-95"
             >
               <X className="w-5 h-5" />
             </button>
@@ -987,12 +987,13 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleToggleEnabled(rem)}
-                            className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                            className={`touch-target w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                               rem.enabled
                                 ? 'bg-habit-green-ink text-white shadow-2xs'
                                 : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'
                             }`}
                             title={rem.enabled ? 'تفعيل/تعطيل' : 'تفعيل'}
+                            aria-label={rem.enabled ? 'تعطيل المنبه' : 'تفعيل المنبه'}
                           >
                             <Check className="w-4 h-4 stroke-[2.5]" />
                           </button>
@@ -1000,8 +1001,9 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteReminder(rem.id)}
-                            className="w-9 h-9 rounded-full bg-white/80 dark:bg-zinc-800 text-rose-600 hover:bg-rose-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                            className="touch-target w-9 h-9 rounded-full bg-white/80 dark:bg-zinc-800 text-rose-600 hover:bg-rose-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                             title={isAr ? 'حذف' : 'Delete'}
+                            aria-label={isAr ? 'حذف' : 'Delete'}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
