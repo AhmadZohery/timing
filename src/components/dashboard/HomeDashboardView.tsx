@@ -32,11 +32,6 @@ import { CelestialPrayerArc, type PrayerKey } from './CelestialPrayerArc';
 import { GlowRing } from './GlowRing';
 import { BarChart3, Target as TargetIcon } from 'lucide-react';
 import { gymFaithAudio } from '../../services/gymFaithAudioService';
-import { DailyCircadianTimeline } from '../spiritual/DailyCircadianTimeline';
-import { SmartAmbientNudgeCard } from './SmartAmbientNudgeCard';
-import { AiBehavioralCopilotCard } from './AiBehavioralCopilotCard';
-import { DailyTadabburCard } from '../spiritual/DailyTadabburCard';
-import { DailyStationsRoadmap } from './DailyStationsRoadmap';
 import { LIFESTYLE_PERSONAS } from '../../utils/lifestyleEngine';
 import { getDailyTadabburItem, type DailyTadabburItem } from '../../data/dailyTadabburData';
 import {
@@ -44,14 +39,12 @@ import {
   type TargetLanguageCode,
   type CefrLevel,
   CEFR_LEVELS_INFO,
-} from '../../data/languages/vocabularyDatabase';
+} from '../../data/languages/languageMeta';
 import { spacedRepetition } from '../../services/spacedRepetitionService';
 import { speechService } from '../../services/speechService';
 import { getDailyWisdom } from '../../data/lifeWisdomData';
-import { GymFaithAudioPlayer } from '../spiritual/GymFaithAudioPlayer';
 import { scheduleService, type LearnedSportPattern } from '../../services/scheduleService';
 import type { NafilaTab } from '../spiritual/NawafilGuideModal';
-import { ActiveStudyCourseWidget } from './ActiveStudyCourseWidget';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/db';
 import { getHijriDateDetails } from '../../utils/prayerCalculator';
@@ -113,6 +106,34 @@ const FlexibleQuranTrackerModal = lazyWithRetry(
 const SmartAppointmentsModal = lazyWithRetry(
   () => import('../modals/SmartAppointmentsModal').then((m) => ({ default: m.SmartAppointmentsModal })),
   'SmartAppointmentsModal'
+);
+const GymFaithAudioPlayer = lazyWithRetry(
+  () => import('../spiritual/GymFaithAudioPlayer').then((m) => ({ default: m.GymFaithAudioPlayer })),
+  'GymFaithAudioPlayer'
+);
+const DailyStationsRoadmap = lazyWithRetry(
+  () => import('./DailyStationsRoadmap').then((m) => ({ default: m.DailyStationsRoadmap })),
+  'DailyStationsRoadmap'
+);
+const ActiveStudyCourseWidget = lazyWithRetry(
+  () => import('./ActiveStudyCourseWidget').then((m) => ({ default: m.ActiveStudyCourseWidget })),
+  'ActiveStudyCourseWidget'
+);
+const AiBehavioralCopilotCard = lazyWithRetry(
+  () => import('./AiBehavioralCopilotCard').then((m) => ({ default: m.AiBehavioralCopilotCard })),
+  'AiBehavioralCopilotCard'
+);
+const DailyTadabburCard = lazyWithRetry(
+  () => import('../spiritual/DailyTadabburCard').then((m) => ({ default: m.DailyTadabburCard })),
+  'DailyTadabburCard'
+);
+const DailyCircadianTimeline = lazyWithRetry(
+  () => import('../spiritual/DailyCircadianTimeline').then((m) => ({ default: m.DailyCircadianTimeline })),
+  'DailyCircadianTimeline'
+);
+const SmartAmbientNudgeCard = lazyWithRetry(
+  () => import('./SmartAmbientNudgeCard').then((m) => ({ default: m.SmartAmbientNudgeCard })),
+  'SmartAmbientNudgeCard'
 );
 
 interface HomeDashboardViewProps {
@@ -318,6 +339,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
   const totalWirdPages = quranProgress?.totalPages ?? 604;
   const [isFlexibleQuranOpen, setIsFlexibleQuranOpen] = useState(false);
   const [activeQuickSection, setActiveQuickSection] = useState<string>('today');
+
+  useEffect(() => {
+    return spacedRepetition.subscribe(() => {
+      setLangStats(spacedRepetition.getStats());
+    });
+  }, []);
+
+  useEffect(() => {
+    if (activeQuickSection !== 'growth' && !isHomeQuizOpen && !isLanguageMovesOpen) return;
+    if (!spacedRepetition.isLanguageLoaded(activeLangCode)) {
+      void spacedRepetition.ensureLanguageLoaded(activeLangCode);
+    }
+  }, [activeQuickSection, activeLangCode, isHomeQuizOpen, isLanguageMovesOpen]);
 
   const handleQuickIncrementQuran = async () => {
     soundSynth.playCompletionChime();
@@ -2339,13 +2373,11 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                         e.stopPropagation();
                         soundSynth.playTactileClick();
                         haptic.vibrateLight();
-                        if (featuredWord) {
-                          speechService.speak(
-                            featuredWord.word,
-                            currentLangObj.speechCode as any,
-                            1.0
-                          );
-                        }
+                        speechService.speak(
+                          featuredWord?.word || 'Resilience',
+                          currentLangObj.speechCode as any,
+                          1.0
+                        );
                       }}
                       className="w-9 h-9 rounded-full bg-white/85 dark:bg-white/15 text-indigo-900 dark:text-white flex items-center justify-center cursor-pointer active:scale-90 transition-transform shadow-2xs"
                       title={isAr ? 'نطق صوتي للكلمة' : 'Pronounce Word'}
@@ -2363,7 +2395,15 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   </div>
                 </div>
                 <span className="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 flex items-center justify-between">
-                  <span>{isAr ? `اختبار المفردات (${homeLangWords.length} كلمات)` : 'Practice Vocab'}</span>
+                  <span>
+                    {homeLangWords.length > 0
+                      ? isAr
+                        ? `اختبار المفردات (${homeLangWords.length} كلمات)`
+                        : `Practice Vocab (${homeLangWords.length})`
+                      : isAr
+                      ? 'اختبار المفردات اليومي'
+                      : 'Practice Vocab'}
+                  </span>
                   <span>{isAr ? '←' : '→'}</span>
                 </span>
               </div>
@@ -2476,33 +2516,42 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {/* ============================================================ */}
       {activeQuickSection === 'stations' && (
         <div id="section-roadmap" className="space-y-4 animate-fade-in">
-          <DailyStationsRoadmap
-            allStationIds={allStationIds}
-            completedStations={completedStations}
-            currentSuggestedStation={currentSuggestedStation}
-            personaId={personaId}
-            personaConfig={personaConfig}
-            overrides={overrides}
-            isAr={isAr}
-            onSelectStation={onSelectStation}
-            onOpenLifestyleModal={onOpenLifestyleModal}
-          />
+          <Suspense
+            fallback={
+              <div className="space-y-4">
+                <div className="h-56 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+                <div className="h-44 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+              </div>
+            }
+          >
+            <DailyStationsRoadmap
+              allStationIds={allStationIds}
+              completedStations={completedStations}
+              currentSuggestedStation={currentSuggestedStation}
+              personaId={personaId}
+              personaConfig={personaConfig}
+              overrides={overrides}
+              isAr={isAr}
+              onSelectStation={onSelectStation}
+              onOpenLifestyleModal={onOpenLifestyleModal}
+            />
 
-          <ActiveStudyCourseWidget
-            onSelectStation={onSelectStation}
-            onRewardToast={onRewardToast}
-          />
+            <ActiveStudyCourseWidget
+              onSelectStation={onSelectStation}
+              onRewardToast={onRewardToast}
+            />
 
-          <AiBehavioralCopilotCard
-            todayLog={todayLog}
-            userState={userState}
-            allDailyLogs={allDailyLogs}
-            activeProfile={activeProfile}
-            onRewardToast={onRewardToast}
-            onStartSuggestedSprint={(_dur: number) => {
-              onSelectStation('WORK_MICRO_SPRINT');
-            }}
-          />
+            <AiBehavioralCopilotCard
+              todayLog={todayLog}
+              userState={userState}
+              allDailyLogs={allDailyLogs}
+              activeProfile={activeProfile}
+              onRewardToast={onRewardToast}
+              onStartSuggestedSprint={(_dur: number) => {
+                onSelectStation('WORK_MICRO_SPRINT');
+              }}
+            />
+          </Suspense>
         </div>
       )}
 
@@ -2512,16 +2561,28 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {activeQuickSection === 'spiritual' && (
         <div id="section-spiritual" className="space-y-4 animate-fade-in">
           {/* Tadabbur & Hadith Engine */}
-          <DailyTadabburCard
-            onOpenModal={(item, tab) => onOpenTadabburModal?.(item, tab)}
-            onToast={onRewardToast}
-          />
+          <Suspense
+            fallback={
+              <div className="h-56 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+            }
+          >
+            <DailyTadabburCard
+              onOpenModal={(item, tab) => onOpenTadabburModal?.(item, tab)}
+              onToast={onRewardToast}
+            />
+          </Suspense>
 
           {/* Faith & Knowledge Audio Sanctuary */}
-          <GymFaithAudioPlayer
-            onRewardToast={onRewardToast}
-            onOpenFullModal={onOpenFaithAudio}
-          />
+          <Suspense
+            fallback={
+              <div className="h-64 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+            }
+          >
+            <GymFaithAudioPlayer
+              onRewardToast={onRewardToast}
+              onOpenFullModal={onOpenFaithAudio}
+            />
+          </Suspense>
 
           {/* Spiritual Devotions & Sunnah 4-Card Habitline Bento */}
           <div className="rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 p-4 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.03)] space-y-4">
@@ -3248,30 +3309,36 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         </div>
 
         <div className="space-y-4 pt-1">
-          <DailyCircadianTimeline
-            todayLog={todayLog}
-            userState={userState}
-            onSelectStation={onSelectStation}
-            onOpenSleepRest={onOpenSleepRest}
-            onOpenNawafilModal={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              setNawafilModalTab('qiyam');
-              setIsNawafilModalOpen(true);
-            }}
-          />
+          <Suspense
+            fallback={
+              <div className="h-52 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+            }
+          >
+            <DailyCircadianTimeline
+              todayLog={todayLog}
+              userState={userState}
+              onSelectStation={onSelectStation}
+              onOpenSleepRest={onOpenSleepRest}
+              onOpenNawafilModal={() => {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                setNawafilModalTab('qiyam');
+                setIsNawafilModalOpen(true);
+              }}
+            />
 
-          <SmartAmbientNudgeCard
-            todayLog={todayLog}
-            userState={userState}
-            dailyLogs={allDailyLogs}
-            onSelectStation={onSelectStation}
-            onOpenSleepRest={onOpenSleepRest}
-            onStartSuggestedSprint={(_dur: number) => {
-              onSelectStation('WORK_MICRO_SPRINT');
-            }}
-            onRewardToast={onRewardToast}
-          />
+            <SmartAmbientNudgeCard
+              todayLog={todayLog}
+              userState={userState}
+              dailyLogs={allDailyLogs}
+              onSelectStation={onSelectStation}
+              onOpenSleepRest={onOpenSleepRest}
+              onStartSuggestedSprint={(_dur: number) => {
+                onSelectStation('WORK_MICRO_SPRINT');
+              }}
+              onRewardToast={onRewardToast}
+            />
+          </Suspense>
         </div>
       </div>
       </div>

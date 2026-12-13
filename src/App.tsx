@@ -30,7 +30,6 @@ import { StationViewSkeleton } from './components/common/StationViewSkeleton';
 import { TwoMinuteRuleCard } from './components/common/TwoMinuteRuleCard';
 import { systemHeartbeat } from './services/systemHeartbeatCoordinator';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { CompanionSidebar } from './components/dashboard/CompanionSidebar';
 import { NotificationPermissionBanner } from './components/common/NotificationPermissionBanner';
 import { BrandFooter } from './components/common/BrandFooter';
 import { usePwaInstall } from './hooks/usePwaInstall';
@@ -50,10 +49,22 @@ import type { TasbihPresetId } from './utils/tasbihEngine';
 import type { NiyyahPillar } from './components/spiritual/NiyyahSanctuaryModal';
 import { AuthGateView } from './components/auth/AuthGateView';
 import { authService } from './services/authService';
-import { MorningEveningAdhkarModal } from './components/spiritual/MorningEveningAdhkarModal';
-import { FlexibleQuranTrackerModal } from './components/spiritual/FlexibleQuranTrackerModal';
+import { ModalLoadingFallback } from './components/common/ModalLoadingFallback';
 
 import { lazyWithRetry } from './utils/lazyWithRetry';
+
+const CompanionSidebar = lazyWithRetry(
+  () => import('./components/dashboard/CompanionSidebar').then((m) => ({ default: m.CompanionSidebar })),
+  'CompanionSidebar'
+);
+const MorningEveningAdhkarModal = lazyWithRetry(
+  () => import('./components/spiritual/MorningEveningAdhkarModal').then((m) => ({ default: m.MorningEveningAdhkarModal })),
+  'MorningEveningAdhkarModal'
+);
+const FlexibleQuranTrackerModal = lazyWithRetry(
+  () => import('./components/spiritual/FlexibleQuranTrackerModal').then((m) => ({ default: m.FlexibleQuranTrackerModal })),
+  'FlexibleQuranTrackerModal'
+);
 
 // Lazy Loaded Non-HOME Station Views (HOME remains eager for instant first paint)
 const loadCommuteMorningView = () =>
@@ -976,18 +987,24 @@ export function App() {
           {/* Persistent Companion Command Hub (Desktop: visible only when not full width) */}
           {!isFullWidthWorkspace && (
             <section className="hidden lg:block lg:col-span-4 xl:col-span-3">
-              <CompanionSidebar
-                dailyLogs={allDailyLogs || []}
-                todayDate={today}
-                userState={userState}
-                todayLog={todayLog}
-                goals={goals || []}
-                bufferItems={bufferItems || []}
-                onOpenGoalsModal={() => setIsGoalsModalOpen(true)}
-                onOpenBufferModal={() => setIsBufferModalOpen(true)}
-                onOpenArchiveModal={() => setIsArchiveModalOpen(true)}
-                onOpenEvaluationModal={() => setIsEvaluationModalOpen(true)}
-              />
+              <Suspense
+                fallback={
+                  <div className="h-72 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+                }
+              >
+                <CompanionSidebar
+                  dailyLogs={allDailyLogs || []}
+                  todayDate={today}
+                  userState={userState}
+                  todayLog={todayLog}
+                  goals={goals || []}
+                  bufferItems={bufferItems || []}
+                  onOpenGoalsModal={() => setIsGoalsModalOpen(true)}
+                  onOpenBufferModal={() => setIsBufferModalOpen(true)}
+                  onOpenArchiveModal={() => setIsArchiveModalOpen(true)}
+                  onOpenEvaluationModal={() => setIsEvaluationModalOpen(true)}
+                />
+              </Suspense>
             </section>
           )}
         </div>
@@ -1060,52 +1077,60 @@ export function App() {
 
             {/* Drawer Scrollable Content */}
             <div className="p-4 overflow-y-auto overscroll-contain space-y-4">
-              <CompanionSidebar
-                dailyLogs={allDailyLogs || []}
-                todayDate={today}
-                userState={userState}
-                todayLog={todayLog}
-                goals={goals || []}
-                bufferItems={bufferItems || []}
-                onOpenGoalsModal={() => {
-                  setIsMobileCompanionOpen(false);
-                  setIsGoalsModalOpen(true);
-                }}
-                onOpenBufferModal={() => {
-                  setIsMobileCompanionOpen(false);
-                  setIsBufferModalOpen(true);
-                }}
-                onOpenArchiveModal={() => {
-                  setIsMobileCompanionOpen(false);
-                  setIsArchiveModalOpen(true);
-                }}
-                onOpenEvaluationModal={() => {
-                  setIsMobileCompanionOpen(false);
-                  setIsEvaluationModalOpen(true);
-                }}
-              />
+              <Suspense
+                fallback={
+                  <div className="h-64 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+                }
+              >
+                <CompanionSidebar
+                  dailyLogs={allDailyLogs || []}
+                  todayDate={today}
+                  userState={userState}
+                  todayLog={todayLog}
+                  goals={goals || []}
+                  bufferItems={bufferItems || []}
+                  onOpenGoalsModal={() => {
+                    setIsMobileCompanionOpen(false);
+                    setIsGoalsModalOpen(true);
+                  }}
+                  onOpenBufferModal={() => {
+                    setIsMobileCompanionOpen(false);
+                    setIsBufferModalOpen(true);
+                  }}
+                  onOpenArchiveModal={() => {
+                    setIsMobileCompanionOpen(false);
+                    setIsArchiveModalOpen(true);
+                  }}
+                  onOpenEvaluationModal={() => {
+                    setIsMobileCompanionOpen(false);
+                    setIsEvaluationModalOpen(true);
+                  }}
+                />
+              </Suspense>
             </div>
           </div>
         </div>,
         document.body
       )}
 
-      {/* Dedicated Sacred Modals with Isolated ErrorBoundary (Always Eagerly Mounted) */}
+      {/* Dedicated Sacred Modals with Isolated ErrorBoundary (Lazy-loaded on open) */}
       <ErrorBoundary
         isModal
         resetKey={String(isWirdModalOpen)}
         onReset={() => setIsWirdModalOpen(false)}
         fallbackTitle="تنبيه مؤقت في نافذة متابعة الورد القرآني"
       >
-        {isWirdModalOpen && (
-          <FlexibleQuranTrackerModal
-            isOpen={isWirdModalOpen}
-            onClose={() => setIsWirdModalOpen(false)}
-            quranProgress={quranProgress}
-            todayLog={todayLog}
-            onRewardToast={showRewardToast}
-          />
-        )}
+        <Suspense fallback={<ModalLoadingFallback isAr={language === 'ar'} />}>
+          {isWirdModalOpen && (
+            <FlexibleQuranTrackerModal
+              isOpen={isWirdModalOpen}
+              onClose={() => setIsWirdModalOpen(false)}
+              quranProgress={quranProgress}
+              todayLog={todayLog}
+              onRewardToast={showRewardToast}
+            />
+          )}
+        </Suspense>
       </ErrorBoundary>
 
       <ErrorBoundary
@@ -1114,15 +1139,17 @@ export function App() {
         onReset={() => setIsAdhkarModalOpen(false)}
         fallbackTitle="تنبيه مؤقت في نافذة أذكار الصباح والمساء"
       >
-        {isAdhkarModalOpen && (
-          <MorningEveningAdhkarModal
-            isOpen={isAdhkarModalOpen}
-            onClose={() => setIsAdhkarModalOpen(false)}
-            initialMode={adhkarMode}
-            isCompleted={adhkarMode === 'morning' ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone}
-            onRewardToast={showRewardToast}
-          />
-        )}
+        <Suspense fallback={<ModalLoadingFallback isAr={language === 'ar'} />}>
+          {isAdhkarModalOpen && (
+            <MorningEveningAdhkarModal
+              isOpen={isAdhkarModalOpen}
+              onClose={() => setIsAdhkarModalOpen(false)}
+              initialMode={adhkarMode}
+              isCompleted={adhkarMode === 'morning' ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone}
+              onRewardToast={showRewardToast}
+            />
+          )}
+        </Suspense>
       </ErrorBoundary>
 
       {/* Lazy Modals Protected by Self-Healing Modal ErrorBoundary & Instant Feedback Suspense */}

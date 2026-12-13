@@ -17,11 +17,10 @@ import {
   Check,
 } from 'lucide-react';
 import {
-  VOCABULARY_DATABASE,
   type VocabularyWord,
   type CefrLevel,
   CEFR_LEVELS_INFO,
-} from '../../data/languages/vocabularyDatabase';
+} from '../../data/languages/languageMeta';
 import { spacedRepetition } from '../../services/spacedRepetitionService';
 import { speechService } from '../../services/speechService';
 import { soundSynth } from '../../services/soundSynthesizer';
@@ -63,14 +62,28 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
   const [quizStreak, setQuizStreak] = useState(0);
   const [maxQuizStreak, setMaxQuizStreak] = useState(0);
   const [copiedCert, setCopiedCert] = useState(false);
+  const [vocabTick, setVocabTick] = useState(0);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    const targetLang = words?.[0]?.lang;
+    void spacedRepetition.ensureLanguageLoaded(targetLang).then(() => {
+      if (active) setVocabTick((t) => t + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, words]);
 
   // Guaranteed words fallback so the modal NEVER blocks or fails
   const rawWords = useMemo(() => {
+    void vocabTick;
     if (words && words.length > 0) return words;
     const today = spacedRepetition.getTodayWords();
     if (today && today.length > 0) return today;
     return spacedRepetition.getAllWordsForLanguage();
-  }, [words]);
+  }, [words, vocabTick]);
 
   // Words filtered by selectedLevel
   const effectiveWords = useMemo(() => {
@@ -109,9 +122,10 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
 
   // Dynamic Options Generator based on Quiz Mode (deterministic pure selection)
   const { options, correctAnswer } = useMemo(() => {
+    void vocabTick;
     if (!currentWord) return { options: [], correctAnswer: '' };
     const lang = currentWord.lang;
-    const langWords = VOCABULARY_DATABASE.filter((w) => w.lang === lang);
+    const langWords = spacedRepetition.getAllWordsForLanguage(lang);
     const seed =
       currentWord.id.split('').reduce((acc, ch, idx) => acc + ch.charCodeAt(0) * (idx + 1), 0) +
       currentIndex * 17 +
@@ -170,7 +184,7 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
       const combined = rotateOptions([correct, ...distractors]);
       return { options: combined, correctAnswer: correct };
     }
-  }, [currentWord, activeQuizMode, currentIndex]);
+  }, [currentWord, activeQuizMode, currentIndex, vocabTick]);
 
   // Automatically speak word in listening mode
   useEffect(() => {

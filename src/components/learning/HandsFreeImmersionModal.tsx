@@ -8,7 +8,7 @@ import {
   Headphones,
   Gauge,
 } from 'lucide-react';
-import type { VocabularyWord } from '../../data/languages/vocabularyDatabase';
+import type { VocabularyWord } from '../../data/languages/languageMeta';
 import { speechService } from '../../services/speechService';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';

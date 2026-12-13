@@ -27,7 +27,7 @@ import {
   type CefrLevel,
   CEFR_LEVELS_INFO,
   CATEGORY_INFO,
-} from '../../data/languages/vocabularyDatabase';
+} from '../../data/languages/languageMeta';
 import {
   spacedRepetition,
   type LanguageLearningStats,
@@ -118,25 +118,38 @@ export const LanguageMasteryCard: React.FC<LanguageMasteryCardProps> = ({
     }
   });
 
-  // Refresh words when language, quota, or CEFR level changes
+  // Refresh words when language, quota, or CEFR level changes (lazy-loading the language chunk if needed)
   useEffect(() => {
+    let active = true;
     spacedRepetition.setActiveLanguage(activeLang);
     spacedRepetition.setDailyQuota(dailyQuota);
 
-    let words: VocabularyWord[] = [];
-    if (selectedCefrLevel === 'all') {
-      words = spacedRepetition.getTodayWords(dailyQuota);
-    } else {
-      words = spacedRepetition.getWordsByLevel(selectedCefrLevel, activeLang);
-      if (words.length === 0) {
+    const refresh = () => {
+      if (!active) return;
+      let words: VocabularyWord[] = [];
+      if (selectedCefrLevel === 'all') {
         words = spacedRepetition.getTodayWords(dailyQuota);
+      } else {
+        words = spacedRepetition.getWordsByLevel(selectedCefrLevel, activeLang);
+        if (words.length === 0) {
+          words = spacedRepetition.getTodayWords(dailyQuota);
+        }
       }
-    }
+      setTodayWords(words);
+      setStats(spacedRepetition.getStats());
+    };
 
-    setTodayWords(words);
-    setStats(spacedRepetition.getStats());
+    refresh();
     setActiveWordIndex(0);
     setIsFlipped(false);
+
+    if (!spacedRepetition.isLanguageLoaded(activeLang)) {
+      void spacedRepetition.ensureLanguageLoaded(activeLang).then(refresh);
+    }
+
+    return () => {
+      active = false;
+    };
   }, [activeLang, dailyQuota, selectedCefrLevel]);
 
   const fluencyProfile: FluencyProfile = useMemo(() => {

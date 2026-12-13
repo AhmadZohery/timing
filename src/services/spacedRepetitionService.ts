@@ -1,10 +1,9 @@
 import {
-  VOCABULARY_DATABASE,
   type TargetLanguageCode,
   type VocabularyWord,
   type CefrLevel,
   CEFR_LEVELS_INFO,
-} from '../data/languages/vocabularyDatabase';
+} from '../data/languages/languageMeta';
 import { db } from '../db/db';
 import { formatLocalDate } from '../utils/gamification';
 
@@ -85,6 +84,9 @@ export class SpacedRepetitionService {
   private dailyQuota: number;
   private progress: Record<string, WordProgressItem> = {};
   private customWords: VocabularyWord[] = [];
+  private loadedLanguages: Partial<Record<TargetLanguageCode, VocabularyWord[]>> = {};
+  private loadingPromises: Partial<Record<TargetLanguageCode, Promise<VocabularyWord[]>>> = {};
+  private listeners: Set<() => void> = new Set();
 
   constructor() {
     this.activeLanguage = (safeGetItem(STORAGE_LANG_KEY) as TargetLanguageCode) || 'en';
@@ -213,9 +215,69 @@ export class SpacedRepetitionService {
     safeSetItem(STORAGE_QUOTA_KEY, quota.toString());
   }
 
+  public subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notifyListeners() {
+    this.listeners.forEach((listener) => listener());
+  }
+
+  private async importLanguageWords(lang: TargetLanguageCode): Promise<VocabularyWord[]> {
+    switch (lang) {
+      case 'en':
+        return (await import('../data/languages/english')).ENGLISH_WORDS;
+      case 'es':
+        return (await import('../data/languages/spanish')).SPANISH_WORDS;
+      case 'fr':
+        return (await import('../data/languages/french')).FRENCH_WORDS;
+      case 'it':
+        return (await import('../data/languages/italian')).ITALIAN_WORDS;
+      case 'de':
+        return (await import('../data/languages/german')).GERMAN_WORDS;
+      default:
+        return (await import('../data/languages/english')).ENGLISH_WORDS;
+    }
+  }
+
+  public isLanguageLoaded(lang?: TargetLanguageCode): boolean {
+    const targetLang = lang || this.activeLanguage;
+    return Boolean(this.loadedLanguages[targetLang]);
+  }
+
+  public async ensureLanguageLoaded(lang?: TargetLanguageCode): Promise<VocabularyWord[]> {
+    const targetLang = lang || this.activeLanguage;
+    const cached = this.loadedLanguages[targetLang];
+    if (cached) {
+      return cached;
+    }
+    if (!this.loadingPromises[targetLang]) {
+      this.loadingPromises[targetLang] = this.importLanguageWords(targetLang)
+        .then((words) => {
+          this.loadedLanguages[targetLang] = words;
+          this.notifyListeners();
+          return words;
+        })
+        .catch((err) => {
+          delete this.loadingPromises[targetLang];
+          throw err;
+        });
+    }
+    return this.loadingPromises[targetLang]!;
+  }
+
+  public async getAllWordsForLanguageAsync(lang?: TargetLanguageCode): Promise<VocabularyWord[]> {
+    const targetLang = lang || this.activeLanguage;
+    await this.ensureLanguageLoaded(targetLang);
+    return this.getAllWordsForLanguage(targetLang);
+  }
+
   public getAllWordsForLanguage(lang?: TargetLanguageCode): VocabularyWord[] {
     const targetLang = lang || this.activeLanguage;
-    const standard = VOCABULARY_DATABASE.filter((w) => w.lang === targetLang);
+    const standard = this.loadedLanguages[targetLang] || [];
     const custom = this.customWords.filter((w) => w.lang === targetLang);
     return [...standard, ...custom];
   }

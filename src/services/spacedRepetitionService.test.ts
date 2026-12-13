@@ -21,19 +21,23 @@ describe('SpacedRepetitionService', () => {
     expect(service.getDailyQuota()).toBe(15);
   });
 
-  it('should retrieve words for active language from VOCABULARY_DATABASE', () => {
-    const enWords = service.getAllWordsForLanguage('en');
+  it('should lazily load and retrieve words for active language via async getter', async () => {
+    expect(service.isLanguageLoaded('en')).toBe(false);
+    const enWords = await service.getAllWordsForLanguageAsync('en');
+    expect(service.isLanguageLoaded('en')).toBe(true);
     expect(enWords.length).toBeGreaterThan(0);
     expect(enWords[0].lang).toBe('en');
 
-    const frWords = service.getAllWordsForLanguage('fr');
+    const frWords = await service.getAllWordsForLanguageAsync('fr');
     expect(frWords.length).toBeGreaterThan(0);
     expect(frWords[0].lang).toBe('fr');
   });
 
-  it('should return today words respecting the requested count', () => {
+  it('should return today words respecting the requested count after loading', async () => {
+    await service.ensureLanguageLoaded('en');
     const words = service.getTodayWords(5);
     expect(words).toBeDefined();
+    expect(words.length).toBeGreaterThan(0);
     expect(words.length).toBeLessThanOrEqual(5);
   });
 });

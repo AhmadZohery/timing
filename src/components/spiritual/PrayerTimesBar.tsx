@@ -42,13 +42,16 @@ import { checkIsFridaySalawatWindow, type TasbihPresetId } from '../../utils/tas
 import { autoDetectAndSyncPrayerLocation, fetchAladhanPrayerTimings } from '../../services/onlinePrayerService';
 import { MUADHIN_OPTIONS } from '../../utils/prayerCalculator';
 import type { NafilaTab } from './NawafilGuideModal';
-import { QadaaPrayerTracker } from './QadaaPrayerTracker';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { ModalLoadingFallback } from '../common/ModalLoadingFallback';
 
 const NawafilGuideModal = lazyWithRetry(
   () => import('./NawafilGuideModal').then((m) => ({ default: m.NawafilGuideModal })),
   'NawafilGuideModal'
+);
+const QadaaPrayerTracker = lazyWithRetry(
+  () => import('./QadaaPrayerTracker').then((m) => ({ default: m.QadaaPrayerTracker })),
+  'QadaaPrayerTracker'
 );
 
 interface CelestialTheme {
@@ -2444,7 +2447,13 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
       {/* TAB 4: ⚖️ QADAA AL-FAWAIT DEBT CLEARANCE TRACKER              */}
       {/* ============================================================ */}
       {sanctuaryTab === 'qadaa' && (
-        <QadaaPrayerTracker onRewardToast={onRewardToast} />
+        <Suspense
+          fallback={
+            <div className="h-48 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+          }
+        >
+          <QadaaPrayerTracker onRewardToast={onRewardToast} />
+        </Suspense>
       )}
 
       {/* ============================================================ */}

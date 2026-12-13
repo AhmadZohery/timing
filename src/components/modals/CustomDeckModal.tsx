@@ -99,7 +99,8 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
     }
   };
 
-  const handleExportExisting = () => {
+  const handleExportExisting = async () => {
+    await spacedRepetition.ensureLanguageLoaded();
     const currentWords = spacedRepetition.getAllWordsForLanguage();
     const formatted: ParsedCardPreview[] = currentWords.map((w) => ({
       term: w.word,

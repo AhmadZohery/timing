@@ -218,6 +218,7 @@ export const TRANSIENT_KEYS: readonly string[] = [
   'midmar_tokens_saved_counter',
   'midmar_schedule_anomalies',
   'midmar_offline_audio_catalog', // index of CacheStorage audio (blobs are NOT in the backup)
+  'midmar_gym_audio_channel_meta', // lazy-catalog UI cache for active channel
   // Lockout counters
   'midmar_pin_attempts_map',
   // Service worker / PWA / permission UI (device-local)

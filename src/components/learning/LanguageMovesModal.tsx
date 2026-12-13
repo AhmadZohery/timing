@@ -20,7 +20,7 @@ import {
   type VocabularyWord,
   type CefrLevel,
   CEFR_LEVELS_INFO,
-} from '../../data/languages/vocabularyDatabase';
+} from '../../data/languages/languageMeta';
 import { spacedRepetition } from '../../services/spacedRepetitionService';
 import { speechService } from '../../services/speechService';
 import { soundSynth } from '../../services/soundSynthesizer';
@@ -55,14 +55,28 @@ export const LanguageMovesModal: React.FC<LanguageMovesModalProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isAudioSpeaking, setIsAudioSpeaking] = useState(false);
+  const [vocabTick, setVocabTick] = useState(0);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    const targetLang = words?.[0]?.lang;
+    void spacedRepetition.ensureLanguageLoaded(targetLang).then(() => {
+      if (active) setVocabTick((t) => t + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, words]);
 
   // Guaranteed words fallback so the modal NEVER fails or renders blank
   const rawWords = useMemo(() => {
+    void vocabTick;
     if (words && words.length > 0) return words;
     const today = spacedRepetition.getTodayWords();
     if (today && today.length > 0) return today;
     return spacedRepetition.getAllWordsForLanguage();
-  }, [words]);
+  }, [words, vocabTick]);
 
   // Words filtered by selectedLevel
   const effectiveWords = useMemo(() => {
