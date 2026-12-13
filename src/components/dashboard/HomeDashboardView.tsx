@@ -31,7 +31,7 @@ import { PrayerTimesBar } from '../spiritual/PrayerTimesBar';
 import { CelestialPrayerArc, type PrayerKey } from './CelestialPrayerArc';
 import { GlowRing } from './GlowRing';
 import { BarChart3, Target as TargetIcon } from 'lucide-react';
-import { gymFaithAudio } from '../../services/gymFaithAudioService';
+import { gymFaithAudio, shallowEqual, useAudioState } from '../../services/gymFaithAudioService';
 import { LIFESTYLE_PERSONAS } from '../../utils/lifestyleEngine';
 import { getDailyTadabburItem, type DailyTadabburItem } from '../../data/dailyTadabburData';
 import {
@@ -199,34 +199,37 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 60000);
-    return () => clearInterval(id);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        setNow(new Date());
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+    return () => {
+      clearInterval(id);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
   }, []);
   const currentHour = now.getHours();
 
-  const [faithAudioState, setFaithAudioState] = useState(() => gymFaithAudio.getState());
+  const faithAudioState = useAudioState(
+    (s) => ({
+      isPlaying: s.isPlaying,
+      isLoading: s.isLoading,
+      mode: s.mode,
+      currentChannelId: s.currentChannelId,
+      currentSeriesId: s.currentSeriesId,
+      currentEpisodeId: s.currentEpisodeId,
+      currentTitleAr: s.currentTitleAr,
+      currentSheikhAr: s.currentSheikhAr,
+    }),
+    shallowEqual
+  );
   const faithPlaying = Boolean(faithAudioState.isPlaying);
-  useEffect(() => {
-    const unsubscribe = gymFaithAudio.subscribe((s) => {
-      setFaithAudioState((prev) => {
-        if (
-          prev.isPlaying === s.isPlaying &&
-          prev.isLoading === s.isLoading &&
-          prev.mode === s.mode &&
-          prev.currentChannelId === s.currentChannelId &&
-          prev.currentSeriesId === s.currentSeriesId &&
-          prev.currentEpisodeId === s.currentEpisodeId &&
-          prev.currentTitleAr === s.currentTitleAr &&
-          prev.currentSheikhAr === s.currentSheikhAr
-        ) {
-          return prev;
-        }
-        return s;
-      });
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, []);
 
   const personaId = userState?.settings?.lifestylePersona || 'builder_exec';
   const personaConfig = LIFESTYLE_PERSONAS[personaId] || LIFESTYLE_PERSONAS.builder_exec;

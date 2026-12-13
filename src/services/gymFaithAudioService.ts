@@ -1,3 +1,4 @@
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 import type {
   GymAudioChannel,
   FaithAudioSeries,
@@ -101,7 +102,25 @@ export interface GymFaithAudioState {
   resumePoint: FaithAudioResumePoint | null;
 }
 
+export interface AudioProgressState {
+  currentTime: number;
+  duration: number;
+}
+
 type AudioStateListener = (state: GymFaithAudioState) => void;
+type AudioProgressListener = (progress: AudioProgressState) => void;
+type StoreSyncListener = () => void;
+
+function hasCoarseChange(prev: GymFaithAudioState, next: GymFaithAudioState): boolean {
+  const keys = Object.keys(next) as Array<keyof GymFaithAudioState>;
+  for (const key of keys) {
+    if (key === 'currentTime' || key === 'duration') continue;
+    if (!Object.is(prev[key], next[key])) {
+      return true;
+    }
+  }
+  return false;
+}
 
 const STORAGE_CHANNEL_KEY = 'midmar_gym_audio_channel';
 const STORAGE_CHANNEL_META_KEY = 'midmar_gym_audio_channel_meta';
@@ -112,11 +131,17 @@ const STORAGE_CUSTOM_SERIES_KEY = 'midmar_custom_faith_series';
 const STORAGE_FAVORITES_KEY = 'midmar_faith_favorites';
 const STORAGE_SERIES_PLAY_MODE_KEY = 'midmar_faith_series_play_mode';
 
-class GymFaithAudioService {
+export class GymFaithAudioService {
   private audio: HTMLAudioElement | null = null;
   private ytBridge: YouTubePlayerBridge | null = null;
   private state: GymFaithAudioState;
+  private coarseSnapshot: GymFaithAudioState;
+  private progressSnapshot: AudioProgressState;
+  private latestResumePoint: FaithAudioResumePoint | null;
   private listeners: Set<AudioStateListener> = new Set();
+  private progressListeners: Set<AudioProgressListener> = new Set();
+  private coarseSyncListeners: Set<StoreSyncListener> = new Set();
+  private progressSyncListeners: Set<StoreSyncListener> = new Set();
   private isDucking = false;
   private preDuckVolume = 0.85;
   private lastSaveTime = 0;
@@ -299,6 +324,12 @@ class GymFaithAudioService {
       errorMessage: null,
       resumePoint,
     };
+    this.coarseSnapshot = this.state;
+    this.progressSnapshot = {
+      currentTime: currentPos,
+      duration: currentDur,
+    };
+    this.latestResumePoint = resumePoint;
 
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
@@ -722,16 +753,23 @@ class GymFaithAudioService {
 
     try {
       localStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify(resume));
+      this.latestResumePoint = resume;
       if (notify) {
         this.updateState({ resumePoint: resume });
-      } else {
-        this.state = { ...this.state, resumePoint: resume };
       }
     } catch {}
   }
 
   public getState(): GymFaithAudioState {
-    return { ...this.state };
+    return this.state;
+  }
+
+  public getCoarseState(): GymFaithAudioState {
+    return this.coarseSnapshot;
+  }
+
+  public getProgress(): AudioProgressState {
+    return this.progressSnapshot;
   }
 
   public getCustomSeries(): FaithAudioSeries[] {
@@ -859,7 +897,11 @@ class GymFaithAudioService {
       category: 'live',
       sheikhAr: this.state.currentSheikhAr || channels[0].sheikhAr,
       sheikhEn: 'Faith Sanctuary',
-      streamUrl: this.audio?.src || this.state.resumePoint?.audioUrl || channels[0].streamUrl,
+      streamUrl:
+        this.audio?.src ||
+        this.latestResumePoint?.audioUrl ||
+        this.state.resumePoint?.audioUrl ||
+        channels[0].streamUrl,
       descriptionAr: this.state.currentTitleAr,
       descriptionEn: 'Live continuous stream',
       badgeAr: 'مقطع صوتي مختار 🎧',
@@ -870,23 +912,77 @@ class GymFaithAudioService {
   }
 
   public getSavedResumePoint(): FaithAudioResumePoint | null {
-    return this.state.resumePoint;
+    return this.latestResumePoint;
   }
 
+  /**
+   * Coarse state subscription: emits initially with full state and subsequently
+   * ONLY when non-progress fields change (excludes `currentTime` and `duration`).
+   */
   public subscribe(listener: AudioStateListener): () => void {
     this.listeners.add(listener);
     listener(this.getState());
-    return () => this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  /**
+   * Progress subscription: emits initially and on `currentTime` / `duration` updates only.
+   */
+  public subscribeProgress(listener: AudioProgressListener): () => void {
+    this.progressListeners.add(listener);
+    listener(this.progressSnapshot);
+    return () => {
+      this.progressListeners.delete(listener);
+    };
+  }
+
+  /** @internal Used by `useAudioState` (no redundant initial synchronous invoke). */
+  public subscribeCoarseSync(listener: StoreSyncListener): () => void {
+    this.coarseSyncListeners.add(listener);
+    return () => {
+      this.coarseSyncListeners.delete(listener);
+    };
+  }
+
+  /** @internal Used by `useAudioProgress` (no redundant initial synchronous invoke). */
+  public subscribeProgressSync(listener: StoreSyncListener): () => void {
+    this.progressSyncListeners.add(listener);
+    return () => {
+      this.progressSyncListeners.delete(listener);
+    };
   }
 
   private updateState(partial: Partial<GymFaithAudioState>) {
-    const prevPlaying = this.state.isPlaying;
-    this.state = { ...this.state, ...partial };
+    const prevState = this.state;
+    const prevPlaying = prevState.isPlaying;
+    const nextState: GymFaithAudioState = { ...prevState, ...partial };
+    this.state = nextState;
+
     if (partial.isPlaying !== undefined && partial.isPlaying !== prevPlaying) {
-      this.syncWakeLock(this.state.isPlaying);
+      this.syncWakeLock(nextState.isPlaying);
       this.updateMediaSession();
     }
-    this.listeners.forEach((l) => l(this.getState()));
+
+    const progressChanged =
+      !Object.is(prevState.currentTime, nextState.currentTime) ||
+      !Object.is(prevState.duration, nextState.duration);
+
+    if (progressChanged) {
+      this.progressSnapshot = {
+        currentTime: nextState.currentTime,
+        duration: nextState.duration,
+      };
+      this.progressListeners.forEach((l) => l(this.progressSnapshot));
+      this.progressSyncListeners.forEach((l) => l());
+    }
+
+    if (hasCoarseChange(this.coarseSnapshot, nextState)) {
+      this.coarseSnapshot = nextState;
+      this.listeners.forEach((l) => l(nextState));
+      this.coarseSyncListeners.forEach((l) => l());
+    }
   }
 
   // Play Live Radio Channel
@@ -962,7 +1058,11 @@ class GymFaithAudioService {
       const targetId = this.state.currentChannelId;
       const isCustomChannel = Boolean(targetId && targetId.startsWith('custom_'));
       const customResumeUrl = isCustomChannel
-        ? this.state.currentCustomUrl || this.state.resumePoint?.audioUrl || this.audio?.src || null
+        ? this.state.currentCustomUrl ||
+          this.latestResumePoint?.audioUrl ||
+          this.state.resumePoint?.audioUrl ||
+          this.audio?.src ||
+          null
         : null;
 
       if (isCustomChannel && customResumeUrl) {
@@ -1355,7 +1455,6 @@ class GymFaithAudioService {
 
   public setPlaybackRate(rate: number) {
     if (![1, 1.25, 1.5, 2].includes(rate)) return;
-    this.state.playbackRate = rate;
     if (this.state.mediaType === 'youtube') {
       try {
         this.ytBridge?.setPlaybackRate(rate);
@@ -1370,7 +1469,6 @@ class GymFaithAudioService {
 
   public setVolume(vol: number) {
     const clamped = Math.max(0, Math.min(1, vol));
-    this.state.volume = clamped;
     if (this.state.mediaType === 'youtube') {
       try {
         this.ytBridge?.setVolume(clamped);
@@ -1656,3 +1754,92 @@ export const getSoundCloudEmbedUrl = (url: string): string => {
 
 
 export const gymFaithAudio = new GymFaithAudioService();
+
+const subscribeAudioCoarseSync = (listener: () => void) =>
+  gymFaithAudio.subscribeCoarseSync(listener);
+
+const subscribeAudioProgressSync = (listener: () => void) =>
+  gymFaithAudio.subscribeProgressSync(listener);
+
+export function shallowEqual<T>(a: T, b: T): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {
+    return false;
+  }
+  const recA = a as Record<string, unknown>;
+  const recB = b as Record<string, unknown>;
+  const keysA = Object.keys(recA);
+  const keysB = Object.keys(recB);
+  if (keysA.length !== keysB.length) return false;
+  for (const key of keysA) {
+    if (!Object.prototype.hasOwnProperty.call(recB, key) || !Object.is(recA[key], recB[key])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Subscribe to a slice of coarse audio state (never re-renders on `currentTime` / `duration` ticks).
+ */
+export function useAudioState<T = GymFaithAudioState>(
+  selector: (state: GymFaithAudioState) => T = ((s: GymFaithAudioState) => s as unknown as T),
+  isEqual: (a: T, b: T) => boolean = Object.is
+): T {
+  const cacheRef = useRef<{
+    initialized: boolean;
+    slice: T | undefined;
+  }>({
+    initialized: false,
+    slice: undefined,
+  });
+
+  const getSnapshot = useCallback((): T => {
+    const nextState = gymFaithAudio.getCoarseState();
+    const nextSlice = selector(nextState);
+    const cache = cacheRef.current;
+    if (cache.initialized && isEqual(cache.slice as T, nextSlice)) {
+      return cache.slice as T;
+    }
+    cache.initialized = true;
+    cache.slice = nextSlice;
+    return nextSlice;
+  }, [selector, isEqual]);
+
+  return useSyncExternalStore(subscribeAudioCoarseSync, getSnapshot, getSnapshot);
+}
+
+/**
+ * Subscribe only to playback progress (`currentTime`, `duration`) or a derived slice of it.
+ */
+export function useAudioProgress(): AudioProgressState;
+export function useAudioProgress<T>(
+  selector: (progress: AudioProgressState) => T,
+  isEqual?: (a: T, b: T) => boolean
+): T;
+export function useAudioProgress<T = AudioProgressState>(
+  selector: (progress: AudioProgressState) => T = ((p: AudioProgressState) => p as unknown as T),
+  isEqual: (a: T, b: T) => boolean = Object.is
+): T {
+  const cacheRef = useRef<{
+    initialized: boolean;
+    slice: T | undefined;
+  }>({
+    initialized: false,
+    slice: undefined,
+  });
+
+  const getSnapshot = useCallback((): T => {
+    const nextProgress = gymFaithAudio.getProgress();
+    const nextSlice = selector(nextProgress);
+    const cache = cacheRef.current;
+    if (cache.initialized && isEqual(cache.slice as T, nextSlice)) {
+      return cache.slice as T;
+    }
+    cache.initialized = true;
+    cache.slice = nextSlice;
+    return nextSlice;
+  }, [selector, isEqual]);
+
+  return useSyncExternalStore(subscribeAudioProgressSync, getSnapshot, getSnapshot);
+}

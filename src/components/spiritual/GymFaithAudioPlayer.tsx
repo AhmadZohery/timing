@@ -41,8 +41,49 @@ import {
   isSoundCloudUrl,
   getSoundCloudEmbedUrl,
   isYouTubeUrl,
-  type GymFaithAudioState,
+  shallowEqual,
+  useAudioProgress,
+  useAudioState,
+  type FaithAudioResumePoint,
 } from '../../services/gymFaithAudioService';
+
+const formatPlayerSeconds = (sec: number) => {
+  if (!sec || isNaN(sec)) return '00:00';
+  const mins = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${mins.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+};
+
+const GymPlayerProgressScrubber: React.FC<{
+  isCurrentSoundCloud: boolean;
+  resumePoint: FaithAudioResumePoint | null;
+  isPlaying: boolean;
+  isAr: boolean;
+}> = ({ isCurrentSoundCloud, resumePoint, isPlaying, isAr }) => {
+  const { currentTime, duration } = useAudioProgress();
+  if (isCurrentSoundCloud || duration <= 0) return null;
+  return (
+    <div className="relative z-10 space-y-1">
+      <input
+        type="range"
+        min="0"
+        max={duration}
+        value={currentTime}
+        onChange={(e) => gymFaithAudio.seekTo(Number(e.target.value))}
+        className="w-full accent-[#bce8c2] h-1.5 bg-white/15 rounded-full cursor-pointer transition-all"
+      />
+      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-300 font-bold px-0.5">
+        <span>{formatPlayerSeconds(currentTime)}</span>
+        {resumePoint && !isPlaying && (
+          <span className="text-[#fde6d8] font-sans font-bold text-[10px] xs:hidden">
+            {isAr ? `نقطة التوقف: ${formatPlayerSeconds(resumePoint.currentTime)}` : 'Ready to resume'}
+          </span>
+        )}
+        <span>{formatPlayerSeconds(duration)}</span>
+      </div>
+    </div>
+  );
+};
 import { YouTubeAudioPlayer } from './YouTubeAudioPlayer';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -66,7 +107,25 @@ export const GymFaithAudioPlayer: React.FC<GymFaithAudioPlayerProps> = ({
   const { language } = useTranslation();
   const isAr = language === 'ar';
 
-  const [audioState, setAudioState] = useState<GymFaithAudioState>(gymFaithAudio.getState());
+  const audioState = useAudioState(
+    (s) => ({
+      isPlaying: s.isPlaying,
+      isLoading: s.isLoading,
+      mode: s.mode,
+      currentChannelId: s.currentChannelId,
+      currentSeriesId: s.currentSeriesId,
+      currentEpisodeId: s.currentEpisodeId,
+      currentTitleAr: s.currentTitleAr,
+      currentSheikhAr: s.currentSheikhAr,
+      playbackRate: s.playbackRate,
+      isMuted: s.isMuted,
+      hasError: s.hasError,
+      errorMessage: s.errorMessage,
+      resumePoint: s.resumePoint,
+      seriesPlayMode: s.seriesPlayMode,
+    }),
+    shallowEqual
+  );
   const [playerTab, setPlayerTab] = useState<'series' | 'radio'>('series');
   const [allSeries, setAllSeries] = useState<FaithAudioSeries[]>(() => gymFaithAudio.getAllSeries());
   const [selectedSeries, setSelectedSeries] = useState<FaithAudioSeries>(
@@ -94,11 +153,6 @@ export const GymFaithAudioPlayer: React.FC<GymFaithAudioPlayerProps> = ({
   const [customCategory, setCustomCategory] = useState<GymAudioCategory>('tazkiyah');
   const [customUrl, setCustomUrl] = useState('');
   const [customDesc, setCustomDesc] = useState('');
-
-  useEffect(() => {
-    const unsubscribe = gymFaithAudio.subscribe(setAudioState);
-    return () => unsubscribe();
-  }, []);
 
   const currentChannel = gymFaithAudio.getCurrentChannel();
 
@@ -463,27 +517,12 @@ export const GymFaithAudioPlayer: React.FC<GymFaithAudioPlayerProps> = ({
       </div>
 
       {/* 2. Compact Scrubber Progress Bar */}
-      {!isCurrentSoundCloud && audioState.duration > 0 && (
-        <div className="relative z-10 space-y-1">
-          <input
-            type="range"
-            min="0"
-            max={audioState.duration}
-            value={audioState.currentTime}
-            onChange={(e) => gymFaithAudio.seekTo(Number(e.target.value))}
-            className="w-full accent-[#bce8c2] h-1.5 bg-white/15 rounded-full cursor-pointer transition-all"
-          />
-          <div className="flex items-center justify-between text-[10px] font-mono text-zinc-300 font-bold px-0.5">
-            <span>{formatSeconds(audioState.currentTime)}</span>
-            {audioState.resumePoint && !audioState.isPlaying && (
-              <span className="text-[#fde6d8] font-sans font-bold text-[10px] xs:hidden">
-                {isAr ? `نقطة التوقف: ${formatSeconds(audioState.resumePoint.currentTime)}` : 'Ready to resume'}
-              </span>
-            )}
-            <span>{formatSeconds(audioState.duration)}</span>
-          </div>
-        </div>
-      )}
+      <GymPlayerProgressScrubber
+        isCurrentSoundCloud={isCurrentSoundCloud}
+        resumePoint={audioState.resumePoint}
+        isPlaying={audioState.isPlaying}
+        isAr={isAr}
+      />
 
       {/* 3. Symmetrical Media Controls Deck */}
       <div className="relative z-10 flex items-center justify-between gap-2 pt-2 border-t border-white/10">
