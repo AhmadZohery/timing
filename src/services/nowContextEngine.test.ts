@@ -35,6 +35,7 @@ function times(
   return {
     fajr: mk('fajr'),
     sunrise: mk('sunrise'),
+    duha: at(6, 15, day),
     dhuhr: mk('dhuhr'),
     asr: mk('asr'),
     maghrib: mk('maghrib'),
