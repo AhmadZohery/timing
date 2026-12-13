@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -39,8 +39,6 @@ import { DailyTadabburCard } from '../spiritual/DailyTadabburCard';
 import { DailyStationsRoadmap } from './DailyStationsRoadmap';
 import { LIFESTYLE_PERSONAS } from '../../utils/lifestyleEngine';
 import { getDailyTadabburItem, type DailyTadabburItem } from '../../data/dailyTadabburData';
-import { LanguageQuizModal } from '../learning/LanguageQuizModal';
-import { LanguageMovesModal } from '../learning/LanguageMovesModal';
 import {
   TARGET_LANGUAGES,
   type TargetLanguageCode,
@@ -52,24 +50,70 @@ import { speechService } from '../../services/speechService';
 import { getDailyWisdom } from '../../data/lifeWisdomData';
 import { GymFaithAudioPlayer } from '../spiritual/GymFaithAudioPlayer';
 import { scheduleService, type LearnedSportPattern } from '../../services/scheduleService';
-import { ScheduleAnomalyModal } from '../modals/ScheduleAnomalyModal';
-import { MorningEveningAdhkarModal } from '../spiritual/MorningEveningAdhkarModal';
-import { SurahMulkModal } from '../spiritual/SurahMulkModal';
-import { FastingReminderModal } from '../spiritual/FastingReminderModal';
-import { NawafilGuideModal, type NafilaTab } from '../spiritual/NawafilGuideModal';
+import type { NafilaTab } from '../spiritual/NawafilGuideModal';
 import { ActiveStudyCourseWidget } from './ActiveStudyCourseWidget';
-import { ChessTacticalLabModal } from '../modals/ChessTacticalLabModal';
-import { BookReadingSanctuaryModal } from '../modals/BookReadingSanctuaryModal';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/db';
 import { getHijriDateDetails } from '../../utils/prayerCalculator';
 import { awardSpiritualHabitPoints, getBiologicalDate, upsertDailyLog } from '../../utils/gamification';
-import { WeeklyBarakahReportModal } from '../modals/WeeklyBarakahReportModal';
-import { FridayKahfModal } from '../spiritual/FridayKahfModal';
-import { FlexibleQuranTrackerModal } from '../spiritual/FlexibleQuranTrackerModal';
 import { checkIsFridaySalawatWindow } from '../../utils/tasbihEngine';
-import { SmartAppointmentsModal } from '../modals/SmartAppointmentsModal';
 import { SmartDailyAppointmentsWidget } from './SmartDailyAppointmentsWidget';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
+import { ErrorBoundary } from '../common/ErrorBoundary';
+import { ModalLoadingFallback } from '../common/ModalLoadingFallback';
+
+const LanguageQuizModal = lazyWithRetry(
+  () => import('../learning/LanguageQuizModal').then((m) => ({ default: m.LanguageQuizModal })),
+  'LanguageQuizModal'
+);
+const LanguageMovesModal = lazyWithRetry(
+  () => import('../learning/LanguageMovesModal').then((m) => ({ default: m.LanguageMovesModal })),
+  'LanguageMovesModal'
+);
+const ScheduleAnomalyModal = lazyWithRetry(
+  () => import('../modals/ScheduleAnomalyModal').then((m) => ({ default: m.ScheduleAnomalyModal })),
+  'ScheduleAnomalyModal'
+);
+const MorningEveningAdhkarModal = lazyWithRetry(
+  () => import('../spiritual/MorningEveningAdhkarModal').then((m) => ({ default: m.MorningEveningAdhkarModal })),
+  'MorningEveningAdhkarModal'
+);
+const SurahMulkModal = lazyWithRetry(
+  () => import('../spiritual/SurahMulkModal').then((m) => ({ default: m.SurahMulkModal })),
+  'SurahMulkModal'
+);
+const FastingReminderModal = lazyWithRetry(
+  () => import('../spiritual/FastingReminderModal').then((m) => ({ default: m.FastingReminderModal })),
+  'FastingReminderModal'
+);
+const NawafilGuideModal = lazyWithRetry(
+  () => import('../spiritual/NawafilGuideModal').then((m) => ({ default: m.NawafilGuideModal })),
+  'NawafilGuideModal'
+);
+const ChessTacticalLabModal = lazyWithRetry(
+  () => import('../modals/ChessTacticalLabModal').then((m) => ({ default: m.ChessTacticalLabModal })),
+  'ChessTacticalLabModal'
+);
+const BookReadingSanctuaryModal = lazyWithRetry(
+  () => import('../modals/BookReadingSanctuaryModal').then((m) => ({ default: m.BookReadingSanctuaryModal })),
+  'BookReadingSanctuaryModal'
+);
+const WeeklyBarakahReportModal = lazyWithRetry(
+  () => import('../modals/WeeklyBarakahReportModal').then((m) => ({ default: m.WeeklyBarakahReportModal })),
+  'WeeklyBarakahReportModal'
+);
+const FridayKahfModal = lazyWithRetry(
+  () => import('../spiritual/FridayKahfModal').then((m) => ({ default: m.FridayKahfModal })),
+  'FridayKahfModal'
+);
+const FlexibleQuranTrackerModal = lazyWithRetry(
+  () => import('../spiritual/FlexibleQuranTrackerModal').then((m) => ({ default: m.FlexibleQuranTrackerModal })),
+  'FlexibleQuranTrackerModal'
+);
+const SmartAppointmentsModal = lazyWithRetry(
+  () => import('../modals/SmartAppointmentsModal').then((m) => ({ default: m.SmartAppointmentsModal })),
+  'SmartAppointmentsModal'
+);
 
 interface HomeDashboardViewProps {
   userState?: UserState;
@@ -3237,20 +3281,6 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {typeof document !== 'undefined' &&
         createPortal(
           <>
-            {/* Schedule Anomaly Modal */}
-            <ScheduleAnomalyModal
-              isOpen={isAnomalyModalOpen}
-              onClose={() => setIsAnomalyModalOpen(false)}
-              expectedSport={selectedSport}
-              onLogged={(_record) => {
-                onRewardToast(
-                  isAr
-                    ? '🛡️ تم توثيق ظرفك وحماية شعلتك بنسبة 100% دون أي عقوبة!'
-                    : '🛡️ Anomaly logged. Your streak is 100% protected!'
-                );
-              }}
-            />
-
             {/* Deep-Dive Read More Wisdom Modal */}
             {isReadMoreWisdomOpen && (
               <div
@@ -3352,107 +3382,6 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   </div>
                 </div>
               </div>
-            )}
-
-            {/* Morning & Evening Adhkar Modal (Fallback if not handled by root App) */}
-            {!onOpenAdhkarModal && (
-              <MorningEveningAdhkarModal
-                isOpen={isAdhkarModalOpen}
-                onClose={() => setIsAdhkarModalOpen(false)}
-                initialMode={adhkarMode}
-                isCompleted={adhkarMode === 'morning' ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone}
-                onRewardToast={onRewardToast}
-              />
-            )}
-
-            {/* Surah Al-Mulk Interactive Reader Modal */}
-            <SurahMulkModal
-              isOpen={isHomeSurahMulkOpen}
-              onClose={() => setIsHomeSurahMulkOpen(false)}
-              isCompleted={todayLog?.surahMulkDone}
-              onRewardToast={onRewardToast}
-            />
-
-            {/* Sunnah Fasting Reminder Modal */}
-            <FastingReminderModal
-              isOpen={isFastingModalOpen}
-              onClose={() => setIsFastingModalOpen(false)}
-              isFastingToday={todayLog?.fastingDone}
-              onRewardToast={onRewardToast}
-            />
-
-            {/* Nawafil Guide Full Modal Gateway */}
-            <NawafilGuideModal
-              isOpen={isNawafilModalOpen}
-              onClose={() => setIsNawafilModalOpen(false)}
-              initialTab={nawafilModalTab}
-              todayLog={todayLog}
-              onRewardToast={onRewardToast}
-            />
-
-            {/* Weekly Barakah Harvest Report Modal */}
-            <WeeklyBarakahReportModal
-              isOpen={isWeeklyReportOpen}
-              onClose={() => setIsWeeklyReportOpen(false)}
-              userState={userState}
-              dailyLogs={allDailyLogs || []}
-              todayLog={todayLog}
-            />
-
-            {/* Friday Barakah & Surah Al-Kahf Sanctuary Modal */}
-            <FridayKahfModal
-              isOpen={isFridayModalOpen}
-              onClose={() => setIsFridayModalOpen(false)}
-              isCompleted={todayLog?.surahKahfDone}
-              onRewardToast={onRewardToast}
-            />
-
-            {/* Language Quiz Modal from Home Dashboard */}
-            <LanguageQuizModal
-              isOpen={isHomeQuizOpen}
-              onClose={() => {
-                setIsHomeQuizOpen(false);
-                setLangStats(spacedRepetition.getStats());
-              }}
-              words={homeLangWords}
-              speechCode={currentLangObj.speechCode}
-              initialLevel={selectedBentoLevel}
-              onCompleted={(_score, _total) => {
-                setLangStats(spacedRepetition.getStats());
-                if (onRewardToast) {
-                  onRewardToast(
-                    isAr
-                      ? `🏆 أحسنت! أتممت اختبار الكلمات اليومي بنجاح (+20 XP)!`
-                      : `🏆 Great job! Quiz completed (+20 XP)!`
-                  );
-                }
-              }}
-            />
-
-            {/* Language Moves & 3D Flashcards Modal */}
-            <LanguageMovesModal
-              isOpen={isLanguageMovesOpen}
-              onClose={() => {
-                setIsLanguageMovesOpen(false);
-                setLangStats(spacedRepetition.getStats());
-              }}
-              words={homeLangWords}
-              speechCode={currentLangObj.speechCode}
-              isAr={isAr}
-              languageName={currentLangObj.nameAr}
-              initialMove="flashcards"
-              initialLevel={selectedBentoLevel}
-            />
-
-            {/* Flexible Quran Tracker & Surah Selection Modal (Fallback if not handled by root App) */}
-            {!onOpenQuranTracker && (
-              <FlexibleQuranTrackerModal
-                isOpen={isFlexibleQuranOpen}
-                onClose={() => setIsFlexibleQuranOpen(false)}
-                quranProgress={quranProgress}
-                onRewardToast={onRewardToast}
-                todayLog={todayLog}
-              />
             )}
 
             {/* 1-Tap Quick Work & Workout Schedule + Active Station Override Modal */}
@@ -3722,28 +3651,190 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </div>
             )}
 
-            {/* Chess Tactical Lab & Opening Repertoire Modal */}
-            <ChessTacticalLabModal
-              isOpen={isChessLabOpen}
-              onClose={() => setIsChessLabOpen(false)}
-              isAr={isAr}
-              onRewardToast={onRewardToast}
-            />
+            {/* Lazy Dashboard Modals (mounted & chunk-loaded only when opened) */}
+            <ErrorBoundary
+              isModal
+              resetKey={[
+                isAnomalyModalOpen,
+                isAdhkarModalOpen,
+                isHomeSurahMulkOpen,
+                isFastingModalOpen,
+                isNawafilModalOpen,
+                isWeeklyReportOpen,
+                isFridayModalOpen,
+                isHomeQuizOpen,
+                isLanguageMovesOpen,
+                isFlexibleQuranOpen,
+                isChessLabOpen,
+                isBookSanctuaryOpen,
+                isSmartAppointmentsOpen,
+              ].join(',')}
+              onReset={() => {
+                setIsAnomalyModalOpen(false);
+                setIsAdhkarModalOpen(false);
+                setIsHomeSurahMulkOpen(false);
+                setIsFastingModalOpen(false);
+                setIsNawafilModalOpen(false);
+                setIsWeeklyReportOpen(false);
+                setIsFridayModalOpen(false);
+                setIsHomeQuizOpen(false);
+                setIsLanguageMovesOpen(false);
+                setIsFlexibleQuranOpen(false);
+                setIsChessLabOpen(false);
+                setIsBookSanctuaryOpen(false);
+                setIsSmartAppointmentsOpen(false);
+              }}
+              fallbackTitle={isAr ? 'تنبيه مؤقت في النوافذ المنبثقة' : 'Temporary alert in modal window'}
+            >
+              <Suspense fallback={<ModalLoadingFallback isAr={isAr} />}>
+                {isAnomalyModalOpen && (
+                  <ScheduleAnomalyModal
+                    isOpen={isAnomalyModalOpen}
+                    onClose={() => setIsAnomalyModalOpen(false)}
+                    expectedSport={selectedSport}
+                    onLogged={(_record) => {
+                      onRewardToast(
+                        isAr
+                          ? '🛡️ تم توثيق ظرفك وحماية شعلتك بنسبة 100% دون أي عقوبة!'
+                          : '🛡️ Anomaly logged. Your streak is 100% protected!'
+                      );
+                    }}
+                  />
+                )}
 
-            {/* Book Reading Sanctuary & Daily Page Tracker Modal */}
-            <BookReadingSanctuaryModal
-              isOpen={isBookSanctuaryOpen}
-              onClose={() => setIsBookSanctuaryOpen(false)}
-              isAr={isAr}
-              onRewardToast={onRewardToast}
-            />
+                {!onOpenAdhkarModal && isAdhkarModalOpen && (
+                  <MorningEveningAdhkarModal
+                    isOpen={isAdhkarModalOpen}
+                    onClose={() => setIsAdhkarModalOpen(false)}
+                    initialMode={adhkarMode}
+                    isCompleted={adhkarMode === 'morning' ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
 
-            {/* Smart Daily Appointments, Occasions, Pre-Prep Gift Assistant & Post-Satisfaction Modal */}
-            <SmartAppointmentsModal
-              isOpen={isSmartAppointmentsOpen}
-              onClose={() => setIsSmartAppointmentsOpen(false)}
-              onRewardToast={onRewardToast}
-            />
+                {isHomeSurahMulkOpen && (
+                  <SurahMulkModal
+                    isOpen={isHomeSurahMulkOpen}
+                    onClose={() => setIsHomeSurahMulkOpen(false)}
+                    isCompleted={todayLog?.surahMulkDone}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isFastingModalOpen && (
+                  <FastingReminderModal
+                    isOpen={isFastingModalOpen}
+                    onClose={() => setIsFastingModalOpen(false)}
+                    isFastingToday={todayLog?.fastingDone}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isNawafilModalOpen && (
+                  <NawafilGuideModal
+                    isOpen={isNawafilModalOpen}
+                    onClose={() => setIsNawafilModalOpen(false)}
+                    initialTab={nawafilModalTab}
+                    todayLog={todayLog}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isWeeklyReportOpen && (
+                  <WeeklyBarakahReportModal
+                    isOpen={isWeeklyReportOpen}
+                    onClose={() => setIsWeeklyReportOpen(false)}
+                    userState={userState}
+                    dailyLogs={allDailyLogs || []}
+                    todayLog={todayLog}
+                  />
+                )}
+
+                {isFridayModalOpen && (
+                  <FridayKahfModal
+                    isOpen={isFridayModalOpen}
+                    onClose={() => setIsFridayModalOpen(false)}
+                    isCompleted={todayLog?.surahKahfDone}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isHomeQuizOpen && (
+                  <LanguageQuizModal
+                    isOpen={isHomeQuizOpen}
+                    onClose={() => {
+                      setIsHomeQuizOpen(false);
+                      setLangStats(spacedRepetition.getStats());
+                    }}
+                    words={homeLangWords}
+                    speechCode={currentLangObj.speechCode}
+                    initialLevel={selectedBentoLevel}
+                    onCompleted={(_score, _total) => {
+                      setLangStats(spacedRepetition.getStats());
+                      if (onRewardToast) {
+                        onRewardToast(
+                          isAr
+                            ? `🏆 أحسنت! أتممت اختبار الكلمات اليومي بنجاح (+20 XP)!`
+                            : `🏆 Great job! Quiz completed (+20 XP)!`
+                        );
+                      }
+                    }}
+                  />
+                )}
+
+                {isLanguageMovesOpen && (
+                  <LanguageMovesModal
+                    isOpen={isLanguageMovesOpen}
+                    onClose={() => {
+                      setIsLanguageMovesOpen(false);
+                      setLangStats(spacedRepetition.getStats());
+                    }}
+                    words={homeLangWords}
+                    speechCode={currentLangObj.speechCode}
+                    isAr={isAr}
+                    languageName={currentLangObj.nameAr}
+                    initialMove="flashcards"
+                    initialLevel={selectedBentoLevel}
+                  />
+                )}
+
+                {!onOpenQuranTracker && isFlexibleQuranOpen && (
+                  <FlexibleQuranTrackerModal
+                    isOpen={isFlexibleQuranOpen}
+                    onClose={() => setIsFlexibleQuranOpen(false)}
+                    quranProgress={quranProgress}
+                    onRewardToast={onRewardToast}
+                    todayLog={todayLog}
+                  />
+                )}
+
+                {isChessLabOpen && (
+                  <ChessTacticalLabModal
+                    isOpen={isChessLabOpen}
+                    onClose={() => setIsChessLabOpen(false)}
+                    isAr={isAr}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isBookSanctuaryOpen && (
+                  <BookReadingSanctuaryModal
+                    isOpen={isBookSanctuaryOpen}
+                    onClose={() => setIsBookSanctuaryOpen(false)}
+                    isAr={isAr}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isSmartAppointmentsOpen && (
+                  <SmartAppointmentsModal
+                    isOpen={isSmartAppointmentsOpen}
+                    onClose={() => setIsSmartAppointmentsOpen(false)}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+              </Suspense>
+            </ErrorBoundary>
           </>,
           document.body
         )}

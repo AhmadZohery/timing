@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
 import {
@@ -41,8 +41,15 @@ import type { DailyLog, PrayerName, UserState } from '../../types';
 import { checkIsFridaySalawatWindow, type TasbihPresetId } from '../../utils/tasbihEngine';
 import { autoDetectAndSyncPrayerLocation, fetchAladhanPrayerTimings } from '../../services/onlinePrayerService';
 import { MUADHIN_OPTIONS } from '../../utils/prayerCalculator';
-import { NawafilGuideModal, type NafilaTab } from './NawafilGuideModal';
+import type { NafilaTab } from './NawafilGuideModal';
 import { QadaaPrayerTracker } from './QadaaPrayerTracker';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
+import { ModalLoadingFallback } from '../common/ModalLoadingFallback';
+
+const NawafilGuideModal = lazyWithRetry(
+  () => import('./NawafilGuideModal').then((m) => ({ default: m.NawafilGuideModal })),
+  'NawafilGuideModal'
+);
 
 interface CelestialTheme {
   celestialIcon: string;
@@ -2952,15 +2959,17 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
       })()}
 
       {/* Nawafil Guide Full Modal Gateway */}
-      {typeof document !== 'undefined' &&
+      {isNawafilModalOpen && typeof document !== 'undefined' &&
         createPortal(
-          <NawafilGuideModal
-            isOpen={isNawafilModalOpen}
-            onClose={() => setIsNawafilModalOpen(false)}
-            initialTab={nawafilModalTab}
-            todayLog={todayLog}
-            onRewardToast={onRewardToast}
-          />,
+          <Suspense fallback={<ModalLoadingFallback isAr={isAr} />}>
+            <NawafilGuideModal
+              isOpen={isNawafilModalOpen}
+              onClose={() => setIsNawafilModalOpen(false)}
+              initialTab={nawafilModalTab}
+              todayLog={todayLog}
+              onRewardToast={onRewardToast}
+            />
+          </Suspense>,
           document.body
         )}
     </div>
