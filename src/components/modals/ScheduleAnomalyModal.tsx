@@ -89,7 +89,8 @@ export const ScheduleAnomalyModal: React.FC<ScheduleAnomalyModalProps> = ({
               soundSynth.playTactileClick();
               onClose();
             }}
-            className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+            aria-label={isAr ? 'إغلاق' : 'Close'}
+            className="touch-target p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

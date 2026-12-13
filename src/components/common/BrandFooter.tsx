@@ -80,7 +80,7 @@ export const BrandFooter: React.FC<BrandFooterProps> = ({ language = 'ar' }) => 
           className="rounded-[24px] bg-[#141517] text-white px-4 py-3.5 border border-white/10 shadow-md flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all"
         >
           <div className="flex items-start gap-3 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#1eb814] to-emerald-700 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-habit-green-ink to-emerald-700 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
               <Sparkles className="w-4 h-4" />
             </div>
             <div className="min-w-0 flex-1 text-start">

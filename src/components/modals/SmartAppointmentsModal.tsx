@@ -518,7 +518,8 @@ export const SmartAppointmentsModal: React.FC<SmartAppointmentsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-white/90 dark:bg-zinc-800 hover:bg-rose-50 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 flex items-center justify-center cursor-pointer shrink-0"
+            aria-label={isAr ? 'إغلاق' : 'Close'}
+            className="touch-target w-9 h-9 rounded-full bg-white/90 dark:bg-zinc-800 hover:bg-rose-50 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -942,7 +943,7 @@ export const SmartAppointmentsModal: React.FC<SmartAppointmentsModalProps> = ({
                           type="button"
                           onClick={() => handleDelete(item.id)}
                           aria-label={isAr ? 'حذف الموعد' : 'Delete'}
-                          className="w-8 h-8 rounded-full bg-white/80 dark:bg-zinc-800 hover:bg-rose-100 text-zinc-500 hover:text-rose-600 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center cursor-pointer"
+                          className="touch-target w-8 h-8 rounded-full bg-white/80 dark:bg-zinc-800 hover:bg-rose-100 text-zinc-500 hover:text-rose-600 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -952,7 +953,15 @@ export const SmartAppointmentsModal: React.FC<SmartAppointmentsModalProps> = ({
                     {/* Pre-Event Preparation / Gift Checklist Banner */}
                     {hasPrep && (
                       <div
+                        role="button"
+                        tabIndex={0}
                         onClick={() => handleTogglePrepCompleted(item)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleTogglePrepCompleted(item);
+                          }
+                        }}
                         className={`p-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer transition-all ${
                           item.prepCompleted
                             ? 'bg-emerald-100/70 dark:bg-emerald-950/40 border-emerald-300 text-emerald-950 dark:text-emerald-200'

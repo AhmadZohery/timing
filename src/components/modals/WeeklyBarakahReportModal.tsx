@@ -3,7 +3,6 @@ import {
   X,
   Flame,
   Copy,
-  Check,
   ShieldCheck,
 } from 'lucide-react';
 import { useTranslation } from '../../i18n/LanguageContext';
@@ -11,6 +10,7 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import type { DailyLog, UserState } from '../../types';
 import { PERSONA_CONFIGS } from '../../utils/lifestyleEngine';
+import { notify } from '../../ui/toast';
 
 export interface WeeklyBarakahReportModalProps {
   isOpen: boolean;
@@ -30,7 +30,6 @@ export const WeeklyBarakahReportModal: React.FC<WeeklyBarakahReportModalProps> =
   const { language } = useTranslation();
   const isAr = language === 'ar';
 
-  const [copied, setCopied] = useState(false);
   const [hideWorshipDetails, setHideWorshipDetails] = useState(false);
 
   // 1. Sort logs descending by date, combining todayLog if not yet persisted
@@ -178,10 +177,16 @@ ${worshipTxt}
 
 #Midmar #Barakah`;
 
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    });
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        notify.success(isAr ? 'تم نسخ التقرير الأسبوعي بنجاح!' : 'Copied to Clipboard!', {
+          duration: 2500,
+        });
+      })
+      .catch(() => {
+        notify.error(isAr ? 'تعذر النسخ إلى الحافظة' : 'Failed to copy to clipboard');
+      });
   };
 
   return (
@@ -220,7 +225,8 @@ ${worshipTxt}
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label={isAr ? 'إغلاق' : 'Close'}
+            className="touch-target p-2 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -430,8 +436,8 @@ ${worshipTxt}
             onClick={copyWeeklyTicket}
             className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-black shadow-md cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-2"
           >
-            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? (isAr ? 'تم نسخ التقرير الأسبوعي بنجاح!' : 'Copied to Clipboard!') : (isAr ? 'نسخ بطاقة حصاد الأسبوع 📋' : 'Copy Weekly Pride Ticket 📋')}</span>
+            <Copy className="w-4 h-4" />
+            <span>{isAr ? 'نسخ بطاقة حصاد الأسبوع 📋' : 'Copy Weekly Pride Ticket 📋'}</span>
           </button>
 
           <button

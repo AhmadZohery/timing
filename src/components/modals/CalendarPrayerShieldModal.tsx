@@ -275,8 +275,8 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
-            aria-label="Close"
+            className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            aria-label={isAr ? 'إغلاق' : 'Close'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -443,8 +443,9 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
                     </button>
                     <button
                       onClick={handleClearCalendar}
-                      className="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 cursor-pointer"
+                      className="touch-target p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 cursor-pointer"
                       title={isAr ? 'مسح مواعيد التقويم' : 'Clear events'}
+                      aria-label={isAr ? 'مسح مواعيد التقويم' : 'Clear events'}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

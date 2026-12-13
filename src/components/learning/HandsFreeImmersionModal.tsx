@@ -272,10 +272,20 @@ export const HandsFreeImmersionModal: React.FC<HandsFreeImmersionModalProps> = (
           </h2>
           {currentWord.contextSentence && (
             <div
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 soundSynth.playTactileClick();
                 haptic.vibrateLight();
                 speechService.speak(currentWord.contextSentence, speechCode, speechRate * 0.95);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  soundSynth.playTactileClick();
+                  haptic.vibrateLight();
+                  speechService.speak(currentWord.contextSentence, speechCode, speechRate * 0.95);
+                }
               }}
               className="pt-2 border-t border-zinc-800/70 text-xs sm:text-sm text-zinc-300 space-y-1 cursor-pointer hover:bg-zinc-800/40 p-2 rounded-xl transition-all"
               title={isAr ? 'اضغط للاستماع للجملة السياقية 🔊' : 'Click to hear sentence 🔊'}

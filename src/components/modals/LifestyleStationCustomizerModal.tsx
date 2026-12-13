@@ -166,7 +166,8 @@ export const LifestyleStationCustomizerModal: React.FC<LifestyleStationCustomize
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            aria-label={isAr ? 'إغلاق' : 'Close'}
+            className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -321,8 +322,9 @@ export const LifestyleStationCustomizerModal: React.FC<LifestyleStationCustomize
                     <button
                       type="button"
                       onClick={() => handleStartEditStation(stId)}
-                      className="p-1.5 rounded-xl bg-slate-100 dark:bg-zinc-700 hover:bg-slate-200 text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer shrink-0"
+                      className="touch-target p-1.5 rounded-xl bg-slate-100 dark:bg-zinc-700 hover:bg-slate-200 text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer shrink-0"
                       title={isAr ? 'تعديل اسم المحطة' : 'Edit station name'}
+                      aria-label={isAr ? 'تعديل اسم المحطة' : 'Edit station name'}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -345,7 +347,8 @@ export const LifestyleStationCustomizerModal: React.FC<LifestyleStationCustomize
                   <button
                     type="button"
                     onClick={() => setEditingStation(null)}
-                    className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    aria-label={isAr ? 'إغلاق' : 'Close'}
+                    className="touch-target p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>

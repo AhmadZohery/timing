@@ -419,7 +419,7 @@ html.dark .habitline-dot-matrix {
 
 /* Arabic micro-labels: 700 closes the eyelets of م و ص ع at <=12px, so cap small bold labels at 600.
    Unlayered on purpose so it beats the Tailwind `font-bold` utility. */
-html[lang="ar"] :is(.text-\[10px\], .text-\[11px\], .text-xs).font-bold {
+html[lang="ar"] :is(.text-\[7px\], .text-\[8px\], .text-\[8\.5px\], .text-\[9px\], .text-\[10px\], .sm\:text-\[10px\], .text-\[11px\], .text-xs).font-bold {
   font-weight: 600;
 }
 
@@ -666,6 +666,24 @@ html[lang="ar"] :is(.text-\[10px\], .text-\[11px\], .text-xs).font-bold {
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+}
+
+/* Minimum readable font-size floor (DESIGN.md §3.3: 11px micro floor; 9px/10px banned).
+   Unlayered on purpose so it beats Tailwind v4 `@layer utilities` arbitrary text-[Npx] classes. */
+.text-\[7px\],
+.text-\[8px\],
+.text-\[8\.5px\],
+.text-\[9px\],
+.text-\[10px\],
+.sm\:text-\[10px\] {
+  font-size: 11px;
+}
+
+/* Preserve larger responsive font-size overrides (e.g. `text-[10px] sm:text-xs`). */
+@media (min-width: 40rem) {
+  .sm\:text-xs {
+    font-size: var(--text-xs);
   }
 }
 

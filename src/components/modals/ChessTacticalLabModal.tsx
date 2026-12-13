@@ -1128,7 +1128,8 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer shrink-0"
+              aria-label={isAr ? 'إغلاق' : 'Close'}
+              className="touch-target w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

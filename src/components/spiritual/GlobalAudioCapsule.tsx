@@ -110,9 +110,18 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
         <div className="flex items-center justify-between gap-2">
           {/* Track Info (Click to open full Sanctuary) */}
           <div
+            role="button"
+            tabIndex={0}
             onClick={() => {
               soundSynth.playTactileClick();
               onOpenFaithHub();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                soundSynth.playTactileClick();
+                onOpenFaithHub();
+              }
             }}
             className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none group"
             title={isAr ? 'انقر لتوسيع استوديو الصوتيات الكامل 🎙️' : 'Click to open full audio studio'}

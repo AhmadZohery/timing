@@ -421,7 +421,8 @@ export const SleepRestModal: React.FC<SleepRestModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            aria-label="إغلاق"
+            className="touch-target p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -723,7 +724,8 @@ export const SleepRestModal: React.FC<SleepRestModalProps> = ({
                     setIsNapRunning(false);
                     setNapSeconds(currentSchedule.powerNapDurationMin * 60);
                   }}
-                  className="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
+                  aria-label="إعادة ضبط مؤقت القيلولة"
+                  className="touch-target p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -838,8 +840,9 @@ export const SleepRestModal: React.FC<SleepRestModalProps> = ({
                       <button
                         type="button"
                         onClick={handleResetSleepTasbih}
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                        className="touch-target p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
                         title="إعادة من البداية"
+                        aria-label="إعادة من البداية"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>

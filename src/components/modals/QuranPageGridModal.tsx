@@ -4,6 +4,7 @@ import { useTranslation } from '../../i18n/LanguageContext';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { RecitationCadenceDetector, type VadState } from '../../utils/audioVAD';
+import { notify } from '../../ui/toast';
 
 interface QuranPageGridModalProps {
   isOpen: boolean;
@@ -28,7 +29,6 @@ export const QuranPageGridModal: React.FC<QuranPageGridModalProps> = ({
   const [isCadenceListening, setIsCadenceListening] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
   const [vadState, setVadState] = useState<VadState>('idle');
-  const [cadenceStatusMsg, setCadenceStatusMsg] = useState('');
   const detectorRef = useRef<RecitationCadenceDetector | null>(null);
 
   // Stop detector on unmount or modal close
@@ -50,7 +50,6 @@ export const QuranPageGridModal: React.FC<QuranPageGridModalProps> = ({
       setIsCadenceListening(false);
       setAudioLevel(0);
       setVadState('idle');
-      setCadenceStatusMsg('');
       return;
     }
 
@@ -69,9 +68,11 @@ export const QuranPageGridModal: React.FC<QuranPageGridModalProps> = ({
       onBreathPause: () => {
         soundSynth.playCompletionChime();
         haptic.vibrateLight();
-        setCadenceStatusMsg(isAr ? '✨ رصد سكتة ترتيل/نفس - انتقال تلقائي' : '✨ Breath pause detected - Auto page bump');
+        notify.info(
+          isAr ? '✨ رصد سكتة ترتيل/نفس - انتقال تلقائي' : '✨ Breath pause detected - Auto page bump',
+          { duration: 2500 }
+        );
         onSelectPage(Math.min(totalPages, currentPage + 1));
-        setTimeout(() => setCadenceStatusMsg(''), 2500);
       },
       onAudioLevel: (lvl, st) => {
         setAudioLevel(lvl);
@@ -112,8 +113,8 @@ export const QuranPageGridModal: React.FC<QuranPageGridModalProps> = ({
       <div className="relative z-10 w-full max-w-2xl rounded-2xl modal-surface border border-slate-200 dark:border-zinc-800 p-6 space-y-5 max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
-          className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer`}
-          aria-label="Close"
+          className={`touch-target absolute top-4 ${isRTL ? 'left-4' : 'right-4'} p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer`}
+          aria-label={isAr ? 'إغلاق' : 'Close'}
         >
           <X className="w-4 h-4" />
         </button>
@@ -205,11 +206,6 @@ export const QuranPageGridModal: React.FC<QuranPageGridModalProps> = ({
                       : (isAr ? 'في انتظار البدء بالتلاوة...' : 'Listening for recitation...')}
                   </span>
                 </span>
-                {cadenceStatusMsg && (
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold animate-bounce">
-                    {cadenceStatusMsg}
-                  </span>
-                )}
               </div>
               <div className="w-full h-1.5 bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                 <div

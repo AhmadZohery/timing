@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   X,
   Copy,
-  Check,
   Sparkles,
   Flame,
   Award,
@@ -16,6 +15,7 @@ import { haptic } from '../../services/vibrationService';
 import type { DailyLog, UserState } from '../../types';
 import { PERSONA_CONFIGS } from '../../utils/lifestyleEngine';
 import { WIRD_PRESETS } from '../../utils/spiritualWirdEngine';
+import { notify } from '../../ui/toast';
 
 interface DailyPrideTicketModalProps {
   isOpen: boolean;
@@ -32,7 +32,6 @@ export const DailyPrideTicketModal: React.FC<DailyPrideTicketModalProps> = ({
 }) => {
   const { language } = useTranslation();
   const isAr = language === 'ar';
-  const [copied, setCopied] = useState(false);
   const [hideWorshipDetails, setHideWorshipDetails] = useState(true);
 
   if (!isOpen) return null;
@@ -89,11 +88,16 @@ ${worshipSection}
 
   const handleCopy = () => {
     soundSynth.playTactileClick();
-    haptic.vibrateLight();
-    navigator.clipboard.writeText(ticketText).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    });
+    navigator.clipboard
+      .writeText(ticketText)
+      .then(() => {
+        notify.success(isAr ? 'تم النسخ بنجاح! جاهز للمشاركة' : 'Copied and ready to share!', {
+          duration: 2500,
+        });
+      })
+      .catch(() => {
+        notify.error(isAr ? 'تعذر النسخ إلى الحافظة' : 'Failed to copy to clipboard');
+      });
   };
 
   return (
@@ -115,7 +119,8 @@ ${worshipSection}
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-zinc-700 transition-all cursor-pointer z-10"
+          aria-label={isAr ? 'إغلاق' : 'Close'}
+          className="touch-target absolute top-4 right-4 p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-zinc-700 transition-all cursor-pointer z-10"
         >
           <X className="w-4 h-4" />
         </button>
@@ -246,17 +251,8 @@ ${worshipSection}
             onClick={handleCopy}
             className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-black text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all active:scale-98"
           >
-            {copied ? (
-              <>
-                <Check className="w-4 h-4 text-zinc-950" />
-                <span>تم النسخ بنجاح! جاهز للمشاركة</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-4 h-4" />
-                <span>نسخ تذكرة الحصاد للمشاركة</span>
-              </>
-            )}
+            <Copy className="w-4 h-4" />
+            <span>{isAr ? 'نسخ تذكرة الحصاد للمشاركة' : 'Copy Pride Ticket'}</span>
           </button>
         </div>
       </div>

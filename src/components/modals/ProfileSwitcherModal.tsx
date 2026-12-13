@@ -7,7 +7,6 @@ import {
   Trash2,
   Share2,
   Copy,
-  Check,
   Sparkles,
   ShieldCheck,
   Laptop,
@@ -22,6 +21,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { notify } from '../../ui/toast';
 
 interface ProfileSwitcherModalProps {
   isOpen: boolean;
@@ -46,7 +46,6 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
   const [newProfileName, setNewProfileName] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<LifeRoleTemplate>('software_engineer');
   const [selectedEmoji, setSelectedEmoji] = useState('⚡');
-  const [copiedLink, setCopiedLink] = useState(false);
 
   if (!isOpen) return null;
 
@@ -142,10 +141,14 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
     soundSynth.playTactileClick();
     haptic.vibrateLight();
     const appUrl = window.location.origin;
-    navigator.clipboard.writeText(appUrl).then(() => {
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 3000);
-    });
+    navigator.clipboard
+      .writeText(appUrl)
+      .then(() => {
+        notify.success(t('link_copied'), { duration: 3000 });
+      })
+      .catch(() => {
+        notify.error(isAr ? 'تعذر نسخ الرابط' : 'Failed to copy link');
+      });
   };
 
   return (
@@ -181,7 +184,8 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            aria-label={isAr ? 'إغلاق' : 'Close'}
+            className="touch-target p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -276,8 +280,9 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
                               e.stopPropagation();
                               handleDeleteProfile(prof.id);
                             }}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                            className="touch-target p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                             title={isAr ? 'حذف الملف' : 'Delete Profile'}
+                            aria-label={isAr ? 'حذف الملف' : 'Delete Profile'}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -425,8 +430,8 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
                 onClick={handleCopyShareLink}
                 className="w-full sm:w-auto py-2 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
               >
-                {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copiedLink ? t('link_copied') : t('copy_share_link')}</span>
+                <Copy className="w-4 h-4" />
+                <span>{t('copy_share_link')}</span>
               </button>
             </div>
           </div>

@@ -358,9 +358,9 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
             <div
               className={`w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 shadow-2xs ${
                 isSelectedCompleted
-                  ? 'bg-[#1eb814]'
+                  ? 'bg-habit-green-ink'
                   : isSelectedSuggested
-                  ? 'bg-[#ff5500]'
+                  ? 'bg-habit-flame-ink'
                   : 'bg-[#141517] dark:bg-zinc-700'
               }`}
             >

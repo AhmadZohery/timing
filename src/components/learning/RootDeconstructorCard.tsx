@@ -59,9 +59,19 @@ export const RootDeconstructorCard: React.FC<RootDeconstructorCardProps> = ({
     >
       {/* Header Banner */}
       <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={isExpanded}
         onClick={() => {
           soundSynth.playTactileClick();
           setIsExpanded(!isExpanded);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            soundSynth.playTactileClick();
+            setIsExpanded(!isExpanded);
+          }
         }}
         className="p-3.5 flex items-center justify-between gap-3 cursor-pointer select-none hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors"
       >

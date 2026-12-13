@@ -403,7 +403,15 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
               return (
                 <div
                   key={item.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => toggleIntention(item.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleIntention(item.id);
+                    }
+                  }}
                   className={`p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden group ${
                     isSelected
                       ? 'bg-emerald-500/10 dark:bg-emerald-950/20 border-emerald-500/40 ring-1 ring-emerald-500/20'

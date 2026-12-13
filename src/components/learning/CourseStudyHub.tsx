@@ -1171,7 +1171,15 @@ export const CourseStudyHub: React.FC<CourseStudyHubProps> = ({
                     {activeCourse.lessons.map((lesson) => (
                       <div
                         key={lesson.id}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => handleToggleLesson(lesson)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleToggleLesson(lesson);
+                          }
+                        }}
                         className={`tap-spring flex items-center justify-between p-2 rounded-xl text-xs transition-all cursor-pointer ${
                           lesson.completed
                             ? 'bg-emerald-50/60 dark:bg-emerald-950/20 text-slate-500 line-through border border-emerald-200/50 dark:border-emerald-800/30'
