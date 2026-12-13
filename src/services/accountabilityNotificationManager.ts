@@ -5,7 +5,6 @@ import { getActiveSpiritualWirds } from '../utils/spiritualWirdEngine';
 import { soundSynth } from './soundSynthesizer';
 import { haptic } from './vibrationService';
 import { isNative } from '../platform/native';
-import { nativeNotifications } from '../platform/nativeNotifications';
 import type { PrayerName } from '../types';
 
 class AccountabilityNotificationManager {
@@ -296,17 +295,9 @@ class AccountabilityNotificationManager {
     haptic.vibrateLight();
 
     if (isNative()) {
-      const granted = await nativeNotifications.hasPermission();
-      if (!granted) return false;
-      return nativeNotifications.showImmediate({
-        id: `${tag}_${Date.now()}`,
-        tag,
-        title,
-        body,
-        actions,
-        data,
-        url: typeof data?.url === 'string' ? data.url : '/?station=HOME',
-      });
+      // On native, AlarmManager-scheduled alarms (autonomousNotificationScheduler) already cover
+      // follow-ups/check-ins. Firing these foreground "late" alerts too would duplicate them.
+      return false;
     }
 
     if (!('Notification' in window)) return false;

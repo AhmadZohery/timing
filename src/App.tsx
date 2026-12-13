@@ -193,7 +193,13 @@ export function App() {
     try {
       localStorage.setItem('midmar_active_station', st);
       if (typeof window !== 'undefined' && window.location.hash !== `#${st.toLowerCase()}`) {
-        window.history.pushState({ station: st }, '', `#${st.toLowerCase()}`);
+        // Returning HOME replaces history so Android Back from Home minimizes the app instead of
+        // walking back through stale station hashes.
+        if (st === 'HOME') {
+          window.history.replaceState({ station: st }, '', `#${st.toLowerCase()}`);
+        } else {
+          window.history.pushState({ station: st }, '', `#${st.toLowerCase()}`);
+        }
       }
       if (userState?.id) {
         db.user_state.update(userState.id, { activeStation: st }).catch(() => {});

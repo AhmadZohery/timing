@@ -17,6 +17,7 @@ import {
   Headphones,
 } from 'lucide-react';
 import { db } from '../../db/db';
+import { useOverlayBackHandler } from '../../services/modalStore';
 import type { UserState, NotificationTonesConfig, NotificationSoundCategory } from '../../types';
 import { MUADHIN_OPTIONS } from '../../utils/prayerCalculator';
 import { soundSynth } from '../../services/soundSynthesizer';
@@ -65,6 +66,8 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
   userState,
   onUpdateUserState,
 }) => {
+  // Android Back closes this nested modal first (not the Settings modal underneath).
+  useOverlayBackHandler('notification-sounds', isOpen, onClose);
   const [config, setConfig] = useState<NotificationTonesConfig>(() => {
     return userState?.settings?.notificationTones || soundSynth.getNotificationTonesConfig();
   });

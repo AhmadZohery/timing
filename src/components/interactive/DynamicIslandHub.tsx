@@ -1,3 +1,4 @@
+import { useOverlayBackHandler } from '../../services/modalStore';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -219,6 +220,8 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
   const { language } = useTranslation();
   const isAr = language === 'ar';
   const [isExpanded, setIsExpanded] = useState(false);
+  // Android Back collapses the expanded island before anything underneath.
+  useOverlayBackHandler('dynamic-island', isExpanded, () => setIsExpanded(false));
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Faith Audio Live Activity State (coarse slice only; progress bar isolated below)

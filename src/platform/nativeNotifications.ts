@@ -41,6 +41,27 @@ export const NATIVE_ACTION_TYPES: ActionType[] = [
     ],
   },
   {
+    id: 'midmar-station',
+    actions: [
+      { id: 'start_timer', title: 'ابدأ الجلسة ⏱️' },
+      { id: 'defer_to_buffer', title: 'أجّلها 📥' },
+    ],
+  },
+  {
+    id: 'midmar-late-prayer',
+    actions: [
+      { id: 'mark_late_prayer', title: 'صلّيتها ✔' },
+      { id: 'open_prayer', title: 'افتح الصلوات' },
+    ],
+  },
+  {
+    id: 'midmar-open',
+    actions: [
+      { id: 'open_wird', title: 'افتح الورد' },
+      { id: 'open_checkin', title: 'المراجعة اليومية' },
+    ],
+  },
+  {
     id: 'midmar-snooze',
     actions: [{ id: 'snooze', title: 'تذكير بعد 10د ⏰' }],
   },
@@ -75,6 +96,9 @@ export function resolveActionTypeId(
   if (ids.has('mark_done')) return 'midmar-done-snooze';
   if (ids.has('start_task')) return 'midmar-task';
   if (ids.has('start_study')) return 'midmar-study';
+  if (ids.has('start_timer') || ids.has('defer_to_buffer')) return 'midmar-station';
+  if (ids.has('mark_late_prayer')) return 'midmar-late-prayer';
+  if (ids.has('open_wird') || ids.has('open_checkin')) return 'midmar-open';
   if (ids.has('snooze')) return 'midmar-snooze';
   return undefined;
 }

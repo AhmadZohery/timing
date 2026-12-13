@@ -82,6 +82,8 @@ export const NowCard: React.FC<NowCardProps> = ({
   // Optimistic overlay so the card advances immediately while Dexie live queries catch up.
   const [optimisticLogged, setOptimisticLogged] = useState<Partial<Record<NowPrayerKey, NowPrayerLogStatus>>>({});
   const [busy, setBusy] = useState(false);
+  // Synchronous guard: React state updates are async, so two taps in the same frame could both pass `busy`.
+  const busyRef = useRef(false);
   const mountedRef = useRef(true);
 
   // Single low-frequency clock: one 30s interval + immediate refresh when the app returns to foreground.
@@ -139,7 +141,8 @@ export const NowCard: React.FC<NowCardProps> = ({
         return;
       }
       if (action.type === 'log_prayer') {
-        if (busy) return;
+        if (busyRef.current) return;
+        busyRef.current = true;
         setBusy(true);
         try {
           const res = await awardPrayerPoints(action.prayer, action.status, isFriday);
@@ -153,13 +156,14 @@ export const NowCard: React.FC<NowCardProps> = ({
         } catch {
           notify.error(isAr ? 'تعذّر تسجيل الصلاة، حاول مرة أخرى' : 'Could not log the prayer, try again');
         } finally {
+          busyRef.current = false;
           if (mountedRef.current) setBusy(false);
         }
         return;
       }
       onAction(action);
     },
-    [busy, isAr, isFriday, onAction]
+    [isAr, isFriday, onAction]
   );
 
   // Drop optimistic entries once the real log reflects them (keeps the overlay from going stale across days).
