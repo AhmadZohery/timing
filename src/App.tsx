@@ -22,17 +22,11 @@ import { AppToaster, notify } from './ui/toast';
 import { Header } from './components/Header';
 import { StationNavigation } from './components/StationNavigation';
 
-// Station Views
-import { CommuteMorningView } from './components/stations/CommuteMorningView';
-import { WorkMicroSprintView } from './components/stations/WorkMicroSprintView';
-import { GymAnchorView } from './components/stations/GymAnchorView';
-import { EveningSprintView } from './components/stations/EveningSprintView';
-import { RetrospectiveCheckinView } from './components/stations/RetrospectiveCheckinView';
-import { GrandRewardView } from './components/stations/GrandRewardView';
-import { PositiveFrictionView } from './components/stations/PositiveFrictionView';
+// Station Views are lazy-loaded via lazyWithRetry below to keep HOME cold start lean
 
 // Non-modal core components
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { StationViewSkeleton } from './components/common/StationViewSkeleton';
 import { TwoMinuteRuleCard } from './components/common/TwoMinuteRuleCard';
 import { systemHeartbeat } from './services/systemHeartbeatCoordinator';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -60,6 +54,42 @@ import { MorningEveningAdhkarModal } from './components/spiritual/MorningEvening
 import { FlexibleQuranTrackerModal } from './components/spiritual/FlexibleQuranTrackerModal';
 
 import { lazyWithRetry } from './utils/lazyWithRetry';
+
+// Lazy Loaded Non-HOME Station Views (HOME remains eager for instant first paint)
+const loadCommuteMorningView = () =>
+  import('./components/stations/CommuteMorningView').then((m) => ({ default: m.CommuteMorningView }));
+const loadWorkMicroSprintView = () =>
+  import('./components/stations/WorkMicroSprintView').then((m) => ({ default: m.WorkMicroSprintView }));
+const loadPositiveFrictionView = () =>
+  import('./components/stations/PositiveFrictionView').then((m) => ({ default: m.PositiveFrictionView }));
+const loadGymAnchorView = () =>
+  import('./components/stations/GymAnchorView').then((m) => ({ default: m.GymAnchorView }));
+const loadEveningSprintView = () =>
+  import('./components/stations/EveningSprintView').then((m) => ({ default: m.EveningSprintView }));
+const loadRetrospectiveCheckinView = () =>
+  import('./components/stations/RetrospectiveCheckinView').then((m) => ({ default: m.RetrospectiveCheckinView }));
+const loadGrandRewardView = () =>
+  import('./components/stations/GrandRewardView').then((m) => ({ default: m.GrandRewardView }));
+
+const CommuteMorningView = lazyWithRetry(loadCommuteMorningView, 'CommuteMorningView');
+const WorkMicroSprintView = lazyWithRetry(loadWorkMicroSprintView, 'WorkMicroSprintView');
+const PositiveFrictionView = lazyWithRetry(loadPositiveFrictionView, 'PositiveFrictionView');
+const GymAnchorView = lazyWithRetry(loadGymAnchorView, 'GymAnchorView');
+const EveningSprintView = lazyWithRetry(loadEveningSprintView, 'EveningSprintView');
+const RetrospectiveCheckinView = lazyWithRetry(loadRetrospectiveCheckinView, 'RetrospectiveCheckinView');
+const GrandRewardView = lazyWithRetry(loadGrandRewardView, 'GrandRewardView');
+
+const STATION_PREFETCH_LOADERS: Partial<Record<StationId, () => Promise<unknown>>> = {
+  COMMUTE_MORNING: loadCommuteMorningView,
+  WORK_MICRO_SPRINT: loadWorkMicroSprintView,
+  ONE_SEC_FRICTION: loadPositiveFrictionView,
+  SOCIAL_MEDIA_BREAK: loadPositiveFrictionView,
+  GYM_ANCHOR: loadGymAnchorView,
+  EVENING_SPRINT: loadEveningSprintView,
+  RETROSPECTIVE_CHECKIN: loadRetrospectiveCheckinView,
+  GRAND_REWARD_STATE: loadGrandRewardView,
+};
+const prefetchedStationLoaders = new Set<() => Promise<unknown>>();
 
 // Lazy Loaded Modals for Fast Initial Load & Sub-400kB Core Bundle (wrapped with lazyWithRetry for zero crash on chunk rotation)
 const ArabicPoetryModal = lazyWithRetry(() => import('./components/modals/ArabicPoetryModal').then((m) => ({ default: m.ArabicPoetryModal })), 'ArabicPoetryModal');
@@ -173,6 +203,49 @@ export function App() {
 
   // Authentication Gate & Session Security
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => authService.isAuthenticated());
+
+  // Prefetch adjacent stations on idle so swipe transitions feel instant
+  useEffect(() => {
+    if (!isAuthenticated || typeof window === 'undefined') return;
+    const currentIndex = STATION_ORDER.indexOf(activeStation);
+    if (currentIndex < 0) return;
+
+    const adjacentIds: StationId[] = [];
+    if (currentIndex > 0) adjacentIds.push(STATION_ORDER[currentIndex - 1]);
+    if (currentIndex < STATION_ORDER.length - 1) adjacentIds.push(STATION_ORDER[currentIndex + 1]);
+
+    const loadersToPrefetch = adjacentIds
+      .map((id) => STATION_PREFETCH_LOADERS[id])
+      .filter((loader): loader is () => Promise<unknown> => typeof loader === 'function' && !prefetchedStationLoaders.has(loader));
+
+    if (loadersToPrefetch.length === 0) return;
+
+    const runPrefetch = () => {
+      for (const loader of loadersToPrefetch) {
+        prefetchedStationLoaders.add(loader);
+        void loader().catch(() => {
+          prefetchedStationLoaders.delete(loader);
+        });
+      }
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(runPrefetch, { timeout: 1500 });
+      return () => {
+        if (typeof win.cancelIdleCallback === 'function') {
+          win.cancelIdleCallback(idleId);
+        }
+      };
+    }
+
+    const timerId = window.setTimeout(runPrefetch, 350);
+    return () => window.clearTimeout(timerId);
+  }, [activeStation, isAuthenticated]);
 
   // Record user activity to support auto-lock (throttled to max 1 write per 15s)
   useEffect(() => {
@@ -799,7 +872,8 @@ export function App() {
                   onNextStation={() => handleNextStationFrom(activeStation)}
                   onPrevStation={() => handlePrevStationFrom(activeStation)}
                 >
-                {activeStation === 'COMMUTE_MORNING' && (
+                  <Suspense fallback={<StationViewSkeleton isAr={language === 'ar'} />}>
+                    {activeStation === 'COMMUTE_MORNING' && (
                   <CommuteMorningView
                     quranProgress={quranProgress}
                     bookProgress={bookProgress}
@@ -894,7 +968,8 @@ export function App() {
                     spentPoints={userState?.spentPoints || 0}
                   />
                 )}
-              </SwipeableStationContainer>
+                  </Suspense>
+                </SwipeableStationContainer>
             </ErrorBoundary>
           </section>
 
