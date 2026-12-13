@@ -218,8 +218,8 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
-              aria-label="Close"
+              className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+              aria-label={t('close')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -320,7 +320,16 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                 >
                 {/* Goal Title & Progress Bar */}
                 <div
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={isExpanded}
                   onClick={() => setExpandedGoalId(isExpanded ? null : goal.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setExpandedGoalId(isExpanded ? null : goal.id);
+                    }
+                  }}
                   className="flex items-center justify-between cursor-pointer select-none"
                 >
                   <div className="space-y-1">
@@ -377,8 +386,9 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                         e.stopPropagation();
                         handleDeleteGoal(goal.id);
                       }}
-                      className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 cursor-pointer transition-colors"
+                      className="touch-target text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 cursor-pointer transition-colors"
                       title={t('delete_goal_btn')}
+                      aria-label={t('delete_goal_btn')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -402,7 +412,15 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                       {goal.milestones.map((m) => (
                         <div
                           key={m.id}
+                          role="button"
+                          tabIndex={0}
                           onClick={() => handleToggleMilestone(goal.id, m.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleToggleMilestone(goal.id, m.id);
+                            }
+                          }}
                           className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer p-1.5 rounded hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors"
                         >
                           <div
@@ -473,7 +491,15 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                             }`}
                           >
                             <div
+                              role="button"
+                              tabIndex={0}
                               onClick={() => handleToggleMicroStep(goal.id, step.id)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  handleToggleMicroStep(goal.id, step.id);
+                                }
+                              }}
                               className="flex items-center gap-2 text-xs cursor-pointer flex-1"
                             >
                               <div

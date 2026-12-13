@@ -323,7 +323,15 @@ export const ExecutiveFocusHUD: React.FC<ExecutiveFocusHUDProps> = ({
               {checkpoints.map((cp) => (
                 <div
                   key={cp.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onToggleCheckpoint(cp.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onToggleCheckpoint(cp.id);
+                    }
+                  }}
                   className={`p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
                     cp.done
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'

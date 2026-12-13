@@ -417,7 +417,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                 setIsBlindTapMode(true);
               }}
               aria-label="نمط النقرة العمياء للشاشة بالكامل"
-              className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-400 border border-zinc-700 transition-all cursor-pointer"
+              className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-400 border border-zinc-700 transition-all cursor-pointer"
               title="نمط النقرة العمياء للشاشة بالكامل"
             >
               <Hand className="w-4 h-4" />
@@ -427,7 +427,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             <button
               onClick={() => setSoundEnabled((prev) => !prev)}
               aria-label={soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
-              className={`min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl border transition-all cursor-pointer ${
+              className={`touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl border transition-all cursor-pointer ${
                 soundEnabled
                   ? 'bg-zinc-800 text-emerald-400 border-zinc-700'
                   : 'bg-zinc-900 text-zinc-500 border-zinc-800'
@@ -441,7 +441,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             <button
               onClick={() => setHapticEnabled((prev) => !prev)}
               aria-label={hapticEnabled ? 'تعطيل الاهتزاز' : 'تفعيل الاهتزاز'}
-              className={`min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl border transition-all cursor-pointer ${
+              className={`touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl border transition-all cursor-pointer ${
                 hapticEnabled
                   ? 'bg-zinc-800 text-amber-400 border-zinc-700'
                   : 'bg-zinc-900 text-zinc-500 border-zinc-800'
@@ -455,7 +455,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             <button
               onClick={handleReset}
               aria-label="تصفير العداد"
-              className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 transition-all cursor-pointer"
+              className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 transition-all cursor-pointer"
               title="تصفير العداد"
             >
               <RotateCcw className="w-4 h-4" />
@@ -465,7 +465,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             <button
               onClick={onClose}
               aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-zinc-700 transition-all cursor-pointer"
+              className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-zinc-700 transition-all cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -503,9 +503,10 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                     </button>
                     <button
                       onClick={() => handleReject(item.id)}
-                      className="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-red-950 text-zinc-400 hover:text-red-300 font-bold text-[10px] cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-red-950 text-zinc-400 hover:text-red-300 font-bold text-[10px] cursor-pointer inline-flex items-center gap-1"
                     >
-                      رفض ✕
+                      <span>رفض</span>
+                      <X className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -552,9 +553,10 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             <button
               type="button"
               onClick={() => setYesterdaySummary(null)}
-              className="text-indigo-400 hover:text-white text-xs cursor-pointer p-1"
+              aria-label={isAr ? 'إغلاق' : 'Close'}
+              className="touch-target text-indigo-400 hover:text-white cursor-pointer p-1"
             >
-              ✕
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
@@ -673,6 +675,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                     onClick={(e) => handleDeleteCustom(modeKey, e)}
                     className="p-1 text-zinc-500 hover:text-red-400 rounded-full"
                     title="حذف هذا الورد"
+                    aria-label="حذف هذا الورد"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -908,9 +911,10 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                   haptic.vibrateLight();
                   setIsBlindTapMode(false);
                 }}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-bold text-xs cursor-pointer shadow-sm"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-bold text-xs cursor-pointer shadow-sm inline-flex items-center gap-1.5"
               >
-                {isAr ? 'خروج ✕' : 'Exit ✕'}
+                <span>{isAr ? 'خروج' : 'Exit'}</span>
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
 
@@ -969,7 +973,8 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsAddCustomOpen(false)}
-                  className="w-7 h-7 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 flex items-center justify-center cursor-pointer"
+                  aria-label={isAr ? 'إغلاق' : 'Close'}
+                  className="touch-target w-7 h-7 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

@@ -135,7 +135,8 @@ export const HabitRecurrenceModal: React.FC<HabitRecurrenceModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white cursor-pointer transition-colors"
+            aria-label={isAr ? 'إغلاق' : 'Close'}
+            className="touch-target p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white cursor-pointer transition-colors"
           >
             <X className="w-4.5 h-4.5" />
           </button>

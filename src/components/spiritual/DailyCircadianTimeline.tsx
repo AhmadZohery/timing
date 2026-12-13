@@ -359,10 +359,21 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
       {/* Top Banner: Next Best Action & Current Time Dial */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
+          role="button"
+          tabIndex={0}
+          aria-expanded={isExpanded}
           onClick={() => {
             soundSynth.playTactileClick();
             haptic.vibrateLight();
             setIsExpanded(!isExpanded);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              soundSynth.playTactileClick();
+              haptic.vibrateLight();
+              setIsExpanded(!isExpanded);
+            }
           }}
           className="flex items-center gap-3 cursor-pointer select-none flex-1 min-w-0"
         >
@@ -501,6 +512,8 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
             return (
               <div
                 key={phase.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   soundSynth.playTactileClick();
                   haptic.vibrateLight();
@@ -510,6 +523,20 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
                     onSelectStation(phase.actionStation);
                   } else if (onOpenNawafilModal) {
                     onOpenNawafilModal();
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    soundSynth.playTactileClick();
+                    haptic.vibrateLight();
+                    if (phase.isSleepAction) {
+                      onOpenSleepRest();
+                    } else if (phase.actionStation) {
+                      onSelectStation(phase.actionStation);
+                    } else if (onOpenNawafilModal) {
+                      onOpenNawafilModal();
+                    }
                   }
                 }}
                 className={`p-4 rounded-[26px] border transition-all cursor-pointer text-start relative overflow-hidden tap-spring active:scale-98 ${

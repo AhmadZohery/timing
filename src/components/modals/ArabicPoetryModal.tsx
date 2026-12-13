@@ -228,7 +228,7 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSpeak(item)}
-                        className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer"
+                        className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer"
                         title={isAr ? 'استمع للإلقاء الصوتي' : 'Listen'}
                         aria-label={isAr ? 'استمع للإلقاء الصوتي' : 'Listen'}
                       >
@@ -238,7 +238,7 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopy(item)}
-                        className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
+                        className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
                         title={isAr ? 'نسخ البيت' : 'Copy'}
                         aria-label={isAr ? 'نسخ البيت' : 'Copy'}
                       >
@@ -248,7 +248,7 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleBookmark(item.id)}
-                        className={`min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
+                        className={`touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                           isBookmarked
                             ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/40'
                             : 'text-slate-400 hover:text-amber-600'

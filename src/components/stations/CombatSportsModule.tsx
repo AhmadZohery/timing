@@ -625,7 +625,15 @@ export const CombatSportsModule: React.FC<CombatSportsModuleProps> = ({
             return (
               <div
                 key={drill.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => handleToggleDrill(drill.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleToggleDrill(drill.id);
+                  }
+                }}
                 className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-2.5 ${
                   isDone
                     ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200'
@@ -693,7 +701,15 @@ export const CombatSportsModule: React.FC<CombatSportsModuleProps> = ({
             return (
               <div
                 key={acc.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => handleToggleDrill(acc.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleToggleDrill(acc.id);
+                  }
+                }}
                 className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-2.5 ${
                   done
                     ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-950 dark:text-emerald-200'

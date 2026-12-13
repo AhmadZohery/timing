@@ -61,8 +61,9 @@ export const AddToHomeScreenModal: React.FC<AddToHomeScreenModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="touch-target p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
               title="إغلاق"
+              aria-label="إغلاق"
             >
               <X className="w-4 h-4" />
             </button>

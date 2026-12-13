@@ -584,7 +584,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
             type="button"
             onClick={onClose}
             aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-zinc-200 flex items-center justify-center transition-colors cursor-pointer shrink-0 relative z-10"
+            className="touch-target w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-zinc-200 flex items-center justify-center transition-colors cursor-pointer shrink-0 relative z-10"
           >
             <X className="w-4 h-4" />
           </button>
@@ -647,8 +647,9 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                 <button
                   type="button"
                   onClick={() => setIsTimerRunning((r) => !r)}
-                  className="p-1 rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
+                  className="touch-target p-1 rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
                   title={isTimerRunning ? 'إيقاف مؤقت' : 'استئناف'}
+                  aria-label={isTimerRunning ? 'إيقاف مؤقت' : 'استئناف'}
                 >
                   {isTimerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                 </button>
@@ -658,8 +659,9 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                     setIsTimerRunning(false);
                     setTimerSecondsLeft(null);
                   }}
-                  className="p-1 rounded-full bg-white/10 hover:bg-rose-500/40 cursor-pointer"
+                  className="touch-target p-1 rounded-full bg-white/10 hover:bg-rose-500/40 cursor-pointer"
                   title="إلغاء المؤقت"
+                  aria-label="إلغاء المؤقت"
                 >
                   <RotateCcw className="w-3 h-3" />
                 </button>
@@ -1114,8 +1116,9 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                         <button
                           type="button"
                           onClick={() => setQuotes((prev) => prev.filter((item) => item.id !== q.id))}
-                          className="text-zinc-400 hover:text-rose-500 p-1 cursor-pointer"
+                          className="touch-target text-zinc-400 hover:text-rose-500 p-1 cursor-pointer"
                           title={isAr ? 'حذف' : 'Delete'}
+                          aria-label={isAr ? 'حذف' : 'Delete'}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

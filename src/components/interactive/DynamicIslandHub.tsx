@@ -807,9 +807,18 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
                 <div className="p-2.5 rounded-2xl bg-gradient-to-r from-emerald-950/60 via-slate-900/80 to-teal-950/60 border border-emerald-500/25 shadow-sm space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         handleClose();
                         onOpenFaithAudio?.();
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleClose();
+                          onOpenFaithAudio?.();
+                        }
                       }}
                       className="flex items-center gap-2.5 min-w-0 cursor-pointer group flex-1"
                       title={isAr ? 'فتح مشغل الأثير الكامل' : 'Open Faith Audio Sanctuary'}
@@ -908,11 +917,22 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
                 </div>
               ) : (
                 <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => {
                     soundSynth.playTactileClick();
                     haptic.vibrateLight();
                     handleClose();
                     onOpenFaithAudio?.();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      soundSynth.playTactileClick();
+                      haptic.vibrateLight();
+                      handleClose();
+                      onOpenFaithAudio?.();
+                    }
                   }}
                   className="p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] hover:border-emerald-400/30 flex items-center justify-between gap-2 cursor-pointer transition-all group"
                   title={isAr ? 'فتح أثير السكينة' : 'Open Faith Audio'}

@@ -64,7 +64,7 @@ export const NotificationPermissionBanner: React.FC<NotificationPermissionBanner
 
   return (
     <div className="w-full rounded-[28px] bg-white/70 dark:bg-white/5 border border-zinc-200/80 dark:border-white/10 pe-1.5 ps-3 py-1.5 flex items-center gap-2.5 animate-fade-in">
-      <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-habit-flame to-habit-flame-ink text-white flex items-center justify-center shrink-0">
+      <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-habit-flame-ink to-habit-flame-ink-deep text-white flex items-center justify-center shrink-0">
         <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
       </div>
 

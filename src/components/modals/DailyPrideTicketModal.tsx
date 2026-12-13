@@ -119,7 +119,8 @@ ${worshipSection}
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-zinc-700 transition-all cursor-pointer z-10"
+          aria-label={isAr ? 'إغلاق' : 'Close'}
+          className="touch-target absolute top-4 right-4 p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-zinc-700 transition-all cursor-pointer z-10"
         >
           <X className="w-4 h-4" />
         </button>

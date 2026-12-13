@@ -664,7 +664,7 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
           className="min-w-0 flex items-center gap-3 text-start cursor-pointer active:scale-[0.98] transition-transform"
           title={isAr ? 'اضغط لتوثيق الصلاة القادمة والسنن الرواتب' : 'Tap to log next prayer & Sunnah'}
         >
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1eb814] to-emerald-700 text-white flex items-center justify-center text-lg shrink-0 shadow-sm ring-2 ring-white/15">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-habit-green-ink to-emerald-700 text-white flex items-center justify-center text-lg shrink-0 shadow-sm ring-2 ring-white/15">
             <span>{heroTheme.celestialIcon}</span>
           </div>
           <div className="min-w-0">
@@ -1522,7 +1522,7 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
           <span
             className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold shrink-0 ${
               todayLog?.dhuhaDone
-                ? 'bg-[#1eb814] text-white'
+                ? 'bg-habit-green-ink text-white'
                 : 'bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30'
             }`}
           >
@@ -1556,7 +1556,7 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
           <span
             className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold shrink-0 ${
               todayLog?.qiyamNightDone
-                ? 'bg-[#1eb814] text-white'
+                ? 'bg-habit-green-ink text-white'
                 : 'bg-indigo-500/20 text-indigo-900 dark:text-indigo-200 border border-indigo-500/30'
             }`}
           >

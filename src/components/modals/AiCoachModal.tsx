@@ -393,12 +393,13 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setShowQuickKeyInput(!showQuickKeyInput)}
-              className={`p-2 rounded-xl transition-colors cursor-pointer ${
+              className={`touch-target p-2 rounded-xl transition-colors cursor-pointer ${
                 hasApiKey
                   ? 'text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25'
                   : 'text-amber-300 bg-amber-500/20 hover:bg-amber-500/30'
               }`}
               title={isAr ? 'ربط مفتاح الذكاء الاصطناعي السريع' : 'Quick AI API Setup'}
+              aria-label={isAr ? 'ربط مفتاح الذكاء الاصطناعي السريع' : 'Quick AI API Setup'}
             >
               <Key className="w-4 h-4" />
             </button>
@@ -406,8 +407,9 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
             {onOpenSettings && (
               <button
                 onClick={onOpenSettings}
-                className="p-2 rounded-xl text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+                className="touch-target p-2 rounded-xl text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
                 title={isAr ? 'إعدادات مفتاح الـ API' : 'AI API Settings'}
+                aria-label={isAr ? 'إعدادات مفتاح الـ API' : 'AI API Settings'}
               >
                 <Settings className="w-4 h-4" />
               </button>
@@ -415,7 +417,8 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              aria-label={isAr ? 'إغلاق' : 'Close'}
+              className="touch-target p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -623,7 +626,8 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
               <button
                 onClick={() => handleSendMessage()}
                 disabled={!inputText.trim() || isTyping}
-                className="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-indigo-600/20 active:scale-95 cursor-pointer"
+                aria-label={isAr ? 'إرسال' : 'Send'}
+                className="touch-target p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-indigo-600/20 active:scale-95 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
               </button>
