@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, Suspense } from 'react';
+import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db/db';
@@ -16,6 +16,7 @@ import { autonomousNotificationScheduler } from './services/autonomousNotificati
 import { soundSynth } from './services/soundSynthesizer';
 import { haptic } from './services/vibrationService';
 import { useTranslation } from './i18n/LanguageContext';
+import { AppToaster, notify } from './ui/toast';
 
 // Layout & Components
 import { Header } from './components/Header';
@@ -351,8 +352,10 @@ export function App() {
     },
   });
 
-  // Reward Toast state
-  const [rewardToast, setRewardToast] = useState<string | null>(null);
+  // Global reward toast handler (Sonner)
+  const showRewardToast = useCallback((msg: string) => {
+    notify.reward(msg);
+  }, []);
 
   // Synchronize browser & Android hardware back button navigation (hashchange + popstate)
   useEffect(() => {
@@ -397,8 +400,7 @@ export function App() {
   const handleCompleteStation = async (stationId: StationId, basePoints: number) => {
     const reward: RewardResult = await awardStationPoints(stationId, basePoints);
 
-    setRewardToast(reward.message);
-    setTimeout(() => setRewardToast(null), 4500);
+    notify.reward(reward.message, { duration: 4500 });
 
     // Save active station
     if (userState) {
@@ -427,8 +429,7 @@ export function App() {
       weeklyBufferCount: userState.weeklyBufferCount + 1,
     });
 
-    setRewardToast('⏱️ تم ترحيل المهمة لبافر السبت (3 ساعات) دون كسر شعلتك اليومية!');
-    setTimeout(() => setRewardToast(null), 4000);
+    notify.reward('⏱️ تم ترحيل المهمة لبافر السبت (3 ساعات) دون كسر شعلتك اليومية!', { duration: 4000 });
   };
 
   // Latest-handler ref pattern for Service Worker & boot notification actions
@@ -460,15 +461,13 @@ export function App() {
       case 'award_prayer': {
         const res = await awardPrayerPoints(command.prayerName, command.status, command.isFriday);
         autonomousNotificationScheduler.cancelPrayerAlarms(command.prayerName).catch(() => {});
-        setRewardToast(res.message || '🕌 تقبل الله صلاتك وتم حفظ درع الثبات!');
-        setTimeout(() => setRewardToast(null), 3500);
+        notify.reward(res.message || '🕌 تقبل الله صلاتك وتم حفظ درع الثبات!');
         break;
       }
       case 'navigate': {
         setActiveStation(command.station);
         if (command.reason === 'missing_location') {
-          setRewardToast('📍 يرجى تحديد موقعك من لوحة المواقيت لتوثيق الصلوات بدقة');
-          setTimeout(() => setRewardToast(null), 4000);
+          notify.reward('📍 يرجى تحديد موقعك من لوحة المواقيت لتوثيق الصلوات بدقة', { duration: 4000 });
         }
         break;
       }
@@ -577,12 +576,12 @@ export function App() {
     if (todayLog) {
       await db.daily_logs.update(today, { survivalModeActive: newSurvival });
     }
-    setRewardToast(
+    notify.reward(
       newSurvival
         ? '🛡️ تم تفعيل وضع البقاء (MVD): تم تقليص المتطلبات بنسبة 80% وحماية شعلتك!'
-        : 'تم العودة إلى الوضع الكامل للإنتاجية العالية.'
+        : 'تم العودة إلى الوضع الكامل للإنتاجية العالية.',
+      { duration: 4000 }
     );
-    setTimeout(() => setRewardToast(null), 4000);
   };
 
   // Penalty handler for Loss Aversion (Focus core withering)
@@ -591,8 +590,9 @@ export function App() {
     const newPoints = Math.max(0, userState.totalPoints - pointsLost);
     await db.user_state.update(userState.id, { totalPoints: newPoints });
 
-    setRewardToast(`⚠️ تم خصم ${pointsLost} نقاط لعدم إكمال جلسة التركيز (Focus Loss Penalty).`);
-    setTimeout(() => setRewardToast(null), 4000);
+    notify.reward(`⚠️ تم خصم ${pointsLost} نقاط لعدم إكمال جلسة التركيز (Focus Loss Penalty).`, {
+      duration: 4000,
+    });
   };
 
   // Station navigation step
@@ -635,19 +635,19 @@ export function App() {
         selectedAnchorMicroStepId: microStepId,
       });
     }
-    setRewardToast('⚓ تم تثبيت مرساة اليوم الرئيسية بنجاح!');
-    setTimeout(() => setRewardToast(null), 3000);
+    notify.reward('⚓ تم تثبيت مرساة اليوم الرئيسية بنجاح!', { duration: 3000 });
   };
 
   const quranProgress = quranList?.[0];
   const bookProgress = bookList?.[0];
   const isSurvival = userState?.survivalMode ?? false;
-  if (!isAuthenticated) {
-    return <AuthGateView onAuthenticated={() => setIsAuthenticated(true)} />;
-  }
-
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col font-sans transition-colors duration-200 relative overflow-x-hidden">
+    <>
+      <AppToaster />
+      {!isAuthenticated ? (
+        <AuthGateView onAuthenticated={() => setIsAuthenticated(true)} />
+      ) : (
+        <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col font-sans transition-colors duration-200 relative overflow-x-hidden">
       {/* Living Circadian Sky Aurora (shifts smoothly with sun position) */}
       <CircadianAuroraBackground />
 
@@ -726,10 +726,7 @@ export function App() {
           onOpenSmartTasbih={handleOpenSmartTasbih}
           onOpenQuickReminder={() => setIsQuickReminderOpen(true)}
           onOpenFaithAudio={() => setIsFaithAudioModalOpen(true)}
-          onRewardToast={(msg) => {
-            setRewardToast(msg);
-            setTimeout(() => setRewardToast(null), 3500);
-          }}
+          onRewardToast={showRewardToast}
         />
       </div>
 
@@ -745,21 +742,6 @@ export function App() {
         userState={userState}
         onOpenLifestyleModal={() => setIsLifestyleModalOpen(true)}
       />
-
-      {/* Floating Reward / Notification Toast — Habitline Obsidian Capsule */}
-      {rewardToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          onClick={() => setRewardToast(null)}
-          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#141517]/95 dark:bg-white/95 border border-white/15 dark:border-zinc-200 text-white dark:text-zinc-950 text-xs font-bold shadow-[0_14px_35px_rgba(20,21,23,0.35)] backdrop-blur-xl animate-fade-in flex items-center gap-2.5 max-w-[92vw] sm:max-w-md text-center cursor-pointer active:scale-95 transition-transform"
-        >
-          <span className="w-5 h-5 rounded-full bg-habit-green-ink text-white flex items-center justify-center text-[11px] shrink-0 shadow-xs">
-            ✓
-          </span>
-          <span className=" leading-snug">{rewardToast}</span>
-        </div>
-      )}
 
       {/* Main Content Area: Full-Width Responsive Workspace */}
       <main className={`flex-1 w-full ${isFullWidthWorkspace ? 'max-w-none px-2.5 sm:px-6 lg:px-8' : 'max-w-[1720px] mx-auto px-2.5 py-2 sm:p-5 lg:p-6'} ${hasAudioTrack ? 'pb-52 lg:pb-10' : 'pb-24 lg:pb-8'} transition-all duration-300 space-y-3 sm:space-y-4`}>
@@ -782,10 +764,7 @@ export function App() {
                 onOpenEvaluation={() => handleOpenEvaluation('daily')}
                 onOpenMonthlyEvaluation={() => handleOpenEvaluation('monthly')}
                 onOpenLocationModal={() => setIsPrayerLocationModalOpen(true)}
-                onRewardToast={(msg) => {
-                  setRewardToast(msg);
-                  setTimeout(() => setRewardToast(null), 3500);
-                }}
+                onRewardToast={showRewardToast}
                 onOpenTadabburModal={handleOpenTadabburModal}
                 completedStations={completedStations}
                 onOpenLifestyleModal={() => setIsLifestyleModalOpen(true)}
@@ -793,8 +772,7 @@ export function App() {
                 notificationSlot={
                   <NotificationPermissionBanner
                     onPermissionGranted={() => {
-                      setRewardToast('🔔 تم تفعيل التنبيهات بنجاح! ستصلك في موعدها الدقيق.');
-                      setTimeout(() => setRewardToast(null), 3500);
+                      notify.reward('🔔 تم تفعيل التنبيهات بنجاح! ستصلك في موعدها الدقيق.');
                     }}
                   />
                 }
@@ -834,10 +812,7 @@ export function App() {
                     userState={userState}
                     onOpenSmartTasbih={handleOpenSmartTasbih}
                     onOpenTadabburModal={handleOpenTadabburModal}
-                    onRewardToast={(msg) => {
-                      setRewardToast(msg);
-                      setTimeout(() => setRewardToast(null), 3500);
-                    }}
+                    onRewardToast={showRewardToast}
                     todayLog={todayLog}
                   />
                 )}
@@ -851,10 +826,7 @@ export function App() {
                     bufferAvailableCount={2 - weeklyBufferCount}
                     todayDate={today}
                     onOpenTwoMinuteRule={() => setIsTwoMinuteModalOpen(true)}
-                    onRewardToast={(msg) => {
-                      setRewardToast(msg);
-                      setTimeout(() => setRewardToast(null), 3500);
-                    }}
+                    onRewardToast={showRewardToast}
                     onOpenNiyyahModal={handleOpenNiyyah}
                   />
                 )}
@@ -869,10 +841,7 @@ export function App() {
                     onReturnHome={() => setActiveStation('HOME')}
                     onOpenZeroInertia={() => setIsPanicModalOpen(true)}
                     userState={userState}
-                    onRewardToast={(msg) => {
-                      setRewardToast(msg);
-                      setTimeout(() => setRewardToast(null), 3500);
-                    }}
+                    onRewardToast={showRewardToast}
                   />
                 )}
 
@@ -883,10 +852,7 @@ export function App() {
                     onCompleteStation={() => handleCompleteStation('GYM_ANCHOR', 15)}
                     onNextStation={() => handleNextStationFrom('GYM_ANCHOR')}
                     userState={userState}
-                    onRewardToast={(msg) => {
-                      setRewardToast(msg);
-                      setTimeout(() => setRewardToast(null), 3500);
-                    }}
+                    onRewardToast={showRewardToast}
                     onOpenNiyyahModal={handleOpenNiyyah}
                   />
                 )}
@@ -900,10 +866,7 @@ export function App() {
                     onApplyPenalty={handleApplyPenalty}
                     energyLevel={currentEnergyLevel}
                     userState={userState}
-                    onRewardToast={(msg) => {
-                      setRewardToast(msg);
-                      setTimeout(() => setRewardToast(null), 3500);
-                    }}
+                    onRewardToast={showRewardToast}
                   />
                 )}
 
@@ -916,10 +879,7 @@ export function App() {
                     goldenNugget={todayLog?.goldenNugget || ''}
                     onSaveRetrospective={handleSaveRetrospective}
                     onOpenEvaluation={() => setIsEvaluationModalOpen(true)}
-                    onRewardToast={(msg) => {
-                      setRewardToast(msg);
-                      setTimeout(() => setRewardToast(null), 3500);
-                    }}
+                    onRewardToast={showRewardToast}
                   />
                 )}
 
@@ -1068,10 +1028,7 @@ export function App() {
             onClose={() => setIsWirdModalOpen(false)}
             quranProgress={quranProgress}
             todayLog={todayLog}
-            onRewardToast={(msg) => {
-              setRewardToast(msg);
-              setTimeout(() => setRewardToast(null), 3500);
-            }}
+            onRewardToast={showRewardToast}
           />
         )}
       </ErrorBoundary>
@@ -1088,10 +1045,7 @@ export function App() {
             onClose={() => setIsAdhkarModalOpen(false)}
             initialMode={adhkarMode}
             isCompleted={adhkarMode === 'morning' ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone}
-            onRewardToast={(msg) => {
-              setRewardToast(msg);
-              setTimeout(() => setRewardToast(null), 3500);
-            }}
+            onRewardToast={showRewardToast}
           />
         )}
       </ErrorBoundary>
@@ -1186,8 +1140,7 @@ export function App() {
               onCompletedInertiaBreak={() => {
                 soundSynth.playCompletionChime();
                 haptic.vibrateWorkDone();
-                setRewardToast('🚀 تم كسر الجمود بنجاح! أحسنت صنعاً.');
-                setTimeout(() => setRewardToast(null), 3000);
+                notify.reward('🚀 تم كسر الجمود بنجاح! أحسنت صنعاً.', { duration: 3000 });
               }}
             />
           )}
@@ -1240,10 +1193,7 @@ export function App() {
             <QuickReminderModal
               isOpen={isQuickReminderOpen}
               onClose={() => setIsQuickReminderOpen(false)}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1281,10 +1231,7 @@ export function App() {
               dailyLogs={allDailyLogs || []}
               activeProfile={activeProfile}
               initialTab={evaluationInitialTab}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1293,8 +1240,9 @@ export function App() {
               isOpen={isHabitModalOpen}
               onClose={() => setIsHabitModalOpen(false)}
               onHabitAdded={() => {
-                setRewardToast(language === 'ar' ? '✨ تمت إضافة العادة بنجاح!' : 'Habit added successfully!');
-                setTimeout(() => setRewardToast(null), 3000);
+                notify.reward(language === 'ar' ? '✨ تمت إضافة العادة بنجاح!' : 'Habit added successfully!', {
+                  duration: 3000,
+                });
               }}
             />
           )}
@@ -1323,8 +1271,11 @@ export function App() {
               onCompleteTwoMinutes={() => {
                 soundSynth.playCompletionChime();
                 haptic.vibrateSprintCelebration();
-                setRewardToast(language === 'ar' ? '🔥 أحسنت! كسرت حاجز البداية بنجاح (+5 نقاط زخم)' : 'Friction broken! (+5 Momentum pts)');
-                setTimeout(() => setRewardToast(null), 3500);
+                notify.reward(
+                  language === 'ar'
+                    ? '🔥 أحسنت! كسرت حاجز البداية بنجاح (+5 نقاط زخم)'
+                    : 'Friction broken! (+5 Momentum pts)'
+                );
               }}
             />
           )}
@@ -1351,10 +1302,7 @@ export function App() {
               onClose={() => setIsSleepRestModalOpen(false)}
               userState={userState}
               todayLog={todayLog}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1364,8 +1312,7 @@ export function App() {
               onClose={() => setIsPrayerLocationModalOpen(false)}
               userState={userState}
               onLocationUpdated={(city) => {
-                setRewardToast(`📍 تم تحديث الموقع إلى ${city}`);
-                setTimeout(() => setRewardToast(null), 3500);
+                notify.reward(`📍 تم تحديث الموقع إلى ${city}`);
               }}
             />
           )}
@@ -1399,10 +1346,7 @@ export function App() {
               onOpenLifeWisdom={() => setIsLifeWisdomOpen(true)}
               userState={userState}
               todayLog={todayLog}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1411,10 +1355,7 @@ export function App() {
               isOpen={isLifestyleModalOpen}
               onClose={() => setIsLifestyleModalOpen(false)}
               userState={userState}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1422,10 +1363,7 @@ export function App() {
             <ThemePaletteModal
               isOpen={isPaletteModalOpen}
               onClose={() => setIsPaletteModalOpen(false)}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1433,10 +1371,7 @@ export function App() {
             <SmartTasbihModal
               isOpen={isSmartTasbihOpen}
               onClose={() => setIsSmartTasbihOpen(false)}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
               defaultMode={smartTasbihMode}
               userState={userState}
             />
@@ -1457,10 +1392,7 @@ export function App() {
               onClose={() => setIsTadabburModalOpen(false)}
               initialItem={tadabburInitialItem}
               initialTab={tadabburInitialTab}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1468,10 +1400,7 @@ export function App() {
             <FaithAudioSanctuaryModal
               isOpen={isFaithAudioModalOpen}
               onClose={() => setIsFaithAudioModalOpen(false)}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1479,10 +1408,7 @@ export function App() {
             <ArabicPoetryModal
               isOpen={isArabicPoetryOpen}
               onClose={() => setIsArabicPoetryOpen(false)}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1490,10 +1416,7 @@ export function App() {
             <LifeWisdomModal
               isOpen={isLifeWisdomOpen}
               onClose={() => setIsLifeWisdomOpen(false)}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1502,10 +1425,7 @@ export function App() {
               isOpen={isNiyyahModalOpen}
               onClose={() => setIsNiyyahModalOpen(false)}
               initialPillar={niyyahInitialPillar}
-              onRewardToast={(msg) => {
-                setRewardToast(msg);
-                setTimeout(() => setRewardToast(null), 3500);
-              }}
+              onRewardToast={showRewardToast}
             />
           )}
 
@@ -1514,8 +1434,7 @@ export function App() {
               isOpen={isCustomDeckModalOpen}
               onClose={() => setIsCustomDeckModalOpen(false)}
               onImportComplete={(count) => {
-                setRewardToast(`تم استيراد ${count} بطاقة بنجاح إلى بنك المفردات! ✨`);
-                setTimeout(() => setRewardToast(null), 3500);
+                notify.reward(`تم استيراد ${count} بطاقة بنجاح إلى بنك المفردات! ✨`);
               }}
             />
           )}
@@ -1525,8 +1444,7 @@ export function App() {
               isOpen={isCalendarShieldModalOpen}
               onClose={() => setIsCalendarShieldModalOpen(false)}
               onEventsImported={(count) => {
-                setRewardToast(`تمت حماية مواعيدك ومزامنة ${count} موعد في درع الصلوات 🛡️`);
-                setTimeout(() => setRewardToast(null), 3500);
+                notify.reward(`تمت حماية مواعيدك ومزامنة ${count} موعد في درع الصلوات 🛡️`);
               }}
             />
           )}
@@ -1536,8 +1454,7 @@ export function App() {
               isOpen={isQuickPinModalOpen}
               onClose={() => setIsQuickPinModalOpen(false)}
               onProfileUpdated={() => {
-                setRewardToast('✨ تم حفظ وتحديث بيانات الحساب بنجاح');
-                setTimeout(() => setRewardToast(null), 3500);
+                notify.reward('✨ تم حفظ وتحديث بيانات الحساب بنجاح');
               }}
             />
           )}
@@ -1567,8 +1484,7 @@ export function App() {
               onClick={() => {
                 soundSynth.stopAthanAudio();
                 setIsGlobalAdhanPlaying(false);
-                setRewardToast('🔇 تم إيقاف صوت الأذان فوراً');
-                setTimeout(() => setRewardToast(null), 2500);
+                notify.reward('🔇 تم إيقاف صوت الأذان فوراً', { duration: 2500 });
               }}
               className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs font-black shadow-md cursor-pointer transition-all"
             >
@@ -1596,8 +1512,7 @@ export function App() {
                     silentWorkMode: true,
                   },
                 });
-                setRewardToast('🔕 تم تفعيل وضع العمل والاجتماعات (إلغاء الأذان التلقائي نهائياً)');
-                setTimeout(() => setRewardToast(null), 3500);
+                notify.reward('🔕 تم تفعيل وضع العمل والاجتماعات (إلغاء الأذان التلقائي نهائياً)');
               }}
               className="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/15 active:scale-95 text-zinc-200 text-[11px] font-bold cursor-pointer transition-all"
               title="إيقاف الصوت الآن وإلغاء التشغيل التلقائي للأذان نهائياً أثناء العمل والاجتماعات"
@@ -1619,6 +1534,8 @@ export function App() {
       {/* Living Ambient Generative Soundscape Floating Player */}
       <AmbientSoundscapeBar />
     </div>
+      )}
+    </>
   );
 }
 

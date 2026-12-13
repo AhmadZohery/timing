@@ -43,6 +43,7 @@ import { useTranslation } from '../../i18n/LanguageContext';
 import { speechService } from '../../services/speechService';
 import { localIntelligence, type LocalReminderNLPResult } from '../../services/localIntelligenceEngine';
 import { formatLocalDate } from '../../utils/gamification';
+import { notify } from '../../ui/toast';
 
 interface QuickReminderModalProps {
   isOpen: boolean;
@@ -143,7 +144,6 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
   const [naturalText, setNaturalText] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [nlpPreview, setNlpPreview] = useState<LocalReminderNLPResult | null>(null);
-  const [voiceError, setVoiceError] = useState<string | null>(null);
   const [testPushStatus, setTestPushStatus] = useState<string | null>(null);
   const [isTestingLockscreen, setIsTestingLockscreen] = useState(false);
 
@@ -291,15 +291,16 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
     }
 
     if (!speechService.isSupported()) {
-      setVoiceError(isAr ? 'المتصفح لا يدعم التسجيل الصوتي المباشر' : 'Voice recognition not supported');
-      setTimeout(() => setVoiceError(null), 3500);
+      notify.error(
+        isAr ? 'المتصفح لا يدعم التسجيل الصوتي المباشر' : 'Voice recognition not supported',
+        { duration: 3500 }
+      );
       return;
     }
 
     soundSynth.playTactileClick();
     haptic.vibrateLight();
     setIsListening(true);
-    setVoiceError(null);
 
     speechService.startListening(
       (transcript, isFinal) => {
@@ -318,9 +319,8 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
         }
       },
       (err) => {
-        setVoiceError(err);
+        notify.error(err, { duration: 3500 });
         setIsListening(false);
-        setTimeout(() => setVoiceError(null), 3500);
       },
       () => {
         setIsListening(false);
@@ -760,10 +760,6 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                     <span className="w-2 h-2 rounded-full bg-rose-500" />
                     <span>{isAr ? '🎙️ جاري الاستماع.. تحدث بالمنبه المطلوب الآن' : '🎙️ Listening...'}</span>
                   </div>
-                )}
-
-                {voiceError && (
-                  <p className="text-[11px] text-rose-600 dark:text-rose-400 font-bold">{voiceError}</p>
                 )}
 
                 {nlpPreview && (

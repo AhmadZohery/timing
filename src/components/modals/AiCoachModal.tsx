@@ -32,6 +32,7 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { renderInsightHtml } from '../../utils/safeHtml';
+import { notify } from '../../ui/toast';
 
 interface AiCoachModalProps {
   isOpen: boolean;
@@ -110,7 +111,6 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
   const [taskToDeconstruct, setTaskToDeconstruct] = useState('');
   const [deconstructedSteps, setDeconstructedSteps] = useState<DeconstructedStep[]>([]);
   const [isDeconstructing, setIsDeconstructing] = useState(false);
-  const [stepsAddedToast, setStepsAddedToast] = useState(false);
 
   // Diagnostics state
   const [diagnosticsText, setDiagnosticsText] = useState<string | null>(null);
@@ -248,8 +248,9 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
       });
     }
 
-    setStepsAddedToast(true);
-    setTimeout(() => setStepsAddedToast(false), 3500);
+    notify.success(isAr ? 'تمت إضافة الخطوات لجدول مهام اليوم بنجاح' : 'Added steps to today tasks', {
+      duration: 3500,
+    });
   };
 
   const handleDiagnose = async () => {
@@ -814,13 +815,6 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
                     <Plus className="w-3.5 h-3.5" />
                     <span>{isAr ? 'إضافة الخطوات لجدول مهام اليوم' : 'Add to today tasks'}</span>
                   </button>
-
-                  {stepsAddedToast && (
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 animate-pulse">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      {isAr ? 'تمت الإضافة بنجاح ✔' : 'Added successfully ✔'}
-                    </span>
-                  )}
                 </div>
               </div>
             )}
