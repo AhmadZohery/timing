@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -21,7 +21,7 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { resolveStationMetadata, LIFESTYLE_PERSONAS } from '../../utils/lifestyleEngine';
-import { gymFaithAudio } from '../../services/gymFaithAudioService';
+import { useAudioState } from '../../services/gymFaithAudioService';
 
 interface MobileBottomTabBarProps {
   currentStation: StationId;
@@ -61,15 +61,7 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
 
   const [isStationsSheetOpen, setIsStationsSheetOpen] = useState(false);
   const [isSpiritualSheetOpen, setIsSpiritualSheetOpen] = useState(false);
-  const [isPlayingAudio, setIsPlayingAudio] = useState(
-    () => gymFaithAudio.getState().isPlaying
-  );
-
-  useEffect(() => {
-    return gymFaithAudio.subscribe((state) => {
-      setIsPlayingAudio(state.isPlaying);
-    });
-  }, []);
+  const isPlayingAudio = useAudioState((state) => state.isPlaying);
 
   const personaId = userState?.settings?.lifestylePersona || 'builder_exec';
   const personaConfig = LIFESTYLE_PERSONAS[personaId] || LIFESTYLE_PERSONAS.builder_exec;

@@ -43,7 +43,27 @@ import {
 } from '../../utils/prayerCalculator';
 import { resolveStationMetadata } from '../../utils/lifestyleEngine';
 import { checkIsFridaySalawatWindow, type TasbihPresetId } from '../../utils/tasbihEngine';
-import { gymFaithAudio, type GymFaithAudioState } from '../../services/gymFaithAudioService';
+import {
+  gymFaithAudio,
+  shallowEqual,
+  useAudioProgress,
+  useAudioState,
+} from '../../services/gymFaithAudioService';
+
+const IslandAudioProgressBar: React.FC = () => {
+  const { currentTime, duration } = useAudioProgress();
+  if (duration <= 0) return null;
+  return (
+    <div className="w-full bg-white/10 h-1 rounded-full overflow-hidden">
+      <div
+        className="h-full bg-emerald-400 rounded-full transition-all duration-300"
+        style={{
+          width: `${Math.min(100, Math.max(0, (currentTime / duration) * 100))}%`,
+        }}
+      />
+    </div>
+  );
+};
 
 interface DynamicIslandHubProps {
   currentStation: StationId;
@@ -201,29 +221,15 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Faith Audio Live Activity State
-  const [audioState, setAudioState] = useState<GymFaithAudioState>(() => gymFaithAudio.getState());
-  const isExpandedRef = useRef(isExpanded);
-  useEffect(() => {
-    isExpandedRef.current = isExpanded;
-  }, [isExpanded]);
-
-  useEffect(() => {
-    return gymFaithAudio.subscribe((s) => {
-      setAudioState((prev) => {
-        if (
-          !isExpandedRef.current &&
-          prev.isPlaying === s.isPlaying &&
-          prev.currentTitleAr === s.currentTitleAr &&
-          prev.currentSheikhAr === s.currentSheikhAr &&
-          prev.mode === s.mode
-        ) {
-          return prev;
-        }
-        return s;
-      });
-    });
-  }, []);
+  // Faith Audio Live Activity State (coarse slice only; progress bar isolated below)
+  const audioState = useAudioState(
+    (s) => ({
+      isPlaying: s.isPlaying,
+      currentTitleAr: s.currentTitleAr,
+      currentSheikhAr: s.currentSheikhAr,
+    }),
+    shallowEqual
+  );
 
   // Pre-Adhan 10-minute alert toggle state
   const [isPreAlertEnabled, setIsPreAlertEnabled] = useState<boolean>(() => {
@@ -904,16 +910,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
                   </div>
 
                   {/* Progress Line */}
-                  {audioState.duration > 0 && (
-                    <div className="w-full bg-white/10 h-1 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-emerald-400 rounded-full transition-all duration-300"
-                        style={{
-                          width: `${Math.min(100, Math.max(0, (audioState.currentTime / audioState.duration) * 100))}%`,
-                        }}
-                      />
-                    </div>
-                  )}
+                  <IslandAudioProgressBar />
                 </div>
               ) : (
                 <div

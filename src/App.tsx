@@ -50,7 +50,7 @@ import { AmbientSoundscapeBar } from './components/interactive/AmbientSoundscape
 import { HomeDashboardView } from './components/dashboard/HomeDashboardView';
 import { GlobalAudioCapsule } from './components/spiritual/GlobalAudioCapsule';
 import { PersistentYouTubeHost } from './components/spiritual/PersistentYouTubeHost';
-import { gymFaithAudio } from './services/gymFaithAudioService';
+import { useAudioState } from './services/gymFaithAudioService';
 import type { DailyTadabburItem } from './data/dailyTadabburData';
 import type { TasbihPresetId } from './utils/tasbihEngine';
 import type { NiyyahPillar } from './components/spiritual/NiyyahSanctuaryModal';
@@ -152,16 +152,9 @@ export function App() {
     } catch {}
   };
 
-  const [hasAudioTrack, setHasAudioTrack] = useState(() => {
-    const s = gymFaithAudio.getState();
-    return Boolean(s.isPlaying || s.isLoading || s.currentTime > 0 || s.currentSeriesId);
-  });
-
-  useEffect(() => {
-    return gymFaithAudio.subscribe((s) => {
-      setHasAudioTrack(Boolean(s.isPlaying || s.isLoading || s.currentTime > 0 || s.currentSeriesId));
-    });
-  }, []);
+  const hasAudioTrack = useAudioState((s) =>
+    Boolean(s.isPlaying || s.isLoading || s.currentTime > 0 || s.currentSeriesId)
+  );
 
   const [isGlobalAdhanPlaying, setIsGlobalAdhanPlaying] = useState(() => soundSynth.isAthanActive());
 

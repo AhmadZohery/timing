@@ -42,7 +42,7 @@ import {
 import type { NiyyahPillar } from '../spiritual/NiyyahSanctuaryModal';
 import confetti from 'canvas-confetti';
 import { db } from '../../db/db';
-import { gymFaithAudio } from '../../services/gymFaithAudioService';
+import { gymFaithAudio, useAudioState } from '../../services/gymFaithAudioService';
 import { getBiologicalDate, triggerCelebrationConfetti } from '../../utils/gamification';
 
 export type MovementCategory =
@@ -590,13 +590,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
   const [restSeconds, setRestSeconds] = useState(0);
   const [restTotal, setRestTotal] = useState(0);
   const [isRestRunning, setIsRestRunning] = useState(false);
-  const [faithPlaying, setFaithPlaying] = useState(false);
-  useEffect(() => {
-    const unsubscribe = gymFaithAudio.subscribe((s) => setFaithPlaying(Boolean(s.isPlaying)));
-    return () => {
-      unsubscribe();
-    };
-  }, []);
+  const faithPlaying = useAudioState((s) => Boolean(s.isPlaying));
 
   // Endorphin Rating
   const [endorphinRating, setEndorphinRating] = useState(() => {
