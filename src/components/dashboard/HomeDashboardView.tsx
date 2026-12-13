@@ -30,7 +30,7 @@ import { haptic } from '../../services/vibrationService';
 import { PrayerTimesBar } from '../spiritual/PrayerTimesBar';
 import { CelestialPrayerArc, type PrayerKey } from './CelestialPrayerArc';
 import { GlowRing } from './GlowRing';
-import { Landmark, BarChart3, Target as TargetIcon } from 'lucide-react';
+import { BarChart3, Target as TargetIcon } from 'lucide-react';
 import { gymFaithAudio } from '../../services/gymFaithAudioService';
 import { DailyCircadianTimeline } from '../spiritual/DailyCircadianTimeline';
 import { SmartAmbientNudgeCard } from './SmartAmbientNudgeCard';
@@ -739,22 +739,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
     return weekDaysStrip.find((d) => d.dateStr === selectedWeekDateStr) || null;
   }, [selectedWeekDateStr, weekDaysStrip]);
 
-  // Compute Daily Prayers & Routine Progress for SVG Circular Rings (Matches mobile-image.png)
-  const completedPrayersToday = useMemo(() => {
-    const pMap = todayLog?.prayers || {};
-    return (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).filter((pn) => {
-      const rec = pMap[pn];
-      return (
-        rec &&
-        (rec.status === 'on_time' ||
-          rec.status === 'in_group' ||
-          rec.status === 'late' ||
-          rec.status === 'excused')
-      );
-    }).length;
-  }, [todayLog?.prayers]);
-
-  const prayersPercent = Math.round((completedPrayersToday / 5) * 100);
+  // Compute Daily Prayers map (for Celestial Arc) & Routine Progress (for SVG Circular Ring)
 
   const prayersDoneMap = useMemo(() => {
     const pMap = todayLog?.prayers || {};
@@ -902,10 +887,6 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         : 'isha');
     const targetPrayer = specificPrayer || fallbackPrayer;
     setExternalTriggerPrayer({ prayer: targetPrayer, nonce: Date.now() });
-  };
-
-  const activatePrayers = () => {
-    triggerPrayerModal();
   };
 
   const activateRoutine = () => {
@@ -1197,53 +1178,9 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       </div>
 
       {/* ================================================================= */}
-      {/* 2. RING CARDS + MIHRAB VERSE + AMBER FOCUS/AUDIO (bento grid)     */}
+      {/* 2. STREAK RING + MIHRAB VERSE + AMBER FOCUS/AUDIO (bento grid)    */}
       {/* ================================================================= */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-12 lg:gap-4">
-        {/* Lavender — Today's Prayers (opens prayer logging modal immediately) */}
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label={
-            isAr
-              ? `صلوات اليوم: ${completedPrayersToday} من 5. اضغط لتسجيل الفرائض`
-              : `Today's prayers: ${completedPrayersToday} of 5. Tap to log prayers`
-          }
-          onClick={activatePrayers}
-          onKeyDown={(e) => {
-            if (e.target !== e.currentTarget) return;
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              activatePrayers();
-            }
-          }}
-          className="bento-3d-lavender bento-press col-span-1 lg:col-span-3 rounded-[26px] border border-white/50 dark:border-indigo-500/25 p-3.5 flex flex-col items-center gap-2 text-center cursor-pointer"
-        >
-          <div className="relative w-[104px] h-[104px] flex items-center justify-center" aria-hidden="true">
-            <svg className="w-[104px] h-[104px] -rotate-90 overflow-visible" viewBox="0 0 100 100">
-              <GlowRing
-                r={38}
-                width={12}
-                percent={prayersPercent}
-                color="#7c3aed"
-                trackClassName="text-[#6d28d9]/20 dark:text-white/15"
-                glowClassName="ring-glow-violet"
-              />
-            </svg>
-            <bdi dir="ltr" className="absolute inline-flex items-baseline leading-none text-indigo-950 dark:text-white tabular-nums">
-              <span className="text-[28px] font-bold">{completedPrayersToday}</span>
-              <span className="text-[15px] font-semibold opacity-60">/5</span>
-            </bdi>
-          </div>
-          <span className="block text-xs font-bold text-zinc-800 dark:text-indigo-100">
-            {isAr ? 'صلوات اليوم' : 'Today Prayers'}
-          </span>
-          <span className="touch-target-y inline-flex items-center gap-1 text-[11px] leading-[1.7] font-semibold text-indigo-950 dark:text-indigo-200 px-2.5 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10">
-            <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{isAr ? 'سجّل الفرائض ←' : 'Log Prayers →'}</span>
-          </span>
-        </div>
-
         {/* Rose — Dual ring: outer flame = monthly streak, inner emerald = today's routine */}
         <div
           role="button"
@@ -1261,10 +1198,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               activateRoutine();
             }
           }}
-          className="bento-3d-rose bento-press col-span-1 lg:col-span-3 rounded-[26px] border border-white/50 dark:border-rose-500/25 p-3.5 flex flex-col items-center gap-2 text-center cursor-pointer"
+          className="bento-3d-rose bento-press col-span-2 lg:col-span-6 rounded-[28px] border border-white/50 dark:border-rose-500/25 p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 text-start cursor-pointer"
         >
-          <div className="relative w-[104px] h-[104px] flex items-center justify-center" aria-hidden="true">
-            <svg className="w-[104px] h-[104px] -rotate-90 overflow-visible" viewBox="0 0 100 100">
+          <div className="relative w-24 h-24 sm:w-26 sm:h-26 shrink-0 flex items-center justify-center" aria-hidden="true">
+            <svg className="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 100 100">
               <GlowRing
                 r={42}
                 width={9}
@@ -1289,22 +1226,39 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <span className="text-[12px] font-semibold opacity-60">/5</span>
             </bdi>
           </div>
-          <span className="block text-xs font-bold text-zinc-800 dark:text-rose-100">
-            {isAr ? 'شعلة الالتزام والروتين' : 'Streak & Routine'}
-          </span>
-          <span className="flex items-center justify-center gap-1.5 flex-wrap">
-            <span className="touch-target-y inline-flex items-center gap-1 text-[11px] leading-[1.7] font-semibold text-rose-950 dark:text-rose-200 px-2.5 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10">
-              <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>
-                <bdi dir="ltr">{totalPoints}</bdi>
-                {isAr ? '\u00A0نقطة' : ' XP'}
+          <div className="flex-1 min-w-0 flex flex-col items-start gap-2">
+            <div className="space-y-0.5">
+              <span className="block text-sm sm:text-base font-bold text-zinc-900 dark:text-rose-100">
+                {isAr ? 'شعلة الالتزام والروتين' : 'Streak & Routine'}
+              </span>
+              <span className="block text-xs font-medium text-zinc-700 dark:text-rose-200/85 tabular-nums">
+                {isAr ? (
+                  <>
+                    شعلة <bdi dir="ltr">{streakDays}/30</bdi> • روتين اليوم{' '}
+                    <bdi dir="ltr">{completedRoutineToday}/5</bdi>
+                  </>
+                ) : (
+                  <>
+                    <bdi dir="ltr">{streakDays}/30</bdi> streak •{' '}
+                    <bdi dir="ltr">{completedRoutineToday}/5</bdi> routine
+                  </>
+                )}
+              </span>
+            </div>
+            <span className="flex items-center gap-1.5 flex-wrap">
+              <span className="touch-target-y inline-flex items-center gap-1 text-[11px] leading-[1.7] font-semibold text-rose-950 dark:text-rose-200 px-2.5 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10">
+                <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  <bdi dir="ltr">{totalPoints}</bdi>
+                  {isAr ? '\u00A0نقطة' : ' XP'}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-950 dark:text-rose-200 px-2 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10">
+                <Shield className="w-3.5 h-3.5 text-sky-700 dark:text-sky-300" aria-hidden="true" />
+                <bdi dir="ltr">{shields}</bdi>
               </span>
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-950 dark:text-rose-200 px-2 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10">
-              <Shield className="w-3.5 h-3.5 text-sky-700" aria-hidden="true" />
-              <bdi dir="ltr">{shields}</bdi>
-            </span>
-          </span>
+          </div>
         </div>
 
         {/* Emerald-gold mihrab verse card, framed by a soft mint panel */}

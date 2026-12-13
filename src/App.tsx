@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db/db';
 import type { StationId, EnergyLevel } from './types';
+import { STATION_ORDER } from './constants/stations';
 import { awardStationPoints, awardPrayerPoints, getBiologicalDate, type RewardResult } from './utils/gamification';
 import { calculatePrayerTimes } from './utils/prayerCalculator';
 import {
@@ -93,34 +94,22 @@ const CalendarPrayerShieldModal = lazyWithRetry(() => import('./components/modal
 const QuickPinModal = lazyWithRetry(() => import('./components/modals/QuickPinModal').then((m) => ({ default: m.QuickPinModal })), 'QuickPinModal');
 
 // Active Station Persistence across page refreshes
-const ALL_STATIONS: StationId[] = [
-  'HOME',
-  'COMMUTE_MORNING',
-  'WORK_MICRO_SPRINT',
-  'ONE_SEC_FRICTION',
-  'SOCIAL_MEDIA_BREAK',
-  'GYM_ANCHOR',
-  'EVENING_SPRINT',
-  'RETROSPECTIVE_CHECKIN',
-  'GRAND_REWARD_STATE',
-];
-
 const getSavedStation = (): StationId => {
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
     const stationParam = params.get('station');
     if (stationParam) {
-      const match = ALL_STATIONS.find((s) => s.toUpperCase() === stationParam.toUpperCase());
+      const match = STATION_ORDER.find((s) => s.toUpperCase() === stationParam.toUpperCase());
       if (match) return match;
     }
     if (window.location.hash) {
       const cleanHash = window.location.hash.replace('#', '').toUpperCase();
-      const match = ALL_STATIONS.find((s) => s === cleanHash || s.toLowerCase() === cleanHash.toLowerCase());
+      const match = STATION_ORDER.find((s) => s === cleanHash || s.toLowerCase() === cleanHash.toLowerCase());
       if (match) return match;
     }
   }
   const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('midmar_active_station') : null;
-  if (saved && ALL_STATIONS.includes(saved as StationId)) {
+  if (saved && STATION_ORDER.includes(saved as StationId)) {
     return saved as StationId;
   }
   return 'HOME';
@@ -376,7 +365,7 @@ export function App() {
         }
         return;
       }
-      const match = ALL_STATIONS.find((s) => s === cleanHash || s.toLowerCase() === cleanHash.toLowerCase());
+      const match = STATION_ORDER.find((s) => s === cleanHash || s.toLowerCase() === cleanHash.toLowerCase());
       if (match && match !== activeStation) {
         setActiveStationState(match);
         localStorage.setItem('midmar_active_station', match);
@@ -608,20 +597,9 @@ export function App() {
 
   // Station navigation step
   const handleNextStationFrom = (current: StationId) => {
-    const order: StationId[] = [
-      'HOME',
-      'COMMUTE_MORNING',
-      'WORK_MICRO_SPRINT',
-      'ONE_SEC_FRICTION',
-      'SOCIAL_MEDIA_BREAK',
-      'GYM_ANCHOR',
-      'EVENING_SPRINT',
-      'RETROSPECTIVE_CHECKIN',
-      'GRAND_REWARD_STATE',
-    ];
-    const currentIndex = order.indexOf(current);
-    if (currentIndex >= 0 && currentIndex < order.length - 1) {
-      const next = order[currentIndex + 1];
+    const currentIndex = STATION_ORDER.indexOf(current);
+    if (currentIndex >= 0 && currentIndex < STATION_ORDER.length - 1) {
+      const next = STATION_ORDER[currentIndex + 1];
       setActiveStation(next);
       if (userState) {
         db.user_state.update(userState.id, { activeStation: next });
@@ -630,20 +608,9 @@ export function App() {
   };
 
   const handlePrevStationFrom = (current: StationId) => {
-    const order: StationId[] = [
-      'HOME',
-      'COMMUTE_MORNING',
-      'WORK_MICRO_SPRINT',
-      'ONE_SEC_FRICTION',
-      'SOCIAL_MEDIA_BREAK',
-      'GYM_ANCHOR',
-      'EVENING_SPRINT',
-      'RETROSPECTIVE_CHECKIN',
-      'GRAND_REWARD_STATE',
-    ];
-    const currentIndex = order.indexOf(current);
+    const currentIndex = STATION_ORDER.indexOf(current);
     if (currentIndex > 0) {
-      const prev = order[currentIndex - 1];
+      const prev = STATION_ORDER[currentIndex - 1];
       setActiveStation(prev);
       if (userState) {
         db.user_state.update(userState.id, { activeStation: prev });
