@@ -22,6 +22,7 @@ import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { resolveStationMetadata, LIFESTYLE_PERSONAS } from '../../utils/lifestyleEngine';
 import { gymFaithAudio } from '../../services/gymFaithAudioService';
+import { useOverlayBackHandler } from '../../services/modalStore';
 
 interface MobileBottomTabBarProps {
   currentStation: StationId;
@@ -61,6 +62,9 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
 
   const [isStationsSheetOpen, setIsStationsSheetOpen] = useState(false);
   const [isSpiritualSheetOpen, setIsSpiritualSheetOpen] = useState(false);
+
+  useOverlayBackHandler('mobile-stations-sheet', isStationsSheetOpen, () => setIsStationsSheetOpen(false));
+  useOverlayBackHandler('mobile-spiritual-sheet', isSpiritualSheetOpen, () => setIsSpiritualSheetOpen(false));
   const [isPlayingAudio, setIsPlayingAudio] = useState(
     () => gymFaithAudio.getState().isPlaying
   );

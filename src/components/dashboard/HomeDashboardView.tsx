@@ -41,6 +41,7 @@ import { LIFESTYLE_PERSONAS } from '../../utils/lifestyleEngine';
 import { getDailyTadabburItem, type DailyTadabburItem } from '../../data/dailyTadabburData';
 import { LanguageQuizModal } from '../learning/LanguageQuizModal';
 import { LanguageMovesModal } from '../learning/LanguageMovesModal';
+import { useOverlayStackSync } from '../../services/modalStore';
 import {
   TARGET_LANGUAGES,
   type TargetLanguageCode,
@@ -351,6 +352,25 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
   const [isChessLabOpen, setIsChessLabOpen] = useState(false);
   const [isBookSanctuaryOpen, setIsBookSanctuaryOpen] = useState(false);
   const [isSmartAppointmentsOpen, setIsSmartAppointmentsOpen] = useState(false);
+
+  useOverlayStackSync([
+    ['home-wisdom', isReadMoreWisdomOpen, () => setIsReadMoreWisdomOpen(false)],
+    ['home-adhkar', isAdhkarModalOpen, () => setIsAdhkarModalOpen(false)],
+    ['home-mulk', isHomeSurahMulkOpen, () => setIsHomeSurahMulkOpen(false)],
+    ['home-fasting', isFastingModalOpen, () => setIsFastingModalOpen(false)],
+    ['home-nawafil', isNawafilModalOpen, () => setIsNawafilModalOpen(false)],
+    ['home-weekly-report', isWeeklyReportOpen, () => setIsWeeklyReportOpen(false)],
+    ['home-friday', isFridayModalOpen, () => setIsFridayModalOpen(false)],
+    ['home-quiz', isHomeQuizOpen, () => setIsHomeQuizOpen(false)],
+    ['home-lang-moves', isLanguageMovesOpen, () => setIsLanguageMovesOpen(false)],
+    ['home-lang-dropdown', isLangDropdownOpen, () => setIsLangDropdownOpen(false)],
+    ['home-flexible-quran', isFlexibleQuranOpen, () => setIsFlexibleQuranOpen(false)],
+    ['home-anomaly', isAnomalyModalOpen, () => setIsAnomalyModalOpen(false)],
+    ['home-quick-schedule', isQuickScheduleOpen, () => setIsQuickScheduleOpen(false)],
+    ['home-chess', isChessLabOpen, () => setIsChessLabOpen(false)],
+    ['home-book', isBookSanctuaryOpen, () => setIsBookSanctuaryOpen(false)],
+    ['home-appointments', isSmartAppointmentsOpen, () => setIsSmartAppointmentsOpen(false)],
+  ]);
 
   const todayBioDate = getBiologicalDate();
   const activeManualOverride: StationId | null =

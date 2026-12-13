@@ -43,6 +43,7 @@ import { autoDetectAndSyncPrayerLocation, fetchAladhanPrayerTimings } from '../.
 import { MUADHIN_OPTIONS } from '../../utils/prayerCalculator';
 import { NawafilGuideModal, type NafilaTab } from './NawafilGuideModal';
 import { QadaaPrayerTracker } from './QadaaPrayerTracker';
+import { useOverlayStackSync } from '../../services/modalStore';
 
 interface CelestialTheme {
   celestialIcon: string;
@@ -206,6 +207,13 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
   const [isNawafilModalOpen, setIsNawafilModalOpen] = useState(false);
   const [nawafilModalTab, setNawafilModalTab] = useState<NafilaTab>('dhuha');
   const [isExtrasExpanded, setIsExtrasExpanded] = useState(false);
+
+  useOverlayStackSync([
+    ['prayer-city-picker', isCityPickerOpen, () => setIsCityPickerOpen(false)],
+    ['prayer-extras', isExtrasExpanded, () => setIsExtrasExpanded(false)],
+    ['prayer-action', selectedPrayerAction !== null, () => setSelectedPrayerAction(null)],
+    ['prayer-nawafil', isNawafilModalOpen, () => setIsNawafilModalOpen(false)],
+  ]);
 
   const isAutoAdhanEnabled = Boolean(
     userState?.settings?.prayerAudioSettings?.adhanEnabled &&
