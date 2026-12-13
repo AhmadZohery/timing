@@ -33,6 +33,14 @@ export async function loadWithRetry<T extends ComponentType<any>>(
 
     console.warn(`[Midmar lazyWithRetry] Chunk load failure for "${componentName}":`, errorMessage);
 
+    // OFFLINE: never wipe caches or reload. Clearing Cache Storage while offline would destroy the
+    // cached app shell and break offline use entirely. Rethrow so the ErrorBoundary shows a calm
+    // "needs connection" fallback; the chunk will load next time the device is online.
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (isChunkLoadError && isOffline) {
+      throw error;
+    }
+
     if (isChunkLoadError && !alreadyRetried && typeof window !== 'undefined') {
       if (window.sessionStorage) {
         window.sessionStorage.setItem(retryKey, 'true');

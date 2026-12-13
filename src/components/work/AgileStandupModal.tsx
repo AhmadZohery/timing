@@ -13,7 +13,8 @@ import { useTranslation } from '../../i18n/LanguageContext';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { speechService } from '../../services/speechService';
-import { ENGLISH_WORDS } from '../../data/languages/english';
+import { spacedRepetition } from '../../services/spacedRepetitionService';
+import type { VocabularyWord } from '../../data/languages/languageMeta';
 
 export interface AgileStandupModalProps {
   isOpen: boolean;
@@ -62,10 +63,25 @@ export const AgileStandupModal: React.FC<AgileStandupModalProps> = ({
     } catch {}
   };
 
-  // Filter PM & Agile vocabulary from english.ts
+  const [englishWords, setEnglishWords] = useState<VocabularyWord[]>(() =>
+    spacedRepetition.isLanguageLoaded('en') ? spacedRepetition.getAllWordsForLanguage('en') : []
+  );
+
+  useEffect(() => {
+    if (!isOpen || englishWords.length > 0) return;
+    let active = true;
+    void spacedRepetition.ensureLanguageLoaded('en').then((words) => {
+      if (active) setEnglishWords(words);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, englishWords.length]);
+
+  // Filter PM & Agile vocabulary from lazy-loaded english.ts
   const pmPhrases = useMemo(() => {
-    return ENGLISH_WORDS.filter((w) => w.category === 'agile_pm_leadership');
-  }, []);
+    return englishWords.filter((w) => w.category === 'agile_pm_leadership');
+  }, [englishWords]);
 
   const [phraseIndex, setPhraseIndex] = useState(() => {
     return Math.floor(Math.random() * (pmPhrases.length || 1));

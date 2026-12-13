@@ -321,11 +321,15 @@ export async function awardPrayerPoints(
     const bioDate = getBiologicalDate(graceActive);
     const todayLog = await db.daily_logs.get(bioDate);
     const streakUpdates = computeStreakProgress(user, bioDate, reward.wonShield);
+    // Idempotent re-logging: if this prayer was already logged today (double tap, notification +
+    // Now card, or editing late -> on time), only apply the points difference, never add twice.
+    const previousPoints = Number(todayLog?.prayers?.[prayer]?.pointsAwarded) || 0;
+    const pointsDelta = totalEarned - previousPoints;
 
     const updatedUserState: UserState = {
       ...user,
       ...streakUpdates,
-      totalPoints: user.totalPoints + totalEarned,
+      totalPoints: user.totalPoints + pointsDelta,
       criticalBonusesWon:
         reward.bonusPoints > 0 || reward.wonShield
           ? user.criticalBonusesWon + 1
@@ -350,7 +354,7 @@ export async function awardPrayerPoints(
 
     await upsertDailyLog(bioDate, {
       prayers: updatedPrayers,
-      pointsEarned: (todayLog?.pointsEarned || 0) + totalEarned,
+      pointsEarned: (todayLog?.pointsEarned || 0) + pointsDelta,
     });
   });
 

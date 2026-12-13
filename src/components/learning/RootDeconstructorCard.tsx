@@ -9,7 +9,7 @@ import {
   Brain,
   Layers,
 } from 'lucide-react';
-import type { VocabularyWord } from '../../data/languages/vocabularyDatabase';
+import type { VocabularyWord } from '../../data/languages/languageMeta';
 import { deconstructVocabularyWord, type RootDeconstruction } from '../../services/etymologyHelper';
 import { spacedRepetition } from '../../services/spacedRepetitionService';
 import { soundSynth } from '../../services/soundSynthesizer';

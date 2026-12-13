@@ -80,6 +80,15 @@ export const SurahMulkModal: React.FC<SurahMulkModalProps> = ({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
   const toggleAudio = () => {
     soundSynth.playTactileClick();
     haptic.vibrateLight();

@@ -4,6 +4,7 @@ import { calculatePrayerTimes, detectDefaultCityFromTimezone } from '../utils/pr
 import { getActiveSpiritualWirds } from '../utils/spiritualWirdEngine';
 import { soundSynth } from './soundSynthesizer';
 import { haptic } from './vibrationService';
+import { isNative } from '../platform/native';
 import type { PrayerName } from '../types';
 
 class AccountabilityNotificationManager {
@@ -292,6 +293,12 @@ class AccountabilityNotificationManager {
       soundSynth.playUrgentWarningTone();
     }
     haptic.vibrateLight();
+
+    if (isNative()) {
+      // On native, AlarmManager-scheduled alarms (autonomousNotificationScheduler) already cover
+      // follow-ups/check-ins. Firing these foreground "late" alerts too would duplicate them.
+      return false;
+    }
 
     if (!('Notification' in window)) return false;
 

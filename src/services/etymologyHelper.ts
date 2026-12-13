@@ -1,4 +1,4 @@
-import type { VocabularyWord, TargetLanguageCode } from '../data/languages/vocabularyDatabase';
+import type { VocabularyWord, TargetLanguageCode } from '../data/languages/languageMeta';
 
 export interface MorphologicalPart {
   part: string;

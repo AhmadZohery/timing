@@ -20,7 +20,9 @@ import {
   gymFaithAudio,
   getSoundCloudEmbedUrl,
   isSoundCloudUrl,
-  type GymFaithAudioState,
+  shallowEqual,
+  useAudioProgress,
+  useAudioState,
 } from '../../services/gymFaithAudioService';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -32,6 +34,8 @@ import {
   type FaithAudioSeries,
   type FaithAudioEpisode,
 } from '../../data/gymFaithAudioData';
+
+gymFaithAudio.registerCatalog(GYM_FAITH_CHANNELS, FAITH_AUDIO_SERIES);
 
 export interface MobileAudioTrack {
   id: string;
@@ -1313,6 +1317,277 @@ const COMPLETED_TRACKS_STORAGE_KEY = 'midmar_completed_audio_ids_v1';
 const SAVED_GEMS_STORAGE_KEY = 'midmar_audio_gems_v1';
 const UP_NEXT_QUEUE_STORAGE_KEY = 'midmar_atheer_queue_v1';
 
+const formatSanctuarySeconds = (sec: number) => {
+  if (!sec || isNaN(sec) || sec <= 0) return '00:00';
+  const hrs = Math.floor(sec / 3600);
+  const mins = Math.floor((sec % 3600) / 60);
+  const secs = Math.floor(sec % 60);
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
+
+const getTrackVisualMindMap = (track: MobileAudioTrack) => {
+  if (track.category === 'men_fiqh') {
+    return [
+      {
+        icon: '🔍',
+        stage: '١. التشخيص',
+        text: 'فتور الهمة وضياع بوصلة القوامة والمسؤولية في زحام المشتتات.',
+        step: '١. التشخيص',
+        label: 'فتور الهمة وضياع بوصلة القوامة والمسؤولية في زحام المشتتات.',
+      },
+      {
+        icon: '⚖️',
+        stage: '٢. التأصيل',
+        text: track.takeawayAr || 'بناء الفتوة الإيمانية والانضباط النفسي على هدي الصحابة.',
+        step: '٢. التأصيل',
+        label: track.takeawayAr || 'بناء الفتوة الإيمانية والانضباط النفسي على هدي الصحابة.',
+      },
+      {
+        icon: '🎯',
+        stage: '٣. العمل',
+        text: 'تخصيص ورد يومي ثابت للعلم والعمل لا يُفرّط فيه مهما كانت الظروف.',
+        step: '٣. العمل',
+        label: 'تخصيص ورد يومي ثابت للعلم والعمل لا يُفرّط فيه مهما كانت الظروف.',
+      },
+    ];
+  }
+  if (track.category === 'women_fiqh' || track.category === 'zawaj') {
+    return [
+      {
+        icon: '🔍',
+        stage: '١. التشخيص',
+        text: 'تأثر البيوت بالمقارنات الوهمية واضطراب مفاهيم السكينة والمودة.',
+        step: '١. التشخيص',
+        label: 'تأثر البيوت بالمقارنات الوهمية واضطراب مفاهيم السكينة والمودة.',
+      },
+      {
+        icon: '⚖️',
+        stage: '٢. التأصيل',
+        text: track.takeawayAr || 'البيت المسلم محراب يُبنى بالتغافل الكريم والرحمة وفقه الأدوار.',
+        step: '٢. التأصيل',
+        label: track.takeawayAr || 'البيت المسلم محراب يُبنى بالتغافل الكريم والرحمة وفقه الأدوار.',
+      },
+      {
+        icon: '🎯',
+        stage: '٣. العمل',
+        text: 'إرساء مجلس أسري يومي هادئ للذكر والحوار بعيداً عن الشاشات.',
+        step: '٣. العمل',
+        label: 'إرساء مجلس أسري يومي هادئ للذكر والحوار بعيداً عن الشاشات.',
+      },
+    ];
+  }
+  if (track.category === 'mindset' || track.category === 'siyra') {
+    return [
+      {
+        icon: '🔍',
+        stage: '١. التشخيص',
+        text: 'التشظي المعرفي واستهلاك الشذرات السريعة دون خريطة كلية.',
+        step: '١. التشخيص',
+        label: 'التشظي المعرفي واستهلاك الشذرات السريعة دون خريطة كلية.',
+      },
+      {
+        icon: '⚖️',
+        stage: '٢. التأصيل',
+        text: track.takeawayAr || 'ردّ الجزئيات إلى الأصول الكلية المحكمة في الوحي وسنن التاريخ.',
+        step: '٢. التأصيل',
+        label: track.takeawayAr || 'ردّ الجزئيات إلى الأصول الكلية المحكمة في الوحي وسنن التاريخ.',
+      },
+      {
+        icon: '🎯',
+        stage: '٣. العمل',
+        text: 'تدوين ٣ أصول منهجية من المجلس ومراجعتها قبل البدء بمجلس جديد.',
+        step: '٣. العمل',
+        label: 'تدوين ٣ أصول منهجية من المجلس ومراجعتها قبل البدء بمجلس جديد.',
+      },
+    ];
+  }
+  return [
+    {
+      icon: '🔍',
+      stage: '١. الباعث',
+      text: 'حاجة القلب المتجددة إلى جلاء الغفلة واستعادة الأنس بالله.',
+      step: '١. الباعث',
+      label: 'حاجة القلب المتجددة إلى جلاء الغفلة واستعادة الأنس بالله.',
+    },
+    {
+      icon: '⚖️',
+      stage: '٢. البصيرة',
+      text: track.takeawayAr || 'اليقين بأن الصبر على المجاهدة يفتح أبواب اللذة والسكينة.',
+      step: '٢. البصيرة',
+      label: track.takeawayAr || 'اليقين بأن الصبر على المجاهدة يفتح أبواب اللذة والسكينة.',
+    },
+    {
+      icon: '🎯',
+      stage: '٣. الثمرة',
+      text: 'محاسبة النفس برفق وتحويل أثر الموعظة إلى ورد عمل يومي دائم.',
+      step: '٣. الثمرة',
+      label: 'محاسبة النفس برفق وتحويل أثر الموعظة إلى ورد عمل يومي دائم.',
+    },
+  ];
+};
+
+const SanctuaryGemDraftTimeBadge: React.FC = () => {
+  const currentTime = useAudioProgress((p) => p.currentTime);
+  if (currentTime <= 0) return null;
+  return (
+    <span className="ms-1.5 px-1.5 py-0.5 rounded-full bg-amber-200/80 text-zinc-950 font-mono text-[10px]">
+      ⏱️ {formatSanctuarySeconds(currentTime)}
+    </span>
+  );
+};
+
+const SanctuaryTrackDurationText: React.FC<{ isActive: boolean; fallback: string }> = ({
+  isActive,
+  fallback,
+}) => {
+  const duration = useAudioProgress((p) => p.duration);
+  return <>{isActive && duration > 0 ? formatSanctuarySeconds(duration) : fallback}</>;
+};
+
+const SanctuaryCollapsedProgressRibbon: React.FC = () => {
+  const { currentTime, duration } = useAudioProgress();
+  if (duration <= 0) return null;
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-emerald-100 dark:bg-zinc-800">
+      <div
+        className="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-teal-500 transition-all duration-300"
+        style={{
+          width: `${Math.min(100, Math.round((currentTime / Math.max(1, duration)) * 100))}%`,
+        }}
+      />
+    </div>
+  );
+};
+
+const SanctuaryExpandedScrubber: React.FC<{
+  allCombinedTracks: MobileAudioTrack[];
+  playingTrackId: string | null;
+  currentTitleAr: string;
+  isAr: boolean;
+  onRewardToast?: (msg: string) => void;
+}> = ({ allCombinedTracks, playingTrackId, currentTitleAr, isAr, onRewardToast }) => {
+  const { currentTime, duration } = useAudioProgress();
+  if (duration <= 0) return null;
+
+  const activeTrackObj =
+    allCombinedTracks.find(
+      (t) => t.id === playingTrackId || t.titleAr === currentTitleAr
+    ) || allCombinedTracks[0];
+  const chapters = activeTrackObj ? getTrackVisualMindMap(activeTrackObj) : [];
+  const progressRatio = currentTime / Math.max(1, duration);
+  const chapterTargets = [
+    0,
+    Math.floor(duration * 0.35),
+    Math.floor(duration * 0.7),
+  ];
+
+  return (
+    <>
+      <div className="flex items-center gap-2 px-1" dir="ltr">
+        <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
+          {formatSanctuarySeconds(currentTime)}
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={Math.max(1, duration)}
+          value={Math.min(currentTime, duration)}
+          onChange={(e) => gymFaithAudio.seekTo(Number(e.target.value))}
+          aria-label={isAr ? 'شريط التقدم الصوتي' : 'Audio progress scrubber'}
+          className="flex-1 h-1.5 bg-emerald-200 dark:bg-zinc-700 rounded-full appearance-none cursor-pointer accent-emerald-600"
+        />
+        <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
+          {formatSanctuarySeconds(duration)}
+        </span>
+      </div>
+
+      {/* 📑 Track-Aware Semantic Chapter Milestones (فصول ومحطات المحاضرة الذكية) */}
+      {duration > 120 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1" dir="rtl">
+          <span className="text-[9px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
+            📑 فصول المجلس:
+          </span>
+          {chapters.map((ch, idx) => {
+            const targetSec = chapterTargets[idx] ?? 0;
+            const isCurrentChapter =
+              (idx === 0 && progressRatio < 0.35) ||
+              (idx === 1 && progressRatio >= 0.35 && progressRatio < 0.7) ||
+              (idx === 2 && progressRatio >= 0.7);
+
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  haptic.vibrateLight();
+                  gymFaithAudio.seekTo(targetSec);
+                  onRewardToast?.(`📑 ${ch.stage}: ${ch.text}`);
+                }}
+                className={`px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 cursor-pointer transition-all ${
+                  isCurrentChapter
+                    ? 'bg-emerald-700 text-amber-200 border-amber-400 shadow-2xs'
+                    : 'bg-amber-50/90 dark:bg-zinc-800 hover:bg-emerald-50 text-emerald-950 dark:text-emerald-200 border-amber-300/80'
+                }`}
+              >
+                {ch.icon} {ch.stage} ({formatSanctuarySeconds(targetSec)})
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+};
+
+const SanctuaryDeckTimeLabel: React.FC = () => {
+  const { currentTime, duration } = useAudioProgress();
+  if (duration <= 0) return null;
+  return (
+    <span className="font-mono text-[9px] text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
+      • {formatSanctuarySeconds(currentTime)} / {formatSanctuarySeconds(duration)}
+    </span>
+  );
+};
+
+const SanctuaryDrivingTimeLabel: React.FC = () => {
+  const { currentTime, duration } = useAudioProgress();
+  if (duration <= 0) return null;
+  return (
+    <p className="text-sm font-mono font-bold text-emerald-300 pt-1" dir="ltr">
+      {formatSanctuarySeconds(currentTime)} / {formatSanctuarySeconds(duration)}
+    </p>
+  );
+};
+
+const SanctuaryZenScrubber: React.FC = () => {
+  const { currentTime, duration } = useAudioProgress();
+  if (duration <= 0) return null;
+  return (
+    <div className="w-full space-y-2 pt-2">
+      <div className="flex items-center gap-2.5" dir="ltr">
+        <span className="text-xs font-mono text-amber-200 tabular-nums">
+          {formatSanctuarySeconds(currentTime)}
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={Math.max(1, duration)}
+          value={Math.min(currentTime, duration)}
+          onChange={(e) => gymFaithAudio.seekTo(Number(e.target.value))}
+          className="flex-1 h-2 bg-white/20 rounded-full appearance-none cursor-pointer accent-amber-400"
+        />
+        <span className="text-xs font-mono text-amber-200 tabular-nums">
+          {formatSanctuarySeconds(duration)}
+        </span>
+      </div>
+    </div>
+  );
+};
+
 interface MobileAudioSanctuaryViewProps {
   onClose: () => void;
   onRewardToast?: (msg: string) => void;
@@ -1335,7 +1610,30 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     }
   }, []);
 
-  const [audioState, setAudioState] = useState<GymFaithAudioState>(gymFaithAudio.getState());
+  const audioState = useAudioState(
+    (s) => ({
+      isPlaying: s.isPlaying,
+      isLoading: s.isLoading,
+      mode: s.mode,
+      mediaType: s.mediaType,
+      youtubeVideoId: s.youtubeVideoId,
+      isAudioOnlyMode: s.isAudioOnlyMode,
+      seriesPlayMode: s.seriesPlayMode,
+      currentChannelId: s.currentChannelId,
+      currentCustomUrl: s.currentCustomUrl,
+      currentSeriesId: s.currentSeriesId,
+      currentEpisodeId: s.currentEpisodeId,
+      currentTitleAr: s.currentTitleAr,
+      currentSheikhAr: s.currentSheikhAr,
+      playbackRate: s.playbackRate,
+      hasError: s.hasError,
+      errorMessage: s.errorMessage,
+      resumePoint: s.resumePoint,
+      currentTime: s.currentTime,
+    }),
+    shallowEqual
+  );
+  const [isDeckStopped, setIsDeckStopped] = useState(false);
   const [viewMode, setViewMode] = useState<'tracks' | 'paths' | 'youtube' | 'soundcloud' | 'scholars'>(
     savedStudioPrefs?.viewMode || 'tracks'
   );
@@ -1465,41 +1763,66 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     } catch {}
   }, [viewMode, selectedScholarId, activeCategory, ambientMode, ambientVolume]);
 
-  // Persist per-track listening timestamp without triggering full list re-renders every 5s during active playback
+  // Persist per-track listening timestamp without triggering full list re-renders during active playback
   const trackProgressRef = useRef<Record<string, number>>(trackProgressMap);
   useEffect(() => {
     trackProgressRef.current = trackProgressMap;
   }, [trackProgressMap]);
+
+  const playingTrackIdRef = useRef(playingTrackId);
+  const isAudioPlayingRef = useRef(audioState.isPlaying);
+  useEffect(() => {
+    playingTrackIdRef.current = playingTrackId;
+    isAudioPlayingRef.current = audioState.isPlaying;
+  }, [playingTrackId, audioState.isPlaying]);
 
   useEffect(() => {
     if (!playingTrackId) return;
     if (!audioState.isPlaying) {
       // Sync ref to state when paused so resume badges update cleanly
       setTrackProgressMap({ ...trackProgressRef.current });
-      return;
     }
-    if (audioState.currentTime < 10) return;
-    const sec = Math.floor(audioState.currentTime);
-    if (sec % 5 !== 0) return;
-    if (trackProgressRef.current[playingTrackId] !== sec) {
-      const next = { ...trackProgressRef.current, [playingTrackId]: sec };
-      trackProgressRef.current = next;
-      try {
-        localStorage.setItem('midmar_atheer_track_progress_v1', JSON.stringify(next));
-      } catch {}
-    }
-  }, [playingTrackId, audioState.isPlaying, audioState.currentTime]);
-
-  // Sleep Timer State
-  const [sleepSecondsLeft, setSleepSecondsLeft] = useState<number | null>(null);
-  const [isSleepModalOpen, setIsSleepModalOpen] = useState(false);
+  }, [playingTrackId, audioState.isPlaying]);
 
   useEffect(() => {
-    const unsub = gymFaithAudio.subscribe((st) => {
-      setAudioState(st);
+    return gymFaithAudio.subscribeProgress(({ currentTime }) => {
+      const activeTrackId = playingTrackIdRef.current;
+      if (!activeTrackId || !isAudioPlayingRef.current) return;
+      if (currentTime < 10) return;
+      const sec = Math.floor(currentTime);
+      if (sec % 5 !== 0) return;
+      if (trackProgressRef.current[activeTrackId] !== sec) {
+        const next = { ...trackProgressRef.current, [activeTrackId]: sec };
+        trackProgressRef.current = next;
+        try {
+          localStorage.setItem('midmar_atheer_track_progress_v1', JSON.stringify(next));
+        } catch {}
+      }
     });
-    return () => unsub();
   }, []);
+
+  // Sleep Timer State (interval created once per timer start, not every second)
+  const [sleepSecondsLeft, setSleepSecondsLeft] = useState<number | null>(null);
+  const [sleepTimerRunId, setSleepTimerRunId] = useState(0);
+  const [isSleepModalOpen, setIsSleepModalOpen] = useState(false);
+  const sleepRemainingRef = useRef<number | null>(null);
+  const sleepRewardToastRef = useRef(onRewardToast);
+  const isArRef = useRef(isAr);
+  useEffect(() => {
+    sleepRewardToastRef.current = onRewardToast;
+    isArRef.current = isAr;
+  }, [onRewardToast, isAr]);
+
+  const startSleepTimer = (seconds: number) => {
+    sleepRemainingRef.current = seconds;
+    setSleepSecondsLeft(seconds);
+    setSleepTimerRunId((n) => n + 1);
+  };
+
+  const cancelSleepTimer = () => {
+    sleepRemainingRef.current = null;
+    setSleepSecondsLeft(null);
+  };
 
   // WebAudio Ambient Sanctuary Synthesizer (Gentle Rain / Dawn Breeze / Warm Hum)
   useEffect(() => {
@@ -1582,23 +1905,31 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     }
   }, [ambientVolume]);
 
-  // Sleep timer countdown effect
+  // Sleep timer countdown effect (created once per timer start, deps fixed)
+  const isSleepTimerActive = sleepSecondsLeft !== null && sleepSecondsLeft > 0;
   useEffect(() => {
-    if (sleepSecondsLeft === null) return;
-    if (sleepSecondsLeft <= 0) {
-      gymFaithAudio.pause();
-      setAmbientMode('off');
-      setSleepSecondsLeft(null);
-      onRewardToast?.(isAr ? '🌙 تم إيقاف الصوت تلقائياً عبر مؤقت النوم' : 'Audio stopped by Sleep Timer');
-      return;
-    }
+    if (!isSleepTimerActive) return;
 
     const timer = setInterval(() => {
-      setSleepSecondsLeft((prev) => (prev !== null && prev > 0 ? prev - 1 : null));
+      const next = (sleepRemainingRef.current ?? 0) - 1;
+      if (next <= 0) {
+        sleepRemainingRef.current = null;
+        setSleepSecondsLeft(null);
+        gymFaithAudio.pause();
+        setAmbientMode('off');
+        sleepRewardToastRef.current?.(
+          isArRef.current
+            ? '🌙 تم إيقاف الصوت تلقائياً عبر مؤقت النوم'
+            : 'Audio stopped by Sleep Timer'
+        );
+      } else {
+        sleepRemainingRef.current = next;
+        setSleepSecondsLeft(next);
+      }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [sleepSecondsLeft, isAr, onRewardToast]);
+  }, [isSleepTimerActive, sleepTimerRunId]);
 
   const toggleCompletedTrack = (trackId: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -1628,7 +1959,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       trackId: gemDraftTrack.id,
       trackTitleAr: gemDraftTrack.titleAr,
       sheikhAr: gemDraftTrack.sheikhAr,
-      timestampSec: Math.floor(audioState.currentTime || 0),
+      timestampSec: Math.floor(gymFaithAudio.getProgress().currentTime || 0),
       noteText: gemDraftText.trim(),
       createdAt: new Date().toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' }),
     };
@@ -1722,7 +2053,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
   const handleOneTapGoldenBookmark = () => {
     soundSynth.playTactileClick();
     haptic.vibrateMedium();
-    const sec = Math.floor(audioState.currentTime || 0);
+    const sec = Math.floor(gymFaithAudio.getProgress().currentTime || 0);
     const title = audioState.currentTitleAr || 'مجلس صوتي';
     const sheikh = audioState.currentSheikhAr || 'محراب الوعي';
     const matchedTrack = allCombinedTracks.find(
@@ -1752,107 +2083,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     onRewardToast?.(`🔖 تم ختم اللحظة الذهبية (${formatSeconds(sec)}) في كشكول البصائر بضغطة واحدة!`);
   };
 
-  // 🗺️ Interactive 3-Node Visual Mind-Map Generator per Track (التشجير العقلي البصري للمحاضرة)
-  const getTrackVisualMindMap = (track: MobileAudioTrack) => {
-    if (track.category === 'men_fiqh') {
-      return [
-        {
-          icon: '🔍',
-          stage: '١. التشخيص',
-          text: 'فتور الهمة وضياع بوصلة القوامة والمسؤولية في زحام المشتتات.',
-          step: '١. التشخيص',
-          label: 'فتور الهمة وضياع بوصلة القوامة والمسؤولية في زحام المشتتات.',
-        },
-        {
-          icon: '⚖️',
-          stage: '٢. التأصيل',
-          text: track.takeawayAr || 'بناء الفتوة الإيمانية والانضباط النفسي على هدي الصحابة.',
-          step: '٢. التأصيل',
-          label: track.takeawayAr || 'بناء الفتوة الإيمانية والانضباط النفسي على هدي الصحابة.',
-        },
-        {
-          icon: '🎯',
-          stage: '٣. العمل',
-          text: 'تخصيص ورد يومي ثابت للعلم والعمل لا يُفرّط فيه مهما كانت الظروف.',
-          step: '٣. العمل',
-          label: 'تخصيص ورد يومي ثابت للعلم والعمل لا يُفرّط فيه مهما كانت الظروف.',
-        },
-      ];
-    }
-    if (track.category === 'women_fiqh' || track.category === 'zawaj') {
-      return [
-        {
-          icon: '🔍',
-          stage: '١. التشخيص',
-          text: 'تأثر البيوت بالمقارنات الوهمية واضطراب مفاهيم السكينة والمودة.',
-          step: '١. التشخيص',
-          label: 'تأثر البيوت بالمقارنات الوهمية واضطراب مفاهيم السكينة والمودة.',
-        },
-        {
-          icon: '⚖️',
-          stage: '٢. التأصيل',
-          text: track.takeawayAr || 'البيت المسلم محراب يُبنى بالتغافل الكريم والرحمة وفقه الأدوار.',
-          step: '٢. التأصيل',
-          label: track.takeawayAr || 'البيت المسلم محراب يُبنى بالتغافل الكريم والرحمة وفقه الأدوار.',
-        },
-        {
-          icon: '🎯',
-          stage: '٣. العمل',
-          text: 'إرساء مجلس أسري يومي هادئ للذكر والحوار بعيداً عن الشاشات.',
-          step: '٣. العمل',
-          label: 'إرساء مجلس أسري يومي هادئ للذكر والحوار بعيداً عن الشاشات.',
-        },
-      ];
-    }
-    if (track.category === 'mindset' || track.category === 'siyra') {
-      return [
-        {
-          icon: '🔍',
-          stage: '١. التشخيص',
-          text: 'التشظي المعرفي واستهلاك الشذرات السريعة دون خريطة كلية.',
-          step: '١. التشخيص',
-          label: 'التشظي المعرفي واستهلاك الشذرات السريعة دون خريطة كلية.',
-        },
-        {
-          icon: '⚖️',
-          stage: '٢. التأصيل',
-          text: track.takeawayAr || 'ردّ الجزئيات إلى الأصول الكلية المحكمة في الوحي وسنن التاريخ.',
-          step: '٢. التأصيل',
-          label: track.takeawayAr || 'ردّ الجزئيات إلى الأصول الكلية المحكمة في الوحي وسنن التاريخ.',
-        },
-        {
-          icon: '🎯',
-          stage: '٣. العمل',
-          text: 'تدوين ٣ أصول منهجية من المجلس ومراجعتها قبل البدء بمجلس جديد.',
-          step: '٣. العمل',
-          label: 'تدوين ٣ أصول منهجية من المجلس ومراجعتها قبل البدء بمجلس جديد.',
-        },
-      ];
-    }
-    return [
-      {
-        icon: '🔍',
-        stage: '١. الباعث',
-        text: 'حاجة القلب المتجددة إلى جلاء الغفلة واستعادة الأنس بالله.',
-        step: '١. الباعث',
-        label: 'حاجة القلب المتجددة إلى جلاء الغفلة واستعادة الأنس بالله.',
-      },
-      {
-        icon: '⚖️',
-        stage: '٢. البصيرة',
-        text: track.takeawayAr || 'اليقين بأن الصبر على المجاهدة يفتح أبواب اللذة والسكينة.',
-        step: '٢. البصيرة',
-        label: track.takeawayAr || 'اليقين بأن الصبر على المجاهدة يفتح أبواب اللذة والسكينة.',
-      },
-      {
-        icon: '🎯',
-        stage: '٣. الثمرة',
-        text: 'محاسبة النفس برفق وتحويل أثر الموعظة إلى ورد عمل يومي دائم.',
-        step: '٣. الثمرة',
-        label: 'محاسبة النفس برفق وتحويل أثر الموعظة إلى ورد عمل يومي دائم.',
-      },
-    ];
-  };
+  // 🗺️ Interactive 3-Node Visual Mind-Map Generator per Track (hoisted to module scope)
 
   const getTrackDailyActionPledge = (track: MobileAudioTrack) => {
     const nodes = getTrackVisualMindMap(track);
@@ -2012,8 +2243,13 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       return;
     }
 
+    setIsDeckStopped(false);
     setPlayingTrackId(`ep_${episode.id}`);
-    gymFaithAudio.playEpisode(series.id, episode.id, isAlreadyThisEp ? audioState.currentTime : 0);
+    gymFaithAudio.playEpisode(
+      series.id,
+      episode.id,
+      isAlreadyThisEp ? gymFaithAudio.getProgress().currentTime : 0
+    );
     onRewardToast?.(isAr ? `▶️ جاري تشغيل: ${episode.titleAr}` : `Playing: ${episode.titleEn}`);
   };
 
@@ -2038,6 +2274,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     if (isThisTrackPlaying) {
       gymFaithAudio.pause();
     } else {
+      setIsDeckStopped(false);
       setPlayingTrackId(track.id);
       if (matchedChannel) {
         gymFaithAudio.setChannel(matchedChannel.id, true);
@@ -2086,6 +2323,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       descriptionAr: 'محاضرة محفوظة في مكتبتك الخاصة.',
     });
     setCustomSeriesList(gymFaithAudio.getCustomSeries());
+    setIsDeckStopped(false);
     gymFaithAudio.playCustomUrl(trimmed, title, 'مكتبتي الخاصة');
     setCustomLinkInput('');
     setCustomTitleInput('');
@@ -2110,23 +2348,16 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     gymFaithAudio.setPlaybackRate(nextSpeed);
   };
 
-  const formatSeconds = (sec: number) => {
-    if (!sec || isNaN(sec) || sec <= 0) return '00:00';
-    const hrs = Math.floor(sec / 3600);
-    const mins = Math.floor((sec % 3600) / 60);
-    const secs = Math.floor(sec % 60);
-    if (hrs > 0) {
-      return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    }
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  };
+  const formatSeconds = formatSanctuarySeconds;
 
   const hasActiveStudioDeck = Boolean(
-    playingTrackId ||
-      audioState.isPlaying ||
+    audioState.isPlaying ||
       audioState.isLoading ||
-      audioState.currentTime > 0 ||
-      (audioState.mediaType === 'youtube' && audioState.youtubeVideoId)
+      (!isDeckStopped &&
+        (playingTrackId ||
+          audioState.currentTime > 0 ||
+          audioState.currentSeriesId ||
+          (audioState.mediaType === 'youtube' && audioState.youtubeVideoId)))
   );
 
   // Quick Live Radio Stations for 1-Tap FM Tuning
@@ -2424,7 +2655,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       allCombinedTracks.find((t) => t.id === capsule.trackId) || allCombinedTracks[0];
     setAmbientMode(capsule.ambientPreset);
     if (capsule.autoSleepMinutes) {
-      setSleepSecondsLeft(capsule.autoSleepMinutes * 60);
+      startSleepTimer(capsule.autoSleepMinutes * 60);
     }
     if (targetTrack) {
       handleTogglePlayTrack(targetTrack);
@@ -2498,30 +2729,45 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     }
   };
 
-  // Auto-advance when current track finishes
-  useEffect(() => {
-    if (
-      audioState.duration > 45 &&
-      audioState.currentTime >= audioState.duration - 1.5 &&
-      playingTrackId &&
-      autoAdvanceTriggeredRef.current !== playingTrackId
-    ) {
-      autoAdvanceTriggeredRef.current = playingTrackId;
-      if (!completedTrackIds.includes(playingTrackId)) {
-        toggleCompletedTrack(playingTrackId);
-      }
-      if (upNextQueueIds.length > 0 && audioState.seriesPlayMode === 'all') {
-        handlePlayNextInQueue();
-      }
-    }
-  }, [
-    audioState.currentTime,
-    audioState.duration,
-    audioState.seriesPlayMode,
+  // Auto-advance when current track finishes (subscribed directly to progress channel without re-rendering)
+  const autoAdvanceContextRef = useRef({
     playingTrackId,
-    upNextQueueIds,
     completedTrackIds,
-  ]);
+    upNextQueueIds,
+    seriesPlayMode: audioState.seriesPlayMode,
+    toggleCompletedTrack,
+    handlePlayNextInQueue,
+  });
+  useEffect(() => {
+    autoAdvanceContextRef.current = {
+      playingTrackId,
+      completedTrackIds,
+      upNextQueueIds,
+      seriesPlayMode: audioState.seriesPlayMode,
+      toggleCompletedTrack,
+      handlePlayNextInQueue,
+    };
+  });
+
+  useEffect(() => {
+    return gymFaithAudio.subscribeProgress(({ currentTime, duration }) => {
+      const ctx = autoAdvanceContextRef.current;
+      if (
+        duration > 45 &&
+        currentTime >= duration - 1.5 &&
+        ctx.playingTrackId &&
+        autoAdvanceTriggeredRef.current !== ctx.playingTrackId
+      ) {
+        autoAdvanceTriggeredRef.current = ctx.playingTrackId;
+        if (!ctx.completedTrackIds.includes(ctx.playingTrackId)) {
+          ctx.toggleCompletedTrack(ctx.playingTrackId);
+        }
+        if (ctx.upNextQueueIds.length > 0 && ctx.seriesPlayMode === 'all') {
+          ctx.handlePlayNextInQueue();
+        }
+      }
+    });
+  }, []);
 
   // 🧠 Interactive Spaced-Repetition "Mudarasah" Flashcard Deck & 1-Tap Timestamp Audio Seek
   const handleJumpToGemTimestamp = (gem: SavedAudioGem) => {
@@ -3195,11 +3441,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <div className="flex items-center justify-between gap-2 border-b border-amber-200/70 dark:border-white/10 pb-2">
                 <span className="text-xs font-bold text-amber-950 dark:text-amber-200 truncate">
                   ✍️ تدوين فائدة: <span className="text-emerald-800 dark:text-emerald-300">{gemDraftTrack.titleAr}</span>
-                  {audioState.currentTime > 0 && (
-                    <span className="ms-1.5 px-1.5 py-0.5 rounded-full bg-amber-200/80 text-zinc-950 font-mono text-[10px]">
-                      ⏱️ {formatSeconds(audioState.currentTime)}
-                    </span>
-                  )}
+                  <SanctuaryGemDraftTimeBadge />
                 </span>
                 <button
                   type="button"
@@ -4511,9 +4753,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                               className="w-1 h-1 rounded-full bg-current opacity-40 shrink-0"
                             />
                             <bdi dir="ltr" className="font-mono text-[10px] font-bold tabular-nums">
-                              {isPlayingThis && audioState.duration > 0
-                                ? formatSeconds(audioState.duration)
-                                : track.durationFormatted}
+                              <SanctuaryTrackDurationText
+                                isActive={isPlayingThis}
+                                fallback={track.durationFormatted}
+                              />
                             </bdi>
                             <span
                               className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
@@ -5078,9 +5321,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                             : 'text-emerald-700 dark:text-emerald-400'
                                         }`}
                                       >
-                                        {isEpSelected && audioState.duration > 0
-                                          ? formatSeconds(audioState.duration)
-                                          : ep.durationFormatted}
+                                        <SanctuaryTrackDurationText
+                                          isActive={isEpSelected}
+                                          fallback={ep.durationFormatted}
+                                        />
                                       </span>
                                       <span>•</span>
                                       <span className="truncate max-w-[155px] sm:max-w-xs">
@@ -5124,16 +5368,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       {hasActiveStudioDeck && (
         <div className="absolute bottom-2.5 inset-x-3 sm:inset-x-4 bg-white/98 dark:bg-zinc-900/98 border-2 border-emerald-500/70 dark:border-emerald-500/40 rounded-[22px] p-2.5 sm:p-3 shadow-[0_18px_45px_rgba(6,78,59,0.3)] flex flex-col gap-1.5 z-30 overflow-hidden transform-gpu">
           {/* Thin Live Golden Progress Ribbon along the top edge when collapsed */}
-          {!isBottomDeckExpanded && audioState.duration > 0 && (
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-emerald-100 dark:bg-zinc-800">
-              <div
-                className="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-teal-500 transition-all duration-300"
-                style={{
-                  width: `${Math.min(100, Math.round((audioState.currentTime / Math.max(1, audioState.duration)) * 100))}%`,
-                }}
-              />
-            </div>
-          )}
+          {!isBottomDeckExpanded && <SanctuaryCollapsedProgressRibbon />}
 
           {/* Error Banner if Stream Failed */}
           {audioState.hasError && audioState.errorMessage && (
@@ -5152,81 +5387,13 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
           {/* Expandable Scrubber + Semantic Chapter Milestones + Studio Utility & Queue Tray */}
           {isBottomDeckExpanded && (
             <div className="space-y-2 pt-0.5 pb-1 border-b border-emerald-200/70 dark:border-zinc-800">
-              {audioState.duration > 0 && (
-                <>
-                  <div className="flex items-center gap-2 px-1" dir="ltr">
-                    <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
-                      {formatSeconds(audioState.currentTime)}
-                    </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={Math.max(1, audioState.duration)}
-                      value={Math.min(audioState.currentTime, audioState.duration)}
-                      onChange={(e) => gymFaithAudio.seekTo(Number(e.target.value))}
-                      aria-label={isAr ? 'شريط التقدم الصوتي' : 'Audio progress scrubber'}
-                      className="flex-1 h-1.5 bg-emerald-200 dark:bg-zinc-700 rounded-full appearance-none cursor-pointer accent-emerald-600"
-                    />
-                    <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
-                      {formatSeconds(audioState.duration)}
-                    </span>
-                  </div>
-
-                  {/* 📑 Track-Aware Semantic Chapter Milestones (فصول ومحطات المحاضرة الذكية) */}
-                  {audioState.duration > 120 &&
-                    (() => {
-                      const activeTrackObj =
-                        allCombinedTracks.find(
-                          (t) => t.id === playingTrackId || t.titleAr === audioState.currentTitleAr
-                        ) || allCombinedTracks[0];
-                      const chapters = activeTrackObj
-                        ? getTrackVisualMindMap(activeTrackObj)
-                        : [];
-                      const progressRatio =
-                        audioState.currentTime / Math.max(1, audioState.duration);
-                      const chapterTargets = [
-                        0,
-                        Math.floor(audioState.duration * 0.35),
-                        Math.floor(audioState.duration * 0.7),
-                      ];
-
-                      return (
-                        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1" dir="rtl">
-                          <span className="text-[9px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
-                            📑 فصول المجلس:
-                          </span>
-                          {chapters.map((ch, idx) => {
-                            const targetSec = chapterTargets[idx] ?? 0;
-                            const isCurrentChapter =
-                              (idx === 0 && progressRatio < 0.35) ||
-                              (idx === 1 && progressRatio >= 0.35 && progressRatio < 0.7) ||
-                              (idx === 2 && progressRatio >= 0.7);
-
-                            return (
-                              <button
-                                key={idx}
-                                type="button"
-                                onClick={() => {
-                                  soundSynth.playTactileClick();
-                                  haptic.vibrateLight();
-                                  gymFaithAudio.seekTo(targetSec);
-                                  onRewardToast?.(`📑 ${ch.stage}: ${ch.text}`);
-                                }}
-                                className={`px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 cursor-pointer transition-all ${
-                                  isCurrentChapter
-                                    ? 'bg-emerald-700 text-amber-200 border-amber-400 shadow-2xs'
-                                    : 'bg-amber-50/90 dark:bg-zinc-800 hover:bg-emerald-50 text-emerald-950 dark:text-emerald-200 border-amber-300/80'
-                                }`}
-                              >
-                                {ch.icon} {ch.stage} ({formatSeconds(targetSec)})
-                              </button>
-                            );
-                          })}
-                        </div>
-                      );
-                    })()}
-                </>
-              )}
+              <SanctuaryExpandedScrubber
+                allCombinedTracks={allCombinedTracks}
+                playingTrackId={playingTrackId}
+                currentTitleAr={audioState.currentTitleAr}
+                isAr={isAr}
+                onRewardToast={onRewardToast}
+              />
 
               {/* Secondary Studio Utility Tray (De-crowds primary mobile bar!) */}
               <div className="flex items-center justify-between gap-1.5 px-1 flex-wrap" dir="rtl">
@@ -5381,11 +5548,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   <span className="truncate max-w-[105px] sm:max-w-[190px]">
                     {audioState.currentSheikhAr || (isAr ? 'أثير مضمار' : 'Midmar Audio')}
                   </span>
-                  {audioState.duration > 0 && (
-                    <span className="font-mono text-[9px] text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
-                      • {formatSeconds(audioState.currentTime)} / {formatSeconds(audioState.duration)}
-                    </span>
-                  )}
+                  <SanctuaryDeckTimeLabel />
                   {audioState.mode === 'series' && (
                     <button
                       type="button"
@@ -5474,6 +5637,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 onClick={() => {
                   gymFaithAudio.stop();
                   setPlayingTrackId(null);
+                  setIsDeckStopped(true);
                 }}
                 aria-label={isAr ? 'إيقاف الصوت' : 'Stop Audio'}
                 className="w-7 h-7 rounded-full text-zinc-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
@@ -5541,11 +5705,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 <h3 className="text-lg sm:text-xl font-bold text-white leading-snug line-clamp-2">
                   {audioState.currentTitleAr || 'اختر مجلساً للبدء'}
                 </h3>
-                {audioState.duration > 0 && (
-                  <p className="text-sm font-mono font-bold text-emerald-300 pt-1" dir="ltr">
-                    {formatSeconds(audioState.currentTime)} / {formatSeconds(audioState.duration)}
-                  </p>
-                )}
+                <SanctuaryDrivingTimeLabel />
               </div>
 
               {/* Giant 2x2 Hands-Free Tactile Grid for Safe Eyes-Free Operation */}
@@ -5577,8 +5737,9 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   type="button"
                   onClick={() => {
                     soundSynth.playTactileClick();
-                    if (audioState.duration > 0) {
-                      gymFaithAudio.seekTo(Math.max(0, audioState.currentTime - 15));
+                    const { currentTime, duration } = gymFaithAudio.getProgress();
+                    if (duration > 0) {
+                      gymFaithAudio.seekTo(Math.max(0, currentTime - 15));
                     }
                   }}
                   className="min-h-[88px] rounded-3xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95 transition-transform"
@@ -5591,10 +5752,11 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   type="button"
                   onClick={() => {
                     soundSynth.playTactileClick();
+                    const { currentTime, duration } = gymFaithAudio.getProgress();
                     if (upNextQueueIds.length > 0) {
                       handlePlayNextInQueue();
-                    } else if (audioState.duration > 0) {
-                      gymFaithAudio.seekTo(Math.min(audioState.duration, audioState.currentTime + 30));
+                    } else if (duration > 0) {
+                      gymFaithAudio.seekTo(Math.min(duration, currentTime + 30));
                     }
                   }}
                   className="min-h-[88px] rounded-3xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95 transition-transform"
@@ -5672,26 +5834,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               </div>
 
               {/* Scrubber & Quick Note inside Zen Mode */}
-              {audioState.duration > 0 && (
-                <div className="w-full space-y-2 pt-2">
-                  <div className="flex items-center gap-2.5" dir="ltr">
-                    <span className="text-xs font-mono text-amber-200 tabular-nums">
-                      {formatSeconds(audioState.currentTime)}
-                    </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={Math.max(1, audioState.duration)}
-                      value={Math.min(audioState.currentTime, audioState.duration)}
-                      onChange={(e) => gymFaithAudio.seekTo(Number(e.target.value))}
-                      className="flex-1 h-2 bg-white/20 rounded-full appearance-none cursor-pointer accent-amber-400"
-                    />
-                    <span className="text-xs font-mono text-amber-200 tabular-nums">
-                      {formatSeconds(audioState.duration)}
-                    </span>
-                  </div>
-                </div>
-              )}
+              <SanctuaryZenScrubber />
             </div>
           )}
 
@@ -6017,7 +6160,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   onClick={() => {
                     soundSynth.playTactileClick();
                     haptic.vibrateLight();
-                    setSleepSecondsLeft(mins * 60);
+                    startSleepTimer(mins * 60);
                     setIsSleepModalOpen(false);
                     onRewardToast?.(`🌙 تم ضبط مؤقت النوم على ${mins} دقيقة`);
                   }}
@@ -6033,7 +6176,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 type="button"
                 onClick={() => {
                   soundSynth.playTactileClick();
-                  setSleepSecondsLeft(null);
+                  cancelSleepTimer();
                   setIsSleepModalOpen(false);
                   onRewardToast?.('تم إلغاء مؤقت النوم');
                 }}

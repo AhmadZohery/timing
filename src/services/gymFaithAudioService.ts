@@ -1,12 +1,27 @@
-import {
-  GYM_FAITH_CHANNELS,
-  FAITH_AUDIO_SERIES,
-  type GymAudioChannel,
-  type FaithAudioSeries,
-  type GymAudioCategory,
+import { useCallback, useRef, useSyncExternalStore } from 'react';
+import type {
+  GymAudioChannel,
+  FaithAudioSeries,
+  GymAudioCategory,
 } from '../data/gymFaithAudioData';
 import { audioCoordinator } from './audioCoordinator';
 import { offlineAudioService } from './offlineAudioService';
+
+const DEFAULT_FAITH_CHANNEL: GymAudioChannel = {
+  id: 'makkah_quran_radio',
+  titleAr: 'إذاعة القرآن الكريم - تلاوات خاشعة متواصلة',
+  titleEn: 'Holy Quran Radio - Continuous Recitations',
+  category: 'live',
+  sheikhAr: 'نخبة من كبار قراء العالم الإسلامي (ترتيل خاشع)',
+  sheikhEn: 'Renowned Quran Reciters',
+  streamUrl: 'https://qurango.net/radio/tarateel',
+  descriptionAr: 'بث حي متواصل 24/7 لأعذب التلاوات القرآنية الخاشعة لسكينة الروح وتصفية الذهن.',
+  descriptionEn: 'Continuous 24/7 live broadcast of serene Quranic recitations for mental peace.',
+  badgeAr: 'بث مباشر 🔴',
+  badgeEn: 'Live 🔴',
+  icon: '🕋',
+  isLiveStream: true,
+};
 
 export interface FaithAudioResumePoint {
   mode: 'channel' | 'series';
@@ -87,9 +102,28 @@ export interface GymFaithAudioState {
   resumePoint: FaithAudioResumePoint | null;
 }
 
+export interface AudioProgressState {
+  currentTime: number;
+  duration: number;
+}
+
 type AudioStateListener = (state: GymFaithAudioState) => void;
+type AudioProgressListener = (progress: AudioProgressState) => void;
+type StoreSyncListener = () => void;
+
+function hasCoarseChange(prev: GymFaithAudioState, next: GymFaithAudioState): boolean {
+  const keys = Object.keys(next) as Array<keyof GymFaithAudioState>;
+  for (const key of keys) {
+    if (key === 'currentTime' || key === 'duration') continue;
+    if (!Object.is(prev[key], next[key])) {
+      return true;
+    }
+  }
+  return false;
+}
 
 const STORAGE_CHANNEL_KEY = 'midmar_gym_audio_channel';
+const STORAGE_CHANNEL_META_KEY = 'midmar_gym_audio_channel_meta';
 const STORAGE_SPEED_KEY = 'midmar_gym_audio_speed';
 const STORAGE_VOL_KEY = 'midmar_gym_audio_vol';
 const STORAGE_RESUME_KEY = 'midmar_faith_audio_resume';
@@ -97,11 +131,17 @@ const STORAGE_CUSTOM_SERIES_KEY = 'midmar_custom_faith_series';
 const STORAGE_FAVORITES_KEY = 'midmar_faith_favorites';
 const STORAGE_SERIES_PLAY_MODE_KEY = 'midmar_faith_series_play_mode';
 
-class GymFaithAudioService {
+export class GymFaithAudioService {
   private audio: HTMLAudioElement | null = null;
   private ytBridge: YouTubePlayerBridge | null = null;
   private state: GymFaithAudioState;
+  private coarseSnapshot: GymFaithAudioState;
+  private progressSnapshot: AudioProgressState;
+  private latestResumePoint: FaithAudioResumePoint | null;
   private listeners: Set<AudioStateListener> = new Set();
+  private progressListeners: Set<AudioProgressListener> = new Set();
+  private coarseSyncListeners: Set<StoreSyncListener> = new Set();
+  private progressSyncListeners: Set<StoreSyncListener> = new Set();
   private isDucking = false;
   private preDuckVolume = 0.85;
   private lastSaveTime = 0;
@@ -114,6 +154,81 @@ class GymFaithAudioService {
   private fadeTimer: ReturnType<typeof setInterval> | null = null;
   private lastKnownPosition = 0;
   private lastPositionUpdateTime = Date.now();
+  private channelsCache: GymAudioChannel[] | null = null;
+  private seriesCache: FaithAudioSeries[] | null = null;
+  private catalogLoadPromise: Promise<{ channels: GymAudioChannel[]; series: FaithAudioSeries[] }> | null = null;
+
+  public registerCatalog(channels: GymAudioChannel[], series: FaithAudioSeries[]): void {
+    this.channelsCache = channels;
+    this.seriesCache = series;
+  }
+
+  public async ensureCatalogLoaded(): Promise<{ channels: GymAudioChannel[]; series: FaithAudioSeries[] }> {
+    if (this.channelsCache && this.seriesCache) {
+      return { channels: this.channelsCache, series: this.seriesCache };
+    }
+    if (!this.catalogLoadPromise) {
+      this.catalogLoadPromise = import('../data/gymFaithAudioData')
+        .then((mod) => {
+          this.channelsCache = mod.GYM_FAITH_CHANNELS;
+          this.seriesCache = mod.FAITH_AUDIO_SERIES;
+          this.reconcileCatalogWithSavedState();
+          return { channels: mod.GYM_FAITH_CHANNELS, series: mod.FAITH_AUDIO_SERIES };
+        })
+        .catch((err) => {
+          this.catalogLoadPromise = null;
+          throw err;
+        });
+    }
+    return this.catalogLoadPromise;
+  }
+
+  public async getChannelsAsync(): Promise<GymAudioChannel[]> {
+    const { channels } = await this.ensureCatalogLoaded();
+    return channels;
+  }
+
+  public async getAllSeriesAsync(): Promise<FaithAudioSeries[]> {
+    const { series } = await this.ensureCatalogLoaded();
+    return [...series, ...this.getCustomSeries()];
+  }
+
+  private getChannelsList(): GymAudioChannel[] {
+    return this.channelsCache || [DEFAULT_FAITH_CHANNEL];
+  }
+
+  private persistChannelMeta(channel: GymAudioChannel) {
+    try {
+      localStorage.setItem(
+        STORAGE_CHANNEL_META_KEY,
+        JSON.stringify({
+          id: channel.id,
+          titleAr: channel.titleAr,
+          sheikhAr: channel.sheikhAr,
+          streamUrl: channel.streamUrl,
+        })
+      );
+    } catch {}
+  }
+
+  private reconcileCatalogWithSavedState() {
+    if (!this.channelsCache) return;
+    const rawSavedChannel = localStorage.getItem(STORAGE_CHANNEL_KEY);
+    if (rawSavedChannel && !this.channelsCache.some((c) => c.id === rawSavedChannel)) {
+      localStorage.setItem(STORAGE_CHANNEL_KEY, this.channelsCache[0].id);
+    }
+    if (!this.state.isPlaying && this.state.mode === 'channel' && !this.state.currentCustomUrl && rawSavedChannel) {
+      const matched = this.channelsCache.find((c) => c.id === rawSavedChannel);
+      if (matched && (matched.titleAr !== this.state.currentTitleAr || matched.sheikhAr !== this.state.currentSheikhAr)) {
+        this.persistChannelMeta(matched);
+        this.updateState({
+          currentChannelId: matched.id,
+          currentTitleAr: matched.titleAr,
+          currentSheikhAr: matched.sheikhAr,
+        });
+      }
+    }
+  }
 
   private clearFadeTimer() {
     if (this.fadeTimer) {
@@ -140,32 +255,30 @@ class GymFaithAudioService {
     const savedSeriesMode =
       localStorage.getItem(STORAGE_SERIES_PLAY_MODE_KEY) === 'single' ? 'single' : 'all';
 
-    const initialChannel =
-      GYM_FAITH_CHANNELS.find((c) => c.id === rawSavedChannel) || GYM_FAITH_CHANNELS[0];
-    if (rawSavedChannel && rawSavedChannel !== initialChannel.id) {
-      localStorage.setItem(STORAGE_CHANNEL_KEY, initialChannel.id);
-    }
+    let savedChannelMeta: Partial<GymAudioChannel> | null = null;
+    try {
+      const rawMeta = localStorage.getItem(STORAGE_CHANNEL_META_KEY);
+      if (rawMeta) savedChannelMeta = JSON.parse(rawMeta);
+    } catch {}
+
+    const initialChannel: GymAudioChannel =
+      savedChannelMeta && rawSavedChannel && savedChannelMeta.id === rawSavedChannel
+        ? {
+            ...DEFAULT_FAITH_CHANNEL,
+            id: savedChannelMeta.id,
+            titleAr: savedChannelMeta.titleAr || DEFAULT_FAITH_CHANNEL.titleAr,
+            sheikhAr: savedChannelMeta.sheikhAr || DEFAULT_FAITH_CHANNEL.sheikhAr,
+            streamUrl: savedChannelMeta.streamUrl || DEFAULT_FAITH_CHANNEL.streamUrl,
+          }
+        : DEFAULT_FAITH_CHANNEL;
 
     let resumePoint: FaithAudioResumePoint | null = null;
     try {
       const savedResume = localStorage.getItem(STORAGE_RESUME_KEY);
       if (savedResume) {
         const parsed = JSON.parse(savedResume);
-        if (parsed.mode === 'series') {
-          const allSeries = this.getAllSeries();
-          const seriesExists = allSeries.some((s) => s.id === parsed.seriesId);
-          if (seriesExists) {
-            resumePoint = parsed;
-          } else {
-            localStorage.removeItem(STORAGE_RESUME_KEY);
-          }
-        } else if (parsed.mode === 'channel') {
-          const channelExists = GYM_FAITH_CHANNELS.some((c) => c.id === parsed.channelId) || Boolean(parsed.audioUrl);
-          if (channelExists) {
-            resumePoint = parsed;
-          } else {
-            localStorage.removeItem(STORAGE_RESUME_KEY);
-          }
+        if (parsed && (parsed.mode === 'series' || parsed.mode === 'channel')) {
+          resumePoint = parsed;
         }
       }
     } catch {}
@@ -211,6 +324,12 @@ class GymFaithAudioService {
       errorMessage: null,
       resumePoint,
     };
+    this.coarseSnapshot = this.state;
+    this.progressSnapshot = {
+      currentTime: currentPos,
+      duration: currentDur,
+    };
+    this.latestResumePoint = resumePoint;
 
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
@@ -616,7 +735,8 @@ class GymFaithAudioService {
         timestamp: Date.now(),
       };
     } else {
-      const ch = GYM_FAITH_CHANNELS.find((c) => c.id === this.state.currentChannelId);
+      const channels = this.getChannelsList();
+      const ch = channels.find((c) => c.id === this.state.currentChannelId);
       resume = {
         mode: 'channel',
         channelId: this.state.currentChannelId,
@@ -633,16 +753,23 @@ class GymFaithAudioService {
 
     try {
       localStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify(resume));
+      this.latestResumePoint = resume;
       if (notify) {
         this.updateState({ resumePoint: resume });
-      } else {
-        this.state = { ...this.state, resumePoint: resume };
       }
     } catch {}
   }
 
   public getState(): GymFaithAudioState {
-    return { ...this.state };
+    return this.state;
+  }
+
+  public getCoarseState(): GymFaithAudioState {
+    return this.coarseSnapshot;
+  }
+
+  public getProgress(): AudioProgressState {
+    return this.progressSnapshot;
   }
 
   public getCustomSeries(): FaithAudioSeries[] {
@@ -654,7 +781,7 @@ class GymFaithAudioService {
   }
 
   public getAllSeries(): FaithAudioSeries[] {
-    return [...FAITH_AUDIO_SERIES, ...this.getCustomSeries()];
+    return [...(this.seriesCache || []), ...this.getCustomSeries()];
   }
 
   public addCustomSeries(seriesData: {
@@ -751,12 +878,13 @@ class GymFaithAudioService {
   }
 
   public getCurrentChannel(): GymAudioChannel {
-    const found = GYM_FAITH_CHANNELS.find((c) => c.id === this.state.currentChannelId);
+    const channels = this.getChannelsList();
+    const found = channels.find((c) => c.id === this.state.currentChannelId);
     if (found) return found;
 
     const currentSrc = this.audio?.src;
     if (currentSrc) {
-      const byUrl = GYM_FAITH_CHANNELS.find(
+      const byUrl = channels.find(
         (c) => currentSrc.includes(c.streamUrl) || c.streamUrl.includes(currentSrc)
       );
       if (byUrl) return byUrl;
@@ -764,12 +892,16 @@ class GymFaithAudioService {
 
     return {
       id: this.state.currentChannelId || 'custom_live_audio',
-      titleAr: this.state.currentTitleAr || GYM_FAITH_CHANNELS[0].titleAr,
+      titleAr: this.state.currentTitleAr || channels[0].titleAr,
       titleEn: 'Faith Sanctuary Stream',
       category: 'live',
-      sheikhAr: this.state.currentSheikhAr || GYM_FAITH_CHANNELS[0].sheikhAr,
+      sheikhAr: this.state.currentSheikhAr || channels[0].sheikhAr,
       sheikhEn: 'Faith Sanctuary',
-      streamUrl: this.audio?.src || this.state.resumePoint?.audioUrl || GYM_FAITH_CHANNELS[0].streamUrl,
+      streamUrl:
+        this.audio?.src ||
+        this.latestResumePoint?.audioUrl ||
+        this.state.resumePoint?.audioUrl ||
+        channels[0].streamUrl,
       descriptionAr: this.state.currentTitleAr,
       descriptionEn: 'Live continuous stream',
       badgeAr: 'مقطع صوتي مختار 🎧',
@@ -780,23 +912,77 @@ class GymFaithAudioService {
   }
 
   public getSavedResumePoint(): FaithAudioResumePoint | null {
-    return this.state.resumePoint;
+    return this.latestResumePoint;
   }
 
+  /**
+   * Coarse state subscription: emits initially with full state and subsequently
+   * ONLY when non-progress fields change (excludes `currentTime` and `duration`).
+   */
   public subscribe(listener: AudioStateListener): () => void {
     this.listeners.add(listener);
     listener(this.getState());
-    return () => this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  /**
+   * Progress subscription: emits initially and on `currentTime` / `duration` updates only.
+   */
+  public subscribeProgress(listener: AudioProgressListener): () => void {
+    this.progressListeners.add(listener);
+    listener(this.progressSnapshot);
+    return () => {
+      this.progressListeners.delete(listener);
+    };
+  }
+
+  /** @internal Used by `useAudioState` (no redundant initial synchronous invoke). */
+  public subscribeCoarseSync(listener: StoreSyncListener): () => void {
+    this.coarseSyncListeners.add(listener);
+    return () => {
+      this.coarseSyncListeners.delete(listener);
+    };
+  }
+
+  /** @internal Used by `useAudioProgress` (no redundant initial synchronous invoke). */
+  public subscribeProgressSync(listener: StoreSyncListener): () => void {
+    this.progressSyncListeners.add(listener);
+    return () => {
+      this.progressSyncListeners.delete(listener);
+    };
   }
 
   private updateState(partial: Partial<GymFaithAudioState>) {
-    const prevPlaying = this.state.isPlaying;
-    this.state = { ...this.state, ...partial };
+    const prevState = this.state;
+    const prevPlaying = prevState.isPlaying;
+    const nextState: GymFaithAudioState = { ...prevState, ...partial };
+    this.state = nextState;
+
     if (partial.isPlaying !== undefined && partial.isPlaying !== prevPlaying) {
-      this.syncWakeLock(this.state.isPlaying);
+      this.syncWakeLock(nextState.isPlaying);
       this.updateMediaSession();
     }
-    this.listeners.forEach((l) => l(this.getState()));
+
+    const progressChanged =
+      !Object.is(prevState.currentTime, nextState.currentTime) ||
+      !Object.is(prevState.duration, nextState.duration);
+
+    if (progressChanged) {
+      this.progressSnapshot = {
+        currentTime: nextState.currentTime,
+        duration: nextState.duration,
+      };
+      this.progressListeners.forEach((l) => l(this.progressSnapshot));
+      this.progressSyncListeners.forEach((l) => l());
+    }
+
+    if (hasCoarseChange(this.coarseSnapshot, nextState)) {
+      this.coarseSnapshot = nextState;
+      this.listeners.forEach((l) => l(nextState));
+      this.coarseSyncListeners.forEach((l) => l());
+    }
   }
 
   // Play Live Radio Channel
@@ -821,9 +1007,11 @@ class GymFaithAudioService {
     this.startWatchdog();
 
     const sessionId = ++this.currentSessionId;
+    const { channels } = await this.ensureCatalogLoaded();
+    if (sessionId !== this.currentSessionId) return;
 
     if (channelId) {
-      const channel = GYM_FAITH_CHANNELS.find((c) => c.id === channelId);
+      const channel = channels.find((c) => c.id === channelId);
       if (channel) {
         const isDifferent =
           this.state.mediaType !== 'audio' ||
@@ -850,6 +1038,7 @@ class GymFaithAudioService {
           ...(isDifferent ? { currentTime: 0, duration: 0 } : {}),
         });
         localStorage.setItem(STORAGE_CHANNEL_KEY, channel.id);
+        this.persistChannelMeta(channel);
 
         if (isDifferent) {
           this.audio.src = channel.streamUrl;
@@ -869,7 +1058,11 @@ class GymFaithAudioService {
       const targetId = this.state.currentChannelId;
       const isCustomChannel = Boolean(targetId && targetId.startsWith('custom_'));
       const customResumeUrl = isCustomChannel
-        ? this.state.currentCustomUrl || this.state.resumePoint?.audioUrl || this.audio?.src || null
+        ? this.state.currentCustomUrl ||
+          this.latestResumePoint?.audioUrl ||
+          this.state.resumePoint?.audioUrl ||
+          this.audio?.src ||
+          null
         : null;
 
       if (isCustomChannel && customResumeUrl) {
@@ -892,7 +1085,8 @@ class GymFaithAudioService {
           errorMessage: null,
         });
       } else {
-        const channel = GYM_FAITH_CHANNELS.find((c) => c.id === targetId) || GYM_FAITH_CHANNELS[0];
+        const channel = channels.find((c) => c.id === targetId) || channels[0];
+        this.persistChannelMeta(channel);
         const needsChannelSrcLoad =
           !this.audio.src ||
           (!isCustomChannel && !this.audio.src.includes(channel.streamUrl.replace(/^https?:\/\//, '')));
@@ -969,13 +1163,15 @@ class GymFaithAudioService {
     this.isUserPaused = false;
     this.startWatchdog();
 
+    const sessionId = ++this.currentSessionId;
+    await this.ensureCatalogLoaded();
+    if (sessionId !== this.currentSessionId) return;
+
     const series = this.getAllSeries().find((s) => s.id === seriesId);
     if (!series) return;
 
     const episode = series.episodes.find((e) => e.id === episodeId) || series.episodes[0];
     if (!episode) return;
-
-    const sessionId = ++this.currentSessionId;
 
     const isDifferent =
       this.state.mediaType !== 'audio' ||
@@ -1225,10 +1421,19 @@ class GymFaithAudioService {
   }
 
   public setChannel(channelId: string, autoPlay = true) {
-    const channel = GYM_FAITH_CHANNELS.find((c) => c.id === channelId);
+    if (!this.channelsCache) {
+      if (autoPlay) this.initAudio();
+      void this.ensureCatalogLoaded().then(() => {
+        this.setChannel(channelId, autoPlay);
+      });
+      return;
+    }
+
+    const channel = this.channelsCache.find((c) => c.id === channelId);
     if (!channel) return;
 
     localStorage.setItem(STORAGE_CHANNEL_KEY, channel.id);
+    this.persistChannelMeta(channel);
     if (autoPlay) {
       this.play(channel.id);
     } else {
@@ -1250,7 +1455,6 @@ class GymFaithAudioService {
 
   public setPlaybackRate(rate: number) {
     if (![1, 1.25, 1.5, 2].includes(rate)) return;
-    this.state.playbackRate = rate;
     if (this.state.mediaType === 'youtube') {
       try {
         this.ytBridge?.setPlaybackRate(rate);
@@ -1265,7 +1469,6 @@ class GymFaithAudioService {
 
   public setVolume(vol: number) {
     const clamped = Math.max(0, Math.min(1, vol));
-    this.state.volume = clamped;
     if (this.state.mediaType === 'youtube') {
       try {
         this.ytBridge?.setVolume(clamped);
@@ -1430,8 +1633,9 @@ class GymFaithAudioService {
       } catch {}
     }
 
+    const { channels } = await this.ensureCatalogLoaded();
     // Check if this URL matches an existing GymAudioChannel strictly
-    const matchedChannel = GYM_FAITH_CHANNELS.find(
+    const matchedChannel = channels.find(
       (c) => c.streamUrl === url || c.id === url
     );
 
@@ -1550,3 +1754,92 @@ export const getSoundCloudEmbedUrl = (url: string): string => {
 
 
 export const gymFaithAudio = new GymFaithAudioService();
+
+const subscribeAudioCoarseSync = (listener: () => void) =>
+  gymFaithAudio.subscribeCoarseSync(listener);
+
+const subscribeAudioProgressSync = (listener: () => void) =>
+  gymFaithAudio.subscribeProgressSync(listener);
+
+export function shallowEqual<T>(a: T, b: T): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {
+    return false;
+  }
+  const recA = a as Record<string, unknown>;
+  const recB = b as Record<string, unknown>;
+  const keysA = Object.keys(recA);
+  const keysB = Object.keys(recB);
+  if (keysA.length !== keysB.length) return false;
+  for (const key of keysA) {
+    if (!Object.prototype.hasOwnProperty.call(recB, key) || !Object.is(recA[key], recB[key])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Subscribe to a slice of coarse audio state (never re-renders on `currentTime` / `duration` ticks).
+ */
+export function useAudioState<T = GymFaithAudioState>(
+  selector: (state: GymFaithAudioState) => T = ((s: GymFaithAudioState) => s as unknown as T),
+  isEqual: (a: T, b: T) => boolean = Object.is
+): T {
+  const cacheRef = useRef<{
+    initialized: boolean;
+    slice: T | undefined;
+  }>({
+    initialized: false,
+    slice: undefined,
+  });
+
+  const getSnapshot = useCallback((): T => {
+    const nextState = gymFaithAudio.getCoarseState();
+    const nextSlice = selector(nextState);
+    const cache = cacheRef.current;
+    if (cache.initialized && isEqual(cache.slice as T, nextSlice)) {
+      return cache.slice as T;
+    }
+    cache.initialized = true;
+    cache.slice = nextSlice;
+    return nextSlice;
+  }, [selector, isEqual]);
+
+  return useSyncExternalStore(subscribeAudioCoarseSync, getSnapshot, getSnapshot);
+}
+
+/**
+ * Subscribe only to playback progress (`currentTime`, `duration`) or a derived slice of it.
+ */
+export function useAudioProgress(): AudioProgressState;
+export function useAudioProgress<T>(
+  selector: (progress: AudioProgressState) => T,
+  isEqual?: (a: T, b: T) => boolean
+): T;
+export function useAudioProgress<T = AudioProgressState>(
+  selector: (progress: AudioProgressState) => T = ((p: AudioProgressState) => p as unknown as T),
+  isEqual: (a: T, b: T) => boolean = Object.is
+): T {
+  const cacheRef = useRef<{
+    initialized: boolean;
+    slice: T | undefined;
+  }>({
+    initialized: false,
+    slice: undefined,
+  });
+
+  const getSnapshot = useCallback((): T => {
+    const nextProgress = gymFaithAudio.getProgress();
+    const nextSlice = selector(nextProgress);
+    const cache = cacheRef.current;
+    if (cache.initialized && isEqual(cache.slice as T, nextSlice)) {
+      return cache.slice as T;
+    }
+    cache.initialized = true;
+    cache.slice = nextSlice;
+    return nextSlice;
+  }, [selector, isEqual]);
+
+  return useSyncExternalStore(subscribeAudioProgressSync, getSnapshot, getSnapshot);
+}

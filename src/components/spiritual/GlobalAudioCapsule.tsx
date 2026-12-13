@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Play,
   Pause,
@@ -13,11 +13,49 @@ import {
 } from 'lucide-react';
 import {
   gymFaithAudio,
-  type GymFaithAudioState,
+  shallowEqual,
+  useAudioProgress,
+  useAudioState,
 } from '../../services/gymFaithAudioService';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+
+const formatCapsuleSeconds = (sec: number) => {
+  if (!sec || isNaN(sec)) return '00:00';
+  const hrs = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  if (hrs > 0) {
+    return `${hrs}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+};
+
+const CapsuleProgressBar: React.FC = () => {
+  const { currentTime, duration } = useAudioProgress();
+  if (duration <= 0) return null;
+  return (
+    <div className="w-full bg-emerald-100 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden" dir="ltr">
+      <div
+        className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-300 rounded-full"
+        style={{
+          width: `${Math.min(100, (currentTime / duration) * 100)}%`,
+        }}
+      />
+    </div>
+  );
+};
+
+const CapsuleProgressTime: React.FC = () => {
+  const { currentTime, duration } = useAudioProgress();
+  if (duration <= 0) return null;
+  return (
+    <span className="shrink-0 font-mono text-[9px] text-zinc-500 dark:text-zinc-400 hidden xs:inline tabular-nums">
+      • <bdi dir="ltr">{formatCapsuleSeconds(currentTime)} / {formatCapsuleSeconds(duration)}</bdi>
+    </span>
+  );
+};
 
 interface GlobalAudioCapsuleProps {
   onOpenFaithHub: () => void;
@@ -27,17 +65,27 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
   const { language } = useTranslation();
   const isAr = language === 'ar';
 
-  const [audioState, setAudioState] = useState<GymFaithAudioState>(() => gymFaithAudio.getState());
-  const [isDismissed, setIsDismissed] = useState(false);
-
-  useEffect(() => {
-    return gymFaithAudio.subscribe((state) => {
-      setAudioState(state);
-      if (state.isPlaying) {
-        setIsDismissed(false);
-      }
-    });
-  }, []);
+  const audioState = useAudioState(
+    (s) => ({
+      isPlaying: s.isPlaying,
+      isLoading: s.isLoading,
+      currentTime: s.currentTime,
+      currentSeriesId: s.currentSeriesId,
+      currentEpisodeId: s.currentEpisodeId,
+      mediaType: s.mediaType,
+      youtubeVideoId: s.youtubeVideoId,
+      resumePoint: s.resumePoint,
+      hasError: s.hasError,
+      errorMessage: s.errorMessage,
+      currentTitleAr: s.currentTitleAr,
+      currentSheikhAr: s.currentSheikhAr,
+      playbackRate: s.playbackRate,
+    }),
+    shallowEqual
+  );
+  const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  const capsuleSessionKey = `${audioState.isPlaying ? '1' : '0'}:${audioState.currentSeriesId || ''}:${audioState.currentEpisodeId || ''}:${audioState.currentTitleAr}`;
+  const isDismissed = dismissedKey === capsuleSessionKey;
 
   const hasTrack = Boolean(
     audioState.isPlaying ||
@@ -51,17 +99,6 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
   if (!hasTrack || isDismissed) {
     return null;
   }
-
-  const formatSeconds = (sec: number) => {
-    if (!sec || isNaN(sec)) return '00:00';
-    const hrs = Math.floor(sec / 3600);
-    const m = Math.floor((sec % 3600) / 60);
-    const s = Math.floor(sec % 60);
-    if (hrs > 0) {
-      return `${hrs}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-    }
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
 
   const handleCycleSpeed = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -79,16 +116,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
     >
       <div className="p-2.5 sm:p-3 rounded-[24px] bg-white/95 dark:bg-zinc-900/95 text-zinc-900 dark:text-white backdrop-blur-2xl border-2 border-emerald-500/60 dark:border-emerald-500/40 shadow-[0_18px_50px_rgba(6,78,59,0.25)] space-y-2">
         {/* Top Interactive Mini Scrubber Line (for on-demand tracks) */}
-        {audioState.duration > 0 && (
-          <div className="w-full bg-emerald-100 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden" dir="ltr">
-            <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-300 rounded-full"
-              style={{
-                width: `${Math.min(100, (audioState.currentTime / audioState.duration) * 100)}%`,
-              }}
-            />
-          </div>
-        )}
+        <CapsuleProgressBar />
 
         {/* Error Notification with Direct 1-Tap Retry */}
         {audioState.hasError && audioState.errorMessage && (
@@ -150,11 +178,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
                 <span className="font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
                   {audioState.currentSheikhAr}
                 </span>
-                {audioState.duration > 0 && (
-                  <span className="shrink-0 font-mono text-[9px] text-zinc-500 dark:text-zinc-400 hidden xs:inline tabular-nums">
-                    • <bdi dir="ltr">{formatSeconds(audioState.currentTime)} / {formatSeconds(audioState.duration)}</bdi>
-                  </span>
-                )}
+                <CapsuleProgressTime />
               </div>
             </div>
           </div>
@@ -283,7 +307,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setIsDismissed(true);
+                setDismissedKey(capsuleSessionKey);
               }}
               className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-full text-zinc-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
               title={isAr ? 'إخفاء مؤقت' : 'Hide'}

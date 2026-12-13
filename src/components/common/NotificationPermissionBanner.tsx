@@ -3,6 +3,8 @@ import { Bell, Check, X } from 'lucide-react';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { autonomousNotificationScheduler } from '../../services/autonomousNotificationScheduler';
+import { isNative } from '../../platform/native';
+import { nativeNotifications } from '../../platform/nativeNotifications';
 
 interface NotificationPermissionBannerProps {
   onPermissionGranted?: () => void;
@@ -19,12 +21,29 @@ export const NotificationPermissionBanner: React.FC<NotificationPermissionBanner
   const [isRequesting, setIsRequesting] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (typeof window === 'undefined') return;
 
     const dismissed =
       typeof localStorage !== 'undefined' &&
       localStorage.getItem('midmar_notif_banner_dismissed') === 'true';
-    if (window.Notification && window.Notification.permission === 'default' && !dismissed) {
+    if (dismissed) return;
+
+    if (isNative()) {
+      let timer: number | undefined;
+      void (async () => {
+        const perm = await nativeNotifications.checkPermission();
+        const exact = await nativeNotifications.checkExactNotificationSetting();
+        if (perm === 'default' || (perm === 'granted' && exact === 'denied')) {
+          timer = window.setTimeout(() => setShowBanner(true), 1200);
+        }
+      })();
+      return () => {
+        if (timer !== undefined) clearTimeout(timer);
+      };
+    }
+
+    if (!('Notification' in window)) return;
+    if (window.Notification && window.Notification.permission === 'default') {
       const timer = setTimeout(() => setShowBanner(true), 1200);
       return () => clearTimeout(timer);
     }
@@ -33,7 +52,7 @@ export const NotificationPermissionBanner: React.FC<NotificationPermissionBanner
   if (!showBanner) return null;
 
   const handleRequest = async () => {
-    if (!('Notification' in window)) return;
+    if (!isNative() && !('Notification' in window)) return;
     setIsRequesting(true);
     soundSynth.playTactileClick();
     haptic.vibrateLight();

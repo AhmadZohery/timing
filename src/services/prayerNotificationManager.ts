@@ -4,6 +4,7 @@ import { getBiologicalDate } from '../utils/gamification';
 import { soundSynth } from './soundSynthesizer';
 import { haptic } from './vibrationService';
 import { autonomousNotificationScheduler } from './autonomousNotificationScheduler';
+import { isNative } from '../platform/native';
 import type { PrayerName } from '../types';
 
 class PrayerNotificationManager {
@@ -241,6 +242,12 @@ class PrayerNotificationManager {
     } else {
       soundSynth.playWirdAdhkarChime();
       haptic.vibrateLight();
+    }
+
+    if (isNative()) {
+      // Native scheduled alarms are handled by Android/iOS LocalNotifications via autonomousNotificationScheduler;
+      // foreground soundSynth + haptic already played above without risking duplicate banners.
+      return;
     }
 
     if (!('Notification' in window)) return;

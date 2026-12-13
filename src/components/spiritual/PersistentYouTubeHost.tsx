@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   gymFaithAudio,
-  type GymFaithAudioState,
+  shallowEqual,
+  useAudioState,
 } from '../../services/gymFaithAudioService';
 
 declare global {
@@ -28,35 +29,23 @@ const MAX_API_WAIT_MS = 30000;
  *  - Unplayable videos (removed / embedding disabled) skip to the next episode instead of freezing.
  */
 export const PersistentYouTubeHost: React.FC = () => {
-  const [audioState, setAudioState] = useState<GymFaithAudioState>(() =>
-    gymFaithAudio.getState()
+  const audioState = useAudioState(
+    (s) => ({
+      mediaType: s.mediaType,
+      youtubeVideoId: s.youtubeVideoId,
+      isAudioOnlyMode: s.isAudioOnlyMode,
+      isPlaying: s.isPlaying,
+      currentTitleAr: s.currentTitleAr,
+      seriesPlayMode: s.seriesPlayMode,
+    }),
+    shallowEqual
   );
-  const audioStateRef = useRef<GymFaithAudioState>(audioState);
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<any>(null);
   const readyRef = useRef(false);
   const genRef = useRef(0);
   const loadedVideoRef = useRef<string | null>(null);
   const retriedVideoRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    return gymFaithAudio.subscribe((state) => {
-      audioStateRef.current = state;
-      setAudioState((prev) => {
-        if (
-          prev.mediaType === state.mediaType &&
-          prev.youtubeVideoId === state.youtubeVideoId &&
-          prev.isAudioOnlyMode === state.isAudioOnlyMode &&
-          prev.isPlaying === state.isPlaying &&
-          prev.currentTitleAr === state.currentTitleAr &&
-          prev.seriesPlayMode === state.seriesPlayMode
-        ) {
-          return prev;
-        }
-        return state;
-      });
-    });
-  }, []);
 
   const videoId = audioState.youtubeVideoId;
   const isYouTube = audioState.mediaType === 'youtube' && Boolean(videoId);
@@ -87,7 +76,7 @@ export const PersistentYouTubeHost: React.FC = () => {
 
     let cancelled = false;
     const startedAt = Date.now();
-    const startSeconds = () => Math.max(0, audioStateRef.current.currentTime || 0);
+    const startSeconds = () => Math.max(0, gymFaithAudio.getState().currentTime || 0);
 
     const reportError = (err: any) => {
       const code = Number(err?.data);
@@ -108,7 +97,7 @@ export const PersistentYouTubeHost: React.FC = () => {
       gymFaithAudio.updateYouTubeProgress(cur, undefined, false);
       // 100 / 101 / 150 = removed or embedding disabled: skip to the next episode rather than freezing
       if (
-        audioStateRef.current.seriesPlayMode === 'all' &&
+        gymFaithAudio.getState().seriesPlayMode === 'all' &&
         gymFaithAudio.hasNextEpisode()
       ) {
         gymFaithAudio.playNextEpisode();
@@ -179,7 +168,7 @@ export const PersistentYouTubeHost: React.FC = () => {
                 },
               });
 
-              const latest = audioStateRef.current;
+              const latest = gymFaithAudio.getState();
               // The requested video may have changed while the player was still booting
               if (latest.youtubeVideoId && latest.youtubeVideoId !== loadedVideoRef.current) {
                 loadedVideoRef.current = latest.youtubeVideoId;
@@ -208,7 +197,7 @@ export const PersistentYouTubeHost: React.FC = () => {
               } else if (event.data === 0) {
                 // Video ended: auto-advance inside a series only when seriesPlayMode === 'all'
                 const advanced =
-                  audioStateRef.current.seriesPlayMode === 'all' &&
+                  gymFaithAudio.getState().seriesPlayMode === 'all' &&
                   gymFaithAudio.playNextEpisode();
                 if (!advanced) {
                   const dur = p?.getDuration() || 0;
@@ -239,7 +228,7 @@ export const PersistentYouTubeHost: React.FC = () => {
             loadedVideoRef.current = videoId;
             retriedVideoRef.current = null;
             playerRef.current.loadVideoById({ videoId, startSeconds: startSeconds() });
-          } else if (audioStateRef.current.isPlaying) {
+          } else if (gymFaithAudio.getState().isPlaying) {
             playerRef.current.playVideo();
           }
         } catch {}
@@ -264,11 +253,12 @@ export const PersistentYouTubeHost: React.FC = () => {
     };
   }, [isYouTube, videoId]);
 
-  // 3. Live scrubber sync (single timer for the host lifetime, only works while YouTube is active)
+  // 3. Live scrubber sync (runs ONLY while YouTube playback is active)
   useEffect(() => {
+    if (!isYouTube || !audioState.isPlaying) return;
     const timer = setInterval(() => {
       const p = playerRef.current;
-      if (!p || !readyRef.current || audioStateRef.current.mediaType !== 'youtube') return;
+      if (!p || !readyRef.current || gymFaithAudio.getState().mediaType !== 'youtube') return;
       try {
         if (p.getPlayerState() === 1) {
           const cur = p.getCurrentTime() || 0;
@@ -278,7 +268,7 @@ export const PersistentYouTubeHost: React.FC = () => {
       } catch {}
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isYouTube, audioState.isPlaying]);
 
   // 4. Clean teardown when the host completely unmounts from the app root
   useEffect(() => {

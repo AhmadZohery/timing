@@ -3,6 +3,8 @@ import { getBiologicalDate } from '../utils/gamification';
 import { calculatePrayerTimes, detectDefaultCityFromTimezone } from '../utils/prayerCalculator';
 import { soundSynth } from './soundSynthesizer';
 import { haptic } from './vibrationService';
+import { isNative } from '../platform/native';
+import { nativeNotifications } from '../platform/nativeNotifications';
 
 class SleepNotificationManager {
   private timerId: number | null = null;
@@ -133,6 +135,19 @@ class SleepNotificationManager {
   ) {
     soundSynth.playBreakOverChime();
     haptic.vibrateLight();
+
+    if (isNative()) {
+      if (!(await nativeNotifications.hasPermission())) return;
+      await nativeNotifications.showImmediate({
+        id: `${tag}_${Date.now()}`,
+        tag,
+        title,
+        body,
+        url: '/?station=HOME',
+        data: { url: '/?station=HOME', ...data },
+      });
+      return;
+    }
 
     if (!('Notification' in window)) return;
     if (Notification.permission !== 'granted') return;

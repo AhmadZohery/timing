@@ -245,7 +245,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
     };
   }, [isOpen, activeTab, hifzSurahNumber]);
 
-  // Cleanup Hifz audio when modal closes
+  // Cleanup Hifz audio when modal closes or unmounts
   useEffect(() => {
     if (!isOpen && hifzAudioRef.current) {
       hifzAudioRef.current.pause();
@@ -253,6 +253,15 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
       setIsRangeLooping(false);
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (hifzAudioRef.current) {
+        hifzAudioRef.current.pause();
+        hifzAudioRef.current = null;
+      }
+    };
+  }, []);
 
   // Play & Loop single Ayah Audio for Hifz
   const handlePlayHifzAyah = (ayah: HifzAyahItem, loopCount: number = 1) => {

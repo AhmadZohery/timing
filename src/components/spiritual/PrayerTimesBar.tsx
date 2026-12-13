@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
 import {
@@ -41,8 +41,19 @@ import type { DailyLog, PrayerName, UserState } from '../../types';
 import { checkIsFridaySalawatWindow, type TasbihPresetId } from '../../utils/tasbihEngine';
 import { autoDetectAndSyncPrayerLocation, fetchAladhanPrayerTimings } from '../../services/onlinePrayerService';
 import { MUADHIN_OPTIONS } from '../../utils/prayerCalculator';
-import { NawafilGuideModal, type NafilaTab } from './NawafilGuideModal';
-import { QadaaPrayerTracker } from './QadaaPrayerTracker';
+import type { NafilaTab } from './NawafilGuideModal';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
+import { ModalLoadingFallback } from '../common/ModalLoadingFallback';
+
+const NawafilGuideModal = lazyWithRetry(
+  () => import('./NawafilGuideModal').then((m) => ({ default: m.NawafilGuideModal })),
+  'NawafilGuideModal'
+);
+const QadaaPrayerTracker = lazyWithRetry(
+  () => import('./QadaaPrayerTracker').then((m) => ({ default: m.QadaaPrayerTracker })),
+  'QadaaPrayerTracker'
+);
+import { useOverlayStackSync } from '../../services/modalStore';
 
 interface CelestialTheme {
   celestialIcon: string;
@@ -206,6 +217,13 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
   const [isNawafilModalOpen, setIsNawafilModalOpen] = useState(false);
   const [nawafilModalTab, setNawafilModalTab] = useState<NafilaTab>('dhuha');
   const [isExtrasExpanded, setIsExtrasExpanded] = useState(false);
+
+  useOverlayStackSync([
+    ['prayer-city-picker', isCityPickerOpen, () => setIsCityPickerOpen(false)],
+    ['prayer-extras', isExtrasExpanded, () => setIsExtrasExpanded(false)],
+    ['prayer-action', selectedPrayerAction !== null, () => setSelectedPrayerAction(null)],
+    ['prayer-nawafil', isNawafilModalOpen, () => setIsNawafilModalOpen(false)],
+  ]);
 
   const isAutoAdhanEnabled = Boolean(
     userState?.settings?.prayerAudioSettings?.adhanEnabled &&
@@ -2437,7 +2455,13 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
       {/* TAB 4: ⚖️ QADAA AL-FAWAIT DEBT CLEARANCE TRACKER              */}
       {/* ============================================================ */}
       {sanctuaryTab === 'qadaa' && (
-        <QadaaPrayerTracker onRewardToast={onRewardToast} />
+        <Suspense
+          fallback={
+            <div className="h-48 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+          }
+        >
+          <QadaaPrayerTracker onRewardToast={onRewardToast} />
+        </Suspense>
       )}
 
       {/* ============================================================ */}
@@ -2952,15 +2976,17 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
       })()}
 
       {/* Nawafil Guide Full Modal Gateway */}
-      {typeof document !== 'undefined' &&
+      {isNawafilModalOpen && typeof document !== 'undefined' &&
         createPortal(
-          <NawafilGuideModal
-            isOpen={isNawafilModalOpen}
-            onClose={() => setIsNawafilModalOpen(false)}
-            initialTab={nawafilModalTab}
-            todayLog={todayLog}
-            onRewardToast={onRewardToast}
-          />,
+          <Suspense fallback={<ModalLoadingFallback isAr={isAr} />}>
+            <NawafilGuideModal
+              isOpen={isNawafilModalOpen}
+              onClose={() => setIsNawafilModalOpen(false)}
+              initialTab={nawafilModalTab}
+              todayLog={todayLog}
+              onRewardToast={onRewardToast}
+            />
+          </Suspense>,
           document.body
         )}
     </div>

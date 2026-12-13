@@ -31,6 +31,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/db';
 import type { CustomReminderItem, ReminderRecurrence, ReminderCategory } from '../../types';
 import { autonomousNotificationScheduler } from '../../services/autonomousNotificationScheduler';
+import { isNative } from '../../platform/native';
+import { nativeNotifications } from '../../platform/nativeNotifications';
 import {
   calculatePrayerTimes,
   detectDefaultCityFromTimezone,
@@ -152,8 +154,12 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (isOpen && typeof window !== 'undefined' && 'Notification' in window) {
-      setNotifPerm(Notification.permission);
+    if (isOpen) {
+      if (isNative()) {
+        void nativeNotifications.checkPermission().then((perm) => setNotifPerm(perm));
+      } else if (typeof window !== 'undefined' && 'Notification' in window) {
+        setNotifPerm(Notification.permission);
+      }
     }
     return () => {
       speechService.stopListening();
@@ -196,7 +202,31 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
       });
     } catch {}
 
-    if (typeof window !== 'undefined' && 'Notification' in window) {
+    if (isNative()) {
+      const hasPerm = await nativeNotifications.hasPermission();
+      if (!hasPerm) {
+        const perm = await autonomousNotificationScheduler.requestPermission();
+        setNotifPerm(perm);
+        if (perm !== 'granted') {
+          setTestPushStatus(
+            isAr
+              ? '⚠️ يرجى السماح بالإشعارات من إعدادات الهاتف أولاً لتصلك التنبيهات.'
+              : '⚠️ Please allow notifications in phone settings first.'
+          );
+          return;
+        }
+      }
+      await nativeNotifications.showImmediate({
+        id: `midmar-instant-test-${Date.now()}`,
+        tag: 'midmar-instant-test',
+        title: isAr ? 'مِضمار — التنبيهات تعمل بنجاح 🔔' : 'Midmar — Notifications Active 🔔',
+        body: isAr
+          ? 'هذا إشعار فوري بشعار مِضمار يؤكد جاهزية منبهات الصلاة والأذكار والمهام على جهازك.'
+          : 'Instant verification alert: Prayer & task alarms are active.',
+        url: '/?station=HOME',
+        data: { url: '/?station=HOME', scheduledAt: Date.now() },
+      });
+    } else if (typeof window !== 'undefined' && 'Notification' in window) {
       if (Notification.permission !== 'granted') {
         const perm = await autonomousNotificationScheduler.requestPermission();
         setNotifPerm(perm);

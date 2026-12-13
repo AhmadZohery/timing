@@ -13,7 +13,7 @@ import type { AmbientSoundType } from '../../types';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
-import { gymFaithAudio } from '../../services/gymFaithAudioService';
+import { useAudioState } from '../../services/gymFaithAudioService';
 
 export const AmbientSoundscapeBar: React.FC = () => {
   const { language } = useTranslation();
@@ -23,7 +23,6 @@ export const AmbientSoundscapeBar: React.FC = () => {
   const [currentSound, setCurrentSound] = useState<AmbientSoundType>('rain_light');
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
-  const [isFaithCapsuleActive, setIsFaithCapsuleActive] = useState(false);
 
   // Subscribe to SoundSynthesizer ambient state
   useEffect(() => {
@@ -36,19 +35,16 @@ export const AmbientSoundscapeBar: React.FC = () => {
     });
   }, []);
 
-  // Track Faith Audio Capsule state to avoid visual overlap
-  useEffect(() => {
-    return gymFaithAudio.subscribe((state) => {
-      const active = Boolean(
-        state.isPlaying ||
-        state.isLoading ||
-        state.currentTime > 0 ||
-        state.currentSeriesId ||
-        (state.resumePoint && state.resumePoint.currentTime > 0)
-      );
-      setIsFaithCapsuleActive(active);
-    });
-  }, []);
+  // Track Faith Audio Capsule state (coarse channel) to avoid visual overlap
+  const isFaithCapsuleActive = useAudioState((state) =>
+    Boolean(
+      state.isPlaying ||
+      state.isLoading ||
+      state.currentTime > 0 ||
+      state.currentSeriesId ||
+      (state.resumePoint && state.resumePoint.currentTime > 0)
+    )
+  );
 
   const soundOptions = [
     { id: 'rain_light' as AmbientSoundType, label: isAr ? 'رذاذ مطر خفيف 🌦️' : 'Light Rain 🌦️', icon: CloudRain },

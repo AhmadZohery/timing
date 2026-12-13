@@ -16,27 +16,28 @@ import { autonomousNotificationScheduler } from './services/autonomousNotificati
 import { soundSynth } from './services/soundSynthesizer';
 import { haptic } from './services/vibrationService';
 import { useTranslation } from './i18n/LanguageContext';
+import { useTheme } from './context/ThemeContext';
 import { AppToaster, notify } from './ui/toast';
+import { modalStore, useOverlayStackSync } from './services/modalStore';
+import { initNativeLifecycle, syncNativeStatusBar } from './platform/nativeLifecycle';
+import {
+  MIDMAR_NOTIFICATION_ACTION_EVENT,
+  nativeNotifications,
+  type QueuedNotificationAction,
+} from './platform/nativeNotifications';
 
 // Layout & Components
 import { Header } from './components/Header';
 import { StationNavigation } from './components/StationNavigation';
 
-// Station Views
-import { CommuteMorningView } from './components/stations/CommuteMorningView';
-import { WorkMicroSprintView } from './components/stations/WorkMicroSprintView';
-import { GymAnchorView } from './components/stations/GymAnchorView';
-import { EveningSprintView } from './components/stations/EveningSprintView';
-import { RetrospectiveCheckinView } from './components/stations/RetrospectiveCheckinView';
-import { GrandRewardView } from './components/stations/GrandRewardView';
-import { PositiveFrictionView } from './components/stations/PositiveFrictionView';
+// Station Views are lazy-loaded via lazyWithRetry below to keep HOME cold start lean
 
 // Non-modal core components
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { StationViewSkeleton } from './components/common/StationViewSkeleton';
 import { TwoMinuteRuleCard } from './components/common/TwoMinuteRuleCard';
 import { systemHeartbeat } from './services/systemHeartbeatCoordinator';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { CompanionSidebar } from './components/dashboard/CompanionSidebar';
 import { NotificationPermissionBanner } from './components/common/NotificationPermissionBanner';
 import { BrandFooter } from './components/common/BrandFooter';
 import { usePwaInstall } from './hooks/usePwaInstall';
@@ -50,16 +51,64 @@ import { AmbientSoundscapeBar } from './components/interactive/AmbientSoundscape
 import { HomeDashboardView } from './components/dashboard/HomeDashboardView';
 import { GlobalAudioCapsule } from './components/spiritual/GlobalAudioCapsule';
 import { PersistentYouTubeHost } from './components/spiritual/PersistentYouTubeHost';
-import { gymFaithAudio } from './services/gymFaithAudioService';
+import { useAudioState } from './services/gymFaithAudioService';
 import type { DailyTadabburItem } from './data/dailyTadabburData';
 import type { TasbihPresetId } from './utils/tasbihEngine';
 import type { NiyyahPillar } from './components/spiritual/NiyyahSanctuaryModal';
 import { AuthGateView } from './components/auth/AuthGateView';
 import { authService } from './services/authService';
-import { MorningEveningAdhkarModal } from './components/spiritual/MorningEveningAdhkarModal';
-import { FlexibleQuranTrackerModal } from './components/spiritual/FlexibleQuranTrackerModal';
+import { ModalLoadingFallback } from './components/common/ModalLoadingFallback';
 
 import { lazyWithRetry } from './utils/lazyWithRetry';
+
+const CompanionSidebar = lazyWithRetry(
+  () => import('./components/dashboard/CompanionSidebar').then((m) => ({ default: m.CompanionSidebar })),
+  'CompanionSidebar'
+);
+const MorningEveningAdhkarModal = lazyWithRetry(
+  () => import('./components/spiritual/MorningEveningAdhkarModal').then((m) => ({ default: m.MorningEveningAdhkarModal })),
+  'MorningEveningAdhkarModal'
+);
+const FlexibleQuranTrackerModal = lazyWithRetry(
+  () => import('./components/spiritual/FlexibleQuranTrackerModal').then((m) => ({ default: m.FlexibleQuranTrackerModal })),
+  'FlexibleQuranTrackerModal'
+);
+
+// Lazy Loaded Non-HOME Station Views (HOME remains eager for instant first paint)
+const loadCommuteMorningView = () =>
+  import('./components/stations/CommuteMorningView').then((m) => ({ default: m.CommuteMorningView }));
+const loadWorkMicroSprintView = () =>
+  import('./components/stations/WorkMicroSprintView').then((m) => ({ default: m.WorkMicroSprintView }));
+const loadPositiveFrictionView = () =>
+  import('./components/stations/PositiveFrictionView').then((m) => ({ default: m.PositiveFrictionView }));
+const loadGymAnchorView = () =>
+  import('./components/stations/GymAnchorView').then((m) => ({ default: m.GymAnchorView }));
+const loadEveningSprintView = () =>
+  import('./components/stations/EveningSprintView').then((m) => ({ default: m.EveningSprintView }));
+const loadRetrospectiveCheckinView = () =>
+  import('./components/stations/RetrospectiveCheckinView').then((m) => ({ default: m.RetrospectiveCheckinView }));
+const loadGrandRewardView = () =>
+  import('./components/stations/GrandRewardView').then((m) => ({ default: m.GrandRewardView }));
+
+const CommuteMorningView = lazyWithRetry(loadCommuteMorningView, 'CommuteMorningView');
+const WorkMicroSprintView = lazyWithRetry(loadWorkMicroSprintView, 'WorkMicroSprintView');
+const PositiveFrictionView = lazyWithRetry(loadPositiveFrictionView, 'PositiveFrictionView');
+const GymAnchorView = lazyWithRetry(loadGymAnchorView, 'GymAnchorView');
+const EveningSprintView = lazyWithRetry(loadEveningSprintView, 'EveningSprintView');
+const RetrospectiveCheckinView = lazyWithRetry(loadRetrospectiveCheckinView, 'RetrospectiveCheckinView');
+const GrandRewardView = lazyWithRetry(loadGrandRewardView, 'GrandRewardView');
+
+const STATION_PREFETCH_LOADERS: Partial<Record<StationId, () => Promise<unknown>>> = {
+  COMMUTE_MORNING: loadCommuteMorningView,
+  WORK_MICRO_SPRINT: loadWorkMicroSprintView,
+  ONE_SEC_FRICTION: loadPositiveFrictionView,
+  SOCIAL_MEDIA_BREAK: loadPositiveFrictionView,
+  GYM_ANCHOR: loadGymAnchorView,
+  EVENING_SPRINT: loadEveningSprintView,
+  RETROSPECTIVE_CHECKIN: loadRetrospectiveCheckinView,
+  GRAND_REWARD_STATE: loadGrandRewardView,
+};
+const prefetchedStationLoaders = new Set<() => Promise<unknown>>();
 
 // Lazy Loaded Modals for Fast Initial Load & Sub-400kB Core Bundle (wrapped with lazyWithRetry for zero crash on chunk rotation)
 const ArabicPoetryModal = lazyWithRetry(() => import('./components/modals/ArabicPoetryModal').then((m) => ({ default: m.ArabicPoetryModal })), 'ArabicPoetryModal');
@@ -144,7 +193,13 @@ export function App() {
     try {
       localStorage.setItem('midmar_active_station', st);
       if (typeof window !== 'undefined' && window.location.hash !== `#${st.toLowerCase()}`) {
-        window.history.pushState({ station: st }, '', `#${st.toLowerCase()}`);
+        // Returning HOME replaces history so Android Back from Home minimizes the app instead of
+        // walking back through stale station hashes.
+        if (st === 'HOME') {
+          window.history.replaceState({ station: st }, '', `#${st.toLowerCase()}`);
+        } else {
+          window.history.pushState({ station: st }, '', `#${st.toLowerCase()}`);
+        }
       }
       if (userState?.id) {
         db.user_state.update(userState.id, { activeStation: st }).catch(() => {});
@@ -152,16 +207,9 @@ export function App() {
     } catch {}
   };
 
-  const [hasAudioTrack, setHasAudioTrack] = useState(() => {
-    const s = gymFaithAudio.getState();
-    return Boolean(s.isPlaying || s.isLoading || s.currentTime > 0 || s.currentSeriesId);
-  });
-
-  useEffect(() => {
-    return gymFaithAudio.subscribe((s) => {
-      setHasAudioTrack(Boolean(s.isPlaying || s.isLoading || s.currentTime > 0 || s.currentSeriesId));
-    });
-  }, []);
+  const hasAudioTrack = useAudioState((s) =>
+    Boolean(s.isPlaying || s.isLoading || s.currentTime > 0 || s.currentSeriesId)
+  );
 
   const [isGlobalAdhanPlaying, setIsGlobalAdhanPlaying] = useState(() => soundSynth.isAthanActive());
 
@@ -173,6 +221,49 @@ export function App() {
 
   // Authentication Gate & Session Security
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => authService.isAuthenticated());
+
+  // Prefetch adjacent stations on idle so swipe transitions feel instant
+  useEffect(() => {
+    if (!isAuthenticated || typeof window === 'undefined') return;
+    const currentIndex = STATION_ORDER.indexOf(activeStation);
+    if (currentIndex < 0) return;
+
+    const adjacentIds: StationId[] = [];
+    if (currentIndex > 0) adjacentIds.push(STATION_ORDER[currentIndex - 1]);
+    if (currentIndex < STATION_ORDER.length - 1) adjacentIds.push(STATION_ORDER[currentIndex + 1]);
+
+    const loadersToPrefetch = adjacentIds
+      .map((id) => STATION_PREFETCH_LOADERS[id])
+      .filter((loader): loader is () => Promise<unknown> => typeof loader === 'function' && !prefetchedStationLoaders.has(loader));
+
+    if (loadersToPrefetch.length === 0) return;
+
+    const runPrefetch = () => {
+      for (const loader of loadersToPrefetch) {
+        prefetchedStationLoaders.add(loader);
+        void loader().catch(() => {
+          prefetchedStationLoaders.delete(loader);
+        });
+      }
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(runPrefetch, { timeout: 1500 });
+      return () => {
+        if (typeof win.cancelIdleCallback === 'function') {
+          win.cancelIdleCallback(idleId);
+        }
+      };
+    }
+
+    const timerId = window.setTimeout(runPrefetch, 350);
+    return () => window.clearTimeout(timerId);
+  }, [activeStation, isAuthenticated]);
 
   // Record user activity to support auto-lock (throttled to max 1 write per 15s)
   useEffect(() => {
@@ -203,6 +294,7 @@ export function App() {
 
   // Full Width Workspace & Mobile Companion Hub
   const { t, language } = useTranslation();
+  const { theme } = useTheme();
   const [isFullWidthWorkspace, setIsFullWidthWorkspace] = useState(
     () => localStorage.getItem('midmar_full_width') === 'true'
   );
@@ -274,6 +366,64 @@ export function App() {
   const [isCustomDeckModalOpen, setIsCustomDeckModalOpen] = useState(false);
   const [isCalendarShieldModalOpen, setIsCalendarShieldModalOpen] = useState(false);
   const [isQuickPinModalOpen, setIsQuickPinModalOpen] = useState(false);
+  const pendingNativeActionsRef = useRef<QueuedNotificationAction[]>([]);
+
+  useOverlayStackSync([
+    ['app-mobile-companion', isMobileCompanionOpen, () => setIsMobileCompanionOpen(false)],
+    ['app-panic', isPanicModalOpen, () => setIsPanicModalOpen(false)],
+    ['app-buffer', isBufferModalOpen, () => setIsBufferModalOpen(false)],
+    ['app-goals', isGoalsModalOpen, () => setIsGoalsModalOpen(false)],
+    ['app-crm', isCrmDrawerOpen, () => setIsCrmDrawerOpen(false)],
+    ['app-battery-guide', isBatteryGuideOpen, () => setIsBatteryGuideOpen(false)],
+    ['app-settings', isSettingsModalOpen, () => setIsSettingsModalOpen(false)],
+    ['app-shortcuts', isShortcutsModalOpen, () => setIsShortcutsModalOpen(false)],
+    ['app-archive', isArchiveModalOpen, () => setIsArchiveModalOpen(false)],
+    ['app-profile', isProfileModalOpen, () => setIsProfileModalOpen(false)],
+    ['app-ai-coach', isAiCoachOpen, () => setIsAiCoachOpen(false)],
+    ['app-two-minute', isTwoMinuteModalOpen, () => setIsTwoMinuteModalOpen(false)],
+    ['app-evaluation', isEvaluationModalOpen, () => setIsEvaluationModalOpen(false)],
+    ['app-habit', isHabitModalOpen, () => setIsHabitModalOpen(false)],
+    ['app-a2hs', isA2hsModalOpen, () => setIsA2hsModalOpen(false)],
+    ['app-onboarding', isOnboardingModalOpen, () => setIsOnboardingModalOpen(false)],
+    ['app-sleep-rest', isSleepRestModalOpen, () => setIsSleepRestModalOpen(false)],
+    ['app-prayer-location', isPrayerLocationModalOpen, () => setIsPrayerLocationModalOpen(false)],
+    ['app-rewards', isRewardsModalOpen, () => setIsRewardsModalOpen(false)],
+    ['app-command-palette', isCommandPaletteOpen, () => setIsCommandPaletteOpen(false)],
+    ['app-lifestyle', isLifestyleModalOpen, () => setIsLifestyleModalOpen(false)],
+    ['app-wird', isWirdModalOpen, () => setIsWirdModalOpen(false)],
+    ['app-palette', isPaletteModalOpen, () => setIsPaletteModalOpen(false)],
+    ['app-smart-tasbih', isSmartTasbihOpen, () => setIsSmartTasbihOpen(false)],
+    ['app-adhkar', isAdhkarModalOpen, () => setIsAdhkarModalOpen(false)],
+    ['app-pride-ticket', isDailyPrideTicketOpen, () => setIsDailyPrideTicketOpen(false)],
+    ['app-tadabbur', isTadabburModalOpen, () => setIsTadabburModalOpen(false)],
+    ['app-faith-audio', isFaithAudioModalOpen, () => setIsFaithAudioModalOpen(false)],
+    ['app-poetry', isArabicPoetryOpen, () => setIsArabicPoetryOpen(false)],
+    ['app-wisdom', isLifeWisdomOpen, () => setIsLifeWisdomOpen(false)],
+    ['app-niyyah', isNiyyahModalOpen, () => setIsNiyyahModalOpen(false)],
+    ['app-quick-reminder', isQuickReminderOpen, () => setIsQuickReminderOpen(false)],
+    ['app-custom-deck', isCustomDeckModalOpen, () => setIsCustomDeckModalOpen(false)],
+    ['app-calendar-shield', isCalendarShieldModalOpen, () => setIsCalendarShieldModalOpen(false)],
+    ['app-quick-pin', isQuickPinModalOpen, () => setIsQuickPinModalOpen(false)],
+  ]);
+
+  useEffect(() => {
+    void syncNativeStatusBar(!isAuthenticated || theme === 'dark');
+  }, [isAuthenticated, theme]);
+
+  useEffect(() => {
+    return initNativeLifecycle({
+      closeTopOverlay: () => {
+        if (modalStore.closeTopOverlay()) {
+          return true;
+        }
+        if (typeof document !== 'undefined' && document.querySelector('[role="dialog"]')) {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          return true;
+        }
+        return false;
+      },
+    });
+  }, []);
 
   const handleOpenAdhkarModal = (mode?: 'morning' | 'evening') => {
     const currentHour = new Date().getHours();
@@ -503,14 +653,16 @@ export function App() {
   const notificationHandlerRef = useRef<(action: string, data?: NotificationActionData | null) => void>(
     () => {}
   );
+  const isAuthReadyRef = useRef(false);
 
   useEffect(() => {
+    isAuthReadyRef.current = Boolean(isAuthenticated && userState);
     notificationHandlerRef.current = (action, data) => {
       void executeNotificationAction(action, data);
     };
   });
 
-  // Handle Actionable Notification messages from Service Worker (registered once)
+  // Handle Actionable Notification messages from Service Worker & Native LocalNotifications (registered once)
   useEffect(() => {
     const handleServiceWorkerMessage = (event: MessageEvent) => {
       if (event.data?.type === 'NOTIFICATION_ACTION') {
@@ -521,9 +673,39 @@ export function App() {
       }
     };
 
+    const handleNativeNotificationAction = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ action?: string; data?: NotificationActionData | null }>
+      ).detail;
+      if (!detail) return;
+      const action = String(detail.action || '');
+      const data = detail.data ?? null;
+      if (!isAuthReadyRef.current) {
+        pendingNativeActionsRef.current.push({ action, data });
+        return;
+      }
+      notificationHandlerRef.current(action, data);
+    };
+
     navigator.serviceWorker?.addEventListener('message', handleServiceWorkerMessage);
+    window.addEventListener(MIDMAR_NOTIFICATION_ACTION_EVENT, handleNativeNotificationAction);
+    nativeNotifications.markActionListenerReady(true);
+
+    const buffered = nativeNotifications.consumePendingActions();
+    if (buffered.length > 0) {
+      if (isAuthReadyRef.current) {
+        for (const item of buffered) {
+          notificationHandlerRef.current(item.action, item.data);
+        }
+      } else {
+        pendingNativeActionsRef.current.push(...buffered);
+      }
+    }
+
     return () => {
+      nativeNotifications.markActionListenerReady(false);
       navigator.serviceWorker?.removeEventListener('message', handleServiceWorkerMessage);
+      window.removeEventListener(MIDMAR_NOTIFICATION_ACTION_EVENT, handleNativeNotificationAction);
     };
   }, []);
 
@@ -545,6 +727,18 @@ export function App() {
     bootActionHandledRef.current = true;
     notificationHandlerRef.current(pendingBootAction.action, pendingBootAction.data);
   }, [pendingBootAction, isAuthenticated, userState]);
+
+  // Execute cold-boot native notification actions once auth & userState are loaded
+  useEffect(() => {
+    if (!isAuthenticated || !userState || pendingNativeActionsRef.current.length === 0) {
+      return;
+    }
+    const queued = [...pendingNativeActionsRef.current];
+    pendingNativeActionsRef.current = [];
+    for (const item of queued) {
+      notificationHandlerRef.current(item.action, item.data);
+    }
+  }, [isAuthenticated, userState]);
 
   const completedStations = todayLog?.completedStations || [];
   const pendingBufferCount = bufferItems?.filter((i) => i.status === 'pending').length || 0;
@@ -744,7 +938,7 @@ export function App() {
       />
 
       {/* Main Content Area: Full-Width Responsive Workspace */}
-      <main className={`flex-1 w-full ${isFullWidthWorkspace ? 'max-w-none px-2.5 sm:px-6 lg:px-8' : 'max-w-[1720px] mx-auto px-2.5 py-2 sm:p-5 lg:p-6'} ${hasAudioTrack ? 'pb-52 lg:pb-10' : 'pb-24 lg:pb-8'} transition-all duration-300 space-y-3 sm:space-y-4`}>
+      <main className={`flex-1 w-full ${isFullWidthWorkspace ? 'max-w-none px-2.5 sm:px-6 lg:px-8' : 'max-w-[1720px] mx-auto px-2.5 py-2 sm:p-5 lg:p-6'} ${hasAudioTrack ? 'pb-[calc(13rem+env(safe-area-inset-bottom,0px))] lg:pb-10' : 'pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-8'} transition-all duration-300 space-y-3 sm:space-y-4`}>
         {activeStation === 'HOME' ? (
           <>
             <ErrorBoundary
@@ -799,7 +993,8 @@ export function App() {
                   onNextStation={() => handleNextStationFrom(activeStation)}
                   onPrevStation={() => handlePrevStationFrom(activeStation)}
                 >
-                {activeStation === 'COMMUTE_MORNING' && (
+                  <Suspense fallback={<StationViewSkeleton isAr={language === 'ar'} />}>
+                    {activeStation === 'COMMUTE_MORNING' && (
                   <CommuteMorningView
                     quranProgress={quranProgress}
                     bookProgress={bookProgress}
@@ -894,25 +1089,32 @@ export function App() {
                     spentPoints={userState?.spentPoints || 0}
                   />
                 )}
-              </SwipeableStationContainer>
+                  </Suspense>
+                </SwipeableStationContainer>
             </ErrorBoundary>
           </section>
 
           {/* Persistent Companion Command Hub (Desktop: visible only when not full width) */}
           {!isFullWidthWorkspace && (
             <section className="hidden lg:block lg:col-span-4 xl:col-span-3">
-              <CompanionSidebar
-                dailyLogs={allDailyLogs || []}
-                todayDate={today}
-                userState={userState}
-                todayLog={todayLog}
-                goals={goals || []}
-                bufferItems={bufferItems || []}
-                onOpenGoalsModal={() => setIsGoalsModalOpen(true)}
-                onOpenBufferModal={() => setIsBufferModalOpen(true)}
-                onOpenArchiveModal={() => setIsArchiveModalOpen(true)}
-                onOpenEvaluationModal={() => setIsEvaluationModalOpen(true)}
-              />
+              <Suspense
+                fallback={
+                  <div className="h-72 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+                }
+              >
+                <CompanionSidebar
+                  dailyLogs={allDailyLogs || []}
+                  todayDate={today}
+                  userState={userState}
+                  todayLog={todayLog}
+                  goals={goals || []}
+                  bufferItems={bufferItems || []}
+                  onOpenGoalsModal={() => setIsGoalsModalOpen(true)}
+                  onOpenBufferModal={() => setIsBufferModalOpen(true)}
+                  onOpenArchiveModal={() => setIsArchiveModalOpen(true)}
+                  onOpenEvaluationModal={() => setIsEvaluationModalOpen(true)}
+                />
+              </Suspense>
             </section>
           )}
         </div>
@@ -985,52 +1187,60 @@ export function App() {
 
             {/* Drawer Scrollable Content */}
             <div className="p-4 overflow-y-auto overscroll-contain space-y-4">
-              <CompanionSidebar
-                dailyLogs={allDailyLogs || []}
-                todayDate={today}
-                userState={userState}
-                todayLog={todayLog}
-                goals={goals || []}
-                bufferItems={bufferItems || []}
-                onOpenGoalsModal={() => {
-                  setIsMobileCompanionOpen(false);
-                  setIsGoalsModalOpen(true);
-                }}
-                onOpenBufferModal={() => {
-                  setIsMobileCompanionOpen(false);
-                  setIsBufferModalOpen(true);
-                }}
-                onOpenArchiveModal={() => {
-                  setIsMobileCompanionOpen(false);
-                  setIsArchiveModalOpen(true);
-                }}
-                onOpenEvaluationModal={() => {
-                  setIsMobileCompanionOpen(false);
-                  setIsEvaluationModalOpen(true);
-                }}
-              />
+              <Suspense
+                fallback={
+                  <div className="h-64 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+                }
+              >
+                <CompanionSidebar
+                  dailyLogs={allDailyLogs || []}
+                  todayDate={today}
+                  userState={userState}
+                  todayLog={todayLog}
+                  goals={goals || []}
+                  bufferItems={bufferItems || []}
+                  onOpenGoalsModal={() => {
+                    setIsMobileCompanionOpen(false);
+                    setIsGoalsModalOpen(true);
+                  }}
+                  onOpenBufferModal={() => {
+                    setIsMobileCompanionOpen(false);
+                    setIsBufferModalOpen(true);
+                  }}
+                  onOpenArchiveModal={() => {
+                    setIsMobileCompanionOpen(false);
+                    setIsArchiveModalOpen(true);
+                  }}
+                  onOpenEvaluationModal={() => {
+                    setIsMobileCompanionOpen(false);
+                    setIsEvaluationModalOpen(true);
+                  }}
+                />
+              </Suspense>
             </div>
           </div>
         </div>,
         document.body
       )}
 
-      {/* Dedicated Sacred Modals with Isolated ErrorBoundary (Always Eagerly Mounted) */}
+      {/* Dedicated Sacred Modals with Isolated ErrorBoundary (Lazy-loaded on open) */}
       <ErrorBoundary
         isModal
         resetKey={String(isWirdModalOpen)}
         onReset={() => setIsWirdModalOpen(false)}
         fallbackTitle="تنبيه مؤقت في نافذة متابعة الورد القرآني"
       >
-        {isWirdModalOpen && (
-          <FlexibleQuranTrackerModal
-            isOpen={isWirdModalOpen}
-            onClose={() => setIsWirdModalOpen(false)}
-            quranProgress={quranProgress}
-            todayLog={todayLog}
-            onRewardToast={showRewardToast}
-          />
-        )}
+        <Suspense fallback={<ModalLoadingFallback isAr={language === 'ar'} />}>
+          {isWirdModalOpen && (
+            <FlexibleQuranTrackerModal
+              isOpen={isWirdModalOpen}
+              onClose={() => setIsWirdModalOpen(false)}
+              quranProgress={quranProgress}
+              todayLog={todayLog}
+              onRewardToast={showRewardToast}
+            />
+          )}
+        </Suspense>
       </ErrorBoundary>
 
       <ErrorBoundary
@@ -1039,15 +1249,17 @@ export function App() {
         onReset={() => setIsAdhkarModalOpen(false)}
         fallbackTitle="تنبيه مؤقت في نافذة أذكار الصباح والمساء"
       >
-        {isAdhkarModalOpen && (
-          <MorningEveningAdhkarModal
-            isOpen={isAdhkarModalOpen}
-            onClose={() => setIsAdhkarModalOpen(false)}
-            initialMode={adhkarMode}
-            isCompleted={adhkarMode === 'morning' ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone}
-            onRewardToast={showRewardToast}
-          />
-        )}
+        <Suspense fallback={<ModalLoadingFallback isAr={language === 'ar'} />}>
+          {isAdhkarModalOpen && (
+            <MorningEveningAdhkarModal
+              isOpen={isAdhkarModalOpen}
+              onClose={() => setIsAdhkarModalOpen(false)}
+              initialMode={adhkarMode}
+              isCompleted={adhkarMode === 'morning' ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone}
+              onRewardToast={showRewardToast}
+            />
+          )}
+        </Suspense>
       </ErrorBoundary>
 
       {/* Lazy Modals Protected by Self-Healing Modal ErrorBoundary & Instant Feedback Suspense */}
@@ -1463,7 +1675,7 @@ export function App() {
 
       {/* Global Emergency Adhan Stop Banner (Always on top z-[200] across all stations & modals) */}
       {isGlobalAdhanPlaying && (
-        <div className="fixed top-3 inset-x-3 z-[200] max-w-lg mx-auto rounded-2xl bg-zinc-950/95 border-2 border-amber-500/80 shadow-[0_16px_48px_rgba(0,0,0,0.85)] p-3 flex flex-wrap items-center justify-between gap-2.5 text-white animate-fade-in">
+        <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] inset-x-3 z-[200] max-w-lg mx-auto rounded-2xl bg-zinc-950/95 border-2 border-amber-500/80 shadow-[0_16px_48px_rgba(0,0,0,0.85)] p-3 flex flex-wrap items-center justify-between gap-2.5 text-white animate-fade-in">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-8 h-8 rounded-xl bg-amber-500 text-zinc-950 flex items-center justify-center text-base shrink-0 font-black">
               🕌

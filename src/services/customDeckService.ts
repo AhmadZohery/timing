@@ -8,7 +8,7 @@
 
 import DOMPurify from 'dompurify';
 import type { CustomVocabularyWord } from '../types';
-import type { CefrLevel } from '../data/languages/vocabularyDatabase';
+import type { CefrLevel } from '../data/languages/languageMeta';
 
 export interface ParsedCardPreview {
   term: string;

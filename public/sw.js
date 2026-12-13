@@ -287,6 +287,7 @@ self.addEventListener('fetch', (event) => {
 
   const isManifestOrIcon =
     url.pathname.endsWith('manifest.webmanifest') ||
+    url.pathname.endsWith('asset-manifest.json') ||
     url.pathname.endsWith('favicon.svg') ||
     url.pathname.includes('/icons/');
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   Play,
   Pause,
@@ -11,7 +11,9 @@ import {
 } from 'lucide-react';
 import {
   gymFaithAudio,
-  type GymFaithAudioState,
+  shallowEqual,
+  useAudioProgress,
+  useAudioState,
 } from '../../services/gymFaithAudioService';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -19,6 +21,59 @@ import { haptic } from '../../services/vibrationService';
 interface YouTubeAudioPlayerProps {
   onRewardToast?: (msg: string) => void;
 }
+
+const formatYtSeconds = (sec: number) => {
+  if (!sec || isNaN(sec)) return '00:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+};
+
+const YouTubeProgressSection: React.FC = () => {
+  const { currentTime, duration } = useAudioProgress();
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between text-[11px] font-mono text-zinc-600 dark:text-zinc-400 font-bold">
+        <span>{formatYtSeconds(currentTime)}</span>
+        <span>{formatYtSeconds(duration)}</span>
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={duration || 100}
+        value={currentTime}
+        onChange={(e) => gymFaithAudio.seekTo(Number(e.target.value))}
+        className="w-full h-1.5 bg-emerald-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-emerald-600 transition-all"
+      />
+      {duration > 180 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" dir="rtl">
+          <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
+            ⚡ قفز ذكي:
+          </span>
+          {[
+            { label: 'المقدمة 0:00', target: 0 },
+            { label: '+5 دقائق ⚡', target: Math.min(duration - 5, currentTime + 300) },
+            { label: 'لبّ المجلس (50%)', target: Math.floor(duration * 0.5) },
+            { label: 'الخلاصة (75%)', target: Math.floor(duration * 0.75) },
+          ].map((jump) => (
+            <button
+              key={jump.label}
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                gymFaithAudio.seekTo(jump.target);
+              }}
+              className="px-2 py-0.5 rounded-full bg-white/90 dark:bg-zinc-800 hover:bg-emerald-50 text-emerald-900 dark:text-emerald-200 border border-amber-300/70 text-[10px] font-bold shrink-0 cursor-pointer active:scale-95 transition-transform"
+            >
+              {jump.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 /**
  * YouTubeAudioPlayer — Remote Control & Visualizer for PersistentYouTubeHost.
@@ -28,15 +83,21 @@ interface YouTubeAudioPlayerProps {
 export const YouTubeAudioPlayer: React.FC<YouTubeAudioPlayerProps> = ({
   onRewardToast: _onRewardToast,
 }) => {
-  const [audioState, setAudioState] = useState<GymFaithAudioState>(() =>
-    gymFaithAudio.getState()
+  const audioState = useAudioState(
+    (s) => ({
+      youtubeVideoId: s.youtubeVideoId,
+      mediaType: s.mediaType,
+      isAudioOnlyMode: s.isAudioOnlyMode,
+      currentTitleAr: s.currentTitleAr,
+      isPlaying: s.isPlaying,
+      currentSheikhAr: s.currentSheikhAr,
+      hasError: s.hasError,
+      errorMessage: s.errorMessage,
+      playbackRate: s.playbackRate,
+      youtubeUrl: s.youtubeUrl,
+    }),
+    shallowEqual
   );
-
-  useEffect(() => {
-    return gymFaithAudio.subscribe((state) => {
-      setAudioState(state);
-    });
-  }, []);
 
   const videoId = audioState.youtubeVideoId;
   const isYouTube = audioState.mediaType === 'youtube' && Boolean(videoId);
@@ -44,18 +105,6 @@ export const YouTubeAudioPlayer: React.FC<YouTubeAudioPlayerProps> = ({
   if (!isYouTube) {
     return null;
   }
-
-  const formatSeconds = (sec: number) => {
-    if (!sec || isNaN(sec)) return '00:00';
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
-
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Number(e.target.value);
-    gymFaithAudio.seekTo(val);
-  };
 
   const isAudioOnly = audioState.isAudioOnlyMode;
 
@@ -147,46 +196,7 @@ export const YouTubeAudioPlayer: React.FC<YouTubeAudioPlayerProps> = ({
       )}
 
       {/* Progress Scrubber + 1-Tap Smart Lecture Chapter Jumps */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-[11px] font-mono text-zinc-600 dark:text-zinc-400 font-bold">
-          <span>{formatSeconds(audioState.currentTime)}</span>
-          <span>{formatSeconds(audioState.duration)}</span>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={audioState.duration || 100}
-          value={audioState.currentTime}
-          onChange={handleSeek}
-          className="w-full h-1.5 bg-emerald-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-emerald-600 transition-all"
-        />
-        {audioState.duration > 180 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" dir="rtl">
-            <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
-              ⚡ قفز ذكي:
-            </span>
-            {[
-              { label: 'المقدمة 0:00', target: 0 },
-              { label: '+5 دقائق ⚡', target: Math.min(audioState.duration - 5, audioState.currentTime + 300) },
-              { label: 'لبّ المجلس (50%)', target: Math.floor(audioState.duration * 0.5) },
-              { label: 'الخلاصة (75%)', target: Math.floor(audioState.duration * 0.75) },
-            ].map((jump) => (
-              <button
-                key={jump.label}
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  gymFaithAudio.seekTo(jump.target);
-                }}
-                className="px-2 py-0.5 rounded-full bg-white/90 dark:bg-zinc-800 hover:bg-emerald-50 text-emerald-900 dark:text-emerald-200 border border-amber-300/70 text-[10px] font-bold shrink-0 cursor-pointer active:scale-95 transition-transform"
-              >
-                {jump.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      <YouTubeProgressSection />
 
       {/* Control Buttons */}
       <div className="flex items-center justify-between gap-2 pt-1">

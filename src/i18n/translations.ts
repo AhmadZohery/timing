@@ -259,7 +259,7 @@ export const translations = {
     // Layout & Toggles
     toggle_full_width: 'توسيع مساحة العمل بالكامل',
     toggle_companion_hub: 'إظهار / إخفاء الشريط المساعد',
-    mobile_companion_hub: 'لوحة التحكم السريعة والردار',
+    mobile_companion_hub: 'لوحة التحكم السريعة والرادار',
     collapse_sidebar: 'طي الشريط الجانبي',
     expand_sidebar: 'إظهار الشريط الجانبي',
 
