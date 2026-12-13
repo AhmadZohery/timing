@@ -43,4 +43,6 @@ license_certificate_*.pdf
 *.apk
 *.jks
 stats.html
+/android/
+/ios/
 
