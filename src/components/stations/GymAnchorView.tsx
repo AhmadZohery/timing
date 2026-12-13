@@ -1428,7 +1428,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                   }}
                   className={`py-1.5 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     athleteLevel === lvl.id
-                      ? 'bg-[#ff5500] text-white shadow-xs'
+                      ? 'bg-habit-flame-ink text-white shadow-xs'
                       : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
                   }`}
                 >
@@ -1857,7 +1857,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                       }}
                       className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         athleteLevel === lvl.id
-                          ? 'bg-[#ff5500] text-white shadow-xs'
+                          ? 'bg-habit-flame-ink text-white shadow-xs'
                           : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
                       }`}
                     >

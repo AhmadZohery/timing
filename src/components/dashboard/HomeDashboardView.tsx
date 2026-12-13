@@ -2214,7 +2214,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   haptic.vibrateLight();
                   setIsBookSanctuaryOpen(true);
                 }}
-                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#1eb814] to-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer shadow-xs active:scale-95 transition-transform flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-habit-green-ink to-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer shadow-xs active:scale-95 transition-transform flex items-center gap-1.5"
               >
                 <span>📚</span>
                 <span>{isAr ? 'مكتبة القراءة والكتب' : 'Book Reading Shelf'}</span>

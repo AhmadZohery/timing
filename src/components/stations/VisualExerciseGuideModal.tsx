@@ -946,7 +946,7 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                         }}
                         className={`px-3 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1 cursor-pointer active:scale-95 transition-all ${
                           isAdded
-                            ? 'bg-[#1eb814] text-white'
+                            ? 'bg-habit-green-ink text-white'
                             : 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950'
                         }`}
                       >

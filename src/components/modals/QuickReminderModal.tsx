@@ -597,7 +597,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
         <div className="bg-[#141517] text-white p-4 sm:p-5 border-b border-white/10 space-y-3.5 shrink-0">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#ff5500] to-amber-500 text-white flex items-center justify-center shadow-md shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-habit-flame-ink to-habit-flame-ink-deep text-white flex items-center justify-center shadow-md shrink-0">
                 <Bell className="w-5 h-5" />
               </div>
               <div className="min-w-0">
