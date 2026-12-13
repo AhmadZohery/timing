@@ -918,9 +918,18 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                     }`}
                   >
                     <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         setInspectedExercise(item);
                         setActiveTab('guide');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setInspectedExercise(item);
+                          setActiveTab('guide');
+                        }
                       }}
                       className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer"
                     >

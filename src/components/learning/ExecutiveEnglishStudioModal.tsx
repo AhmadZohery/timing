@@ -1930,7 +1930,15 @@ export const ExecutiveEnglishStudioModal: React.FC<ExecutiveEnglishStudioModalPr
                           return (
                             <div
                               key={opt.level}
+                              role="button"
+                              tabIndex={0}
                               onClick={() => handleSelectPlacementOption(q.id, opt.level)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  handleSelectPlacementOption(q.id, opt.level);
+                                }
+                              }}
                               className={`p-3 rounded-xl border text-xs transition-all cursor-pointer ${
                                 isOptionSelected
                                   ? 'bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-500 shadow-2xs ring-1 ring-indigo-500/30'

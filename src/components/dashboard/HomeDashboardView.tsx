@@ -1453,11 +1453,22 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </button>
 
               <div
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   soundSynth.playTactileClick();
                   haptic.vibrateLight();
                   if (onOpenFaithAudio) onOpenFaithAudio();
                   else onSelectStation('GYM_ANCHOR');
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    soundSynth.playTactileClick();
+                    haptic.vibrateLight();
+                    if (onOpenFaithAudio) onOpenFaithAudio();
+                    else onSelectStation('GYM_ANCHOR');
+                  }
                 }}
                 className="min-w-0 flex-1 cursor-pointer text-start"
               >
@@ -2158,10 +2169,20 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               {/* Conditional Habit 7: Friday Surah Al-Kahf */}
               {fridayWindow.isWindow && (
                 <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => {
                     soundSynth.playTactileClick();
                     haptic.vibrateLight();
                     setIsFridayModalOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      soundSynth.playTactileClick();
+                      haptic.vibrateLight();
+                      setIsFridayModalOpen(true);
+                    }
                   }}
                   className={`md:col-span-2 rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
                     todayLog?.surahKahfDone

@@ -669,10 +669,21 @@ const QuickCommandPaletteModalContent: React.FC<QuickCommandPaletteModalProps> =
               return (
                 <div
                   key={cmd.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => {
                     soundSynth.playTactileClick();
                     haptic.vibrateLight();
                     cmd.action();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      soundSynth.playTactileClick();
+                      haptic.vibrateLight();
+                      cmd.action();
+                    }
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`p-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all ${

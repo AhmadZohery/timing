@@ -320,7 +320,15 @@ export const MizanMuhasabahCard: React.FC<{
               return (
                 <div
                   key={item.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => toggleCheck(item.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleCheck(item.id);
+                    }
+                  }}
                   className={`p-3.5 rounded-[26px] border transition-all cursor-pointer flex items-start gap-3 select-none active:scale-[0.98] ${
                     isChecked
                       ? 'bg-[#bce8c2] text-[#141517] border-[#1eb814]/40 shadow-xs'

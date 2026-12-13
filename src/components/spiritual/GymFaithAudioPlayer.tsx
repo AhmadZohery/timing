@@ -333,11 +333,23 @@ export const GymFaithAudioPlayer: React.FC<GymFaithAudioPlayerProps> = ({
       <div className="flex items-center justify-between gap-3 relative z-10">
         {/* Right (RTL Start): Artwork + Titles with Thumb-Friendly Click Area */}
         <div
+          role="button"
+          tabIndex={0}
           onClick={() => {
             if (onOpenFullModal) {
               soundSynth.playTactileClick();
               haptic.vibrateLight();
               onOpenFullModal();
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (onOpenFullModal) {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                onOpenFullModal();
+              }
             }
           }}
           className="flex items-center gap-3.5 min-w-0 flex-1 cursor-pointer group select-none"

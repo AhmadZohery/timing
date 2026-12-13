@@ -320,7 +320,16 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                 >
                 {/* Goal Title & Progress Bar */}
                 <div
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={isExpanded}
                   onClick={() => setExpandedGoalId(isExpanded ? null : goal.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setExpandedGoalId(isExpanded ? null : goal.id);
+                    }
+                  }}
                   className="flex items-center justify-between cursor-pointer select-none"
                 >
                   <div className="space-y-1">
@@ -403,7 +412,15 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                       {goal.milestones.map((m) => (
                         <div
                           key={m.id}
+                          role="button"
+                          tabIndex={0}
                           onClick={() => handleToggleMilestone(goal.id, m.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleToggleMilestone(goal.id, m.id);
+                            }
+                          }}
                           className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer p-1.5 rounded hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors"
                         >
                           <div
@@ -474,7 +491,15 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                             }`}
                           >
                             <div
+                              role="button"
+                              tabIndex={0}
                               onClick={() => handleToggleMicroStep(goal.id, step.id)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  handleToggleMicroStep(goal.id, step.id);
+                                }
+                              }}
                               className="flex items-center gap-2 text-xs cursor-pointer flex-1"
                             >
                               <div

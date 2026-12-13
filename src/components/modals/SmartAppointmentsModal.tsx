@@ -953,7 +953,15 @@ export const SmartAppointmentsModal: React.FC<SmartAppointmentsModalProps> = ({
                     {/* Pre-Event Preparation / Gift Checklist Banner */}
                     {hasPrep && (
                       <div
+                        role="button"
+                        tabIndex={0}
                         onClick={() => handleTogglePrepCompleted(item)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleTogglePrepCompleted(item);
+                          }
+                        }}
                         className={`p-2.5 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer transition-all ${
                           item.prepCompleted
                             ? 'bg-emerald-100/70 dark:bg-emerald-950/40 border-emerald-300 text-emerald-950 dark:text-emerald-200'

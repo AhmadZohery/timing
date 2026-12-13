@@ -1641,12 +1641,24 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             {mobilityStretches.map((st) => (
               <div
                 key={st.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   soundSynth.playTactileClick();
                   haptic.vibrateLight();
                   setMobilityStretches((prev) =>
                     prev.map((item) => (item.id === st.id ? { ...item, done: !item.done } : item))
                   );
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    soundSynth.playTactileClick();
+                    haptic.vibrateLight();
+                    setMobilityStretches((prev) =>
+                      prev.map((item) => (item.id === st.id ? { ...item, done: !item.done } : item))
+                    );
+                  }
                 }}
                 className={`p-4 rounded-[20px] border transition-all cursor-pointer flex items-center justify-between ${
                   st.done

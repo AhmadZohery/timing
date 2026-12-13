@@ -268,7 +268,15 @@ export const SurahMulkModal: React.FC<SurahMulkModalProps> = ({
               return (
                 <div
                   key={v.number}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleToggleVerse(v.number)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleToggleVerse(v.number);
+                    }
+                  }}
                   className={`p-3.5 rounded-[22px] border transition-all cursor-pointer flex items-start justify-between gap-3 ${
                     isChecked
                       ? 'bento-3d-mint border-[#22c55e]/50 text-emerald-950 dark:text-emerald-100'

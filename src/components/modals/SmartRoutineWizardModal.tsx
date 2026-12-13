@@ -277,9 +277,18 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                   return (
                     <div
                       key={item.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         soundSynth.playTactileClick();
                         setAnswers({ ...answers, activityType: item.id as any });
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          soundSynth.playTactileClick();
+                          setAnswers({ ...answers, activityType: item.id as any });
+                        }
                       }}
                       className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
                         isSelected
@@ -528,9 +537,18 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                   return (
                     <div
                       key={item.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         soundSynth.playTactileClick();
                         setAnswers({ ...answers, workoutPreference: item.id as any });
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          soundSynth.playTactileClick();
+                          setAnswers({ ...answers, workoutPreference: item.id as any });
+                        }
                       }}
                       className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
                         isSelected
