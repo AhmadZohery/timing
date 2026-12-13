@@ -16,7 +16,15 @@ import { autonomousNotificationScheduler } from './services/autonomousNotificati
 import { soundSynth } from './services/soundSynthesizer';
 import { haptic } from './services/vibrationService';
 import { useTranslation } from './i18n/LanguageContext';
+import { useTheme } from './context/ThemeContext';
 import { AppToaster, notify } from './ui/toast';
+import { modalStore, useOverlayStackSync } from './services/modalStore';
+import { initNativeLifecycle, syncNativeStatusBar } from './platform/nativeLifecycle';
+import {
+  MIDMAR_NOTIFICATION_ACTION_EVENT,
+  nativeNotifications,
+  type QueuedNotificationAction,
+} from './platform/nativeNotifications';
 
 // Layout & Components
 import { Header } from './components/Header';
@@ -203,6 +211,7 @@ export function App() {
 
   // Full Width Workspace & Mobile Companion Hub
   const { t, language } = useTranslation();
+  const { theme } = useTheme();
   const [isFullWidthWorkspace, setIsFullWidthWorkspace] = useState(
     () => localStorage.getItem('midmar_full_width') === 'true'
   );
@@ -274,6 +283,64 @@ export function App() {
   const [isCustomDeckModalOpen, setIsCustomDeckModalOpen] = useState(false);
   const [isCalendarShieldModalOpen, setIsCalendarShieldModalOpen] = useState(false);
   const [isQuickPinModalOpen, setIsQuickPinModalOpen] = useState(false);
+  const pendingNativeActionsRef = useRef<QueuedNotificationAction[]>([]);
+
+  useOverlayStackSync([
+    ['app-mobile-companion', isMobileCompanionOpen, () => setIsMobileCompanionOpen(false)],
+    ['app-panic', isPanicModalOpen, () => setIsPanicModalOpen(false)],
+    ['app-buffer', isBufferModalOpen, () => setIsBufferModalOpen(false)],
+    ['app-goals', isGoalsModalOpen, () => setIsGoalsModalOpen(false)],
+    ['app-crm', isCrmDrawerOpen, () => setIsCrmDrawerOpen(false)],
+    ['app-battery-guide', isBatteryGuideOpen, () => setIsBatteryGuideOpen(false)],
+    ['app-settings', isSettingsModalOpen, () => setIsSettingsModalOpen(false)],
+    ['app-shortcuts', isShortcutsModalOpen, () => setIsShortcutsModalOpen(false)],
+    ['app-archive', isArchiveModalOpen, () => setIsArchiveModalOpen(false)],
+    ['app-profile', isProfileModalOpen, () => setIsProfileModalOpen(false)],
+    ['app-ai-coach', isAiCoachOpen, () => setIsAiCoachOpen(false)],
+    ['app-two-minute', isTwoMinuteModalOpen, () => setIsTwoMinuteModalOpen(false)],
+    ['app-evaluation', isEvaluationModalOpen, () => setIsEvaluationModalOpen(false)],
+    ['app-habit', isHabitModalOpen, () => setIsHabitModalOpen(false)],
+    ['app-a2hs', isA2hsModalOpen, () => setIsA2hsModalOpen(false)],
+    ['app-onboarding', isOnboardingModalOpen, () => setIsOnboardingModalOpen(false)],
+    ['app-sleep-rest', isSleepRestModalOpen, () => setIsSleepRestModalOpen(false)],
+    ['app-prayer-location', isPrayerLocationModalOpen, () => setIsPrayerLocationModalOpen(false)],
+    ['app-rewards', isRewardsModalOpen, () => setIsRewardsModalOpen(false)],
+    ['app-command-palette', isCommandPaletteOpen, () => setIsCommandPaletteOpen(false)],
+    ['app-lifestyle', isLifestyleModalOpen, () => setIsLifestyleModalOpen(false)],
+    ['app-wird', isWirdModalOpen, () => setIsWirdModalOpen(false)],
+    ['app-palette', isPaletteModalOpen, () => setIsPaletteModalOpen(false)],
+    ['app-smart-tasbih', isSmartTasbihOpen, () => setIsSmartTasbihOpen(false)],
+    ['app-adhkar', isAdhkarModalOpen, () => setIsAdhkarModalOpen(false)],
+    ['app-pride-ticket', isDailyPrideTicketOpen, () => setIsDailyPrideTicketOpen(false)],
+    ['app-tadabbur', isTadabburModalOpen, () => setIsTadabburModalOpen(false)],
+    ['app-faith-audio', isFaithAudioModalOpen, () => setIsFaithAudioModalOpen(false)],
+    ['app-poetry', isArabicPoetryOpen, () => setIsArabicPoetryOpen(false)],
+    ['app-wisdom', isLifeWisdomOpen, () => setIsLifeWisdomOpen(false)],
+    ['app-niyyah', isNiyyahModalOpen, () => setIsNiyyahModalOpen(false)],
+    ['app-quick-reminder', isQuickReminderOpen, () => setIsQuickReminderOpen(false)],
+    ['app-custom-deck', isCustomDeckModalOpen, () => setIsCustomDeckModalOpen(false)],
+    ['app-calendar-shield', isCalendarShieldModalOpen, () => setIsCalendarShieldModalOpen(false)],
+    ['app-quick-pin', isQuickPinModalOpen, () => setIsQuickPinModalOpen(false)],
+  ]);
+
+  useEffect(() => {
+    void syncNativeStatusBar(!isAuthenticated || theme === 'dark');
+  }, [isAuthenticated, theme]);
+
+  useEffect(() => {
+    return initNativeLifecycle({
+      closeTopOverlay: () => {
+        if (modalStore.closeTopOverlay()) {
+          return true;
+        }
+        if (typeof document !== 'undefined' && document.querySelector('[role="dialog"]')) {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          return true;
+        }
+        return false;
+      },
+    });
+  }, []);
 
   const handleOpenAdhkarModal = (mode?: 'morning' | 'evening') => {
     const currentHour = new Date().getHours();
@@ -503,14 +570,16 @@ export function App() {
   const notificationHandlerRef = useRef<(action: string, data?: NotificationActionData | null) => void>(
     () => {}
   );
+  const isAuthReadyRef = useRef(false);
 
   useEffect(() => {
+    isAuthReadyRef.current = Boolean(isAuthenticated && userState);
     notificationHandlerRef.current = (action, data) => {
       void executeNotificationAction(action, data);
     };
   });
 
-  // Handle Actionable Notification messages from Service Worker (registered once)
+  // Handle Actionable Notification messages from Service Worker & Native LocalNotifications (registered once)
   useEffect(() => {
     const handleServiceWorkerMessage = (event: MessageEvent) => {
       if (event.data?.type === 'NOTIFICATION_ACTION') {
@@ -521,9 +590,39 @@ export function App() {
       }
     };
 
+    const handleNativeNotificationAction = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ action?: string; data?: NotificationActionData | null }>
+      ).detail;
+      if (!detail) return;
+      const action = String(detail.action || '');
+      const data = detail.data ?? null;
+      if (!isAuthReadyRef.current) {
+        pendingNativeActionsRef.current.push({ action, data });
+        return;
+      }
+      notificationHandlerRef.current(action, data);
+    };
+
     navigator.serviceWorker?.addEventListener('message', handleServiceWorkerMessage);
+    window.addEventListener(MIDMAR_NOTIFICATION_ACTION_EVENT, handleNativeNotificationAction);
+    nativeNotifications.markActionListenerReady(true);
+
+    const buffered = nativeNotifications.consumePendingActions();
+    if (buffered.length > 0) {
+      if (isAuthReadyRef.current) {
+        for (const item of buffered) {
+          notificationHandlerRef.current(item.action, item.data);
+        }
+      } else {
+        pendingNativeActionsRef.current.push(...buffered);
+      }
+    }
+
     return () => {
+      nativeNotifications.markActionListenerReady(false);
       navigator.serviceWorker?.removeEventListener('message', handleServiceWorkerMessage);
+      window.removeEventListener(MIDMAR_NOTIFICATION_ACTION_EVENT, handleNativeNotificationAction);
     };
   }, []);
 
@@ -545,6 +644,18 @@ export function App() {
     bootActionHandledRef.current = true;
     notificationHandlerRef.current(pendingBootAction.action, pendingBootAction.data);
   }, [pendingBootAction, isAuthenticated, userState]);
+
+  // Execute cold-boot native notification actions once auth & userState are loaded
+  useEffect(() => {
+    if (!isAuthenticated || !userState || pendingNativeActionsRef.current.length === 0) {
+      return;
+    }
+    const queued = [...pendingNativeActionsRef.current];
+    pendingNativeActionsRef.current = [];
+    for (const item of queued) {
+      notificationHandlerRef.current(item.action, item.data);
+    }
+  }, [isAuthenticated, userState]);
 
   const completedStations = todayLog?.completedStations || [];
   const pendingBufferCount = bufferItems?.filter((i) => i.status === 'pending').length || 0;
@@ -744,7 +855,7 @@ export function App() {
       />
 
       {/* Main Content Area: Full-Width Responsive Workspace */}
-      <main className={`flex-1 w-full ${isFullWidthWorkspace ? 'max-w-none px-2.5 sm:px-6 lg:px-8' : 'max-w-[1720px] mx-auto px-2.5 py-2 sm:p-5 lg:p-6'} ${hasAudioTrack ? 'pb-52 lg:pb-10' : 'pb-24 lg:pb-8'} transition-all duration-300 space-y-3 sm:space-y-4`}>
+      <main className={`flex-1 w-full ${isFullWidthWorkspace ? 'max-w-none px-2.5 sm:px-6 lg:px-8' : 'max-w-[1720px] mx-auto px-2.5 py-2 sm:p-5 lg:p-6'} ${hasAudioTrack ? 'pb-[calc(13rem+env(safe-area-inset-bottom,0px))] lg:pb-10' : 'pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-8'} transition-all duration-300 space-y-3 sm:space-y-4`}>
         {activeStation === 'HOME' ? (
           <>
             <ErrorBoundary
@@ -1463,7 +1574,7 @@ export function App() {
 
       {/* Global Emergency Adhan Stop Banner (Always on top z-[200] across all stations & modals) */}
       {isGlobalAdhanPlaying && (
-        <div className="fixed top-3 inset-x-3 z-[200] max-w-lg mx-auto rounded-2xl bg-zinc-950/95 border-2 border-amber-500/80 shadow-[0_16px_48px_rgba(0,0,0,0.85)] p-3 flex flex-wrap items-center justify-between gap-2.5 text-white animate-fade-in">
+        <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] inset-x-3 z-[200] max-w-lg mx-auto rounded-2xl bg-zinc-950/95 border-2 border-amber-500/80 shadow-[0_16px_48px_rgba(0,0,0,0.85)] p-3 flex flex-wrap items-center justify-between gap-2.5 text-white animate-fade-in">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-8 h-8 rounded-xl bg-amber-500 text-zinc-950 flex items-center justify-center text-base shrink-0 font-black">
               🕌

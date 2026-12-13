@@ -4,6 +4,8 @@ import { calculatePrayerTimes, detectDefaultCityFromTimezone } from '../utils/pr
 import { getActiveSpiritualWirds } from '../utils/spiritualWirdEngine';
 import { soundSynth } from './soundSynthesizer';
 import { haptic } from './vibrationService';
+import { isNative } from '../platform/native';
+import { nativeNotifications } from '../platform/nativeNotifications';
 import type { PrayerName } from '../types';
 
 class AccountabilityNotificationManager {
@@ -292,6 +294,20 @@ class AccountabilityNotificationManager {
       soundSynth.playUrgentWarningTone();
     }
     haptic.vibrateLight();
+
+    if (isNative()) {
+      const granted = await nativeNotifications.hasPermission();
+      if (!granted) return false;
+      return nativeNotifications.showImmediate({
+        id: `${tag}_${Date.now()}`,
+        tag,
+        title,
+        body,
+        actions,
+        data,
+        url: typeof data?.url === 'string' ? data.url : '/?station=HOME',
+      });
+    }
 
     if (!('Notification' in window)) return false;
 
