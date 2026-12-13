@@ -209,6 +209,8 @@ const SECRET_SEGMENTS = new Set([
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const TRANSIENT_KEYS: readonly string[] = [
+  // Per-build offline cache warm-up marker (device-local)
+  'midmar_offline_warmed_build',
   // Notification dedup markers (restoring would suppress today's alerts)
   'midmar_notified_accountability_v2',
   'midmar_notified_prayers_v2',

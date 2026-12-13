@@ -23,6 +23,27 @@ function devApiFallbackPlugin() {
   };
 }
 
+/**
+ * Emits dist/asset-manifest.json listing every built JS/CSS asset so the app can warm the
+ * Service Worker runtime cache on the first online visit (lazy chunks then work offline).
+ */
+function assetManifestPlugin(): PluginOption {
+  return {
+    name: 'midmar-asset-manifest',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const assets = Object.keys(bundle)
+        .filter((f) => f.startsWith('assets/') && /\.(js|css)$/.test(f))
+        .sort();
+      this.emitFile({
+        type: 'asset',
+        fileName: 'asset-manifest.json',
+        source: JSON.stringify({ assets }),
+      });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const isAnalyze = process.env.ANALYZE === '1' || mode === 'analyze';
@@ -30,6 +51,7 @@ export default defineConfig(({ mode }) => {
     react(),
     tailwindcss(),
     devApiFallbackPlugin(),
+    assetManifestPlugin(),
   ];
 
   if (isAnalyze) {

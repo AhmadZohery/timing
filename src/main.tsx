@@ -20,6 +20,7 @@ import { authService } from './services/authService';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { scheduleOfflineWarmup } from './utils/offlineWarmup';
 
 // Initialize zero-cloud IndexedDB seed data & master owner credentials
 initializeDatabaseSeed()
@@ -80,6 +81,9 @@ if (
         console.warn('Service Worker registration failed:', err);
       });
   });
+
+  // Warm the SW cache with all lazy chunks after the first online visit (web PWA only).
+  scheduleOfflineWarmup();
 }
 
 createRoot(document.getElementById('root')!).render(
