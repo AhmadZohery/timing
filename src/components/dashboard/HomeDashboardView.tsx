@@ -70,6 +70,8 @@ import { FlexibleQuranTrackerModal } from '../spiritual/FlexibleQuranTrackerModa
 import { checkIsFridaySalawatWindow } from '../../utils/tasbihEngine';
 import { SmartAppointmentsModal } from '../modals/SmartAppointmentsModal';
 import { SmartDailyAppointmentsWidget } from './SmartDailyAppointmentsWidget';
+import { NowCard, type NowNavigationAction } from './NowCard';
+import type { NowHabitFlags } from '../../services/nowContextEngine';
 
 interface HomeDashboardViewProps {
   userState?: UserState;
@@ -808,57 +810,38 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
     } catch {}
   };
 
-  // Context-Aware Smart Next-Best-Action Engine (Impeccable Clarify Pass)
-  const smartNextAction = useMemo(() => {
-    if (!todayLog?.quranWirdDone) {
-      return {
-        label: isAr ? '🤖 مقترح الآن: أتمم صفحة الورد القرآني (+25\u00A0ن)' : '🤖 Next: Complete Quran Wird (+25 XP)',
-        onTrigger: () => handleOpenQuranTracker(),
-      };
-    }
-    if (!isAdhkarDoneToday) {
-      return {
-        label: isMorningTime
-          ? isAr
-            ? '🤖 مقترح الآن: حصّن يومك بأذكار الصباح (+20ن)'
-            : '🤖 Next: Morning Adhkar (+20 XP)'
-          : isAr
-          ? '🤖 مقترح الآن: أذكار المساء وحصن المسلم (+20ن)'
-          : '🤖 Next: Evening Adhkar (+20 XP)',
-        onTrigger: () => handleOpenAdhkar(isMorningTime ? 'morning' : 'evening'),
-      };
-    }
-    if (!isWorkSprintDone) {
-      return {
-        label: isAr ? '🤖 مقترح الآن: ابدأ شوط التركيز ٢٠د (+15\u00A0ن)' : '🤖 Next: 20m Focus Sprint (+15 XP)',
-        onTrigger: () => onSelectStation('WORK_MICRO_SPRINT'),
-      };
-    }
-    if (!isGymDone) {
-      return {
-        label: isAr ? '🤖 مقترح الآن: انطلق لمرساة الرياضة (+20\u00A0ن)' : '🤖 Next: Sport Anchor (+20 XP)',
-        onTrigger: () => onSelectStation('GYM_ANCHOR'),
-      };
-    }
-    if (!todayLog?.surahMulkDone) {
-      return {
-        label: isAr ? '🤖 مقترح الآن: تلاوة سورة الملك المنجية (+30\u00A0ن)' : '🤖 Next: Recite Surah Mulk (+30 XP)',
-        onTrigger: () => setIsHomeSurahMulkOpen(true),
-      };
-    }
+  // "Now" card (الآن) inputs — supersedes the old Next-Best-Action pill; decisions live in nowContextEngine.
+  const nowHabits = useMemo<NowHabitFlags>(
+    () => ({
+      quranWirdDone: Boolean(todayLog?.quranWirdDone),
+      adhkarMorningDone: Boolean(todayLog?.adhkarMorningDone),
+      adhkarEveningDone: Boolean(todayLog?.adhkarEveningDone),
+      workSprintDone: isWorkSprintDone,
+      gymDone: isGymDone,
+      surahMulkDone: Boolean(todayLog?.surahMulkDone),
+      surahKahfDone: Boolean(todayLog?.surahKahfDone),
+    }),
+    [
+      todayLog?.quranWirdDone,
+      todayLog?.adhkarMorningDone,
+      todayLog?.adhkarEveningDone,
+      isWorkSprintDone,
+      isGymDone,
+      todayLog?.surahMulkDone,
+      todayLog?.surahKahfDone,
+    ]
+  );
+
+  const nowPrayersLogged = useMemo(() => {
+    const p = todayLog?.prayers || {};
     return {
-      label: isAr ? '🌟 اكتملت أورادك! افتح حصاد البركة' : '🌟 All Done! View Weekly Report',
-      onTrigger: () => setIsWeeklyReportOpen(true),
+      fajr: p.fajr?.status,
+      dhuhr: p.dhuhr?.status,
+      asr: p.asr?.status,
+      maghrib: p.maghrib?.status,
+      isha: p.isha?.status,
     };
-  }, [
-    todayLog?.quranWirdDone,
-    isAdhkarDoneToday,
-    isMorningTime,
-    isWorkSprintDone,
-    isGymDone,
-    todayLog?.surahMulkDone,
-    isAr,
-  ]);
+  }, [todayLog?.prayers]);
 
   const reduceMotionPref =
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -895,6 +878,47 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
     setIsWeeklyReportOpen(true);
   };
 
+  // Maps Now-card intents onto the existing Home handlers (logging/snooze are handled inside NowCard).
+  const handleNowAction = (action: NowNavigationAction) => {
+    switch (action.type) {
+      case 'open_adhkar':
+        handleOpenAdhkar(action.period);
+        break;
+      case 'open_tasbih':
+        onOpenSmartTasbih(action.preset);
+        break;
+      case 'open_station':
+        onSelectStation(action.station);
+        break;
+      case 'open_kahf':
+        setIsFridayModalOpen(true);
+        break;
+      case 'open_mulk':
+        setIsHomeSurahMulkOpen(true);
+        break;
+      case 'open_sleep':
+        onOpenSleepRest();
+        break;
+      case 'open_quran':
+        handleOpenQuranTracker();
+        break;
+      case 'open_location':
+        onOpenLocationModal();
+        break;
+      case 'open_weekly_report':
+        setIsWeeklyReportOpen(true);
+        break;
+      case 'scroll_routine':
+        setActiveQuickSection('today');
+        setTimeout(() => {
+          document
+            .getElementById('section-routine')
+            ?.scrollIntoView({ behavior: reduceMotionPref ? 'auto' : 'smooth', block: 'start' });
+        }, 60);
+        break;
+    }
+  };
+
   // Never cut scripture mid-ayah: keep whole ayat (split on the end-of-ayah mark) up to a budget.
   // Avoid regex lookbehind (?<=...) so older WebKit/Safari engines never throw SyntaxError.
   const ayahDisplay = useMemo(() => {
@@ -910,6 +934,17 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
   }, [todayTadabburItem.quran.arabicText]);
   return (
     <div id="section-top" className="space-y-4 sm:space-y-5 animate-fade-in">
+      {/* 0. NOW CARD (الآن): the single most important thing to do right now */}
+      <NowCard
+        isAr={isAr}
+        prayerLocation={userState?.settings?.prayerLocation}
+        prayersLogged={nowPrayersLogged}
+        habits={nowHabits}
+        workStartHour={userWorkStartHour}
+        workEndHour={userWorkEndHour}
+        onAction={handleNowAction}
+      />
+
       {/* ================================================================= */}
       {/* 1. CELESTIAL OBSIDIAN STAGE: PRAYER ARC + 7-DAY WEEK STRIP        */}
       {/* Approved Unified Hybrid identity (council-reviewed)               */}
@@ -1626,22 +1661,11 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       <div className={activeQuickSection === 'today' ? 'space-y-4 animate-fade-in' : 'hidden'}>
           {/* 1.1 "Today's routine" (روتين اليوم) — Primary 6 Clean 1-Tap Habit Cards First */}
           <div id="section-routine" className="space-y-2.5">
-            {/* Section Header with Context-Aware AI Next-Best-Action Pill */}
+            {/* Section Header (Next-Best-Action pill superseded by the Now card at the top of Home) */}
             <div className="flex items-center justify-between gap-2 px-1 flex-wrap">
               <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
                 {isAr ? 'روتين اليوم' : "Today's routine"}
               </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  smartNextAction.onTrigger();
-                }}
-                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#10b981] text-white text-[11px] font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
-              >
-                <span>{smartNextAction.label}</span>
-              </button>
             </div>
 
             {/* Architectural 2-Column Bento Habit Cards (Distinct Domain Atmospheres & Jewel Medallions) */}
