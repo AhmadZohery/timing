@@ -48,6 +48,8 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 
+gymFaithAudio.registerCatalog(GYM_FAITH_CHANNELS, FAITH_AUDIO_SERIES);
+
 interface GymFaithAudioPlayerProps {
   className?: string;
   onRewardToast?: (msg: string) => void;

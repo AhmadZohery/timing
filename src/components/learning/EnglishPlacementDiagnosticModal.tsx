@@ -9,7 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
 } from 'lucide-react';
-import { type CefrLevel, CEFR_LEVELS_INFO } from '../../data/languages/vocabularyDatabase';
+import { type CefrLevel, CEFR_LEVELS_INFO } from '../../data/languages/languageMeta';
 import { spacedRepetition } from '../../services/spacedRepetitionService';
 import { speechService } from '../../services/speechService';
 import { soundSynth } from '../../services/soundSynthesizer';

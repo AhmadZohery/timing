@@ -16,7 +16,7 @@ import {
   detectSmartPrepFromTitle,
   SATISFACTION_PRESETS,
   LEAD_TIME_OPTIONS,
-} from '../modals/SmartAppointmentsModal';
+} from '../../constants/appointmentsMeta';
 import { autonomousNotificationScheduler } from '../../services/autonomousNotificationScheduler';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';

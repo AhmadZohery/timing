@@ -33,6 +33,8 @@ import {
   type FaithAudioEpisode,
 } from '../../data/gymFaithAudioData';
 
+gymFaithAudio.registerCatalog(GYM_FAITH_CHANNELS, FAITH_AUDIO_SERIES);
+
 export interface MobileAudioTrack {
   id: string;
   titleAr: string;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -32,44 +32,109 @@ import { CelestialPrayerArc, type PrayerKey } from './CelestialPrayerArc';
 import { GlowRing } from './GlowRing';
 import { BarChart3, Target as TargetIcon } from 'lucide-react';
 import { gymFaithAudio } from '../../services/gymFaithAudioService';
-import { DailyCircadianTimeline } from '../spiritual/DailyCircadianTimeline';
-import { SmartAmbientNudgeCard } from './SmartAmbientNudgeCard';
-import { AiBehavioralCopilotCard } from './AiBehavioralCopilotCard';
-import { DailyTadabburCard } from '../spiritual/DailyTadabburCard';
-import { DailyStationsRoadmap } from './DailyStationsRoadmap';
 import { LIFESTYLE_PERSONAS } from '../../utils/lifestyleEngine';
 import { getDailyTadabburItem, type DailyTadabburItem } from '../../data/dailyTadabburData';
-import { LanguageQuizModal } from '../learning/LanguageQuizModal';
-import { LanguageMovesModal } from '../learning/LanguageMovesModal';
 import {
   TARGET_LANGUAGES,
   type TargetLanguageCode,
   type CefrLevel,
   CEFR_LEVELS_INFO,
-} from '../../data/languages/vocabularyDatabase';
+} from '../../data/languages/languageMeta';
 import { spacedRepetition } from '../../services/spacedRepetitionService';
 import { speechService } from '../../services/speechService';
 import { getDailyWisdom } from '../../data/lifeWisdomData';
-import { GymFaithAudioPlayer } from '../spiritual/GymFaithAudioPlayer';
 import { scheduleService, type LearnedSportPattern } from '../../services/scheduleService';
-import { ScheduleAnomalyModal } from '../modals/ScheduleAnomalyModal';
-import { MorningEveningAdhkarModal } from '../spiritual/MorningEveningAdhkarModal';
-import { SurahMulkModal } from '../spiritual/SurahMulkModal';
-import { FastingReminderModal } from '../spiritual/FastingReminderModal';
-import { NawafilGuideModal, type NafilaTab } from '../spiritual/NawafilGuideModal';
-import { ActiveStudyCourseWidget } from './ActiveStudyCourseWidget';
-import { ChessTacticalLabModal } from '../modals/ChessTacticalLabModal';
-import { BookReadingSanctuaryModal } from '../modals/BookReadingSanctuaryModal';
+import type { NafilaTab } from '../spiritual/NawafilGuideModal';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/db';
 import { getHijriDateDetails } from '../../utils/prayerCalculator';
 import { awardSpiritualHabitPoints, getBiologicalDate, upsertDailyLog } from '../../utils/gamification';
-import { WeeklyBarakahReportModal } from '../modals/WeeklyBarakahReportModal';
-import { FridayKahfModal } from '../spiritual/FridayKahfModal';
-import { FlexibleQuranTrackerModal } from '../spiritual/FlexibleQuranTrackerModal';
 import { checkIsFridaySalawatWindow } from '../../utils/tasbihEngine';
-import { SmartAppointmentsModal } from '../modals/SmartAppointmentsModal';
 import { SmartDailyAppointmentsWidget } from './SmartDailyAppointmentsWidget';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
+import { ErrorBoundary } from '../common/ErrorBoundary';
+import { ModalLoadingFallback } from '../common/ModalLoadingFallback';
+
+const LanguageQuizModal = lazyWithRetry(
+  () => import('../learning/LanguageQuizModal').then((m) => ({ default: m.LanguageQuizModal })),
+  'LanguageQuizModal'
+);
+const LanguageMovesModal = lazyWithRetry(
+  () => import('../learning/LanguageMovesModal').then((m) => ({ default: m.LanguageMovesModal })),
+  'LanguageMovesModal'
+);
+const ScheduleAnomalyModal = lazyWithRetry(
+  () => import('../modals/ScheduleAnomalyModal').then((m) => ({ default: m.ScheduleAnomalyModal })),
+  'ScheduleAnomalyModal'
+);
+const MorningEveningAdhkarModal = lazyWithRetry(
+  () => import('../spiritual/MorningEveningAdhkarModal').then((m) => ({ default: m.MorningEveningAdhkarModal })),
+  'MorningEveningAdhkarModal'
+);
+const SurahMulkModal = lazyWithRetry(
+  () => import('../spiritual/SurahMulkModal').then((m) => ({ default: m.SurahMulkModal })),
+  'SurahMulkModal'
+);
+const FastingReminderModal = lazyWithRetry(
+  () => import('../spiritual/FastingReminderModal').then((m) => ({ default: m.FastingReminderModal })),
+  'FastingReminderModal'
+);
+const NawafilGuideModal = lazyWithRetry(
+  () => import('../spiritual/NawafilGuideModal').then((m) => ({ default: m.NawafilGuideModal })),
+  'NawafilGuideModal'
+);
+const ChessTacticalLabModal = lazyWithRetry(
+  () => import('../modals/ChessTacticalLabModal').then((m) => ({ default: m.ChessTacticalLabModal })),
+  'ChessTacticalLabModal'
+);
+const BookReadingSanctuaryModal = lazyWithRetry(
+  () => import('../modals/BookReadingSanctuaryModal').then((m) => ({ default: m.BookReadingSanctuaryModal })),
+  'BookReadingSanctuaryModal'
+);
+const WeeklyBarakahReportModal = lazyWithRetry(
+  () => import('../modals/WeeklyBarakahReportModal').then((m) => ({ default: m.WeeklyBarakahReportModal })),
+  'WeeklyBarakahReportModal'
+);
+const FridayKahfModal = lazyWithRetry(
+  () => import('../spiritual/FridayKahfModal').then((m) => ({ default: m.FridayKahfModal })),
+  'FridayKahfModal'
+);
+const FlexibleQuranTrackerModal = lazyWithRetry(
+  () => import('../spiritual/FlexibleQuranTrackerModal').then((m) => ({ default: m.FlexibleQuranTrackerModal })),
+  'FlexibleQuranTrackerModal'
+);
+const SmartAppointmentsModal = lazyWithRetry(
+  () => import('../modals/SmartAppointmentsModal').then((m) => ({ default: m.SmartAppointmentsModal })),
+  'SmartAppointmentsModal'
+);
+const GymFaithAudioPlayer = lazyWithRetry(
+  () => import('../spiritual/GymFaithAudioPlayer').then((m) => ({ default: m.GymFaithAudioPlayer })),
+  'GymFaithAudioPlayer'
+);
+const DailyStationsRoadmap = lazyWithRetry(
+  () => import('./DailyStationsRoadmap').then((m) => ({ default: m.DailyStationsRoadmap })),
+  'DailyStationsRoadmap'
+);
+const ActiveStudyCourseWidget = lazyWithRetry(
+  () => import('./ActiveStudyCourseWidget').then((m) => ({ default: m.ActiveStudyCourseWidget })),
+  'ActiveStudyCourseWidget'
+);
+const AiBehavioralCopilotCard = lazyWithRetry(
+  () => import('./AiBehavioralCopilotCard').then((m) => ({ default: m.AiBehavioralCopilotCard })),
+  'AiBehavioralCopilotCard'
+);
+const DailyTadabburCard = lazyWithRetry(
+  () => import('../spiritual/DailyTadabburCard').then((m) => ({ default: m.DailyTadabburCard })),
+  'DailyTadabburCard'
+);
+const DailyCircadianTimeline = lazyWithRetry(
+  () => import('../spiritual/DailyCircadianTimeline').then((m) => ({ default: m.DailyCircadianTimeline })),
+  'DailyCircadianTimeline'
+);
+const SmartAmbientNudgeCard = lazyWithRetry(
+  () => import('./SmartAmbientNudgeCard').then((m) => ({ default: m.SmartAmbientNudgeCard })),
+  'SmartAmbientNudgeCard'
+);
 
 interface HomeDashboardViewProps {
   userState?: UserState;
@@ -274,6 +339,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
   const totalWirdPages = quranProgress?.totalPages ?? 604;
   const [isFlexibleQuranOpen, setIsFlexibleQuranOpen] = useState(false);
   const [activeQuickSection, setActiveQuickSection] = useState<string>('today');
+
+  useEffect(() => {
+    return spacedRepetition.subscribe(() => {
+      setLangStats(spacedRepetition.getStats());
+    });
+  }, []);
+
+  useEffect(() => {
+    if (activeQuickSection !== 'growth' && !isHomeQuizOpen && !isLanguageMovesOpen) return;
+    if (!spacedRepetition.isLanguageLoaded(activeLangCode)) {
+      void spacedRepetition.ensureLanguageLoaded(activeLangCode);
+    }
+  }, [activeQuickSection, activeLangCode, isHomeQuizOpen, isLanguageMovesOpen]);
 
   const handleQuickIncrementQuran = async () => {
     soundSynth.playCompletionChime();
@@ -2295,13 +2373,11 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                         e.stopPropagation();
                         soundSynth.playTactileClick();
                         haptic.vibrateLight();
-                        if (featuredWord) {
-                          speechService.speak(
-                            featuredWord.word,
-                            currentLangObj.speechCode as any,
-                            1.0
-                          );
-                        }
+                        speechService.speak(
+                          featuredWord?.word || 'Resilience',
+                          currentLangObj.speechCode as any,
+                          1.0
+                        );
                       }}
                       className="w-9 h-9 rounded-full bg-white/85 dark:bg-white/15 text-indigo-900 dark:text-white flex items-center justify-center cursor-pointer active:scale-90 transition-transform shadow-2xs"
                       title={isAr ? 'نطق صوتي للكلمة' : 'Pronounce Word'}
@@ -2319,7 +2395,15 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   </div>
                 </div>
                 <span className="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 flex items-center justify-between">
-                  <span>{isAr ? `اختبار المفردات (${homeLangWords.length} كلمات)` : 'Practice Vocab'}</span>
+                  <span>
+                    {homeLangWords.length > 0
+                      ? isAr
+                        ? `اختبار المفردات (${homeLangWords.length} كلمات)`
+                        : `Practice Vocab (${homeLangWords.length})`
+                      : isAr
+                      ? 'اختبار المفردات اليومي'
+                      : 'Practice Vocab'}
+                  </span>
                   <span>{isAr ? '←' : '→'}</span>
                 </span>
               </div>
@@ -2432,33 +2516,42 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {/* ============================================================ */}
       {activeQuickSection === 'stations' && (
         <div id="section-roadmap" className="space-y-4 animate-fade-in">
-          <DailyStationsRoadmap
-            allStationIds={allStationIds}
-            completedStations={completedStations}
-            currentSuggestedStation={currentSuggestedStation}
-            personaId={personaId}
-            personaConfig={personaConfig}
-            overrides={overrides}
-            isAr={isAr}
-            onSelectStation={onSelectStation}
-            onOpenLifestyleModal={onOpenLifestyleModal}
-          />
+          <Suspense
+            fallback={
+              <div className="space-y-4">
+                <div className="h-56 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+                <div className="h-44 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+              </div>
+            }
+          >
+            <DailyStationsRoadmap
+              allStationIds={allStationIds}
+              completedStations={completedStations}
+              currentSuggestedStation={currentSuggestedStation}
+              personaId={personaId}
+              personaConfig={personaConfig}
+              overrides={overrides}
+              isAr={isAr}
+              onSelectStation={onSelectStation}
+              onOpenLifestyleModal={onOpenLifestyleModal}
+            />
 
-          <ActiveStudyCourseWidget
-            onSelectStation={onSelectStation}
-            onRewardToast={onRewardToast}
-          />
+            <ActiveStudyCourseWidget
+              onSelectStation={onSelectStation}
+              onRewardToast={onRewardToast}
+            />
 
-          <AiBehavioralCopilotCard
-            todayLog={todayLog}
-            userState={userState}
-            allDailyLogs={allDailyLogs}
-            activeProfile={activeProfile}
-            onRewardToast={onRewardToast}
-            onStartSuggestedSprint={(_dur: number) => {
-              onSelectStation('WORK_MICRO_SPRINT');
-            }}
-          />
+            <AiBehavioralCopilotCard
+              todayLog={todayLog}
+              userState={userState}
+              allDailyLogs={allDailyLogs}
+              activeProfile={activeProfile}
+              onRewardToast={onRewardToast}
+              onStartSuggestedSprint={(_dur: number) => {
+                onSelectStation('WORK_MICRO_SPRINT');
+              }}
+            />
+          </Suspense>
         </div>
       )}
 
@@ -2468,16 +2561,28 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {activeQuickSection === 'spiritual' && (
         <div id="section-spiritual" className="space-y-4 animate-fade-in">
           {/* Tadabbur & Hadith Engine */}
-          <DailyTadabburCard
-            onOpenModal={(item, tab) => onOpenTadabburModal?.(item, tab)}
-            onToast={onRewardToast}
-          />
+          <Suspense
+            fallback={
+              <div className="h-56 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+            }
+          >
+            <DailyTadabburCard
+              onOpenModal={(item, tab) => onOpenTadabburModal?.(item, tab)}
+              onToast={onRewardToast}
+            />
+          </Suspense>
 
           {/* Faith & Knowledge Audio Sanctuary */}
-          <GymFaithAudioPlayer
-            onRewardToast={onRewardToast}
-            onOpenFullModal={onOpenFaithAudio}
-          />
+          <Suspense
+            fallback={
+              <div className="h-64 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+            }
+          >
+            <GymFaithAudioPlayer
+              onRewardToast={onRewardToast}
+              onOpenFullModal={onOpenFaithAudio}
+            />
+          </Suspense>
 
           {/* Spiritual Devotions & Sunnah 4-Card Habitline Bento */}
           <div className="rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 p-4 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.03)] space-y-4">
@@ -3204,30 +3309,36 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         </div>
 
         <div className="space-y-4 pt-1">
-          <DailyCircadianTimeline
-            todayLog={todayLog}
-            userState={userState}
-            onSelectStation={onSelectStation}
-            onOpenSleepRest={onOpenSleepRest}
-            onOpenNawafilModal={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              setNawafilModalTab('qiyam');
-              setIsNawafilModalOpen(true);
-            }}
-          />
+          <Suspense
+            fallback={
+              <div className="h-52 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+            }
+          >
+            <DailyCircadianTimeline
+              todayLog={todayLog}
+              userState={userState}
+              onSelectStation={onSelectStation}
+              onOpenSleepRest={onOpenSleepRest}
+              onOpenNawafilModal={() => {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                setNawafilModalTab('qiyam');
+                setIsNawafilModalOpen(true);
+              }}
+            />
 
-          <SmartAmbientNudgeCard
-            todayLog={todayLog}
-            userState={userState}
-            dailyLogs={allDailyLogs}
-            onSelectStation={onSelectStation}
-            onOpenSleepRest={onOpenSleepRest}
-            onStartSuggestedSprint={(_dur: number) => {
-              onSelectStation('WORK_MICRO_SPRINT');
-            }}
-            onRewardToast={onRewardToast}
-          />
+            <SmartAmbientNudgeCard
+              todayLog={todayLog}
+              userState={userState}
+              dailyLogs={allDailyLogs}
+              onSelectStation={onSelectStation}
+              onOpenSleepRest={onOpenSleepRest}
+              onStartSuggestedSprint={(_dur: number) => {
+                onSelectStation('WORK_MICRO_SPRINT');
+              }}
+              onRewardToast={onRewardToast}
+            />
+          </Suspense>
         </div>
       </div>
       </div>
@@ -3237,20 +3348,6 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {typeof document !== 'undefined' &&
         createPortal(
           <>
-            {/* Schedule Anomaly Modal */}
-            <ScheduleAnomalyModal
-              isOpen={isAnomalyModalOpen}
-              onClose={() => setIsAnomalyModalOpen(false)}
-              expectedSport={selectedSport}
-              onLogged={(_record) => {
-                onRewardToast(
-                  isAr
-                    ? '🛡️ تم توثيق ظرفك وحماية شعلتك بنسبة 100% دون أي عقوبة!'
-                    : '🛡️ Anomaly logged. Your streak is 100% protected!'
-                );
-              }}
-            />
-
             {/* Deep-Dive Read More Wisdom Modal */}
             {isReadMoreWisdomOpen && (
               <div
@@ -3352,107 +3449,6 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   </div>
                 </div>
               </div>
-            )}
-
-            {/* Morning & Evening Adhkar Modal (Fallback if not handled by root App) */}
-            {!onOpenAdhkarModal && (
-              <MorningEveningAdhkarModal
-                isOpen={isAdhkarModalOpen}
-                onClose={() => setIsAdhkarModalOpen(false)}
-                initialMode={adhkarMode}
-                isCompleted={adhkarMode === 'morning' ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone}
-                onRewardToast={onRewardToast}
-              />
-            )}
-
-            {/* Surah Al-Mulk Interactive Reader Modal */}
-            <SurahMulkModal
-              isOpen={isHomeSurahMulkOpen}
-              onClose={() => setIsHomeSurahMulkOpen(false)}
-              isCompleted={todayLog?.surahMulkDone}
-              onRewardToast={onRewardToast}
-            />
-
-            {/* Sunnah Fasting Reminder Modal */}
-            <FastingReminderModal
-              isOpen={isFastingModalOpen}
-              onClose={() => setIsFastingModalOpen(false)}
-              isFastingToday={todayLog?.fastingDone}
-              onRewardToast={onRewardToast}
-            />
-
-            {/* Nawafil Guide Full Modal Gateway */}
-            <NawafilGuideModal
-              isOpen={isNawafilModalOpen}
-              onClose={() => setIsNawafilModalOpen(false)}
-              initialTab={nawafilModalTab}
-              todayLog={todayLog}
-              onRewardToast={onRewardToast}
-            />
-
-            {/* Weekly Barakah Harvest Report Modal */}
-            <WeeklyBarakahReportModal
-              isOpen={isWeeklyReportOpen}
-              onClose={() => setIsWeeklyReportOpen(false)}
-              userState={userState}
-              dailyLogs={allDailyLogs || []}
-              todayLog={todayLog}
-            />
-
-            {/* Friday Barakah & Surah Al-Kahf Sanctuary Modal */}
-            <FridayKahfModal
-              isOpen={isFridayModalOpen}
-              onClose={() => setIsFridayModalOpen(false)}
-              isCompleted={todayLog?.surahKahfDone}
-              onRewardToast={onRewardToast}
-            />
-
-            {/* Language Quiz Modal from Home Dashboard */}
-            <LanguageQuizModal
-              isOpen={isHomeQuizOpen}
-              onClose={() => {
-                setIsHomeQuizOpen(false);
-                setLangStats(spacedRepetition.getStats());
-              }}
-              words={homeLangWords}
-              speechCode={currentLangObj.speechCode}
-              initialLevel={selectedBentoLevel}
-              onCompleted={(_score, _total) => {
-                setLangStats(spacedRepetition.getStats());
-                if (onRewardToast) {
-                  onRewardToast(
-                    isAr
-                      ? `🏆 أحسنت! أتممت اختبار الكلمات اليومي بنجاح (+20 XP)!`
-                      : `🏆 Great job! Quiz completed (+20 XP)!`
-                  );
-                }
-              }}
-            />
-
-            {/* Language Moves & 3D Flashcards Modal */}
-            <LanguageMovesModal
-              isOpen={isLanguageMovesOpen}
-              onClose={() => {
-                setIsLanguageMovesOpen(false);
-                setLangStats(spacedRepetition.getStats());
-              }}
-              words={homeLangWords}
-              speechCode={currentLangObj.speechCode}
-              isAr={isAr}
-              languageName={currentLangObj.nameAr}
-              initialMove="flashcards"
-              initialLevel={selectedBentoLevel}
-            />
-
-            {/* Flexible Quran Tracker & Surah Selection Modal (Fallback if not handled by root App) */}
-            {!onOpenQuranTracker && (
-              <FlexibleQuranTrackerModal
-                isOpen={isFlexibleQuranOpen}
-                onClose={() => setIsFlexibleQuranOpen(false)}
-                quranProgress={quranProgress}
-                onRewardToast={onRewardToast}
-                todayLog={todayLog}
-              />
             )}
 
             {/* 1-Tap Quick Work & Workout Schedule + Active Station Override Modal */}
@@ -3722,28 +3718,190 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </div>
             )}
 
-            {/* Chess Tactical Lab & Opening Repertoire Modal */}
-            <ChessTacticalLabModal
-              isOpen={isChessLabOpen}
-              onClose={() => setIsChessLabOpen(false)}
-              isAr={isAr}
-              onRewardToast={onRewardToast}
-            />
+            {/* Lazy Dashboard Modals (mounted & chunk-loaded only when opened) */}
+            <ErrorBoundary
+              isModal
+              resetKey={[
+                isAnomalyModalOpen,
+                isAdhkarModalOpen,
+                isHomeSurahMulkOpen,
+                isFastingModalOpen,
+                isNawafilModalOpen,
+                isWeeklyReportOpen,
+                isFridayModalOpen,
+                isHomeQuizOpen,
+                isLanguageMovesOpen,
+                isFlexibleQuranOpen,
+                isChessLabOpen,
+                isBookSanctuaryOpen,
+                isSmartAppointmentsOpen,
+              ].join(',')}
+              onReset={() => {
+                setIsAnomalyModalOpen(false);
+                setIsAdhkarModalOpen(false);
+                setIsHomeSurahMulkOpen(false);
+                setIsFastingModalOpen(false);
+                setIsNawafilModalOpen(false);
+                setIsWeeklyReportOpen(false);
+                setIsFridayModalOpen(false);
+                setIsHomeQuizOpen(false);
+                setIsLanguageMovesOpen(false);
+                setIsFlexibleQuranOpen(false);
+                setIsChessLabOpen(false);
+                setIsBookSanctuaryOpen(false);
+                setIsSmartAppointmentsOpen(false);
+              }}
+              fallbackTitle={isAr ? 'تنبيه مؤقت في النوافذ المنبثقة' : 'Temporary alert in modal window'}
+            >
+              <Suspense fallback={<ModalLoadingFallback isAr={isAr} />}>
+                {isAnomalyModalOpen && (
+                  <ScheduleAnomalyModal
+                    isOpen={isAnomalyModalOpen}
+                    onClose={() => setIsAnomalyModalOpen(false)}
+                    expectedSport={selectedSport}
+                    onLogged={(_record) => {
+                      onRewardToast(
+                        isAr
+                          ? '🛡️ تم توثيق ظرفك وحماية شعلتك بنسبة 100% دون أي عقوبة!'
+                          : '🛡️ Anomaly logged. Your streak is 100% protected!'
+                      );
+                    }}
+                  />
+                )}
 
-            {/* Book Reading Sanctuary & Daily Page Tracker Modal */}
-            <BookReadingSanctuaryModal
-              isOpen={isBookSanctuaryOpen}
-              onClose={() => setIsBookSanctuaryOpen(false)}
-              isAr={isAr}
-              onRewardToast={onRewardToast}
-            />
+                {!onOpenAdhkarModal && isAdhkarModalOpen && (
+                  <MorningEveningAdhkarModal
+                    isOpen={isAdhkarModalOpen}
+                    onClose={() => setIsAdhkarModalOpen(false)}
+                    initialMode={adhkarMode}
+                    isCompleted={adhkarMode === 'morning' ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
 
-            {/* Smart Daily Appointments, Occasions, Pre-Prep Gift Assistant & Post-Satisfaction Modal */}
-            <SmartAppointmentsModal
-              isOpen={isSmartAppointmentsOpen}
-              onClose={() => setIsSmartAppointmentsOpen(false)}
-              onRewardToast={onRewardToast}
-            />
+                {isHomeSurahMulkOpen && (
+                  <SurahMulkModal
+                    isOpen={isHomeSurahMulkOpen}
+                    onClose={() => setIsHomeSurahMulkOpen(false)}
+                    isCompleted={todayLog?.surahMulkDone}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isFastingModalOpen && (
+                  <FastingReminderModal
+                    isOpen={isFastingModalOpen}
+                    onClose={() => setIsFastingModalOpen(false)}
+                    isFastingToday={todayLog?.fastingDone}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isNawafilModalOpen && (
+                  <NawafilGuideModal
+                    isOpen={isNawafilModalOpen}
+                    onClose={() => setIsNawafilModalOpen(false)}
+                    initialTab={nawafilModalTab}
+                    todayLog={todayLog}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isWeeklyReportOpen && (
+                  <WeeklyBarakahReportModal
+                    isOpen={isWeeklyReportOpen}
+                    onClose={() => setIsWeeklyReportOpen(false)}
+                    userState={userState}
+                    dailyLogs={allDailyLogs || []}
+                    todayLog={todayLog}
+                  />
+                )}
+
+                {isFridayModalOpen && (
+                  <FridayKahfModal
+                    isOpen={isFridayModalOpen}
+                    onClose={() => setIsFridayModalOpen(false)}
+                    isCompleted={todayLog?.surahKahfDone}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isHomeQuizOpen && (
+                  <LanguageQuizModal
+                    isOpen={isHomeQuizOpen}
+                    onClose={() => {
+                      setIsHomeQuizOpen(false);
+                      setLangStats(spacedRepetition.getStats());
+                    }}
+                    words={homeLangWords}
+                    speechCode={currentLangObj.speechCode}
+                    initialLevel={selectedBentoLevel}
+                    onCompleted={(_score, _total) => {
+                      setLangStats(spacedRepetition.getStats());
+                      if (onRewardToast) {
+                        onRewardToast(
+                          isAr
+                            ? `🏆 أحسنت! أتممت اختبار الكلمات اليومي بنجاح (+20 XP)!`
+                            : `🏆 Great job! Quiz completed (+20 XP)!`
+                        );
+                      }
+                    }}
+                  />
+                )}
+
+                {isLanguageMovesOpen && (
+                  <LanguageMovesModal
+                    isOpen={isLanguageMovesOpen}
+                    onClose={() => {
+                      setIsLanguageMovesOpen(false);
+                      setLangStats(spacedRepetition.getStats());
+                    }}
+                    words={homeLangWords}
+                    speechCode={currentLangObj.speechCode}
+                    isAr={isAr}
+                    languageName={currentLangObj.nameAr}
+                    initialMove="flashcards"
+                    initialLevel={selectedBentoLevel}
+                  />
+                )}
+
+                {!onOpenQuranTracker && isFlexibleQuranOpen && (
+                  <FlexibleQuranTrackerModal
+                    isOpen={isFlexibleQuranOpen}
+                    onClose={() => setIsFlexibleQuranOpen(false)}
+                    quranProgress={quranProgress}
+                    onRewardToast={onRewardToast}
+                    todayLog={todayLog}
+                  />
+                )}
+
+                {isChessLabOpen && (
+                  <ChessTacticalLabModal
+                    isOpen={isChessLabOpen}
+                    onClose={() => setIsChessLabOpen(false)}
+                    isAr={isAr}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isBookSanctuaryOpen && (
+                  <BookReadingSanctuaryModal
+                    isOpen={isBookSanctuaryOpen}
+                    onClose={() => setIsBookSanctuaryOpen(false)}
+                    isAr={isAr}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+
+                {isSmartAppointmentsOpen && (
+                  <SmartAppointmentsModal
+                    isOpen={isSmartAppointmentsOpen}
+                    onClose={() => setIsSmartAppointmentsOpen(false)}
+                    onRewardToast={onRewardToast}
+                  />
+                )}
+              </Suspense>
+            </ErrorBoundary>
           </>,
           document.body
         )}
