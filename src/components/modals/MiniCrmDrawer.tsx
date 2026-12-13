@@ -3,7 +3,6 @@ import {
   X,
   Users,
   Copy,
-  Check,
   Plus,
   Mail,
   Globe,
@@ -17,6 +16,7 @@ import { db } from '../../db/db';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { notify } from '../../ui/toast';
 
 interface MiniCrmDrawerProps {
   isOpen: boolean;
@@ -33,7 +33,6 @@ export const MiniCrmDrawer: React.FC<MiniCrmDrawerProps> = ({
 }) => {
   const { t, language } = useTranslation();
 
-  const [copiedTemplateId, setCopiedTemplateId] = useState<string | null>(null);
   const [showAddLead, setShowAddLead] = useState(false);
   const [showAddTemplate, setShowAddTemplate] = useState(false);
 
@@ -51,9 +50,7 @@ export const MiniCrmDrawer: React.FC<MiniCrmDrawerProps> = ({
   const handleCopyTemplate = (template: OutreachTemplate) => {
     navigator.clipboard.writeText(template.body);
     soundSynth.playTactileClick();
-    haptic.vibrateLight();
-    setCopiedTemplateId(template.id);
-    setTimeout(() => setCopiedTemplateId(null), 2000);
+    notify.success(t('copied_success'), { duration: 2000 });
   };
 
   const handleUpdateStatus = async (leadId: string, status: LeadStatus) => {
@@ -255,17 +252,8 @@ export const MiniCrmDrawer: React.FC<MiniCrmDrawerProps> = ({
                         onClick={() => handleCopyTemplate(tpl)}
                         className="px-2.5 py-1 rounded-md bg-purple-100 hover:bg-purple-200 dark:bg-purple-600/20 dark:hover:bg-purple-600/30 text-purple-800 dark:text-purple-300 text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
                       >
-                        {copiedTemplateId === tpl.id ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                            <span className="text-emerald-700 dark:text-emerald-300">{t('copied_success')}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>{t('copy_clipboard')}</span>
-                          </>
-                        )}
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>{t('copy_clipboard')}</span>
                       </button>
 
                       <button

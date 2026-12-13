@@ -15,13 +15,13 @@ import {
   Coffee,
   ShieldAlert,
   Headphones,
-  CheckCircle2,
 } from 'lucide-react';
 import { db } from '../../db/db';
 import type { UserState, NotificationTonesConfig, NotificationSoundCategory } from '../../types';
 import { MUADHIN_OPTIONS } from '../../utils/prayerCalculator';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
+import { notify } from '../../ui/toast';
 
 interface NotificationSoundsModalProps {
   isOpen: boolean;
@@ -70,7 +70,6 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
   });
 
   const [activePreviewKey, setActivePreviewKey] = useState<string | null>(null);
-  const [saveSuccessMsg, setSaveSuccessMsg] = useState(false);
   const previewTimerRef = useRef<number | null>(null);
   const isPreviewingRef = useRef(false);
   const prevIsOpenRef = useRef(isOpen);
@@ -189,8 +188,9 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
         });
       }
 
-      setSaveSuccessMsg(true);
-      setTimeout(() => setSaveSuccessMsg(false), 2000);
+      notify.success('تم حفظ خيارات النغمات وتطبيقها فورياً على جميع تنبيهات التطبيق بنجاح', {
+        duration: 2000,
+      });
     } catch (err) {
       console.warn('Could not persist notification tones to IndexedDB:', err);
     }
@@ -232,8 +232,9 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
           },
         });
       }
-      setSaveSuccessMsg(true);
-      setTimeout(() => setSaveSuccessMsg(false), 2500);
+      notify.success('تم حفظ خيارات النغمات وتطبيقها فورياً على جميع تنبيهات التطبيق بنجاح', {
+        duration: 2500,
+      });
     } catch (e) {
       console.error(e);
     }
@@ -468,7 +469,7 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -515,14 +516,6 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
             </button>
           </div>
         </div>
-
-        {/* Success Banner */}
-        {saveSuccessMsg && (
-          <div className="px-4 py-2 bg-emerald-500/15 border-b border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in slide-in-from-top-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>تم حفظ خيارات النغمات وتطبيقها فورياً على جميع تنبيهات التطبيق بنجاح ✔</span>
-          </div>
-        )}
 
         {/* Scrollable Categories List */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 sm:space-y-5 custom-scrollbar">
