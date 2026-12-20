@@ -1320,6 +1320,13 @@ const SAVED_GEMS_STORAGE_KEY = 'midmar_audio_gems_v1';
 const UP_NEXT_QUEUE_STORAGE_KEY = 'midmar_atheer_queue_v1';
 
 const formatSanctuarySeconds = formatAudioClock;
+
+// Stable, module-level virtualizer callbacks. Estimates mirror measured card heights at 360–430px
+// (compact live-radio cards ≈ 81px, lecture/recitation cards ≈ 150–161px) so the virtual
+// list's total height does not drift (and jump) while rows are being measured.
+const getTrackItemKey = (track: MobileAudioTrack) => track.id;
+const estimateTrackCardHeight = (_index: number, track: MobileAudioTrack) =>
+  track.category === 'radio' ? 82 : 156;
 const selectIsLiveStream = (s: { isLiveStream: boolean }) => s.isLiveStream;
 
 const SanctuaryLiveBadge: React.FC<{ className?: string }> = ({ className = '' }) => (
@@ -4746,8 +4753,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <VirtualizedList
                 items={filteredTracks}
                 scrollElementRef={tracksScrollRef}
-                getItemKey={(track) => track.id}
-                estimateSize={168}
+                getItemKey={getTrackItemKey}
+                estimateSize={estimateTrackCardHeight}
                 gap={10}
                 overscan={8}
                 measureKey={`${viewMode}:${Boolean(searchQuery.trim())}:${showMoodCompassFilter}:${topOrbStripMode}:${activeStoryId || ''}:${activeSosId || ''}`}
