@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
+import { measureElement as defaultMeasureElement, useVirtualizer } from '@tanstack/react-virtual';
 import {
   X,
   Calendar as CalendarIcon,
@@ -27,6 +28,108 @@ interface HistoryArchiveModalProps {
 }
 
 type TabType = 'calendar' | 'heatmap' | 'analytics';
+
+interface HeatmapDay {
+  dateStr: string;
+  points: number;
+  stationsCount: number;
+  focusMin: number;
+}
+
+interface VirtualizedHeatmapGridProps {
+  yearlyDays: HeatmapDay[];
+  isAr: boolean;
+  isRTL: boolean;
+  getHeatmapColor: (points: number) => string;
+  onSelectDay: (dateStr: string) => void;
+}
+
+export const VirtualizedHeatmapGrid: React.FC<VirtualizedHeatmapGridProps> = ({
+  yearlyDays,
+  isAr,
+  isRTL,
+  getHeatmapColor,
+  onSelectDay,
+}) => {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  const weekColumns = useMemo(() => {
+    const cols: HeatmapDay[][] = [];
+    for (let i = 0; i < yearlyDays.length; i += 7) {
+      cols.push(yearlyDays.slice(i, i + 7));
+    }
+    return cols;
+  }, [yearlyDays]);
+
+  // TanStack Virtual returns non-memoizable helper functions; React Compiler skips this component safely.
+  // oxlint-disable-next-line react/incompatible-library
+  const colVirtualizer = useVirtualizer({
+    count: weekColumns.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => 14,
+    measureElement: (el, entry, instance) => {
+      const size = defaultMeasureElement(el, entry, instance);
+      return size > 0 ? size : instance.options.estimateSize(instance.indexFromElement(el));
+    },
+    gap: 6,
+    horizontal: true,
+    isRtl: isRTL,
+    overscan: 4,
+    initialRect: { width: 360, height: 140 },
+    useFlushSync: false,
+  });
+
+  const totalWidth = colVirtualizer.getTotalSize();
+
+  return (
+    <div
+      ref={scrollRef}
+      className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 overflow-x-auto shadow-inner"
+    >
+      <div className="space-y-2" style={{ width: `${totalWidth}px`, minWidth: '100%' }}>
+        <div
+          className="relative"
+          style={{ width: `${totalWidth}px`, height: `${7 * 14 + 6 * 6}px` }}
+        >
+          {colVirtualizer.getVirtualItems().map((virtualCol) => {
+            const column = weekColumns[virtualCol.index];
+            if (!column) return null;
+            return (
+              <div
+                key={virtualCol.key}
+                data-index={virtualCol.index}
+                ref={colVirtualizer.measureElement}
+                className="flex flex-col gap-1.5"
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  insetInlineStart: 0,
+                  transform: `translateX(${isRTL ? -virtualCol.start : virtualCol.start}px)`,
+                }}
+              >
+                {column.map((d) => (
+                  <button
+                    key={d.dateStr}
+                    type="button"
+                    onClick={() => onSelectDay(d.dateStr)}
+                    title={`${d.dateStr}: ${d.points} ${isAr ? 'نقطة' : 'pts'} • ${d.stationsCount} ${isAr ? 'محطات' : 'stations'}`}
+                    className={`w-3.5 h-3.5 rounded-xs transition-transform hover:scale-135 cursor-pointer ${getHeatmapColor(d.points)}`}
+                  />
+                ))}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-zinc-500 pt-2 font-mono">
+          <span>{yearlyDays[0]?.dateStr}</span>
+          <span>{yearlyDays[Math.floor(yearlyDays.length / 2)]?.dateStr}</span>
+          <span>{yearlyDays[yearlyDays.length - 1]?.dateStr}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
   isOpen,
@@ -610,33 +713,20 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
                 </div>
               </div>
 
-              {/* Heatmap Grid Container */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 overflow-x-auto shadow-inner">
-                <div className="min-w-[760px] space-y-2">
-                  <div className="grid grid-flow-col grid-rows-7 gap-1.5 auto-cols-max">
-                    {yearlyDays.map((d) => (
-                      <button
-                        key={d.dateStr}
-                        onClick={() => {
-                          setSelectedDate(d.dateStr);
-                          setActiveTab('calendar');
-                          const dObj = new Date(d.dateStr);
-                          setCurrentYear(dObj.getFullYear());
-                          setCurrentMonth(dObj.getMonth());
-                        }}
-                        title={`${d.dateStr}: ${d.points} ${isAr ? 'نقطة' : 'pts'} • ${d.stationsCount} ${isAr ? 'محطات' : 'stations'}`}
-                        className={`w-3.5 h-3.5 rounded-xs transition-transform hover:scale-135 cursor-pointer ${getHeatmapColor(d.points)}`}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-zinc-500 pt-2 font-mono">
-                    <span>{yearlyDays[0]?.dateStr}</span>
-                    <span>{yearlyDays[Math.floor(yearlyDays.length / 2)]?.dateStr}</span>
-                    <span>{yearlyDays[yearlyDays.length - 1]?.dateStr}</span>
-                  </div>
-                </div>
-              </div>
+              {/* Heatmap Grid Container (horizontally virtualized by week column) */}
+              <VirtualizedHeatmapGrid
+                yearlyDays={yearlyDays}
+                isAr={isAr}
+                isRTL={isRTL}
+                getHeatmapColor={getHeatmapColor}
+                onSelectDay={(dateStr) => {
+                  setSelectedDate(dateStr);
+                  setActiveTab('calendar');
+                  const dObj = new Date(dateStr);
+                  setCurrentYear(dObj.getFullYear());
+                  setCurrentMonth(dObj.getMonth());
+                }}
+              />
             </div>
           )}
 
