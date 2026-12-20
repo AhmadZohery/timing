@@ -8,6 +8,10 @@ import {
   getLocalDayKey,
   dateFromLocalDayKey,
   getOnlinePrayerSyncSessionKey,
+  haversineDistanceKm,
+  findNearestPresetCity,
+  resolveLocationFromCoordinates,
+  CURRENT_LOCATION_LABEL_AR,
 } from './prayerCalculator';
 
 describe('prayerCalculator', () => {
@@ -156,6 +160,56 @@ describe('prayerCalculator', () => {
           ).toBeLessThanOrEqual(3);
         }
       }
+    });
+  });
+
+  describe('nearest preset city & GPS coordinate resolution', () => {
+    it('computes accurate great-circle distances via haversineDistanceKm', () => {
+      expect(haversineDistanceKm(30.0444, 31.2357, 30.0444, 31.2357)).toBeCloseTo(0, 6);
+      const cairoToAlex = haversineDistanceKm(30.0444, 31.2357, 31.2001, 29.9187);
+      expect(cairoToAlex).toBeGreaterThan(170);
+      expect(cairoToAlex).toBeLessThan(190);
+    });
+
+    it('finds the nearest preset city for nearby coordinates and handles invalid inputs', () => {
+      // Sharjah -> Dubai
+      const nearDubai = findNearestPresetCity(25.3463, 55.4209);
+      expect(nearDubai?.city.id).toBe('dubai');
+      expect(nearDubai?.distanceKm).toBeLessThan(30);
+
+      // Giza -> Cairo
+      const nearCairo = findNearestPresetCity(30.0131, 31.2089);
+      expect(nearCairo?.city.id).toBe('cairo');
+      expect(nearCairo?.distanceKm).toBeLessThan(15);
+
+      expect(findNearestPresetCity(NaN, 31.2)).toBeNull();
+      expect(findNearestPresetCity(30.0, 31.2, [])).toBeNull();
+    });
+
+    it('resolves coordinates near a preset city to that city while preserving exact GPS coords', () => {
+      const resolved = resolveLocationFromCoordinates(25.3463, 55.4209);
+      expect(resolved.matchedCity?.id).toBe('dubai');
+      expect(resolved.config).toEqual({
+        city: 'dubai',
+        latitude: 25.3463,
+        longitude: 55.4209,
+        calculationMethod: 'umm_al_qura',
+      });
+      expect(resolved.displayLabelAr).toBe('دبي، الإمارات');
+    });
+
+    it('keeps raw coordinates with "موقعي الحالي" label when far from all preset cities', () => {
+      // Tokyo (far from any preset city)
+      const resolved = resolveLocationFromCoordinates(35.6762, 139.6503);
+      expect(resolved.matchedCity).toBeNull();
+      expect(resolved.distanceKm).toBeGreaterThan(1000);
+      expect(resolved.config).toEqual({
+        city: CURRENT_LOCATION_LABEL_AR,
+        latitude: 35.6762,
+        longitude: 139.6503,
+        calculationMethod: 'mwl',
+      });
+      expect(resolved.displayLabelAr).toBe('موقعي الحالي');
     });
   });
 });
