@@ -1127,7 +1127,9 @@ export const Header: React.FC<HeaderProps> = ({
                                   soundSynth.playTactileClick();
                                   haptic.vibrateLight();
                                   setShowControlCenter(false);
-                                  if (opt.id === 'search') onOpenCommandPalette?.();
+                                  if (opt.id === 'courses') onOpenCourses?.();
+                                  else if (opt.id === 'reminders') onOpenQuickReminder?.();
+                                  else if (opt.id === 'search') onOpenCommandPalette?.();
                                   else if (opt.id === 'niyyah') onOpenNiyyahModal?.();
                                   else if (opt.id === 'buffer') onOpenBufferModal();
                                   else if (opt.id === 'panic') handlePanicClick();

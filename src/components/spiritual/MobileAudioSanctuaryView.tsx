@@ -4699,7 +4699,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 getItemKey={(track) => track.id}
                 estimateSize={168}
                 gap={10}
-                overscan={4}
+                overscan={8}
                 measureKey={`${viewMode}:${Boolean(searchQuery.trim())}:${showMoodCompassFilter}:${topOrbStripMode}:${activeStoryId || ''}:${activeSosId || ''}`}
                 renderItem={(track) => {
                   const isPlayingThis =

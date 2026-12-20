@@ -269,7 +269,18 @@ const SheetBody: React.FC<SheetBodyProps> = ({
       target?.focus({ preventScroll: true });
     });
 
+    // Only the top-most dialog handles keys: if a modal was opened from inside this sheet (or is
+    // mounting while the sheet exits), let that dialog own Escape/Tab.
+    const isTopmostDialog = () => {
+      const panel = panelRef.current;
+      if (!panel) return false;
+      const dialogs = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'));
+      const top = dialogs[dialogs.length - 1];
+      return !top || top === panel || panel.contains(top);
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!isTopmostDialog()) return;
       if (e.key === 'Escape') {
         if (e.defaultPrevented) return;
         e.preventDefault();
@@ -305,6 +316,7 @@ const SheetBody: React.FC<SheetBodyProps> = ({
     };
 
     document.addEventListener('keydown', handleKeyDown, true);
+    const panelAtMount = panelRef.current;
 
     return () => {
       window.cancelAnimationFrame(rafId);
@@ -312,7 +324,11 @@ const SheetBody: React.FC<SheetBodyProps> = ({
       unlockScroll();
       const prev = previousFocusRef.current;
       previousFocusRef.current = null;
-      if (prev && prev.isConnected) {
+      // Don't steal focus from a dialog that was just opened from this sheet.
+      const active = document.activeElement as HTMLElement | null;
+      const focusMovedToOtherDialog =
+        !!active && !!active.closest?.('[role="dialog"]') && !panelAtMount?.contains(active);
+      if (prev && prev.isConnected && !focusMovedToOtherDialog) {
         prev.focus({ preventScroll: true });
       }
     };

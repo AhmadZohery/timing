@@ -1,6 +1,6 @@
 export const SWIPE_THRESHOLD_RATIO = 0.35;
 export const SWIPE_VELOCITY_THRESHOLD = 450; // px/s toward inline-start
-export const SWIPE_MIN_VELOCITY_OFFSET = 24; // minimum displacement (px) before flick velocity qualifies
+export const SWIPE_MIN_VELOCITY_OFFSET = 72; // minimum displacement (px) before a flick qualifies — completions are not undoable, so avoid tiny accidental flicks
 export const SWIPE_AXIS_LOCK_DX = 10; // px horizontal displacement before locking axis
 export const SWIPE_AXIS_LOCK_RATIO = 1.2; // |dx| must exceed |dy| * ratio to lock X
 

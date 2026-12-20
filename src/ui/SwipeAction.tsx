@@ -178,7 +178,9 @@ export const SwipeAction: React.FC<SwipeActionProps> = ({
   };
 
   const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (Date.now() - lastDragEndTimeRef.current < 260) {
+    // framer-motion delivers onDragEnd on its next frame, so the synthetic click can arrive BEFORE
+    // handleDragEnd runs. Suppress while a drag is still in progress as well as shortly after it.
+    if (isDraggingCompleteRef.current || Date.now() - lastDragEndTimeRef.current < 350) {
       e.preventDefault();
       e.stopPropagation();
     }
@@ -188,7 +190,9 @@ export const SwipeAction: React.FC<SwipeActionProps> = ({
 
   if (disabled) {
     return (
-      <div ref={containerRef} className={`relative rounded-[22px] ${className}`}>
+      // Keep click suppression: right after a swipe completes, `disabled` flips to true and the
+      // trailing synthetic click must not open the card underneath.
+      <div ref={containerRef} onClickCapture={handleClickCapture} className={`relative rounded-[22px] ${className}`}>
         {children}
       </div>
     );

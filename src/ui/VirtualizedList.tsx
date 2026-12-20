@@ -127,13 +127,15 @@ export function VirtualizedList<T>({
   useEffect(() => {
     // Parent-owned scrollElementRef is populated after child layout effects on initial mount
     // (especially with React callback refs). Re-sync virtualizer and scrollMargin once mounted.
-    virtualizer._willUpdate();
+    // Private API in @tanstack/virtual-core: call defensively so a future rename cannot crash the view.
+    (virtualizer as unknown as { _willUpdate?: () => void })._willUpdate?.();
     computeScrollMargin();
   }, [virtualizer, scrollElementRef, computeScrollMargin, measureKey, items.length]);
 
   useEffect(() => {
     if (scrollToKey === null || scrollToKey === undefined) return;
-    virtualizer._willUpdate();
+    // Private API in @tanstack/virtual-core: call defensively so a future rename cannot crash the view.
+    (virtualizer as unknown as { _willUpdate?: () => void })._willUpdate?.();
     const targetIdx = items.findIndex((item, idx) => getItemKey(item, idx) === scrollToKey);
     if (targetIdx >= 0) {
       virtualizer.scrollToIndex(targetIdx, { align: scrollToAlign });
