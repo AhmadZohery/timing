@@ -2973,7 +2973,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
   };
 
   return (
-    <div className="flex flex-col h-[93vh] sm:h-[88vh] max-h-[880px] w-full bg-[#faf7f0] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 rounded-[32px] overflow-hidden shadow-[0_24px_80px_rgba(6,78,59,0.28)] border-2 border-amber-300/80 dark:border-amber-500/30 relative">
+    <div className="flex flex-col h-[93dvh] sm:h-[88dvh] max-h-[880px] w-full min-w-0 bg-[#faf7f0] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 rounded-[32px] overflow-hidden isolate shadow-[0_24px_80px_rgba(6,78,59,0.28)] border-2 border-amber-300/80 dark:border-amber-500/30 relative">
       {/* Subtle Mamluk Geometric Watermark */}
       <div className="pointer-events-none absolute inset-0 bg-islamic-pattern opacity-[0.045] dark:opacity-[0.03]" />
 
@@ -3946,7 +3946,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
           </div>
 
           {/* Embedded Official SoundCloud Interactive Widget Deck */}
-          <div className="p-3.5 rounded-[26px] bg-gradient-to-br from-orange-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-orange-950/30 border-2 border-orange-300/80 dark:border-orange-500/30 shadow-md space-y-2.5">
+          <div className="p-3.5 rounded-[26px] min-w-0 max-w-full overflow-hidden bg-gradient-to-br from-orange-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-orange-950/30 border-2 border-orange-300/80 dark:border-orange-500/30 shadow-md space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="text-[10px] font-bold text-orange-800 dark:text-orange-300 uppercase block">
@@ -3968,17 +3968,20 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
             <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300 leading-relaxed">
               {selectedSoundCloudDeck.descriptionAr}
             </p>
-            <div className="rounded-2xl overflow-hidden border border-orange-300/80 dark:border-zinc-700 bg-white shadow-inner">
+            {/* Explicit-height, paint-contained frame: the SoundCloud widget (and its fixed-position
+                consent banner) can never bleed outside the studio panel or over the mini-player. */}
+            <div className="relative isolate w-full max-w-full h-[300px] rounded-2xl overflow-hidden [contain:paint] border border-orange-300/80 dark:border-zinc-700 bg-white shadow-inner">
               <iframe
                 key={selectedSoundCloudDeck.soundcloudUrl}
                 title={selectedSoundCloudDeck.scholarAr}
                 width="100%"
-                height="360"
+                height="300"
                 scrolling="no"
                 frameBorder="no"
-                allow="autoplay"
+                loading="lazy"
+                allow="autoplay; encrypted-media"
                 src={getSoundCloudEmbedUrl(selectedSoundCloudDeck.soundcloudUrl)}
-                className="w-full"
+                className="absolute inset-0 block w-full h-full border-0"
               />
             </div>
           </div>
