@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Play,
@@ -2387,6 +2387,35 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
           (audioState.mediaType === 'youtube' && audioState.youtubeVideoId)))
   );
 
+  // The docked studio player is absolutely positioned over the bottom of every tab's scroll
+  // canvas and its height changes (collapsed / expanded / error banner). Measure it so each
+  // scroll container reserves exactly enough room to make the last card fully reachable.
+  const [studioDockHeight, setStudioDockHeight] = useState(0);
+  const studioDockObserverRef = useRef<ResizeObserver | null>(null);
+  const studioDockRef = useCallback((el: HTMLDivElement | null) => {
+    studioDockObserverRef.current?.disconnect();
+    studioDockObserverRef.current = null;
+    if (!el) {
+      setStudioDockHeight(0);
+      return;
+    }
+    const update = () => {
+      const next = Math.ceil(el.getBoundingClientRect().height);
+      setStudioDockHeight((prev) => (prev === next ? prev : next));
+    };
+    update();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      studioDockObserverRef.current = ro;
+    }
+  }, []);
+  const scrollBottomPadStyle = useMemo<React.CSSProperties>(() => {
+    // Dock sits at bottom-2.5 (10px); before first measurement fall back to its collapsed size.
+    const reserved = hasActiveStudioDeck ? Math.max(studioDockHeight, 96) + 10 + 16 : 32;
+    return { paddingBottom: `calc(${reserved}px + env(safe-area-inset-bottom, 0px))` };
+  }, [hasActiveStudioDeck, studioDockHeight]);
+
   // Quick Live Radio Stations for 1-Tap FM Tuning
   const quickRadioTracks = useMemo(
     () => allCombinedTracks.filter((t) => t.category === 'radio').slice(0, 4),
@@ -3515,9 +3544,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       {viewMode === 'paths' ? (
         /* Guided Mastery Academy Paths + Saved Timestamped Gems Notebook */
         <div
-          className={`flex-1 overflow-y-auto p-3.5 space-y-3.5 overscroll-contain relative z-10 ${
-            hasActiveStudioDeck ? 'pb-36' : 'pb-8'
-          }`}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-3.5 overscroll-contain relative z-10"
+          style={scrollBottomPadStyle}
         >
           {/* Academy Header Banner */}
           <div className="p-4 rounded-[26px] bg-gradient-to-r from-emerald-900 via-teal-900 to-indigo-950 text-white border-2 border-amber-400/80 shadow-md flex items-center justify-between gap-3">
@@ -3855,9 +3883,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       ) : viewMode === 'soundcloud' ? (
         /* SoundCloud Interactive Embedded Sanctuary View */
         <div
-          className={`flex-1 overflow-y-auto p-3.5 space-y-3 overscroll-contain relative z-10 ${
-            hasActiveStudioDeck ? 'pb-36' : 'pb-8'
-          }`}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-3 overscroll-contain relative z-10"
+          style={scrollBottomPadStyle}
         >
           {/* Scholar SoundCloud Selector Pills */}
           <div className="space-y-1.5">
@@ -3990,9 +4017,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
         /* Unified Full-Height Mobile Scrollable Canvas (82%+ Fluid Viewport) */
         <div
           ref={tracksScrollRef}
-          className={`flex-1 overflow-y-auto overscroll-contain relative z-10 ${
-            hasActiveStudioDeck ? 'pb-36' : 'pb-10'
-          }`}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain relative z-10"
+          style={scrollBottomPadStyle}
         >
           {/* A. ⚡ Interactive Wisdom Story Orbs + 4-Card Swipeable Hero Deck */}
           {!searchQuery.trim() && (
@@ -5060,9 +5086,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       ) : (
         /* Scholars & Full Series Encyclopedia View */
         <div
-          className={`flex-1 overflow-y-auto p-3.5 space-y-3 overscroll-contain relative z-10 ${
-            hasActiveStudioDeck ? 'pb-36' : 'pb-8'
-          }`}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-3 overscroll-contain relative z-10"
+          style={scrollBottomPadStyle}
         >
           <div className="space-y-1.5">
             <span className="text-[11px] text-zinc-700 dark:text-zinc-300 font-bold px-1 block">
@@ -5405,7 +5430,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
       {/* 5. Unified Collapsible Bottom Studio Dock (Opaque surface prevents GPU backdrop-blur flicker over video!) */}
       {hasActiveStudioDeck && (
-        <div className="absolute bottom-2.5 inset-x-3 sm:inset-x-4 bg-white/98 dark:bg-zinc-900/98 border-2 border-emerald-500/70 dark:border-emerald-500/40 rounded-[22px] p-2.5 sm:p-3 shadow-[0_18px_45px_rgba(6,78,59,0.3)] flex flex-col gap-1.5 z-30 overflow-hidden transform-gpu">
+        <div
+          ref={studioDockRef}
+          className="absolute bottom-2.5 inset-x-3 sm:inset-x-4 bg-white/98 dark:bg-zinc-900/98 border-2 border-emerald-500/70 dark:border-emerald-500/40 rounded-[22px] p-2.5 sm:p-3 shadow-[0_18px_45px_rgba(6,78,59,0.3)] flex flex-col gap-1.5 z-30 overflow-hidden transform-gpu"
+        >
           {/* Thin Live Golden Progress Ribbon along the top edge when collapsed */}
           {!isBottomDeckExpanded && <SanctuaryCollapsedProgressRibbon />}
 
