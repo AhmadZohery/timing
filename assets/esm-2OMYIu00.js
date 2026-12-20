@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-DL5a9VHd.js","./dist-HTnr3vf7.js"])))=>i.map(i=>d[i]);
+import{r as e}from"./dist-HTnr3vf7.js";import{t}from"./preload-helper-uBIymjUX.js";var n=e(`SplashScreen`,{web:()=>t(()=>import(`./web-DL5a9VHd.js`).then(e=>new e.SplashScreenWeb),__vite__mapDeps([0,1]),import.meta.url)});export{n as SplashScreen};
