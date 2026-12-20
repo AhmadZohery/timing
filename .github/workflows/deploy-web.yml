@@ -1,0 +1,51 @@
+name: Deploy Web (GitHub Pages)
+
+# Every push to main rebuilds the PWA and publishes it to the gh-pages branch
+# (served at https://ahmadzohery.github.io/timing/). Runs the same quality gates first.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build & publish to gh-pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Quality gates (typecheck, lint ratchet, tests)
+        run: |
+          npx tsc -b
+          npm run lint:ratchet
+          npm test
+
+      - name: Production build
+        run: |
+          npm run build
+          touch dist/.nojekyll
+
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./dist
+          commit_message: 'deploy: auto-sync gh-pages production build ${{ github.sha }}'
