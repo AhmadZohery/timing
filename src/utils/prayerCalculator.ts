@@ -1,4 +1,4 @@
-import type { PrayerName } from '../types';
+import type { PrayerLocationConfig, PrayerName } from '../types';
 
 export interface PresetCity {
   id: string;
@@ -47,6 +47,137 @@ export const CALCULATION_METHODS = [
   { id: 'karachi', nameAr: 'جامعة العلوم الإسلامية بكراتشي (الفجر 18° / العشاء 18°)', nameEn: 'University of Islamic Sciences, Karachi' },
   { id: 'isna', nameAr: 'الجمعية الإسلامية لأمريكا الشمالية ISNA (الفجر 15° / العشاء 15°)', nameEn: 'Islamic Society of North America (ISNA)' },
 ] as const;
+
+export const CURRENT_LOCATION_LABEL_AR = 'موقعي الحالي';
+export const DEFAULT_NEAREST_CITY_RADIUS_KM = 100;
+
+function toRadians(deg: number): number {
+  return (deg * Math.PI) / 180;
+}
+
+/**
+ * Great-circle Haversine distance between two coordinates in kilometers.
+ */
+export function haversineDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const EARTH_RADIUS_KM = 6371;
+  const dLat = toRadians(lat2 - lat1);
+  const dLng = toRadians(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return EARTH_RADIUS_KM * c;
+}
+
+/**
+ * Finds the nearest preset city to the given coordinates.
+ */
+export function findNearestPresetCity(
+  lat: number,
+  lng: number,
+  cities: readonly PresetCity[] = PRESET_CITIES
+): { city: PresetCity; distanceKm: number } | null {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || cities.length === 0) {
+    return null;
+  }
+
+  let bestCity = cities[0];
+  let minDistance = haversineDistanceKm(lat, lng, bestCity.lat, bestCity.lng);
+
+  for (let i = 1; i < cities.length; i++) {
+    const candidate = cities[i];
+    const dist = haversineDistanceKm(lat, lng, candidate.lat, candidate.lng);
+    if (dist < minDistance) {
+      minDistance = dist;
+      bestCity = candidate;
+    }
+  }
+
+  return { city: bestCity, distanceKm: minDistance };
+}
+
+/**
+ * Infers a reasonable regional prayer calculation method from coordinates.
+ */
+export function guessCalculationMethodForCoordinates(
+  latitude: number,
+  longitude: number
+): PrayerLocationConfig['calculationMethod'] {
+  if (longitude >= 38 && longitude <= 60 && latitude <= 32) {
+    return 'umm_al_qura';
+  }
+  if (longitude < -50) {
+    return 'isna';
+  }
+  if (longitude >= 60 && longitude <= 95 && latitude >= 5 && latitude <= 37) {
+    return 'karachi';
+  }
+  if (latitude > 35) {
+    return 'mwl';
+  }
+  return 'egyptian';
+}
+
+export interface ResolvedCoordinatesLocation {
+  config: PrayerLocationConfig;
+  matchedCity: PresetCity | null;
+  distanceKm: number | null;
+  displayLabelAr: string;
+}
+
+/**
+ * Resolves explicit GPS coordinates into a PrayerLocationConfig:
+ * - Picks the nearest preset city when within `maxCityDistanceKm` (preserving exact GPS coords).
+ * - Otherwise keeps raw coordinates labeled "موقعي الحالي".
+ */
+export function resolveLocationFromCoordinates(
+  latitude: number,
+  longitude: number,
+  maxCityDistanceKm: number = DEFAULT_NEAREST_CITY_RADIUS_KM,
+  cities: readonly PresetCity[] = PRESET_CITIES
+): ResolvedCoordinatesLocation {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    const fallback = detectDefaultCityFromTimezone();
+    return {
+      config: {
+        city: fallback.id,
+        latitude: fallback.lat,
+        longitude: fallback.lng,
+        calculationMethod: fallback.defaultMethod,
+      },
+      matchedCity: fallback,
+      distanceKm: null,
+      displayLabelAr: fallback.nameAr,
+    };
+  }
+
+  const nearest = findNearestPresetCity(latitude, longitude, cities);
+  if (nearest && nearest.distanceKm <= maxCityDistanceKm) {
+    return {
+      config: {
+        city: nearest.city.id,
+        latitude,
+        longitude,
+        calculationMethod: nearest.city.defaultMethod,
+      },
+      matchedCity: nearest.city,
+      distanceKm: nearest.distanceKm,
+      displayLabelAr: nearest.city.nameAr,
+    };
+  }
+
+  return {
+    config: {
+      city: CURRENT_LOCATION_LABEL_AR,
+      latitude,
+      longitude,
+      calculationMethod: guessCalculationMethodForCoordinates(latitude, longitude),
+    },
+    matchedCity: null,
+    distanceKm: nearest ? nearest.distanceKm : null,
+    displayLabelAr: CURRENT_LOCATION_LABEL_AR,
+  };
+}
 
 export function detectDefaultCityFromTimezone(): PresetCity {
   const getCity = (id: string): PresetCity => PRESET_CITIES.find((c) => c.id === id) || PRESET_CITIES[6];

@@ -24,6 +24,7 @@ import {
   getOnlinePrayerSyncSessionKey,
   PRESET_CITIES,
   detectDefaultCityFromTimezone,
+  resolveLocationFromCoordinates,
   type CalculatedPrayerTimes,
   type NightIntervals,
 } from '../../utils/prayerCalculator';
@@ -39,7 +40,7 @@ import { db } from '../../db/db';
 import { useTranslation } from '../../i18n/LanguageContext';
 import type { DailyLog, PrayerName, UserState } from '../../types';
 import { checkIsFridaySalawatWindow, type TasbihPresetId } from '../../utils/tasbihEngine';
-import { autoDetectAndSyncPrayerLocation, fetchAladhanPrayerTimings } from '../../services/onlinePrayerService';
+import { fetchAladhanPrayerTimings, hasSavedPrayerLocation } from '../../services/onlinePrayerService';
 import { MUADHIN_OPTIONS } from '../../utils/prayerCalculator';
 import type { NafilaTab } from './NawafilGuideModal';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
@@ -187,12 +188,16 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
   const [sanctuaryTab, setSanctuaryTab] = useState<SanctuaryTab>('meeqat');
 
   const loc = userState?.settings?.prayerLocation;
+  const fallbackCity = detectDefaultCityFromTimezone();
   const [selectedCityId, setSelectedCityId] = useState<string>(() => {
-    if (loc?.city && loc.city !== 'cairo') return loc.city;
-    const offset = -new Date().getTimezoneOffset() / 60;
-    if (offset === 4) return 'dubai';
-    return loc?.city || detectDefaultCityFromTimezone().id;
+    return loc?.city || fallbackCity.id;
   });
+
+  useEffect(() => {
+    if (loc?.city) {
+      setSelectedCityId(loc.city);
+    }
+  }, [loc?.city]);
   const [isCityPickerOpen, setIsCityPickerOpen] = useState(false);
   const [selectedPrayerAction, setSelectedPrayerAction] = useState<PrayerName | null>(null);
   const [modalStatus, setModalStatus] = useState<'in_group' | 'on_time' | 'late' | 'excused'>('in_group');
@@ -315,10 +320,11 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isCityPickerOpen]);
 
-  const activeCity = PRESET_CITIES.find((c) => c.id === selectedCityId) || PRESET_CITIES[6]; // Dubai default
+  const activeCity = PRESET_CITIES.find((c) => c.id === selectedCityId) || fallbackCity;
+  const hasSavedLocation = hasSavedPrayerLocation(loc);
   const locCity = loc?.city;
-  const locLat = loc?.latitude;
-  const locLng = loc?.longitude;
+  const locLat = hasSavedLocation ? loc.latitude : undefined;
+  const locLng = hasSavedLocation ? loc.longitude : undefined;
   const locMethod = loc?.calculationMethod;
   const resolvedLat = locLat ?? activeCity.lat;
   const resolvedLng = locLng ?? activeCity.lng;
@@ -366,36 +372,31 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
     };
   }, []);
 
-  // Optional background synchronization of official online prayer times (keyed by day + location, non-blocking)
+  // Optional background synchronization of official online prayer times (only when a saved location exists)
   useEffect(() => {
+    if (!hasSavedLocation || locLat === undefined || locLng === undefined) {
+      return;
+    }
+
     let isMounted = true;
     const sessionKey = getOnlinePrayerSyncSessionKey(
       dayKey,
       resolvedLocationId,
-      resolvedLat,
-      resolvedLng,
+      locLat,
+      locLng,
       resolvedMethod
     );
     const alreadySynced =
       typeof sessionStorage !== 'undefined' && Boolean(sessionStorage.getItem(sessionKey));
 
     const targetDate = dateFromLocalDayKey(dayKey);
-    const locConfig =
-      locCity && locLat !== undefined && locLng !== undefined && locMethod
-        ? {
-            city: locCity,
-            latitude: locLat,
-            longitude: locLng,
-            calculationMethod: locMethod,
-          }
-        : undefined;
 
     const timer = setTimeout(async () => {
       try {
         if (alreadySynced) {
           // Already synced this day+location in this session: restore the cached official timings
           // (served from local cache, no network) instead of leaving the offline fallback shown.
-          const cachedTimes = await fetchAladhanPrayerTimings(resolvedLat, resolvedLng, resolvedMethod, targetDate);
+          const cachedTimes = await fetchAladhanPrayerTimings(locLat, locLng, resolvedMethod, targetDate);
           if (cachedTimes && isMounted) {
             setPrayerTimes(cachedTimes);
             setIsOnlineLive(true);
@@ -403,16 +404,7 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
           return;
         }
 
-        const activeLoc = await autoDetectAndSyncPrayerLocation(locConfig);
-        const lat = activeLoc?.latitude ?? resolvedLat;
-        const lng = activeLoc?.longitude ?? resolvedLng;
-        const method = activeLoc?.calculationMethod ?? resolvedMethod;
-
-        if (activeLoc?.city) {
-          setSelectedCityId((prev) => (prev !== activeLoc.city ? activeLoc.city : prev));
-        }
-
-        const onlineTimes = await fetchAladhanPrayerTimings(lat, lng, method, targetDate);
+        const onlineTimes = await fetchAladhanPrayerTimings(locLat, locLng, resolvedMethod, targetDate);
         if (onlineTimes && isMounted) {
           setPrayerTimes(onlineTimes);
           setIsOnlineLive(true);
@@ -427,7 +419,7 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [dayKey, resolvedLocationId, resolvedLat, resolvedLng, resolvedMethod, locCity, locLat, locLng, locMethod]);
+  }, [hasSavedLocation, dayKey, resolvedLocationId, locLat, locLng, resolvedMethod]);
 
   // Recalculate offline prayer times immediately when location or local calendar day changes (local-first fallback)
   useEffect(() => {
@@ -493,22 +485,30 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
+        const resolved = resolveLocationFromCoordinates(latitude, longitude);
         if (userState) {
-          await db.user_state.update('current_user', {
-            'settings.prayerLocation': {
-              city: 'custom_gps',
-              latitude,
-              longitude,
-              calculationMethod: 'egyptian',
-            },
+          await db.user_state.update(userState.id || 'current_user', {
+            'settings.prayerLocation': resolved.config,
           });
         }
-        setPrayerTimes(calculatePrayerTimes(new Date(), latitude, longitude, 'egyptian'));
+        setSelectedCityId(resolved.config.city);
+        setPrayerTimes(
+          calculatePrayerTimes(
+            new Date(),
+            resolved.config.latitude,
+            resolved.config.longitude,
+            resolved.config.calculationMethod
+          )
+        );
         setIsCityPickerOpen(false);
         soundSynth.playCompletionChime();
         haptic.vibrateLight();
         if (onRewardToast) {
-          onRewardToast(isAr ? '📍 تم تحديث مواقيت الصلاة لموقعك بدقة!' : 'Prayer times updated to your GPS!');
+          onRewardToast(
+            isAr
+              ? `📍 تم تحديث مواقيت الصلاة: ${resolved.displayLabelAr}`
+              : `Prayer times updated (${resolved.displayLabelAr})`
+          );
         }
       },
       (err) => {
