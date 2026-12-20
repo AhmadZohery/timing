@@ -132,7 +132,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
                 e.stopPropagation();
                 gymFaithAudio.togglePlay();
               }}
-              className="px-2.5 py-0.5 rounded-full bg-rose-700 text-white font-bold shrink-0 cursor-pointer text-[10px]"
+              className="px-2.5 py-0.5 rounded-full bg-rose-700 text-white font-bold shrink-0 cursor-pointer text-[11px]"
             >
               {isAr ? 'إعادة المحاولة' : 'Retry'}
             </button>
@@ -178,7 +178,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
               <span className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors block max-w-[135px] xs:max-w-[180px] sm:max-w-[240px]">
                 {audioState.currentTitleAr}
               </span>
-              <div className="flex items-center gap-1.5 text-[10px] text-zinc-600 dark:text-zinc-400 truncate">
+              <div className="flex items-center gap-1.5 text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
                 <span className="font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
                   {audioState.currentSheikhAr}
                 </span>
@@ -287,7 +287,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
               <button
                 type="button"
                 onClick={handleCycleSpeed}
-                className="hidden sm:inline-flex px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-[10px] font-mono font-bold text-amber-950 dark:text-amber-200 border border-amber-300/70 hover:bg-amber-200 transition-colors cursor-pointer tabular-nums"
+                className="hidden sm:inline-flex px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-[11px] font-mono font-bold text-amber-950 dark:text-amber-200 border border-amber-300/70 hover:bg-amber-200 transition-colors cursor-pointer tabular-nums"
                 title={isAr ? 'سرعة التشغيل' : 'Speed'}
               >
                 {audioState.playbackRate}x
