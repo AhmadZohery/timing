@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Volume2,
   ChevronRight,
@@ -47,6 +47,7 @@ import { HandsFreeImmersionModal } from './HandsFreeImmersionModal';
 import { CefrAdvancementModal } from './CefrAdvancementModal';
 import { ExecutiveEnglishStudioModal } from './ExecutiveEnglishStudioModal';
 import { EnglishPlacementDiagnosticModal } from './EnglishPlacementDiagnosticModal';
+import { VirtualizedList } from '../../ui/VirtualizedList';
 
 interface LanguageMasteryCardProps {
   className?: string;
@@ -76,6 +77,7 @@ export const LanguageMasteryCard: React.FC<LanguageMasteryCardProps> = ({
   const [viewMode, setViewMode] = useState<'flashcards' | 'detail' | 'vault'>('flashcards');
   const [vaultSearch, setVaultSearch] = useState('');
   const [vaultFilter, setVaultFilter] = useState<'all' | 'mastered' | 'knots'>('all');
+  const vaultScrollRef = useRef<HTMLDivElement | null>(null);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isCopiedWord, setIsCopiedWord] = useState(false);
 
@@ -159,6 +161,32 @@ export const LanguageMasteryCard: React.FC<LanguageMasteryCardProps> = ({
   const levelsProgress: LevelProgress[] = useMemo(() => {
     return spacedRepetition.getAllLevelsProgress(activeLang);
   }, [activeLang, stats]);
+
+  const vaultWords =
+    viewMode === 'vault'
+      ? (() => {
+          const needle = vaultSearch.toLowerCase();
+          return spacedRepetition
+            .getAllWordsForLanguage(activeLang)
+            .filter((w) => {
+              const matchesSearch =
+                w.word.toLowerCase().includes(needle) || w.translationAr.includes(vaultSearch);
+              if (!matchesSearch) return false;
+
+              if (vaultFilter === 'mastered') {
+                return spacedRepetition.getWordProgress(w.id)?.status === 'mastered';
+              }
+              if (vaultFilter === 'knots') {
+                return spacedRepetition.isLeechWord(w.id);
+              }
+              return true;
+            })
+            .map((word) => ({
+              word,
+              isLeech: spacedRepetition.isLeechWord(word.id),
+            }));
+        })()
+      : [];
 
   const currentLangObj =
     TARGET_LANGUAGES.find((l) => l.code === activeLang) || TARGET_LANGUAGES[0];
@@ -1236,28 +1264,20 @@ export const LanguageMasteryCard: React.FC<LanguageMasteryCardProps> = ({
             </button>
           </div>
 
-          <div className="max-h-72 overflow-y-auto space-y-2 pr-1 scrollbar-thin">
-            {spacedRepetition
-              .getAllWordsForLanguage(activeLang)
-              .filter((w) => {
-                const matchesSearch =
-                  w.word.toLowerCase().includes(vaultSearch.toLowerCase()) ||
-                  w.translationAr.includes(vaultSearch);
-                if (!matchesSearch) return false;
-
-                if (vaultFilter === 'mastered') {
-                  return spacedRepetition.getWordProgress(w.id)?.status === 'mastered';
-                }
-                if (vaultFilter === 'knots') {
-                  return spacedRepetition.isLeechWord(w.id);
-                }
-                return true;
-              })
-              .map((w) => (
-                <div
-                  key={w.id}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-100 dark:border-white/[0.05] flex items-center justify-between gap-2"
-                >
+          <div
+            ref={vaultScrollRef}
+            className="max-h-72 overflow-y-auto pr-1 scrollbar-thin"
+          >
+            <VirtualizedList
+              items={vaultWords}
+              scrollElementRef={vaultScrollRef}
+              getItemKey={(entry) => entry.word.id}
+              estimateSize={86}
+              gap={8}
+              overscan={4}
+              initialRect={{ width: 360, height: 288 }}
+              renderItem={({ word: w, isLeech }) => (
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-100 dark:border-white/[0.05] flex items-center justify-between gap-2">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-sm text-slate-900 dark:text-white font-mono">
@@ -1269,7 +1289,7 @@ export const LanguageMasteryCard: React.FC<LanguageMasteryCardProps> = ({
                       <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-200 dark:border-indigo-800/40">
                         {w.level}
                       </span>
-                      {spacedRepetition.isLeechWord(w.id) && (
+                      {isLeech && (
                         <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold border border-amber-500/30">
                           {isAr ? 'عقدة معرفية 🧩' : 'Knot 🧩'}
                         </span>
@@ -1293,7 +1313,8 @@ export const LanguageMasteryCard: React.FC<LanguageMasteryCardProps> = ({
                     <Volume2 className="w-4 h-4" />
                   </button>
                 </div>
-              ))}
+              )}
+            />
           </div>
         </div>
       )}
