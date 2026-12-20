@@ -28,6 +28,7 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { VirtualizedList } from '../../ui/VirtualizedList';
+import { formatAudioClock, LIVE_LABEL_AR } from '../../utils/audioTime';
 import {
   SCHOLARS_DIRECTORY,
   FAITH_AUDIO_SERIES,
@@ -1318,16 +1319,17 @@ const COMPLETED_TRACKS_STORAGE_KEY = 'midmar_completed_audio_ids_v1';
 const SAVED_GEMS_STORAGE_KEY = 'midmar_audio_gems_v1';
 const UP_NEXT_QUEUE_STORAGE_KEY = 'midmar_atheer_queue_v1';
 
-const formatSanctuarySeconds = (sec: number) => {
-  if (!sec || isNaN(sec) || sec <= 0) return '00:00';
-  const hrs = Math.floor(sec / 3600);
-  const mins = Math.floor((sec % 3600) / 60);
-  const secs = Math.floor(sec % 60);
-  if (hrs > 0) {
-    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  }
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-};
+const formatSanctuarySeconds = formatAudioClock;
+const selectIsLiveStream = (s: { isLiveStream: boolean }) => s.isLiveStream;
+
+const SanctuaryLiveBadge: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <span
+    className={`inline-flex items-center gap-1 px-1.5 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold shrink-0 ${className}`}
+  >
+    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true" />
+    {LIVE_LABEL_AR}
+  </span>
+);
 
 const getTrackVisualMindMap = (track: MobileAudioTrack) => {
   if (track.category === 'men_fiqh') {
@@ -1450,7 +1452,7 @@ const SanctuaryTrackDurationText: React.FC<{ isActive: boolean; fallback: string
 
 const SanctuaryCollapsedProgressRibbon: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  if (!Number.isFinite(duration) || duration <= 0) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-emerald-100 dark:bg-zinc-800">
       <div
@@ -1471,7 +1473,15 @@ const SanctuaryExpandedScrubber: React.FC<{
   onRewardToast?: (msg: string) => void;
 }> = ({ allCombinedTracks, playingTrackId, currentTitleAr, isAr, onRewardToast }) => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  if (isLive) {
+    return (
+      <div className="flex items-center justify-center px-1">
+        <SanctuaryLiveBadge />
+      </div>
+    );
+  }
+  if (!Number.isFinite(duration) || duration <= 0) return null;
 
   const activeTrackObj =
     allCombinedTracks.find(
@@ -1546,9 +1556,11 @@ const SanctuaryExpandedScrubber: React.FC<{
 
 const SanctuaryDeckTimeLabel: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  if (isLive) return <SanctuaryLiveBadge />;
+  if (!Number.isFinite(duration) || duration <= 0) return null;
   return (
-    <span className="font-mono text-[9px] text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
+    <span className="font-mono text-[11px] text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
       • {formatSanctuarySeconds(currentTime)} / {formatSanctuarySeconds(duration)}
     </span>
   );
@@ -1556,7 +1568,15 @@ const SanctuaryDeckTimeLabel: React.FC = () => {
 
 const SanctuaryDrivingTimeLabel: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  if (isLive) {
+    return (
+      <p className="text-sm font-bold text-rose-300 pt-1">
+        ● {LIVE_LABEL_AR}
+      </p>
+    );
+  }
+  if (!Number.isFinite(duration) || duration <= 0) return null;
   return (
     <p className="text-sm font-mono font-bold text-emerald-300 pt-1" dir="ltr">
       {formatSanctuarySeconds(currentTime)} / {formatSanctuarySeconds(duration)}
@@ -1566,7 +1586,8 @@ const SanctuaryDrivingTimeLabel: React.FC = () => {
 
 const SanctuaryZenScrubber: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  if (isLive || !Number.isFinite(duration) || duration <= 0) return null;
   return (
     <div className="w-full space-y-2 pt-2">
       <div className="flex items-center gap-2.5" dir="ltr">
