@@ -136,8 +136,10 @@ const SmartAmbientNudgeCard = lazyWithRetry(
   () => import('./SmartAmbientNudgeCard').then((m) => ({ default: m.SmartAmbientNudgeCard })),
   'SmartAmbientNudgeCard'
 );
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { NowCard, type NowNavigationAction } from './NowCard';
 import type { NowHabitFlags } from '../../services/nowContextEngine';
+import { SwipeAction } from '../../ui/SwipeAction';
 
 interface HomeDashboardViewProps {
   userState?: UserState;
@@ -891,6 +893,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
   const routinePercent = Math.round((completedRoutineToday / 5) * 100);
 
 
+  const [routineListRef] = useAutoAnimate<HTMLDivElement>();
+
   const triggerHabitConfetti = (tapEvent?: React.MouseEvent) => {
     try {
       const originX =
@@ -909,6 +913,134 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         disableForReducedMotion: true,
       });
     } catch {}
+  };
+
+  const handleCompleteQuranHabit = async (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    triggerHabitConfetti(e);
+    soundSynth.playStreakMilestoneChime();
+    haptic.vibrateSprintCelebration();
+    const wasAlreadyDone = Boolean(todayLog?.quranWirdDone);
+    await handleQuickIncrementQuran();
+    if (!wasAlreadyDone) {
+      const res = await awardSpiritualHabitPoints(
+        'wird' as any,
+        isAr ? 'الورد القرآني اليومي' : 'Daily Quran Wird'
+      );
+      if (res.message) onRewardToast(res.message);
+    }
+  };
+
+  const handleCompleteAdhkarHabit = async (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (isAdhkarDoneToday) {
+      handleOpenAdhkar(isMorningTime ? 'morning' : 'evening');
+      return;
+    }
+    triggerHabitConfetti(e);
+    soundSynth.playStreakMilestoneChime();
+    haptic.vibrateWorkDone();
+    const habitKey = isMorningTime ? 'adhkar_morning' : 'adhkar_evening';
+    const habitLabel = isMorningTime
+      ? 'أذكار الصباح المباركة'
+      : 'أذكار المساء وحصن المسلم';
+    const res = await awardSpiritualHabitPoints(habitKey, habitLabel);
+    onRewardToast(
+      res.message ||
+        (isAr
+          ? 'تم تسجيل الأذكار بنجاح (+20 نقطة)'
+          : 'Adhkar recorded (+20 pts)')
+    );
+  };
+
+  const handleCompleteWorkSprintHabit = async (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (isWorkSprintDone) {
+      onSelectStation('WORK_MICRO_SPRINT');
+      return;
+    }
+    triggerHabitConfetti(e);
+    soundSynth.playStreakMilestoneChime();
+    haptic.vibrateSprintCelebration();
+    const nextCompleted: StationId[] = [...(completedStations as StationId[]), 'WORK_MICRO_SPRINT'];
+    await upsertDailyLog(todayBioDate, {
+      completedStations: nextCompleted,
+      pointsEarned: (todayLog?.pointsEarned || 0) + 15,
+    });
+    if (userState) {
+      await db.user_state.update('current_user', {
+        totalPoints: (userState.totalPoints || 0) + 15,
+      });
+    }
+    onRewardToast(
+      isAr
+        ? '⚡ أحسنت! تم توثيق شوط التركيز والعمل العميق (+15 نقطة)'
+        : '⚡ Focus Sprint logged (+15 XP)!'
+    );
+  };
+
+  const handleCompleteGymHabit = async (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (isGymDone) {
+      onSelectStation('GYM_ANCHOR');
+      return;
+    }
+    triggerHabitConfetti(e);
+    soundSynth.playStreakMilestoneChime();
+    haptic.vibrateSprintCelebration();
+    const nextCompleted: StationId[] = [...(completedStations as StationId[]), 'GYM_ANCHOR'];
+    await upsertDailyLog(todayBioDate, {
+      completedStations: nextCompleted,
+      pointsEarned: (todayLog?.pointsEarned || 0) + 20,
+    });
+    if (userState) {
+      await db.user_state.update('current_user', {
+        totalPoints: (userState.totalPoints || 0) + 20,
+      });
+    }
+    onRewardToast(
+      isAr
+        ? '🏋️ عاش! تم توثيق مرساة النشاط البدني والرياضة (+20 نقطة)'
+        : '🏋️ Sport Anchor logged (+20 XP)!'
+    );
+  };
+
+  const handleCompleteMulkHabit = async (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (todayLog?.surahMulkDone) {
+      setIsHomeSurahMulkOpen(true);
+      return;
+    }
+    triggerHabitConfetti(e);
+    soundSynth.playStreakMilestoneChime();
+    haptic.vibrateSprintCelebration();
+    const res = await awardSpiritualHabitPoints(
+      'mulk',
+      isAr ? 'سورة الملك المنجية' : 'Surah Al-Mulk'
+    );
+    if (res.message) onRewardToast(res.message);
+  };
+
+  const handleCompleteFastingHabit = async (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (todayLog?.fastingDone) {
+      setIsFastingModalOpen(true);
+      return;
+    }
+    triggerHabitConfetti(e);
+    soundSynth.playStreakMilestoneChime();
+    haptic.vibrateSprintCelebration();
+    const res = await awardSpiritualHabitPoints(
+      'fasting' as any,
+      isAr ? 'صيام التطوع المبارك' : 'Sunnah Fasting'
+    );
+    if (res.message) onRewardToast(res.message);
+  };
+
+  const handleOpenFridayHabit = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    setIsFridayModalOpen(true);
   };
 
   // "Now" card (الآن) inputs — supersedes the old Next-Best-Action pill; decisions live in nowContextEngine.
@@ -1770,8 +1902,14 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             </div>
 
             {/* Architectural 2-Column Bento Habit Cards (Distinct Domain Atmospheres & Jewel Medallions) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div ref={routineListRef} className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {/* Habit 1: Daily Quran Wird (Sacred Emerald Manuscript Theme) */}
+              <SwipeAction
+                disabled={Boolean(todayLog?.quranWirdDone)}
+                onComplete={() => {
+                  void handleCompleteQuranHabit();
+                }}
+              >
               <div
                 onClick={handleOpenQuranTracker}
                 className={`group relative overflow-hidden rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
@@ -1783,21 +1921,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-emerald-400 to-teal-600 shrink-0" />
                 <button
                   type="button"
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    triggerHabitConfetti(e);
-                    soundSynth.playStreakMilestoneChime();
-                    haptic.vibrateSprintCelebration();
-                    const wasAlreadyDone = Boolean(todayLog?.quranWirdDone);
-                    await handleQuickIncrementQuran();
-                    if (!wasAlreadyDone) {
-                      const res = await awardSpiritualHabitPoints(
-                        'wird' as any,
-                        isAr ? 'الورد القرآني اليومي' : 'Daily Quran Wird'
-                      );
-                      if (res.message) onRewardToast(res.message);
-                    }
-                  }}
+                  onClick={handleCompleteQuranHabit}
                   className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     todayLog?.quranWirdDone
                       ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
@@ -1847,8 +1971,15 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     : `🧠 Hifz`}
                 </span>
               </div>
+              </SwipeAction>
 
               {/* Habit 2: Morning / Evening Adhkar (Solar Amber / Twilight Theme) */}
+              <SwipeAction
+                disabled={isAdhkarDoneToday}
+                onComplete={() => {
+                  void handleCompleteAdhkarHabit();
+                }}
+              >
               <div
                 onClick={() => handleOpenAdhkar(isMorningTime ? 'morning' : 'evening')}
                 className={`group relative overflow-hidden rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
@@ -1860,27 +1991,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-amber-400 to-orange-500 shrink-0" />
                 <button
                   type="button"
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    if (isAdhkarDoneToday) {
-                      handleOpenAdhkar(isMorningTime ? 'morning' : 'evening');
-                      return;
-                    }
-                    triggerHabitConfetti(e);
-                    soundSynth.playStreakMilestoneChime();
-                    haptic.vibrateWorkDone();
-                    const habitKey = isMorningTime ? 'adhkar_morning' : 'adhkar_evening';
-                    const habitLabel = isMorningTime
-                      ? 'أذكار الصباح المباركة'
-                      : 'أذكار المساء وحصن المسلم';
-                    const res = await awardSpiritualHabitPoints(habitKey, habitLabel);
-                    onRewardToast(
-                      res.message ||
-                        (isAr
-                          ? 'تم تسجيل الأذكار بنجاح (+20 نقطة)'
-                          : 'Adhkar recorded (+20 pts)')
-                    );
-                  }}
+                  onClick={handleCompleteAdhkarHabit}
                   className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     isAdhkarDoneToday
                       ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
@@ -1934,8 +2045,15 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     : 'PM 🌙'}
                 </span>
               </div>
+              </SwipeAction>
 
               {/* Habit 3: Deep Work Micro-Sprint (20m) (Electric Indigo Focus Theme) */}
+              <SwipeAction
+                disabled={isWorkSprintDone}
+                onComplete={() => {
+                  void handleCompleteWorkSprintHabit();
+                }}
+              >
               <div
                 onClick={() => {
                   soundSynth.playTactileClick();
@@ -1951,31 +2069,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 shrink-0" />
                 <button
                   type="button"
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    if (isWorkSprintDone) {
-                      onSelectStation('WORK_MICRO_SPRINT');
-                      return;
-                    }
-                    triggerHabitConfetti(e);
-                    soundSynth.playStreakMilestoneChime();
-                    haptic.vibrateSprintCelebration();
-                    const nextCompleted: StationId[] = [...(completedStations as StationId[]), 'WORK_MICRO_SPRINT'];
-                    await upsertDailyLog(todayBioDate, {
-                      completedStations: nextCompleted,
-                      pointsEarned: (todayLog?.pointsEarned || 0) + 15,
-                    });
-                    if (userState) {
-                      await db.user_state.update('current_user', {
-                        totalPoints: (userState.totalPoints || 0) + 15,
-                      });
-                    }
-                    onRewardToast(
-                      isAr
-                        ? '⚡ أحسنت! تم توثيق شوط التركيز والعمل العميق (+15 نقطة)'
-                        : '⚡ Focus Sprint logged (+15 XP)!'
-                    );
-                  }}
+                  onClick={handleCompleteWorkSprintHabit}
                   className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     isWorkSprintDone
                       ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
@@ -2013,8 +2107,15 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   {isWorkSprintDone ? (isAr ? 'اليوم ✓' : 'Today ✓') : isAr ? '٢٠ د ⚡' : '20m ⚡'}
                 </span>
               </div>
+              </SwipeAction>
 
               {/* Habit 4: Daily Physical & Sport Anchor (Kinetic Flame Athletic Theme) */}
+              <SwipeAction
+                disabled={isGymDone}
+                onComplete={() => {
+                  void handleCompleteGymHabit();
+                }}
+              >
               <div
                 onClick={() => {
                   soundSynth.playTactileClick();
@@ -2030,31 +2131,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-[#ff5500] to-amber-500 shrink-0" />
                 <button
                   type="button"
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    if (isGymDone) {
-                      onSelectStation('GYM_ANCHOR');
-                      return;
-                    }
-                    triggerHabitConfetti(e);
-                    soundSynth.playStreakMilestoneChime();
-                    haptic.vibrateSprintCelebration();
-                    const nextCompleted: StationId[] = [...(completedStations as StationId[]), 'GYM_ANCHOR'];
-                    await upsertDailyLog(todayBioDate, {
-                      completedStations: nextCompleted,
-                      pointsEarned: (todayLog?.pointsEarned || 0) + 20,
-                    });
-                    if (userState) {
-                      await db.user_state.update('current_user', {
-                        totalPoints: (userState.totalPoints || 0) + 20,
-                      });
-                    }
-                    onRewardToast(
-                      isAr
-                        ? '🏋️ عاش! تم توثيق مرساة النشاط البدني والرياضة (+20 نقطة)'
-                        : '🏋️ Sport Anchor logged (+20 XP)!'
-                    );
-                  }}
+                  onClick={handleCompleteGymHabit}
                   className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     isGymDone
                       ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
@@ -2092,8 +2169,15 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   {isGymDone ? (isAr ? 'اليوم ✓' : 'Today ✓') : isAr ? 'الأطلس المصور 🏋️' : 'Visual Gym 🏋️'}
                 </span>
               </div>
+              </SwipeAction>
 
               {/* Habit 5: Surah Al-Mulk (Night Protection) (Starlit Royal Violet Theme) */}
+              <SwipeAction
+                disabled={Boolean(todayLog?.surahMulkDone)}
+                onComplete={() => {
+                  void handleCompleteMulkHabit();
+                }}
+              >
               <div
                 onClick={() => {
                   soundSynth.playTactileClick();
@@ -2109,21 +2193,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-indigo-500 to-purple-600 shrink-0" />
                 <button
                   type="button"
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    if (todayLog?.surahMulkDone) {
-                      setIsHomeSurahMulkOpen(true);
-                      return;
-                    }
-                    triggerHabitConfetti(e);
-                    soundSynth.playStreakMilestoneChime();
-                    haptic.vibrateSprintCelebration();
-                    const res = await awardSpiritualHabitPoints(
-                      'mulk',
-                      isAr ? 'سورة الملك المنجية' : 'Surah Al-Mulk'
-                    );
-                    if (res.message) onRewardToast(res.message);
-                  }}
+                  onClick={handleCompleteMulkHabit}
                   className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     todayLog?.surahMulkDone
                       ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
@@ -2165,8 +2235,15 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     : 'Read 🌙'}
                 </span>
               </div>
+              </SwipeAction>
 
               {/* Habit 6: Sunnah Fasting (Sacred Rose-Gold & Alabaster Theme) */}
+              <SwipeAction
+                disabled={Boolean(todayLog?.fastingDone)}
+                onComplete={() => {
+                  void handleCompleteFastingHabit();
+                }}
+              >
               <div
                 onClick={() => {
                   soundSynth.playTactileClick();
@@ -2182,21 +2259,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-rose-400 to-amber-500 shrink-0" />
                 <button
                   type="button"
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    if (todayLog?.fastingDone) {
-                      setIsFastingModalOpen(true);
-                      return;
-                    }
-                    triggerHabitConfetti(e);
-                    soundSynth.playStreakMilestoneChime();
-                    haptic.vibrateSprintCelebration();
-                    const res = await awardSpiritualHabitPoints(
-                      'fasting' as any,
-                      isAr ? 'صيام التطوع المبارك' : 'Sunnah Fasting'
-                    );
-                    if (res.message) onRewardToast(res.message);
-                  }}
+                  onClick={handleCompleteFastingHabit}
                   className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     todayLog?.fastingDone
                       ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
@@ -2244,26 +2307,27 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     : 'Sunnah'}
                 </span>
               </div>
+              </SwipeAction>
 
               {/* Conditional Habit 7: Friday Surah Al-Kahf */}
               {fridayWindow.isWindow && (
+                <SwipeAction
+                  className="md:col-span-2"
+                  disabled={Boolean(todayLog?.surahKahfDone)}
+                  actionLabel={isAr ? 'فتح' : 'Open'}
+                  onComplete={handleOpenFridayHabit}
+                >
                 <div
                   role="button"
                   tabIndex={0}
-                  onClick={() => {
-                    soundSynth.playTactileClick();
-                    haptic.vibrateLight();
-                    setIsFridayModalOpen(true);
-                  }}
+                  onClick={handleOpenFridayHabit}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      soundSynth.playTactileClick();
-                      haptic.vibrateLight();
-                      setIsFridayModalOpen(true);
+                      handleOpenFridayHabit();
                     }
                   }}
-                  className={`md:col-span-2 rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
+                  className={`rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
                     todayLog?.surahKahfDone
                       ? 'bento-3d-mint border-[#22c55e]/50'
                       : 'bento-3d-amber border-amber-300/60 dark:border-amber-700/50'
@@ -2290,6 +2354,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     {isAr ? 'الجمعة ✨' : 'Friday ✨'}
                   </span>
                 </div>
+                </SwipeAction>
               )}
             </div>
 

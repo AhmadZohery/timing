@@ -49,6 +49,7 @@ import { haptic } from '../services/vibrationService';
 import { useTranslation } from '../i18n/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { useOverlayBackHandler } from '../services/modalStore';
+import { Sheet } from '../ui/Sheet';
 
 export type HeaderPinActionId =
   | 'courses'
@@ -352,7 +353,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
 
-  useOverlayBackHandler('header-control-center', showControlCenter, () => setShowControlCenter(false));
   useOverlayBackHandler('header-pin-modal', isPinModalOpen, () => setIsPinModalOpen(false));
 
   const handleTogglePin = (id: HeaderPinActionId) => {
@@ -386,15 +386,6 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const controlCenterRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (!showControlCenter) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowControlCenter(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showControlCenter]);
 
   React.useEffect(() => {
     if (!isPinModalOpen) return;
@@ -1064,21 +1055,16 @@ export const Header: React.FC<HeaderProps> = ({
               <ChevronDown className={`hidden sm:inline w-3 h-3 transition-transform ${showControlCenter ? 'rotate-180' : ''}`} />
             </button>
 
-            {/* Control Center Centered Modal — Portaled to document.body so it always centers in mobile viewport */}
-            {showControlCenter && typeof document !== 'undefined' && createPortal(
-              <div
-                role="dialog"
-                aria-modal="true"
-                className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 animate-fade-in"
-              >
-                <div
-                  className="fixed inset-0 bg-black/60 dark:bg-black/75 backdrop-blur-xs cursor-pointer"
-                  onClick={() => setShowControlCenter(false)}
-                />
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="relative z-10 w-full max-w-[356px] max-h-[85dvh] overflow-y-auto overscroll-contain rounded-[28px] menu-surface border border-zinc-200/90 dark:border-white/10 p-3 space-y-2.5 shadow-2xl"
-                >
+            {/* Control Center Bottom Sheet — Portaled via src/ui/Sheet with top X close, Y-drag dismiss, Android Back & safe-area padding */}
+            <Sheet
+              isOpen={showControlCenter}
+              onClose={() => setShowControlCenter(false)}
+              backHandlerId="header-control-center"
+              title={language === 'ar' ? 'مركز التحكم' : 'Control Center'}
+              subtitle={activeProfileName || (language === 'ar' ? 'إدارة الإعدادات والوصول السريع' : 'Quick controls & settings')}
+              closeLabel={language === 'ar' ? 'إغلاق مركز التحكم' : 'Close control center'}
+              contentClassName="p-3 space-y-2.5 pb-24 lg:pb-4"
+            >
                   {/* Obsidian Hero Profile & Live Status Card */}
                   <div className="rounded-[22px] celestial-obsidian-stage text-white p-3.5 border border-white/10 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -1756,10 +1742,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
-                </div>
-              </div>,
-              document.body
-            )}
+            </Sheet>
           </div>
         </div>
       </div>

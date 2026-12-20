@@ -28,6 +28,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { db } from '../../db/db';
 import type { CustomReminderItem, ReminderRecurrence, ReminderCategory } from '../../types';
 import { autonomousNotificationScheduler } from '../../services/autonomousNotificationScheduler';
@@ -126,6 +127,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
   const userState = useLiveQuery(() => db.user_state.get('current_user'), []);
 
   const [activeTab, setActiveTab] = useState<NotificationHubTab>('alarms');
+  const [remindersListRef] = useAutoAnimate<HTMLDivElement>();
   const [notifPerm, setNotifPerm] = useState<NotificationPermission>(() =>
     typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default'
   );
@@ -962,7 +964,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                       : 'No custom reminders yet. Pick a preset above or add one!'}
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div ref={remindersListRef} className="space-y-2">
                     {reminders.map((rem) => (
                       <div
                         key={rem.id}

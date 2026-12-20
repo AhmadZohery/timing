@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 import {
   X,
   Clock,
@@ -28,6 +29,8 @@ export const BufferQueueModal: React.FC<BufferQueueModalProps> = ({
   weeklyBufferCount,
 }) => {
   const { t, language } = useTranslation();
+  const [pendingListRef] = useAutoAnimate<HTMLDivElement>();
+  const [resolvedListRef] = useAutoAnimate<HTMLDivElement>();
 
   if (!isOpen) return null;
 
@@ -117,7 +120,7 @@ export const BufferQueueModal: React.FC<BufferQueueModalProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div ref={pendingListRef} className="space-y-2">
                 {pendingItems.map((item) => (
                   <div
                     key={item.id}
@@ -152,7 +155,7 @@ export const BufferQueueModal: React.FC<BufferQueueModalProps> = ({
           {resolvedItems.length > 0 && (
             <div className="pt-2 border-t border-slate-200 dark:border-zinc-800 space-y-2">
               <h4 className="text-[11px] font-bold text-slate-500 dark:text-zinc-400">{language === 'ar' ? 'المهام المنجزة مؤخراً في البافر:' : 'Recently Resolved in Buffer:'}</h4>
-              <div className="space-y-1.5 opacity-75">
+              <div ref={resolvedListRef} className="space-y-1.5 opacity-75">
                 {resolvedItems.slice(0, 3).map((item) => (
                   <div
                     key={item.id}
