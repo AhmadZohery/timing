@@ -21,6 +21,7 @@ import {
   CALCULATION_METHODS,
   detectDefaultCityFromTimezone,
   calculateQiblaDirection,
+  resolveLocationFromCoordinates,
   type PresetCity,
   MUADHIN_OPTIONS,
 } from '../../utils/prayerCalculator';
@@ -148,11 +149,12 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
     }
   };
 
+  const fallbackCity = detectDefaultCityFromTimezone();
   const currentLoc = userState?.settings?.prayerLocation;
-  const activeCityId = currentLoc?.city || detectDefaultCityFromTimezone().id;
-  const activeMethod = currentLoc?.calculationMethod || 'egyptian';
-  const currentLat = currentLoc?.latitude ?? 30.0444;
-  const currentLng = currentLoc?.longitude ?? 31.2357;
+  const activeCityId = currentLoc?.city || fallbackCity.id;
+  const activeMethod = currentLoc?.calculationMethod || fallbackCity.defaultMethod;
+  const currentLat = currentLoc?.latitude ?? fallbackCity.lat;
+  const currentLng = currentLoc?.longitude ?? fallbackCity.lng;
   const qiblaAngle = useMemo(() => calculateQiblaDirection(currentLat, currentLng), [currentLat, currentLng]);
 
   if (!isOpen) return null;
@@ -187,7 +189,7 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
     onClose();
   };
 
-  const handleSelectMethod = async (methodId: any) => {
+  const handleSelectMethod = async (methodId: PrayerLocationConfig['calculationMethod']) => {
     soundSynth.playTactileClick();
     haptic.vibrateLight();
 
@@ -210,28 +212,11 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
-
-        // Determine best matching calculation method based on longitude
-        // Arab Gulf longitudes (~40-60): Umm Al-Qura; Egypt/Sudan (~25-35): Egyptian; North America: ISNA
-        let guessedMethod: any = 'egyptian';
-        if (longitude >= 38 && longitude <= 60 && latitude <= 32) {
-          guessedMethod = 'umm_al_qura';
-        } else if (longitude < -50) {
-          guessedMethod = 'isna';
-        } else if (latitude > 35) {
-          guessedMethod = 'mwl';
-        }
-
-        const config: PrayerLocationConfig = {
-          city: `GPS (${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°)`,
-          latitude,
-          longitude,
-          calculationMethod: guessedMethod,
-        };
+        const resolved = resolveLocationFromCoordinates(latitude, longitude);
 
         if (userState) {
           await db.user_state.update(userState.id, {
-            'settings.prayerLocation': config,
+            'settings.prayerLocation': resolved.config,
           });
         }
 
@@ -240,13 +225,17 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
         haptic.vibrateSprintCelebration();
 
         if (onLocationUpdated) {
-          onLocationUpdated('موقعك عبر GPS');
+          onLocationUpdated(resolved.displayLabelAr);
         }
         onClose();
       },
       (err) => {
         setIsLocatingGps(false);
-        setGpsError(`تعذر الحصول على الموقع: ${err.message}`);
+        const errorDetail =
+          err.code === 1
+            ? 'تم رفض إذن الموقع. يمكنك اختيار مدينتك من القائمة أدناه.'
+            : err.message;
+        setGpsError(`تعذر الحصول على الموقع: ${errorDetail}`);
       },
       { timeout: 10000, enableHighAccuracy: true }
     );
@@ -654,7 +643,7 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
               <span>
                 {isLocatingGps
                   ? 'جارٍ جلب إحداثيات موقعك عبر GPS...'
-                  : '📍 تحديد موقعي الجغرافي تلقائياً عبر GPS (بنقرة واحدة)'}
+                  : '📍 تحديد موقعي الحالي عبر GPS (بنقرة واحدة)'}
               </span>
             </button>
             {gpsError && (
@@ -768,7 +757,9 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
         {/* Modal Footer */}
         <div className="px-6 py-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div className="text-[11px] text-slate-500 dark:text-slate-400">
-            {currentLoc?.city ? `الموقع المعتمد: ${currentLoc.city}` : 'الموقع التلقائي مفعل'}
+            {currentLoc?.city
+              ? `الموقع المعتمد: ${PRESET_CITIES.find((c) => c.id === currentLoc.city)?.nameAr || currentLoc.city}`
+              : `الموقع الافتراضي (حسب المنطقة الزمنية): ${fallbackCity.nameAr}`}
           </div>
           <button
             onClick={onClose}

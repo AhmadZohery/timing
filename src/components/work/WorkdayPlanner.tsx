@@ -30,6 +30,7 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { db } from '../../db/db';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { aiCoach } from '../../services/aiCoachService';
 import { getTodayWorkRhythm, DOMAIN_PRESETS, DEFAULT_WORK_RHYTHM_CONFIG } from '../../utils/workRhythm';
@@ -74,6 +75,7 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
   const domain = activeProfile?.professionDomain || 'software_dev';
   const domainPreset = DOMAIN_PRESETS[domain] || DOMAIN_PRESETS.software_dev;
   const [showRestDayWorkArea, setShowRestDayWorkArea] = useState(false);
+  const [tasksListRef] = useAutoAnimate<HTMLDivElement>();
 
   // Live queries for tasks with compound index [date+profileId]
   const tasks = useLiveQuery(
@@ -1394,7 +1396,7 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
           )}
 
           {/* Tasks List */}
-          <div className="space-y-2.5">
+          <div ref={tasksListRef} className="space-y-2.5">
             {tasks.map((task) => {
               const isCurrent = activeTaskId === task.id;
               const isIvyLeeActive =

@@ -27,6 +27,7 @@ import {
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { VirtualizedList } from '../../ui/VirtualizedList';
 import {
   SCHOLARS_DIRECTORY,
   FAITH_AUDIO_SERIES,
@@ -1701,6 +1702,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
   const ambientCtxRef = React.useRef<AudioContext | null>(null);
   const ambientGainRef = React.useRef<GainNode | null>(null);
   const autoAdvanceTriggeredRef = React.useRef<string | null>(null);
+  const tracksScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Completed Lectures & Timestamped Gems Notebook State
   const [completedTrackIds, setCompletedTrackIds] = useState<string[]>(() => {
@@ -2217,6 +2219,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       return matchCat && matchSearch;
     });
   }, [viewMode, youtubeOnlyTracks, activeCategory, searchQuery, favoriteIds, allCombinedTracks]);
+
+  const expandedMindMapTrack = expandedMindMapTrackId
+    ? allCombinedTracks.find((t) => t.id === expandedMindMapTrackId) || null
+    : null;
 
   const currentScholar = useMemo(() => {
     return (
@@ -3959,6 +3965,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       ) : viewMode === 'tracks' || viewMode === 'youtube' ? (
         /* Unified Full-Height Mobile Scrollable Canvas (82%+ Fluid Viewport) */
         <div
+          ref={tracksScrollRef}
           className={`flex-1 overflow-y-auto overscroll-contain relative z-10 ${
             hasActiveStudioDeck ? 'pb-36' : 'pb-10'
           }`}
@@ -4677,8 +4684,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
             )}
           </div>
 
-          {/* C. Color-Coded Tactile 3D Bento Track Cards */}
-          <div className="p-3.5 space-y-2.5">
+          {/* C. Color-Coded Tactile 3D Bento Track Cards (Virtualized) */}
+          <div className="p-3.5">
             {filteredTracks.length === 0 ? (
               <div className="text-center py-14 px-4 rounded-3xl bg-white/80 dark:bg-zinc-900/60 border border-amber-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-bold">
                 {isAr
@@ -4686,337 +4693,345 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   : 'No tracks found matching your query'}
               </div>
             ) : (
-              filteredTracks.map((track) => {
-                const isPlayingThis =
-                  audioState.isPlaying &&
-                  ((track.category === 'radio' &&
-                    audioState.mode === 'channel' &&
-                    (audioState.currentChannelId === track.id.replace('track_radio_', '') ||
-                      audioState.currentTitleAr === track.titleAr)) ||
-                    audioState.currentCustomUrl === track.audioUrl ||
-                    audioState.currentTitleAr === track.titleAr);
-                const isFav = favoriteIds.includes(track.id);
-                const isDone = completedTrackIds.includes(track.id);
-                const theme = getCategoryCardTheme(track.category);
+              <VirtualizedList
+                items={filteredTracks}
+                scrollElementRef={tracksScrollRef}
+                getItemKey={(track) => track.id}
+                estimateSize={168}
+                gap={10}
+                overscan={8}
+                measureKey={`${viewMode}:${Boolean(searchQuery.trim())}:${showMoodCompassFilter}:${topOrbStripMode}:${activeStoryId || ''}:${activeSosId || ''}`}
+                renderItem={(track) => {
+                  const isPlayingThis =
+                    audioState.isPlaying &&
+                    ((track.category === 'radio' &&
+                      audioState.mode === 'channel' &&
+                      (audioState.currentChannelId === track.id.replace('track_radio_', '') ||
+                        audioState.currentTitleAr === track.titleAr)) ||
+                      audioState.currentCustomUrl === track.audioUrl ||
+                      audioState.currentTitleAr === track.titleAr);
+                  const isFav = favoriteIds.includes(track.id);
+                  const isDone = completedTrackIds.includes(track.id);
+                  const theme = getCategoryCardTheme(track.category);
 
-                return (
-                  <div
-                    key={track.id}
-                    onClick={() => handleTogglePlayTrack(track)}
-                    className={`p-3 sm:p-3.5 rounded-[22px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] flex flex-col gap-2 cursor-pointer border-2 ${
-                      isPlayingThis
-                        ? 'bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white border-amber-400 shadow-[0_12px_28px_-6px_rgba(5,150,105,0.45)] ring-2 ring-amber-300/60'
-                        : `${theme.card} text-zinc-900 dark:text-zinc-100 shadow-[0_6px_16px_-8px_rgba(24,24,27,0.12)]`
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className={`w-11 h-11 rounded-2xl flex items-center justify-center text-lg shrink-0 border transition-transform ${
-                            isPlayingThis
-                              ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-sm'
-                              : theme.iconBox
-                          }`}
-                        >
-                          {isPlayingThis ? (
-                            <Disc3 className="w-5 h-5 animate-spin" />
-                          ) : (
-                            <span>{track.icon}</span>
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span
-                              className={`text-xs sm:text-sm font-bold line-clamp-2 leading-[1.7] max-w-[215px] sm:max-w-md ${
-                                isPlayingThis ? 'text-white' : 'text-zinc-950 dark:text-white'
-                              }`}
-                            >
-                              {track.titleAr}
-                            </span>
-                          </div>
-
+                  return (
+                    <div
+                      onClick={() => handleTogglePlayTrack(track)}
+                      className={`p-3 sm:p-3.5 rounded-[22px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] flex flex-col gap-2 cursor-pointer border-2 ${
+                        isPlayingThis
+                          ? 'bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white border-amber-400 shadow-[0_12px_28px_-6px_rgba(5,150,105,0.45)] ring-2 ring-amber-300/60'
+                          : `${theme.card} text-zinc-900 dark:text-zinc-100 shadow-[0_6px_16px_-8px_rgba(24,24,27,0.12)]`
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           <div
-                            className={`flex items-center gap-1.5 mt-1 text-[11px] flex-wrap ${
-                              isPlayingThis ? 'text-emerald-100' : 'text-zinc-600 dark:text-zinc-400'
+                            className={`w-11 h-11 rounded-2xl flex items-center justify-center text-lg shrink-0 border transition-transform ${
+                              isPlayingThis
+                                ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-sm'
+                                : theme.iconBox
                             }`}
                           >
-                            <span
-                              className={`font-bold truncate ${
-                                isPlayingThis ? 'text-amber-300' : theme.sheikhText
-                              }`}
-                            >
-                              {track.sheikhAr}
-                            </span>
-                            <span
-                              aria-hidden="true"
-                              className="w-1 h-1 rounded-full bg-current opacity-40 shrink-0"
-                            />
-                            <bdi dir="ltr" className="font-mono text-[10px] font-bold tabular-nums">
-                              <SanctuaryTrackDurationText
-                                isActive={isPlayingThis}
-                                fallback={track.durationFormatted}
-                              />
-                            </bdi>
-                            <span
-                              className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
-                                isPlayingThis
-                                  ? 'bg-white/15 text-amber-200 border-amber-300/40'
-                                  : theme.badge
-                              }`}
-                            >
-                              {track.badgeAr}
-                            </span>
-                            {track.viewsLabel && (
-                              <span
-                                className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                                  isPlayingThis
-                                    ? 'bg-amber-400/25 text-amber-100'
-                                    : 'bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200'
-                                }`}
-                              >
-                                {track.viewsLabel}
-                              </span>
+                            {isPlayingThis ? (
+                              <Disc3 className="w-5 h-5 animate-spin" />
+                            ) : (
+                              <span>{track.icon}</span>
                             )}
                           </div>
+
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`text-xs sm:text-sm font-bold line-clamp-2 leading-[1.7] max-w-[215px] sm:max-w-md ${
+                                  isPlayingThis ? 'text-white' : 'text-zinc-950 dark:text-white'
+                                }`}
+                              >
+                                {track.titleAr}
+                              </span>
+                            </div>
+
+                            <div
+                              className={`flex items-center gap-1.5 mt-1 text-[11px] flex-wrap ${
+                                isPlayingThis ? 'text-emerald-100' : 'text-zinc-600 dark:text-zinc-400'
+                              }`}
+                            >
+                              <span
+                                className={`font-bold truncate ${
+                                  isPlayingThis ? 'text-amber-300' : theme.sheikhText
+                                }`}
+                              >
+                                {track.sheikhAr}
+                              </span>
+                              <span
+                                aria-hidden="true"
+                                className="w-1 h-1 rounded-full bg-current opacity-40 shrink-0"
+                              />
+                              <bdi dir="ltr" className="font-mono text-[10px] font-bold tabular-nums">
+                                <SanctuaryTrackDurationText
+                                  isActive={isPlayingThis}
+                                  fallback={track.durationFormatted}
+                                />
+                              </bdi>
+                              <span
+                                className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
+                                  isPlayingThis
+                                    ? 'bg-white/15 text-amber-200 border-amber-300/40'
+                                    : theme.badge
+                                }`}
+                              >
+                                {track.badgeAr}
+                              </span>
+                              {track.viewsLabel && (
+                                <span
+                                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                                    isPlayingThis
+                                      ? 'bg-amber-400/25 text-amber-100'
+                                      : 'bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200'
+                                  }`}
+                                >
+                                  {track.viewsLabel}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => toggleFavorite(track.id, e)}
+                            aria-label={isAr ? 'مفضلة' : 'Favorite'}
+                            className={`touch-target w-9 h-9 rounded-full flex items-center justify-center transition-colors border ${
+                              isFav
+                                ? isPlayingThis
+                                  ? 'text-rose-200 bg-rose-500/30 border-rose-300/50'
+                                  : 'text-rose-600 bg-rose-100 dark:bg-rose-950/60 border-rose-300'
+                                : isPlayingThis
+                                ? 'text-white/80 hover:text-white border-white/20 bg-white/10'
+                                : 'text-zinc-500 hover:text-rose-600 bg-white/80 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700'
+                            }`}
+                          >
+                            <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
+                          </button>
+
+                          <button
+                            type="button"
+                            aria-label={
+                              isPlayingThis
+                                ? isAr
+                                  ? 'إيقاف مؤقت'
+                                  : 'Pause'
+                                : isAr
+                                ? 'تشغيل'
+                                : 'Play'
+                            }
+                            className={`touch-target w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-95 ${
+                              isPlayingThis
+                                ? 'bg-amber-400 text-zinc-950 shadow-md font-bold'
+                                : theme.playBtn
+                            }`}
+                          >
+                            {isPlayingThis ? (
+                              <Pause className="w-4 h-4 fill-current" />
+                            ) : (
+                              <Play className="w-4 h-4 fill-current ms-0.5" />
+                            )}
+                          </button>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => toggleFavorite(track.id, e)}
-                          aria-label={isAr ? 'مفضلة' : 'Favorite'}
-                          className={`touch-target w-9 h-9 rounded-full flex items-center justify-center transition-colors border ${
-                            isFav
-                              ? isPlayingThis
-                                ? 'text-rose-200 bg-rose-500/30 border-rose-300/50'
-                                : 'text-rose-600 bg-rose-100 dark:bg-rose-950/60 border-rose-300'
-                              : isPlayingThis
-                              ? 'text-white/80 hover:text-white border-white/20 bg-white/10'
-                              : 'text-zinc-500 hover:text-rose-600 bg-white/80 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700'
+                      {track.takeawayAr && (
+                        <div
+                          className={`text-[11px] font-medium px-3 py-1.5 rounded-xl border leading-relaxed ${
+                            isPlayingThis
+                              ? 'bg-white/10 text-amber-100 border-white/20'
+                              : 'bg-white/75 dark:bg-zinc-950/60 text-zinc-700 dark:text-zinc-300 border-amber-200/70 dark:border-zinc-800'
                           }`}
                         >
-                          <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
-                        </button>
+                          <span className="font-bold text-amber-600 dark:text-amber-400 me-1">
+                            💡 خلاصة المحاضرة:
+                          </span>
+                          {track.takeawayAr}
+                        </div>
+                      )}
 
-                        <button
-                          type="button"
-                          aria-label={
-                            isPlayingThis
-                              ? isAr
-                                ? 'إيقاف مؤقت'
-                                : 'Pause'
-                              : isAr
-                              ? 'تشغيل'
-                              : 'Play'
-                          }
-                          className={`touch-target w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-95 ${
-                            isPlayingThis
-                              ? 'bg-amber-400 text-zinc-950 shadow-md font-bold'
-                              : theme.playBtn
-                          }`}
-                        >
-                          {isPlayingThis ? (
-                            <Pause className="w-4 h-4 fill-current" />
-                          ) : (
-                            <Play className="w-4 h-4 fill-current ms-0.5" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    {track.takeawayAr && (
-                      <div
-                        className={`text-[11px] font-medium px-3 py-1.5 rounded-xl border leading-relaxed ${
-                          isPlayingThis
-                            ? 'bg-white/10 text-amber-100 border-white/20'
-                            : 'bg-white/75 dark:bg-zinc-950/60 text-zinc-700 dark:text-zinc-300 border-amber-200/70 dark:border-zinc-800'
-                        }`}
-                      >
-                        <span className="font-bold text-amber-600 dark:text-amber-400 me-1">
-                          💡 خلاصة المحاضرة:
-                        </span>
-                        {track.takeawayAr}
-                      </div>
-                    )}
-
-                    {track.category !== 'radio' && (
-                      <div className="space-y-2 pt-1 border-t border-amber-200/50 dark:border-zinc-800/80">
-                        <div className="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar pb-0.5">
-                          <div className="flex items-center gap-1 shrink-0">
-                            {trackProgressMap[track.id] > 15 && (
+                      {track.category !== 'radio' && (
+                        <div className="space-y-2 pt-1 border-t border-amber-200/50 dark:border-zinc-800/80">
+                          <div className="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                            <div className="flex items-center gap-1 shrink-0">
+                              {trackProgressMap[track.id] > 15 && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    soundSynth.playTactileClick();
+                                    haptic.vibrateMedium();
+                                    const savedSec = trackProgressMap[track.id];
+                                    if (!isPlayingThis) {
+                                      handleTogglePlayTrack(track);
+                                      setTimeout(() => gymFaithAudio.seekTo(savedSec), 450);
+                                    } else {
+                                      gymFaithAudio.seekTo(savedSec);
+                                    }
+                                    onRewardToast?.(`⏪ تم استئناف المجلس من الدقيقة ${formatSeconds(savedSec)}`);
+                                  }}
+                                  className="px-2 py-1 rounded-full text-[10px] font-bold bg-amber-400 text-zinc-950 border border-amber-300 shadow-2xs cursor-pointer shrink-0 font-mono"
+                                  title="استئناف الاستماع من آخر موضع توقفت عنده"
+                                >
+                                  ⏪ {formatSeconds(trackProgressMap[track.id])}
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   soundSynth.playTactileClick();
-                                  haptic.vibrateMedium();
-                                  const savedSec = trackProgressMap[track.id];
-                                  if (!isPlayingThis) {
-                                    handleTogglePlayTrack(track);
-                                    setTimeout(() => gymFaithAudio.seekTo(savedSec), 450);
-                                  } else {
-                                    gymFaithAudio.seekTo(savedSec);
-                                  }
-                                  onRewardToast?.(`⏪ تم استئناف المجلس من الدقيقة ${formatSeconds(savedSec)}`);
+                                  setGemDraftTrack(track);
                                 }}
-                                className="px-2 py-1 rounded-full text-[10px] font-bold bg-amber-400 text-zinc-950 border border-amber-300 shadow-2xs cursor-pointer shrink-0 font-mono"
-                                title="استئناف الاستماع من آخر موضع توقفت عنده"
+                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                  isPlayingThis
+                                    ? 'bg-white/15 hover:bg-white/25 text-white border-white/25'
+                                    : 'bg-white/90 dark:bg-zinc-800 hover:bg-amber-100 text-zinc-800 dark:text-zinc-200 border-amber-300/70 dark:border-zinc-700'
+                                }`}
                               >
-                                ⏪ {formatSeconds(trackProgressMap[track.id])}
+                                {isAr ? '✍️ فائدة' : '✍️ Note'}
                               </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                soundSynth.playTactileClick();
-                                setGemDraftTrack(track);
-                              }}
-                              className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
-                                isPlayingThis
-                                  ? 'bg-white/15 hover:bg-white/25 text-white border-white/25'
-                                  : 'bg-white/90 dark:bg-zinc-800 hover:bg-amber-100 text-zinc-800 dark:text-zinc-200 border-amber-300/70 dark:border-zinc-700'
-                              }`}
-                            >
-                              {isAr ? '✍️ فائدة' : '✍️ Note'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                soundSynth.playTactileClick();
-                                haptic.vibrateLight();
-                                setExpandedMindMapTrackId((prev) => (prev === track.id ? null : track.id));
-                              }}
-                              className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
-                                expandedMindMapTrackId === track.id
-                                  ? 'bg-amber-500 text-zinc-950 border-amber-300 shadow-xs'
-                                  : isPlayingThis
-                                  ? 'bg-white/15 text-amber-200 border-white/25'
-                                  : 'bg-amber-50/90 dark:bg-zinc-800 text-amber-950 dark:text-amber-200 border-amber-300/70 dark:border-zinc-700'
-                              }`}
-                            >
-                              {isAr ? '🗺️ التشجير' : '🗺️ Mind-Map'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => handleToggleQueueTrack(track.id, e)}
-                              className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
-                                upNextQueueIds.includes(track.id)
-                                  ? 'bg-indigo-600 text-white border-amber-300 shadow-xs'
-                                  : isPlayingThis
-                                  ? 'bg-white/15 text-emerald-100 border-white/25'
-                                  : 'bg-indigo-50/90 dark:bg-zinc-800 text-indigo-950 dark:text-indigo-200 border-indigo-300/70 dark:border-zinc-700'
-                              }`}
-                            >
-                              {upNextQueueIds.includes(track.id)
-                                ? isAr
-                                  ? '🚗 بالطابور ✓'
-                                  : 'Queued ✓'
-                                : isAr
-                                ? '➕ للطابور'
-                                : '+ Queue'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => toggleCompletedTrack(track.id, e)}
-                              className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
-                                isDone
-                                  ? 'bg-emerald-600 text-white border-emerald-700'
-                                  : isPlayingThis
-                                  ? 'bg-white/15 text-amber-200 border-white/25'
-                                  : 'bg-emerald-50/90 dark:bg-zinc-800 text-emerald-900 dark:text-emerald-300 border-emerald-300/70 dark:border-zinc-700'
-                              }`}
-                            >
-                              {isDone ? (isAr ? '✔ أتممت' : '✔ Done') : isAr ? '🎓 إتمام' : 'Mark Done'}
-                            </button>
-                          </div>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  soundSynth.playTactileClick();
+                                  haptic.vibrateLight();
+                                  setExpandedMindMapTrackId((prev) => (prev === track.id ? null : track.id));
+                                }}
+                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                  expandedMindMapTrackId === track.id
+                                    ? 'bg-amber-500 text-zinc-950 border-amber-300 shadow-xs'
+                                    : isPlayingThis
+                                    ? 'bg-white/15 text-amber-200 border-white/25'
+                                    : 'bg-amber-50/90 dark:bg-zinc-800 text-amber-950 dark:text-amber-200 border-amber-300/70 dark:border-zinc-700'
+                                }`}
+                              >
+                                {isAr ? '🗺️ التشجير' : '🗺️ Mind-Map'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => handleToggleQueueTrack(track.id, e)}
+                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                  upNextQueueIds.includes(track.id)
+                                    ? 'bg-indigo-600 text-white border-amber-300 shadow-xs'
+                                    : isPlayingThis
+                                    ? 'bg-white/15 text-emerald-100 border-white/25'
+                                    : 'bg-indigo-50/90 dark:bg-zinc-800 text-indigo-950 dark:text-indigo-200 border-indigo-300/70 dark:border-zinc-700'
+                                }`}
+                              >
+                                {upNextQueueIds.includes(track.id)
+                                  ? isAr
+                                    ? '🚗 بالطابور ✓'
+                                    : 'Queued ✓'
+                                  : isAr
+                                  ? '➕ للطابور'
+                                  : '+ Queue'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => toggleCompletedTrack(track.id, e)}
+                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                  isDone
+                                    ? 'bg-emerald-600 text-white border-emerald-700'
+                                    : isPlayingThis
+                                    ? 'bg-white/15 text-amber-200 border-white/25'
+                                    : 'bg-emerald-50/90 dark:bg-zinc-800 text-emerald-900 dark:text-emerald-300 border-emerald-300/70 dark:border-zinc-700'
+                                }`}
+                              >
+                                {isDone ? (isAr ? '✔ أتممت' : '✔ Done') : isAr ? '🎓 إتمام' : 'Mark Done'}
+                              </button>
+                            </div>
 
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                soundSynth.playTactileClick();
-                                haptic.vibrateLight();
-                                setManuscriptPreviewTrack(track);
-                              }}
-                              className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
-                                isPlayingThis
-                                  ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-xs'
-                                  : 'bg-gradient-to-r from-amber-100 to-emerald-50 dark:from-amber-950/60 dark:to-emerald-950/50 text-amber-950 dark:text-amber-200 border-amber-400/80'
-                              }`}
-                            >
-                              {isAr ? '🖼️ مخطوطة' : '🖼️ Poster'}
-                            </button>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  soundSynth.playTactileClick();
+                                  haptic.vibrateLight();
+                                  setManuscriptPreviewTrack(track);
+                                }}
+                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                  isPlayingThis
+                                    ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-xs'
+                                    : 'bg-gradient-to-r from-amber-100 to-emerald-50 dark:from-amber-950/60 dark:to-emerald-950/50 text-amber-950 dark:text-amber-200 border-amber-400/80'
+                                }`}
+                              >
+                                {isAr ? '🖼️ مخطوطة' : '🖼️ Poster'}
+                              </button>
+                            </div>
                           </div>
                         </div>
-
-                        {/* 🗺️ Centered Popup 3-Node Visual Mind-Map (التشجير العقلي البصري للمحاضرة) */}
-                        {expandedMindMapTrackId === track.id &&
-                          typeof document !== 'undefined' &&
-                          createPortal(
-                            <div
-                              role="dialog"
-                              aria-modal="true"
-                              className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-xs animate-fade-in"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setExpandedMindMapTrackId(null);
-                              }}
-                            >
-                              <div
-                                onClick={(e) => e.stopPropagation()}
-                                dir={isAr ? 'rtl' : 'ltr'}
-                                className="w-full max-w-lg p-4 rounded-[28px] bg-gradient-to-br from-amber-50 via-white to-emerald-50 dark:from-zinc-900 dark:to-emerald-950/90 border-2 border-amber-400 shadow-2xl space-y-3 animate-scale-in text-zinc-900 dark:text-zinc-100"
-                              >
-                                <div className="flex items-center justify-between gap-2 border-b border-amber-200/70 dark:border-white/10 pb-2.5">
-                                  <div>
-                                    <span className="text-xs font-black text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                                      <span>🗺️</span>
-                                      <span>خريطة التشجير العقلي للمجلس (٣ محاور متسلسلة)</span>
-                                    </span>
-                                    <p className="text-[11px] font-bold text-emerald-900 dark:text-emerald-200 mt-0.5 truncate">
-                                      {track.titleAr} • {track.sheikhAr}
-                                    </p>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => setExpandedMindMapTrackId(null)}
-                                    className="w-7 h-7 rounded-full bg-amber-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center text-xs font-bold cursor-pointer shrink-0"
-                                  >
-                                    ✕
-                                  </button>
-                                </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                  {getTrackVisualMindMap(track).map((node, idx) => (
-                                    <div
-                                      key={idx}
-                                      className="p-3 rounded-2xl border bg-white/95 dark:bg-zinc-900/90 border-amber-200/80 dark:border-zinc-800 shadow-xs"
-                                    >
-                                      <div className="text-[11px] font-bold text-emerald-700 dark:text-amber-300 mb-1 flex items-center gap-1">
-                                        <span>{node.icon}</span>
-                                        <span>{node.stage}</span>
-                                      </div>
-                                      <p className="text-[11px] leading-relaxed font-medium">
-                                        {node.text}
-                                      </p>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>,
-                            document.body
-                          )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })
+                      )}
+                    </div>
+                  );
+                }}
+              />
             )}
           </div>
+
+          {/* Hoisted portal so virtualizing/scrolling the track list never unmounts an open mind-map dialog */}
+          {expandedMindMapTrack &&
+            typeof document !== 'undefined' &&
+            createPortal(
+              <div
+                role="dialog"
+                aria-modal="true"
+                className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-xs animate-fade-in"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setExpandedMindMapTrackId(null);
+                }}
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  dir={isAr ? 'rtl' : 'ltr'}
+                  className="w-full max-w-lg p-4 rounded-[28px] bg-gradient-to-br from-amber-50 via-white to-emerald-50 dark:from-zinc-900 dark:to-emerald-950/90 border-2 border-amber-400 shadow-2xl space-y-3 animate-scale-in text-zinc-900 dark:text-zinc-100"
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-amber-200/70 dark:border-white/10 pb-2.5">
+                    <div>
+                      <span className="text-xs font-black text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                        <span>🗺️</span>
+                        <span>خريطة التشجير العقلي للمجلس (٣ محاور متسلسلة)</span>
+                      </span>
+                      <p className="text-[11px] font-bold text-emerald-900 dark:text-emerald-200 mt-0.5 truncate">
+                        {expandedMindMapTrack.titleAr} • {expandedMindMapTrack.sheikhAr}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedMindMapTrackId(null)}
+                      className="w-7 h-7 rounded-full bg-amber-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {getTrackVisualMindMap(expandedMindMapTrack).map((node, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-2xl border bg-white/95 dark:bg-zinc-900/90 border-amber-200/80 dark:border-zinc-800 shadow-xs"
+                      >
+                        <div className="text-[11px] font-bold text-emerald-700 dark:text-amber-300 mb-1 flex items-center gap-1">
+                          <span>{node.icon}</span>
+                          <span>{node.stage}</span>
+                        </div>
+                        <p className="text-[11px] leading-relaxed font-medium">
+                          {node.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>,
+              document.body
+            )}
         </div>
       ) : (
         /* Scholars & Full Series Encyclopedia View */
