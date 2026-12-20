@@ -2,14 +2,60 @@ import confetti from 'canvas-confetti';
 import { soundSynth } from '../services/soundSynthesizer';
 import { haptic } from '../services/vibrationService';
 import { db } from '../db/db';
-import type { UserState, StationId, PrayerName, DailyLog, RealLifeRewardItem, RedeemedRewardRecord } from '../types';
+import type {
+  UserState,
+  StationId,
+  PrayerName,
+  DailyLog,
+  RealLifeRewardItem,
+  RedeemedRewardRecord,
+  RevertibleHabitId,
+} from '../types';
 
 export interface RewardResult {
   basePoints: number;
   bonusPoints: number;
   wonShield: boolean;
   message: string;
+  /** True when points/flag were newly written during this call. */
+  awarded?: boolean;
+  /** Biological date (YYYY-MM-DD) the reward was recorded under. */
+  date?: string;
 }
+
+export interface RevertHabitResult {
+  reverted: boolean;
+  pointsRemoved: number;
+  message: string;
+}
+
+type SpiritualHabitKey =
+  | 'baqarah'
+  | 'yasin'
+  | 'mulk'
+  | 'kahf'
+  | 'qiyam'
+  | 'adhkar_morning'
+  | 'adhkar_evening'
+  | 'adhkar_sleep'
+  | 'fasting'
+  | 'wird';
+
+/**
+ * Spiritual habits whose full completion state lives strictly in `user_state` + `daily_logs`
+ * (excludes `wird` which also mutates `quran_progress`/`goals`, and `baqarah` which overwrites
+ * partial `baqarahProgress.pagesRead`).
+ */
+const REVERTIBLE_SPIRITUAL_HABITS = new Set<string>([
+  'yasin',
+  'mulk',
+  'kahf',
+  'qiyam',
+  'adhkar_morning',
+  'adhkar_evening',
+  'adhkar_sleep',
+  'fasting',
+]);
 
 // Resilient Dexie DailyLog Upsert Function
 // Guarantees that record exists with full defaults before applying changes, preventing silent failures.
@@ -371,17 +417,7 @@ export async function awardPrayerPoints(
 
 // Award points for specific spiritual daily habits (Baqarah, Yasin, Mulk, Kahf, Qiyam, Adhkar, Fasting, Wird)
 export async function awardSpiritualHabitPoints(
-  habitKey:
-    | 'baqarah'
-    | 'yasin'
-    | 'mulk'
-    | 'kahf'
-    | 'qiyam'
-    | 'adhkar_morning'
-    | 'adhkar_evening'
-    | 'adhkar_sleep'
-    | 'fasting'
-    | 'wird',
+  habitKey: SpiritualHabitKey,
   title: string
 ): Promise<RewardResult> {
   let basePoints = 15;
@@ -397,6 +433,7 @@ export async function awardSpiritualHabitPoints(
 
   let earlyReturnResult: RewardResult | null = null;
   let didAward = false;
+  let awardedDate: string | undefined;
 
   await db.transaction('rw', [db.user_state, db.daily_logs], async () => {
     const user = await db.user_state.get('current_user');
@@ -412,6 +449,8 @@ export async function awardSpiritualHabitPoints(
         basePoints: 0,
         bonusPoints: 0,
         wonShield: false,
+        awarded: false,
+        date: bioDate,
         message: '✔ تم تسجيل صيام اليوم مسبقاً — تقبل الله طاعتك!',
       };
       return;
@@ -421,6 +460,8 @@ export async function awardSpiritualHabitPoints(
         basePoints: 0,
         bonusPoints: 0,
         wonShield: false,
+        awarded: false,
+        date: bioDate,
         message: '✔ تم تسجيل ورد اليوم مسبقاً — زادك الله نوراً!',
       };
       return;
@@ -439,12 +480,15 @@ export async function awardSpiritualHabitPoints(
         basePoints: 0,
         bonusPoints: 0,
         wonShield: false,
+        awarded: false,
+        date: bioDate,
         message: `✔ تم تسجيل ${title} اليوم مسبقاً — تقبل الله طاعتك!`,
       };
       return;
     }
 
     didAward = true;
+    awardedDate = bioDate;
     const streakUpdates = computeStreakProgress(user, bioDate, reward.wonShield);
 
     const updatedUserState: UserState = {
@@ -461,6 +505,18 @@ export async function awardSpiritualHabitPoints(
     const updates: Partial<DailyLog> = {
       pointsEarned: (todayLog?.pointsEarned || 0) + totalEarned,
     };
+
+    if (REVERTIBLE_SPIRITUAL_HABITS.has(habitKey)) {
+      const revertKey = habitKey as RevertibleHabitId;
+      updates.habitAwards = {
+        ...(todayLog?.habitAwards || {}),
+        [revertKey]: {
+          pointsAwarded: totalEarned,
+          ...(reward.wonShield ? { wonShield: true } : {}),
+          ...(reward.bonusPoints > 0 || reward.wonShield ? { criticalBonus: true } : {}),
+        },
+      };
+    }
 
     if (habitKey === 'baqarah') {
       updates.baqarahProgress = { pagesRead: 48, targetPages: 48, completed: true };
@@ -491,14 +547,187 @@ export async function awardSpiritualHabitPoints(
     return earlyReturnResult;
   }
   if (!didAward) {
-    return { basePoints: 0, bonusPoints: 0, wonShield: false, message: '' };
+    return { basePoints: 0, bonusPoints: 0, wonShield: false, awarded: false, message: '' };
   }
 
   soundSynth.playCompletionChime();
   haptic.vibrateLight();
   triggerCelebrationConfetti();
 
-  return reward;
+  return { ...reward, awarded: true, date: awardedDate };
+}
+
+/**
+ * Atomic, idempotent quick-completion helper for Home station habit cards
+ * (`WORK_MICRO_SPRINT`, `GYM_ANCHOR`). Records exact `pointsAwarded` on the
+ * daily log so `revertHabitCompletion` can cleanly undo it without touching streaks.
+ */
+export async function completeQuickStationHabit(
+  stationId: 'WORK_MICRO_SPRINT' | 'GYM_ANCHOR',
+  basePoints: number
+): Promise<RewardResult> {
+  let awarded = false;
+  let awardedDate: string | undefined;
+
+  await db.transaction('rw', [db.user_state, db.daily_logs], async () => {
+    const user = await db.user_state.get('current_user');
+    if (!user) return;
+
+    const graceActive = user.settings?.fajrGracePeriodActive ?? true;
+    const bioDate = getBiologicalDate(graceActive);
+    const todayLog = await db.daily_logs.get(bioDate);
+    awardedDate = bioDate;
+
+    const completed = todayLog?.completedStations || [];
+    if (completed.includes(stationId)) return;
+
+    awarded = true;
+    await db.user_state.put({
+      ...user,
+      totalPoints: (user.totalPoints || 0) + basePoints,
+    });
+
+    await upsertDailyLog(bioDate, {
+      completedStations: [...completed, stationId],
+      pointsEarned: (todayLog?.pointsEarned || 0) + basePoints,
+      habitAwards: {
+        ...(todayLog?.habitAwards || {}),
+        [stationId]: { pointsAwarded: basePoints },
+      },
+    });
+  });
+
+  if (!awarded) {
+    return {
+      basePoints: 0,
+      bonusPoints: 0,
+      wonShield: false,
+      awarded: false,
+      date: awardedDate,
+      message: '',
+    };
+  }
+
+  return {
+    basePoints,
+    bonusPoints: 0,
+    wonShield: false,
+    awarded: true,
+    date: awardedDate,
+    message: `+${basePoints} نقطة إنجاز!`,
+  };
+}
+
+/**
+ * Cleanly revert a habit completion recorded via `awardSpiritualHabitPoints`
+ * (for keys in `REVERTIBLE_SPIRITUAL_HABITS`) or `completeQuickStationHabit`.
+ *
+ * - Runs in a single read-write Dexie transaction over `user_state` and `daily_logs`.
+ * - Subtracts the exact `pointsAwarded` stored on `daily_logs.habitAwards[habitId]`
+ *   (refuses legacy completions without a stored award to avoid guessing XP or
+ *   allowing double-XP farming).
+ * - Also reverts lottery `wonShield` / `criticalBonus` counters tied to that exact
+ *   completion so complete→undo cannot farm shields or critical bonuses.
+ * - Intentionally does NOT roll back `streakDays`, `lastActiveDate`, or
+ *   `resilienceBadges`, because `computeStreakProgress` aggregates across all
+ *   deeds on a biological day and cannot be cleanly reversed per-habit without
+ *   risking clobbering other deeds logged on the same day.
+ */
+export async function revertHabitCompletion(
+  habitId: RevertibleHabitId,
+  targetDate?: string
+): Promise<RevertHabitResult> {
+  let result: RevertHabitResult = { reverted: false, pointsRemoved: 0, message: '' };
+
+  await db.transaction('rw', [db.user_state, db.daily_logs], async () => {
+    const user = await db.user_state.get('current_user');
+    if (!user) return;
+
+    const graceActive = user.settings?.fajrGracePeriodActive ?? true;
+    const bioDate = targetDate ?? getBiologicalDate(graceActive);
+    const todayLog = await db.daily_logs.get(bioDate);
+    if (!todayLog) return;
+
+    const award = todayLog.habitAwards?.[habitId];
+    if (!award) return;
+
+    const isStation = habitId === 'WORK_MICRO_SPRINT' || habitId === 'GYM_ANCHOR';
+    const isDone = isStation
+      ? Boolean(todayLog.completedStations?.includes(habitId))
+      : habitId === 'yasin'
+      ? Boolean(todayLog.surahYasinDone)
+      : habitId === 'mulk'
+      ? Boolean(todayLog.surahMulkDone)
+      : habitId === 'kahf'
+      ? Boolean(todayLog.surahKahfDone)
+      : habitId === 'qiyam'
+      ? Boolean(todayLog.qiyamNightDone)
+      : habitId === 'adhkar_morning'
+      ? Boolean(todayLog.adhkarMorningDone)
+      : habitId === 'adhkar_evening'
+      ? Boolean(todayLog.adhkarEveningDone)
+      : habitId === 'adhkar_sleep'
+      ? Boolean(todayLog.adhkarSleepDone)
+      : habitId === 'fasting'
+      ? Boolean(todayLog.fastingDone)
+      : false;
+
+    if (!isDone) return;
+
+    const pointsToRemove = Math.max(0, Number(award.pointsAwarded) || 0);
+    const nextHabitAwards = { ...(todayLog.habitAwards || {}) };
+    delete nextHabitAwards[habitId];
+
+    const updatedLog: DailyLog = {
+      ...todayLog,
+      pointsEarned: Math.max(0, (todayLog.pointsEarned || 0) - pointsToRemove),
+      habitAwards: Object.keys(nextHabitAwards).length > 0 ? nextHabitAwards : undefined,
+    };
+
+    if (habitId === 'WORK_MICRO_SPRINT' || habitId === 'GYM_ANCHOR') {
+      updatedLog.completedStations = (todayLog.completedStations || []).filter(
+        (id) => id !== habitId
+      );
+    } else if (habitId === 'yasin') {
+      updatedLog.surahYasinDone = false;
+    } else if (habitId === 'mulk') {
+      updatedLog.surahMulkDone = false;
+    } else if (habitId === 'kahf') {
+      updatedLog.surahKahfDone = false;
+    } else if (habitId === 'qiyam') {
+      updatedLog.qiyamNightDone = false;
+    } else if (habitId === 'adhkar_morning') {
+      updatedLog.adhkarMorningDone = false;
+    } else if (habitId === 'adhkar_evening') {
+      updatedLog.adhkarEveningDone = false;
+    } else if (habitId === 'adhkar_sleep') {
+      updatedLog.adhkarSleepDone = false;
+    } else if (habitId === 'fasting') {
+      updatedLog.fastingDone = false;
+    }
+
+    await db.daily_logs.put(updatedLog);
+
+    const updatedUser: UserState = {
+      ...user,
+      totalPoints: Math.max(0, (user.totalPoints || 0) - pointsToRemove),
+      streakShields: award.wonShield
+        ? Math.max(0, (user.streakShields || 0) - 1)
+        : user.streakShields,
+      criticalBonusesWon: award.criticalBonus
+        ? Math.max(0, (user.criticalBonusesWon || 0) - 1)
+        : user.criticalBonusesWon,
+    };
+    await db.user_state.put(updatedUser);
+
+    result = {
+      reverted: true,
+      pointsRemoved: pointsToRemove,
+      message: `تم التراجع (-${pointsToRemove} نقطة)`,
+    };
+  });
+
+  return result;
 }
 
 // Award general points with atomic UserState, Streak, and DailyLog updates
