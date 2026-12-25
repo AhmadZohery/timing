@@ -75,30 +75,40 @@ export const DailyAyahCard: React.FC<DailyAyahCardProps> = ({ isAr, item, onOpen
           ? 'آية وتدبر اليوم: اضغط لقراءة التفسير'
           : "Today's ayah: tap to read the tafsir"
       }
-      className="bento-press w-full h-full rounded-[24px] p-5 bg-gradient-to-br from-habit-obsidian via-habit-obsidian to-emerald-950 text-zinc-100 border border-emerald-500/25 text-start flex flex-col justify-between gap-3 cursor-pointer shadow-sm"
+      className="bento-press relative w-full h-full rounded-[24px] p-5 opaline-glass bg-white/92 dark:bg-plum-deep/90 border border-plum-border/80 dark:border-solar-gold/25 text-plum-deep dark:text-zinc-100 text-start flex flex-col justify-between gap-3.5 cursor-pointer"
     >
-      <span className="w-full flex items-center justify-between gap-2 text-xs font-semibold text-habit-gold">
+      {/* Delicate inner sanctuary hairline frame */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-2 rounded-2xl border border-solar-gold/30 dark:border-solar-gold/25"
+      />
+
+      <span className="relative z-10 w-full flex items-center justify-between gap-2 text-xs font-semibold text-solar-gold-ink dark:text-solar-gold">
         <span className="inline-flex items-center gap-1.5">
           <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{isAr ? 'آية وتدبر اليوم' : 'Daily Ayah & Tadabbur'}</span>
         </span>
-        <span className="text-zinc-300 font-medium">
+        <span className="text-plum-royal/80 dark:text-zinc-300 font-medium">
           {highlightParts ? (
             sourceLabel
           ) : (
-            <InkHighlight type="underline" color="var(--color-habit-gold)" multiline={false}>
+            <InkHighlight type="underline" color="var(--color-solar-gold)" multiline={false}>
               {sourceLabel}
             </InkHighlight>
           )}
         </span>
       </span>
 
-      <ArabicText variant="ayah" as="span" className="block text-lg sm:text-xl text-white">
+      <ArabicText
+        variant="ayah"
+        as="span"
+        className="relative z-10 block text-center text-lg sm:text-xl text-plum-deep dark:text-zinc-100 px-1 py-1"
+      >
         ﴿
         {highlightParts ? (
           <>
             {highlightParts.before}
-            <InkHighlight type="underline" color="var(--color-habit-gold)" multiline={false}>
+            <InkHighlight type="underline" color="var(--color-solar-gold)" multiline={false}>
               {highlightParts.match}
             </InkHighlight>
             {highlightParts.after}
@@ -109,13 +119,16 @@ export const DailyAyahCard: React.FC<DailyAyahCardProps> = ({ isAr, item, onOpen
         ﴾
       </ArabicText>
 
-      <span className="w-full flex items-center justify-between gap-2 text-xs text-zinc-300/80 pt-2 border-t border-white/10">
+      <span className="relative z-10 w-full flex items-center justify-between gap-2 text-xs text-plum-royal/75 dark:text-zinc-300/85 pt-2.5 border-t border-plum-royal/10 dark:border-white/10">
         <span>
           {isAr
             ? 'اضغط لفتح بطاقة التدبر والفائدة العملية'
             : 'Tap to open Tadabbur & practical takeaways'}
         </span>
-        <ChevronRight className="w-4 h-4 text-habit-gold shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+        <ChevronRight
+          className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0 rtl:-scale-x-100"
+          aria-hidden="true"
+        />
       </span>
     </button>
   );

@@ -78,7 +78,7 @@ describe('MobileBottomTabBar (4-Tab Obsidian Dock)', () => {
     expect(nav?.className).toContain('z-40');
 
     const shell = nav?.firstElementChild as HTMLElement | null;
-    expect(shell?.className).toContain('bg-habit-obsidian/97');
+    expect(shell?.className).toContain('bg-[#321b3d]/92');
     expect(shell?.className).not.toContain('backdrop-blur-2xl');
 
     const buttons = Array.from(nav!.querySelectorAll<HTMLButtonElement>('button'));

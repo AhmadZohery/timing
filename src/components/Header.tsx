@@ -835,8 +835,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 w-full pt-[env(safe-area-inset-top)] md:px-4 md:pt-[max(0.5rem,env(safe-area-inset-top))] md:pb-1 transition-colors duration-200">
-      {/* Clean 52px Mobile Header (< md) */}
-      <div className="flex md:hidden min-h-[52px] w-full items-center justify-between gap-2 px-4 py-1 bg-habit-bg/95 dark:bg-habit-obsidian/95 border-b border-zinc-200/70 dark:border-white/10">
+      {/* Clean 52px Mobile Header (< md) — Silky Opaline Glass */}
+      <div className="flex md:hidden min-h-[52px] w-full items-center justify-between gap-2 px-4 py-1 bg-[#f9f8fa]/90 dark:bg-[#120d18]/90 backdrop-blur-md border-b border-[#3f234b]/8 dark:border-white/10">
         {/* Start side: standalone 44x44 Profile Avatar + single-line greeting & compact Hijri subtitle */}
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
@@ -849,7 +849,7 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label={language === 'ar' ? 'الحساب ومركز التحكم' : 'Account & Control Center'}
             aria-expanded={showControlCenter}
             aria-haspopup="dialog"
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full shrink-0 flex items-center justify-center bg-habit-obsidian text-habit-mint border-2 border-habit-emerald font-bold text-sm cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100 transition-transform"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full shrink-0 flex items-center justify-center bg-plum-royal text-white border-2 border-solar-gold/75 font-bold text-sm shadow-(--shadow-photometric-sm) cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100 transition-transform"
           >
             <span>{avatarInitial}</span>
           </button>
@@ -865,10 +865,13 @@ export const Header: React.FC<HeaderProps> = ({
             title={language === 'ar' ? 'العودة إلى الصفحة الرئيسية' : 'Return to Home'}
             className="min-w-0 flex-1 min-h-[44px] flex flex-col justify-center text-start cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100 transition-transform select-none"
           >
-            <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate leading-snug">
-              {mobileGreeting}
+            <span className="inline-flex items-center gap-1.5 min-w-0 max-w-full">
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-solar-gold shrink-0" />
+              <span className="text-sm font-bold text-plum-royal dark:text-white truncate leading-snug">
+                {mobileGreeting}
+              </span>
             </span>
-            <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400 truncate leading-snug">
+            <span className="text-[11px] font-medium text-plum-royal/70 dark:text-white/65 truncate leading-snug">
               {mobileSubtitle}
             </span>
           </button>
@@ -881,9 +884,9 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={handleStreakClick}
             title={streakTier.title}
             aria-label={language === 'ar' ? `سلسلة الإنجاز: ${streakDays} يوم` : `Streak: ${streakDays} days`}
-            className="min-h-[44px] h-11 px-3 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
+            className="min-h-[44px] h-11 px-3 rounded-full bg-white/85 dark:bg-white/10 border border-[#3f234b]/12 dark:border-white/12 text-plum-royal dark:text-white flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
           >
-            <Flame className="w-4 h-4 fill-habit-flame text-habit-flame shrink-0" aria-hidden="true" />
+            <Flame className="w-4 h-4 fill-solar-gold text-solar-gold shrink-0" aria-hidden="true" />
             <AnimatedNumber value={streakDays} />
           </button>
 
@@ -900,7 +903,7 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             title={language === 'ar' ? 'البحث الشامل والأوامر (⌘K)' : 'Quick Search & Commands (⌘K)'}
             aria-label={language === 'ar' ? 'البحث الشامل والأوامر' : 'Search & Commands'}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100 flex items-center justify-center shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/85 dark:bg-white/10 border border-[#3f234b]/12 dark:border-white/12 text-plum-royal dark:text-white flex items-center justify-center shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>

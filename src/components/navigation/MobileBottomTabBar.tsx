@@ -268,31 +268,40 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
 
   return (
     <>
-      {/* Unified 4-Tab Obsidian Dock (< lg screens) */}
+      {/* Unified 4-Tab Plum Liquid-Glass Dock (< lg screens) */}
       <nav
         aria-label={isAr ? 'التنقل الرئيسي' : 'Primary Navigation'}
         className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-8 max-w-md mx-auto z-40"
       >
-        <div className="relative rounded-[28px] bg-habit-obsidian/97 border border-white/12 p-1.5 shadow-(--shadow-photometric-lg) grid grid-cols-4 gap-1 select-none">
+        <div className="relative rounded-[28px] bg-[#321b3d]/92 backdrop-blur-lg border border-solar-gold/20 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_36px_-8px_rgba(42,22,51,0.5)] grid grid-cols-4 gap-1 select-none">
           {/* TAB 1: اليوم / Today */}
           <button
             type="button"
             onClick={() => handleSelectStation('HOME')}
             aria-current={isHomeActive ? 'page' : undefined}
             className={`relative min-h-[50px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[22px] transition-colors cursor-pointer select-none active:scale-[0.97] motion-reduce:active:scale-100 ${
-              isHomeActive ? 'text-zinc-950' : 'text-zinc-300 hover:text-white'
+              isHomeActive ? 'text-white' : 'text-white/65 hover:text-white/90'
             }`}
           >
             {isHomeActive && (
               <motion.span
                 layoutId="unified-dock-pill"
                 transition={pillTransition}
-                className="absolute inset-0 rounded-[22px] bg-white shadow-(--shadow-photometric-sm)"
+                className="absolute inset-0 rounded-[22px] bg-white/14 border border-solar-gold/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
                 aria-hidden="true"
               />
             )}
-            <Sun className="w-5 h-5 relative z-10 stroke-[2]" aria-hidden="true" />
-            <span className="text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full">
+            <Sun
+              className={`w-5 h-5 relative z-10 stroke-[2] transition-colors ${
+                isHomeActive ? 'text-solar-gold' : ''
+              }`}
+              aria-hidden="true"
+            />
+            <span
+              className={`text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full ${
+                isHomeActive ? 'text-white' : ''
+              }`}
+            >
               {isAr ? 'اليوم' : 'Today'}
             </span>
           </button>
@@ -308,11 +317,16 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
             aria-haspopup="dialog"
             className={`relative min-h-[50px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[22px] transition-colors cursor-pointer select-none active:scale-[0.97] motion-reduce:active:scale-100 ${
               activeSheet === 'mihrab'
-                ? 'bg-white/12 text-white'
-                : 'text-zinc-300 hover:text-white'
+                ? 'bg-solar-gold/20 text-white border border-solar-gold/25'
+                : 'text-white/65 hover:text-white/90'
             }`}
           >
-            <BookOpen className="w-5 h-5 relative z-10 stroke-[2]" aria-hidden="true" />
+            <BookOpen
+              className={`w-5 h-5 relative z-10 stroke-[2] transition-colors ${
+                activeSheet === 'mihrab' ? 'text-solar-gold' : ''
+              }`}
+              aria-hidden="true"
+            />
             <span className="text-[11px] font-semibold leading-tight relative z-10 inline-flex items-center justify-center gap-1 max-w-full">
               <span className="truncate">{isAr ? 'المحراب' : 'Sanctuary'}</span>
               {isPlayingAudio && (
@@ -332,19 +346,28 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
             aria-expanded={activeSheet === 'work'}
             aria-haspopup={isWorkActive ? 'dialog' : undefined}
             className={`relative min-h-[50px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[22px] transition-colors cursor-pointer select-none active:scale-[0.97] motion-reduce:active:scale-100 ${
-              isWorkActive ? 'text-zinc-950' : 'text-zinc-300 hover:text-white'
+              isWorkActive ? 'text-white' : 'text-white/65 hover:text-white/90'
             }`}
           >
             {isWorkActive && (
               <motion.span
                 layoutId="unified-dock-pill"
                 transition={pillTransition}
-                className="absolute inset-0 rounded-[22px] bg-white shadow-(--shadow-photometric-sm)"
+                className="absolute inset-0 rounded-[22px] bg-white/14 border border-solar-gold/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
                 aria-hidden="true"
               />
             )}
-            <Compass className="w-5 h-5 relative z-10 stroke-[2]" aria-hidden="true" />
-            <span className="text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full">
+            <Compass
+              className={`w-5 h-5 relative z-10 stroke-[2] transition-colors ${
+                isWorkActive ? 'text-solar-gold' : ''
+              }`}
+              aria-hidden="true"
+            />
+            <span
+              className={`text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full ${
+                isWorkActive ? 'text-white' : ''
+              }`}
+            >
               {isAr ? 'العمل' : 'Work'}
             </span>
           </button>
@@ -360,11 +383,16 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
             aria-haspopup="dialog"
             className={`relative min-h-[50px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[22px] transition-colors cursor-pointer select-none active:scale-[0.97] motion-reduce:active:scale-100 ${
               activeSheet === 'more'
-                ? 'bg-white/12 text-white'
-                : 'text-zinc-300 hover:text-white'
+                ? 'bg-solar-gold/20 text-white border border-solar-gold/25'
+                : 'text-white/65 hover:text-white/90'
             }`}
           >
-            <LayoutGrid className="w-5 h-5 relative z-10 stroke-[2]" aria-hidden="true" />
+            <LayoutGrid
+              className={`w-5 h-5 relative z-10 stroke-[2] transition-colors ${
+                activeSheet === 'more' ? 'text-solar-gold' : ''
+              }`}
+              aria-hidden="true"
+            />
             <span className="text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full">
               {isAr ? 'المزيد' : 'More'}
             </span>

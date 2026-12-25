@@ -48,6 +48,18 @@
   --color-habit-teal-glow: #1fb0d4;
   --color-habit-gold: #f59e0b;
 
+  /* Edition 3: Opaline Plum, Jewel Emerald & Solar Gold */
+  --color-opaline-canvas: #f9f8fa;
+  --color-plum-royal: #3f234b;
+  --color-plum-deep: #2a1633;
+  --color-plum-soft: #efeaf4;
+  --color-plum-border: #dfd6e8;
+  --color-emerald-jewel: #126e55;
+  --color-emerald-mist: #e9f5f0;
+  --color-solar-gold: #d49b35;
+  --color-solar-gold-ink: #9c6f18;
+  --color-solar-gold-soft: #fbf3e2;
+
   /* Motion signature */
   --ease-signature: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -60,8 +72,8 @@
   --safe-left: env(safe-area-inset-left, 0px);
   font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
-  --bg-light: #f7f7f7;
-  --bg-main: #f7f7f7;
+  --bg-light: #f9f8fa;
+  --bg-main: #f9f8fa;
   --text-main: #0f172a;
   font-variant-numeric: tabular-nums lining-nums;
 
@@ -489,7 +501,8 @@ html[lang="ar"] :is(.text-\[7px\], .text-\[8px\], .text-\[8\.5px\], .text-\[9px\
   :root { --focus-ring: #141517; --focus-halo: rgba(255, 255, 255, 0.95); }
   html.dark,
   .celestial-obsidian-stage,
-  .chronograph-3d-ring { --focus-ring: #fcd34d; --focus-halo: rgba(20, 21, 23, 0.95); }
+  .chronograph-3d-ring,
+  .plum-cockpit { --focus-ring: #fcd34d; --focus-halo: rgba(20, 21, 23, 0.95); }
   html:not(.dark) .mihrab-emerald-arch { --focus-ring: #141517; --focus-halo: #fde68a; }
 
   :where(button, [role="button"], [role="tab"], a, summary, [tabindex="0"]):focus-visible {
@@ -678,6 +691,24 @@ html[lang="ar"] :is(.text-\[7px\], .text-\[8px\], .text-\[8\.5px\], .text-\[9px\
   .dock-obsidian {
     background: linear-gradient(180deg, rgba(29, 30, 33, 0.95) 0%, rgba(15, 16, 17, 0.96) 100%);
     box-shadow: inset 0 1.5px 0 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(251, 191, 36, 0.1), 0 20px 50px rgba(0, 0, 0, 0.42);
+  }
+
+  /* Edition 3: Opaline Plum & Solar Gold Surfaces (GPU-friendly, zero heavy backdrop-blur) */
+  .opaline-glass {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(63, 35, 75, 0.08);
+    box-shadow: 0 2px 6px rgba(63, 35, 75, 0.04), 0 12px 28px -8px rgba(63, 35, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+  .dark .opaline-glass {
+    background: rgba(24, 18, 30, 0.82);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24), 0 12px 28px -8px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .plum-cockpit {
+    background: linear-gradient(145deg, #4a2a58 0%, #3a1f45 55%, #2a1633 100%);
+    border: 1px solid rgba(212, 155, 53, 0.28);
+    box-shadow: 0 14px 34px -10px rgba(42, 22, 51, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
 }
 

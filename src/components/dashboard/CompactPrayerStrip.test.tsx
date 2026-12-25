@@ -133,15 +133,15 @@ describe('CompactPrayerStrip', () => {
 
     expect(fajrBtn.getAttribute('data-prayer-state')).toBe('logged');
     expect(fajrBtn.querySelector('svg')).not.toBeNull();
-    expect(fajrBtn.innerHTML).toContain('bg-habit-green-ink');
+    expect(fajrBtn.innerHTML).toContain('emerald-jewel');
 
     expect(dhuhrBtn.getAttribute('data-prayer-state')).toBe('logged');
     expect(dhuhrBtn.querySelector('svg')).not.toBeNull();
 
-    // Asr is the active window and unlogged -> soft mint ring
+    // Asr is the active window and unlogged -> Royal Plum jewel highlight with Solar Gold ring
     expect(asrBtn.getAttribute('data-prayer-state')).toBe('current');
-    expect(asrBtn.innerHTML).toContain('bg-habit-mint-soft');
-    expect(asrBtn.innerHTML).toContain('ring-habit-green-ink');
+    expect(asrBtn.className).toContain('bg-plum-royal');
+    expect(asrBtn.innerHTML).toContain('solar-gold');
     expect(container.textContent).toContain('2/5');
 
     await act(async () => {

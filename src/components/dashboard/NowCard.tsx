@@ -54,17 +54,28 @@ function hasValidLocation(loc?: PrayerLocationConfig | null): loc is PrayerLocat
 }
 
 const SURFACE: Record<NowTone, string> = {
-  obsidian: 'bg-habit-obsidian text-white border border-white/10',
-  night: 'bg-habit-obsidian text-white border border-white/10',
-  gold: 'bg-habit-obsidian text-white border border-habit-gold/30',
-  mint: 'bento-3d-mint text-habit-obsidian border border-habit-green-ink/20',
+  obsidian:
+    'plum-cockpit text-white border border-solar-gold/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_16px_36px_-12px_rgba(42,22,51,0.45)]',
+  night:
+    'plum-cockpit text-white border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_36px_-12px_rgba(42,22,51,0.5)]',
+  gold:
+    'plum-cockpit text-white border border-solar-gold/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_16px_36px_-12px_rgba(42,22,51,0.48)]',
+  mint:
+    'plum-cockpit text-white border border-emerald-jewel/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_16px_36px_-12px_rgba(18,110,85,0.38)]',
+};
+
+const AMBIENT_SHEEN: Record<NowTone, string> = {
+  obsidian: 'bg-[radial-gradient(68%_60%_at_100%_0%,rgba(212,155,53,0.22)_0%,transparent_72%)]',
+  night: 'bg-[radial-gradient(68%_60%_at_100%_0%,rgba(212,155,53,0.15)_0%,transparent_72%)]',
+  gold: 'bg-[radial-gradient(72%_64%_at_100%_0%,rgba(212,155,53,0.30)_0%,transparent_72%)]',
+  mint: 'bg-[radial-gradient(72%_64%_at_100%_0%,rgba(18,110,85,0.36)_0%,rgba(212,155,53,0.12)_48%,transparent_76%)]',
 };
 
 const EYEBROW: Record<NowTone, string> = {
-  obsidian: 'text-zinc-300',
-  night: 'text-habit-violet-glow',
-  gold: 'text-habit-gold',
-  mint: 'text-habit-green-ink',
+  obsidian: 'text-solar-gold border-solar-gold/25 bg-white/10',
+  night: 'text-solar-gold border-white/15 bg-white/10',
+  gold: 'text-solar-gold border-solar-gold/40 bg-solar-gold/15',
+  mint: 'text-emerald-mist border-emerald-mist/30 bg-emerald-jewel/35',
 };
 
 export const NowCard: React.FC<NowCardProps> = ({
@@ -188,18 +199,18 @@ export const NowCard: React.FC<NowCardProps> = ({
     ? Math.max(1, Math.ceil((ctx.countdownTarget.getTime() - now.getTime()) / 60_000))
     : null;
 
-  const isLight = ctx.tone === 'mint';
   const title = isAr ? ctx.titleAr : ctx.titleEn;
   const eyebrow = isAr ? ctx.eyebrowAr : ctx.eyebrowEn;
   const subtitle = isAr ? ctx.subtitleAr : ctx.subtitleEn;
   const countdownLabel = isAr ? ctx.countdownLabelAr : ctx.countdownLabelEn;
 
-  const primaryClass = isLight
-    ? 'bg-habit-obsidian text-white'
-    : ctx.primaryAction.action.type === 'log_prayer'
-    ? 'bg-habit-green-ink text-white'
-    : 'bg-white text-habit-obsidian';
-  const secondaryClass = isLight ? 'bg-habit-obsidian/10 text-habit-obsidian' : 'bg-white/10 text-white';
+  const isSpiritualCompletion =
+    ctx.primaryAction.action.type === 'log_prayer' || ctx.tone === 'mint';
+  const primaryClass = isSpiritualCompletion
+    ? 'bg-emerald-jewel text-white hover:bg-[#168265] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+    : 'bg-solar-gold text-plum-deep hover:bg-[#dfa944] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]';
+  const secondaryClass =
+    'bg-white/12 hover:bg-white/18 text-white border border-white/15';
 
   const renderButton = (spec: NowActionSpec, cls: string, testId: string) => (
     <motion.button
@@ -210,7 +221,7 @@ export const NowCard: React.FC<NowCardProps> = ({
       onClick={() => {
         void handleAction(spec.action);
       }}
-      className={`w-full min-h-12 rounded-2xl px-4 py-3 text-sm font-bold cursor-pointer disabled:opacity-60 ${cls}`}
+      className={`w-full min-h-12 rounded-full px-5 py-3 text-sm font-bold cursor-pointer transition-colors active:scale-[0.97] motion-reduce:active:scale-100 disabled:opacity-60 ${cls}`}
     >
       {isAr ? spec.labelAr : spec.labelEn}
     </motion.button>
@@ -220,12 +231,16 @@ export const NowCard: React.FC<NowCardProps> = ({
 
   return (
     <section aria-label={isAr ? 'الآن' : 'Now'} className="space-y-2">
-      <h2 className="px-1 text-xs font-bold text-zinc-500 dark:text-zinc-400">{isAr ? 'الآن' : 'Now'}</h2>
+      <h2 className="px-1 text-xs font-bold text-plum-royal/75 dark:text-white/70">{isAr ? 'الآن' : 'Now'}</h2>
       <div
-        className={`relative overflow-hidden rounded-3xl p-5 min-h-44 flex flex-col justify-between shadow-sm ${SURFACE[ctx.tone]}`}
+        className={`relative overflow-hidden rounded-[26px] p-5 min-h-44 flex flex-col justify-between ${SURFACE[ctx.tone]}`}
         aria-live="polite"
         aria-atomic="true"
       >
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 ${AMBIENT_SHEEN[ctx.tone]}`}
+        />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${ctx.kind}-${ctx.primaryAction.action.type}-${'prayer' in ctx.primaryAction.action ? ctx.primaryAction.action.prayer : ''}`}
@@ -233,17 +248,24 @@ export const NowCard: React.FC<NowCardProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
             transition={transition}
-            className="flex flex-col justify-between gap-4 flex-1"
+            className="relative z-10 flex flex-col justify-between gap-4 flex-1"
           >
-            <div className="space-y-1">
-              <p className={`text-xs font-semibold ${EYEBROW[ctx.tone]}`}>{eyebrow}</p>
-              <p className="text-2xl font-bold leading-snug">{title}</p>
+            <div className="space-y-1.5 flex flex-col">
+              <p
+                className={`inline-flex items-center self-start px-2.5 py-0.5 rounded-full border text-xs font-semibold tabular-nums ${EYEBROW[ctx.tone]}`}
+              >
+                {eyebrow}
+              </p>
+              <p className="text-2xl font-bold leading-snug text-white">{title}</p>
               {subtitle && (
-                <p className={`text-sm leading-relaxed ${isLight ? 'text-zinc-700' : 'text-zinc-300'}`}>{subtitle}</p>
+                <p className="text-sm leading-relaxed text-white/80">{subtitle}</p>
               )}
               {minutesLeft !== null && countdownLabel && (
-                <p className={`text-sm font-semibold tabular-nums ${isLight ? 'text-zinc-800' : 'text-white'}`}>
-                  {countdownLabel} {isAr ? formatMinutesAr(minutesLeft) : formatMinutesEn(minutesLeft)}
+                <p className="text-sm font-semibold text-white/80 flex flex-wrap items-baseline gap-1.5">
+                  <span>{countdownLabel}</span>
+                  <span className="text-solar-gold font-bold tabular-nums">
+                    {isAr ? formatMinutesAr(minutesLeft) : formatMinutesEn(minutesLeft)}
+                  </span>
                 </p>
               )}
             </div>
