@@ -178,3 +178,38 @@ The codebase predates this file (≈1,750 raw hex values, 618 `font-black`, 144 
 - [ ] Horizontal station swipe still works; no `data-no-swipe` on wrappers
 - [ ] Verified at 360/390/430 px, ar + en
 - [ ] One primary action per card
+
+---
+
+## 11. Google official design skills & references (by priority)
+
+> **Conflict rule:** if any external template or guide conflicts with §§1–10 above, **Midmar `DESIGN.md` wins** (especially Arabic weight ≤700, tashkeel ≥2.2, RTL logical properties, calm identity, and mobile GPU performance).
+
+### Tier 1 — Core standards (apply on every UI task)
+| # | Resource | Why it matters for Midmar | Install / access |
+|---|---|---|---|
+| 1 | [gemini-frontend-design](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design) | Purpose-driven first screens (utility/dashboard, not marketing fluff), strong hierarchy, anti-generic UI | `npx skills add google-gemini/demolab --skill gemini-frontend-design` |
+| 2 | [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | Chrome team Baseline CSS/HTML/JS/animation patterns; avoids legacy hacks in PWA & Capacitor WebView | `npx skills add GoogleChrome/modern-web-guidance` |
+| 3 | [a11y-debugging](https://github.com/ChromeDevTools/chrome-devtools-mcp/tree/main/skills/a11y-debugging) | Accessibility tree, contrast AA, 44px tap targets, focus management | `npx skills add https://github.com/ChromeDevTools/chrome-devtools-mcp --skill a11y-debugging` |
+| 4 | [DESIGN.md spec](https://github.com/google-labs-code/design.md) | Standard agent-readable design-system format backing this file | Reference |
+
+### Tier 2 — Workflow & visual craft (when auditing or designing screens)
+| # | Resource | Why it matters for Midmar | Install / access |
+|---|---|---|---|
+| 5 | [extract-design-md](https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-design/skills/extract-design-md) | Keeps `DESIGN.md` synced with live tokens in `src/index.css` during legacy cleanup | `npx skills add google-labs-code/stitch-skills --skill stitch::extract-design-md` |
+| 6 | [enhance-prompt](https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/enhance-prompt) | Turns rough feature ideas into structured specs anchored to `DESIGN.md` | `npx skills add google-labs-code/stitch-skills --skill stitch::enhance-prompt` |
+| 7 | [Atmospheric Glass](https://github.com/google-labs-code/design.md/blob/main/examples/atmospheric-glass/DESIGN.md) | Reference only for subtle obsidian/Sanctuary glass layers — avoid heavy `backdrop-blur` stacks on low-end Android | Reference |
+
+### Tier 3 — Responsive foundations & inspiration
+| # | Resource | Why it matters for Midmar |
+|---|---|---|
+| 8 | [web.dev/learn/design](https://web.dev/learn/design) | Responsive layout fundamentals (360/390/430px mobile-first) |
+| 9 | [Google AI era visual identity](https://design.google/library/google-ai-era-visual-identity) | Visual inspiration only — do not adopt Google's palette or glows |
+
+### Tier 4 — Optional media generation (non-UI runtime)
+| # | Resource | When to use |
+|---|---|---|
+| 10 | [Nano Banana prompting guide](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana) | Generating store graphics, posters, or illustrations |
+| 11 | [Veo 3.1 prompting guide](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1) | Generating promo/launch videos only |
+
+See also [`.agents/skills/google-design-references/SKILL.md`](./.agents/skills/google-design-references/SKILL.md) for agent routing.
