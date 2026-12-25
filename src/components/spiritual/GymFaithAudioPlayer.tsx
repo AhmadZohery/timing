@@ -669,15 +669,19 @@ export const GymFaithAudioPlayer: React.FC<GymFaithAudioPlayerProps> = ({
               {activeEpisode.titleAr}
             </span>
           </div>
-          <iframe
-            width="100%"
-            height="140"
-            scrolling="no"
-            frameBorder="no"
-            allow="autoplay"
-            src={getSoundCloudEmbedUrl(activeEpisode.audioUrl)}
-            className="w-full rounded-xl"
-          />
+          <div className="relative isolate w-full max-w-full h-[140px] rounded-xl overflow-hidden [contain:paint]">
+            <iframe
+              title={activeEpisode.titleAr}
+              width="100%"
+              height="140"
+              scrolling="no"
+              frameBorder="no"
+              loading="lazy"
+              allow="autoplay; encrypted-media"
+              src={getSoundCloudEmbedUrl(activeEpisode.audioUrl)}
+              className="absolute inset-0 block w-full h-full border-0"
+            />
+          </div>
         </div>
       )}
 

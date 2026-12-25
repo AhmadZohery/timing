@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Play,
@@ -28,6 +28,7 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { VirtualizedList } from '../../ui/VirtualizedList';
+import { formatAudioClock, LIVE_LABEL_AR } from '../../utils/audioTime';
 import {
   SCHOLARS_DIRECTORY,
   FAITH_AUDIO_SERIES,
@@ -1318,16 +1319,24 @@ const COMPLETED_TRACKS_STORAGE_KEY = 'midmar_completed_audio_ids_v1';
 const SAVED_GEMS_STORAGE_KEY = 'midmar_audio_gems_v1';
 const UP_NEXT_QUEUE_STORAGE_KEY = 'midmar_atheer_queue_v1';
 
-const formatSanctuarySeconds = (sec: number) => {
-  if (!sec || isNaN(sec) || sec <= 0) return '00:00';
-  const hrs = Math.floor(sec / 3600);
-  const mins = Math.floor((sec % 3600) / 60);
-  const secs = Math.floor(sec % 60);
-  if (hrs > 0) {
-    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  }
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-};
+const formatSanctuarySeconds = formatAudioClock;
+
+// Stable, module-level virtualizer callbacks. Estimates mirror measured card heights at 360–430px
+// (compact live-radio cards ≈ 81px, lecture/recitation cards ≈ 150–161px) so the virtual
+// list's total height does not drift (and jump) while rows are being measured.
+const getTrackItemKey = (track: MobileAudioTrack) => track.id;
+const estimateTrackCardHeight = (_index: number, track: MobileAudioTrack) =>
+  track.category === 'radio' ? 82 : 156;
+const selectIsLiveStream = (s: { isLiveStream: boolean }) => s.isLiveStream;
+
+const SanctuaryLiveBadge: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <span
+    className={`inline-flex items-center gap-1 px-1.5 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold shrink-0 ${className}`}
+  >
+    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true" />
+    {LIVE_LABEL_AR}
+  </span>
+);
 
 const getTrackVisualMindMap = (track: MobileAudioTrack) => {
   if (track.category === 'men_fiqh') {
@@ -1434,7 +1443,7 @@ const SanctuaryGemDraftTimeBadge: React.FC = () => {
   const currentTime = useAudioProgress((p) => p.currentTime);
   if (currentTime <= 0) return null;
   return (
-    <span className="ms-1.5 px-1.5 py-0.5 rounded-full bg-amber-200/80 text-zinc-950 font-mono text-[10px]">
+    <span className="ms-1.5 px-1.5 py-0.5 rounded-full bg-amber-200/80 text-zinc-950 font-mono text-[11px]">
       ⏱️ {formatSanctuarySeconds(currentTime)}
     </span>
   );
@@ -1450,7 +1459,7 @@ const SanctuaryTrackDurationText: React.FC<{ isActive: boolean; fallback: string
 
 const SanctuaryCollapsedProgressRibbon: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  if (!Number.isFinite(duration) || duration <= 0) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-emerald-100 dark:bg-zinc-800">
       <div
@@ -1471,7 +1480,15 @@ const SanctuaryExpandedScrubber: React.FC<{
   onRewardToast?: (msg: string) => void;
 }> = ({ allCombinedTracks, playingTrackId, currentTitleAr, isAr, onRewardToast }) => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  if (isLive) {
+    return (
+      <div className="flex items-center justify-center px-1">
+        <SanctuaryLiveBadge />
+      </div>
+    );
+  }
+  if (!Number.isFinite(duration) || duration <= 0) return null;
 
   const activeTrackObj =
     allCombinedTracks.find(
@@ -1488,7 +1505,7 @@ const SanctuaryExpandedScrubber: React.FC<{
   return (
     <>
       <div className="flex items-center gap-2 px-1" dir="ltr">
-        <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
+        <span className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
           {formatSanctuarySeconds(currentTime)}
         </span>
         <input
@@ -1500,15 +1517,15 @@ const SanctuaryExpandedScrubber: React.FC<{
           aria-label={isAr ? 'شريط التقدم الصوتي' : 'Audio progress scrubber'}
           className="flex-1 h-1.5 bg-emerald-200 dark:bg-zinc-700 rounded-full appearance-none cursor-pointer accent-emerald-600"
         />
-        <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
+        <span className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
           {formatSanctuarySeconds(duration)}
         </span>
       </div>
 
       {/* 📑 Track-Aware Semantic Chapter Milestones (فصول ومحطات المحاضرة الذكية) */}
       {duration > 120 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1" dir="rtl">
-          <span className="text-[9px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end px-1" dir="rtl">
+          <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
             📑 فصول المجلس:
           </span>
           {chapters.map((ch, idx) => {
@@ -1528,7 +1545,7 @@ const SanctuaryExpandedScrubber: React.FC<{
                   gymFaithAudio.seekTo(targetSec);
                   onRewardToast?.(`📑 ${ch.stage}: ${ch.text}`);
                 }}
-                className={`px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 cursor-pointer transition-all ${
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-all ${
                   isCurrentChapter
                     ? 'bg-emerald-700 text-amber-200 border-amber-400 shadow-2xs'
                     : 'bg-amber-50/90 dark:bg-zinc-800 hover:bg-emerald-50 text-emerald-950 dark:text-emerald-200 border-amber-300/80'
@@ -1546,9 +1563,11 @@ const SanctuaryExpandedScrubber: React.FC<{
 
 const SanctuaryDeckTimeLabel: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  if (isLive) return <SanctuaryLiveBadge />;
+  if (!Number.isFinite(duration) || duration <= 0) return null;
   return (
-    <span className="font-mono text-[9px] text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
+    <span className="font-mono text-[11px] text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
       • {formatSanctuarySeconds(currentTime)} / {formatSanctuarySeconds(duration)}
     </span>
   );
@@ -1556,7 +1575,15 @@ const SanctuaryDeckTimeLabel: React.FC = () => {
 
 const SanctuaryDrivingTimeLabel: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  if (isLive) {
+    return (
+      <p className="text-sm font-bold text-rose-300 pt-1">
+        ● {LIVE_LABEL_AR}
+      </p>
+    );
+  }
+  if (!Number.isFinite(duration) || duration <= 0) return null;
   return (
     <p className="text-sm font-mono font-bold text-emerald-300 pt-1" dir="ltr">
       {formatSanctuarySeconds(currentTime)} / {formatSanctuarySeconds(duration)}
@@ -1566,7 +1593,8 @@ const SanctuaryDrivingTimeLabel: React.FC = () => {
 
 const SanctuaryZenScrubber: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  if (isLive || !Number.isFinite(duration) || duration <= 0) return null;
   return (
     <div className="w-full space-y-2 pt-2">
       <div className="flex items-center gap-2.5" dir="ltr">
@@ -2366,6 +2394,35 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
           (audioState.mediaType === 'youtube' && audioState.youtubeVideoId)))
   );
 
+  // The docked studio player is absolutely positioned over the bottom of every tab's scroll
+  // canvas and its height changes (collapsed / expanded / error banner). Measure it so each
+  // scroll container reserves exactly enough room to make the last card fully reachable.
+  const [studioDockHeight, setStudioDockHeight] = useState(0);
+  const studioDockObserverRef = useRef<ResizeObserver | null>(null);
+  const studioDockRef = useCallback((el: HTMLDivElement | null) => {
+    studioDockObserverRef.current?.disconnect();
+    studioDockObserverRef.current = null;
+    if (!el) {
+      setStudioDockHeight(0);
+      return;
+    }
+    const update = () => {
+      const next = Math.ceil(el.getBoundingClientRect().height);
+      setStudioDockHeight((prev) => (prev === next ? prev : next));
+    };
+    update();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      studioDockObserverRef.current = ro;
+    }
+  }, []);
+  const scrollBottomPadStyle = useMemo<React.CSSProperties>(() => {
+    // Dock sits at bottom-2.5 (10px); before first measurement fall back to its collapsed size.
+    const reserved = hasActiveStudioDeck ? Math.max(studioDockHeight, 96) + 10 + 16 : 32;
+    return { paddingBottom: `calc(${reserved}px + env(safe-area-inset-bottom, 0px))` };
+  }, [hasActiveStudioDeck, studioDockHeight]);
+
   // Quick Live Radio Stations for 1-Tap FM Tuning
   const quickRadioTracks = useMemo(
     () => allCombinedTracks.filter((t) => t.category === 'radio').slice(0, 4),
@@ -2952,7 +3009,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
   };
 
   return (
-    <div className="flex flex-col h-[93vh] sm:h-[88vh] max-h-[880px] w-full bg-[#faf7f0] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 rounded-[32px] overflow-hidden shadow-[0_24px_80px_rgba(6,78,59,0.28)] border-2 border-amber-300/80 dark:border-amber-500/30 relative">
+    <div className="flex flex-col h-[93dvh] sm:h-[88dvh] max-h-[880px] w-full min-w-0 bg-[#faf7f0] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 rounded-[32px] overflow-hidden isolate shadow-[0_24px_80px_rgba(6,78,59,0.28)] border-2 border-amber-300/80 dark:border-amber-500/30 relative">
       {/* Subtle Mamluk Geometric Watermark */}
       <div className="pointer-events-none absolute inset-0 bg-islamic-pattern opacity-[0.045] dark:opacity-[0.03]" />
 
@@ -3031,11 +3088,11 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/80">
+                <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/80">
                   {isAr ? '۞ مِحراب الوعي' : '۞ Mihrab'}
                 </span>
                 {completedTrackIds.length > 0 && (
-                  <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-950 dark:text-indigo-200 border border-indigo-300">
+                  <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-950 dark:text-indigo-200 border border-indigo-300">
                     🎓 {completedTrackIds.length}
                   </span>
                 )}
@@ -3072,7 +3129,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 setIsAmbiencePopoverOpen(false);
                 setIsCustomDrawerOpen(false);
               }}
-              className={`px-2 py-1.5 rounded-full border text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`px-2 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 isSmartConciergeOpen
                   ? 'bg-indigo-600 text-white border-amber-300 ring-2 ring-amber-300/60'
                   : 'bg-gradient-to-r from-amber-100 to-emerald-100 dark:from-indigo-950 dark:to-emerald-950 text-zinc-950 dark:text-amber-200 border-amber-400/90'
@@ -3092,7 +3149,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 setIsSmartConciergeOpen(false);
                 setIsCustomDrawerOpen(false);
               }}
-              className={`px-2 py-1.5 rounded-full border text-[10px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`px-2 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 ambientMode !== 'off' || isAmbiencePopoverOpen
                   ? 'bg-indigo-600 text-white border-amber-300 shadow-2xs'
                   : 'bg-white/90 dark:bg-zinc-800 text-indigo-950 dark:text-indigo-200 border-indigo-300/80 dark:border-zinc-700'
@@ -3111,7 +3168,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 setIsSmartConciergeOpen(false);
                 setIsAmbiencePopoverOpen(false);
               }}
-              className={`px-2 py-1.5 rounded-full border text-[10px] font-bold transition-all cursor-pointer ${
+              className={`px-2 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer ${
                 isCustomDrawerOpen
                   ? 'bg-emerald-700 text-white border-emerald-800'
                   : 'bg-white/90 dark:bg-zinc-800 text-emerald-900 dark:text-emerald-200 border-emerald-300/80 dark:border-zinc-700'
@@ -3127,7 +3184,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 soundSynth.playTactileClick();
                 setIsSleepModalOpen(true);
               }}
-              className={`flex items-center gap-1 px-2 py-1.5 rounded-full border text-[10px] font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1 px-2 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer ${
                 sleepSecondsLeft !== null
                   ? 'bg-indigo-600 text-white border-indigo-700 font-mono animate-pulse'
                   : 'bg-white/90 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-amber-300/80 dark:border-zinc-700'
@@ -3323,7 +3380,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       <p className="text-xs font-bold text-white truncate">
                         ✨ {smartRecommendedTrack.track.titleAr} ({smartRecommendedTrack.track.sheikhAr})
                       </p>
-                      <p className="text-[10px] text-emerald-100 mt-0.5 line-clamp-2">
+                      <p className="text-[11px] text-emerald-100 mt-0.5 line-clamp-2">
                         💡 {smartRecommendedTrack.reasonAr}
                       </p>
                     </div>
@@ -3400,28 +3457,36 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
           )}
 
         {/* Row 2: 5-Mode Interactive Studio Switcher integrated cleanly into Crown */}
-        <div className="mt-2 grid grid-cols-5 bg-white/90 dark:bg-zinc-950/90 p-0.5 rounded-xl border border-amber-300/70 dark:border-zinc-800 gap-0.5 shadow-inner relative z-10">
+        <div
+          role="tablist"
+          aria-label={isAr ? 'أقسام الأثير' : 'Atheer sections'}
+          className="mt-2 grid grid-cols-5 bg-white/90 dark:bg-zinc-950/90 p-0.5 rounded-xl border border-amber-300/70 dark:border-zinc-800 gap-0.5 shadow-inner relative z-10"
+        >
           {[
-            { id: 'tracks', label: isAr ? 'المختارات 🎧' : 'Curated', activeGrad: 'from-emerald-600 to-teal-600' },
-            { id: 'paths', label: isAr ? 'مسارات 🎓' : 'Paths', activeGrad: 'from-amber-600 to-emerald-600' },
-            { id: 'youtube', label: isAr ? 'يوتيوب ⭐' : 'YouTube', activeGrad: 'from-rose-600 to-amber-600' },
-            { id: 'soundcloud', label: isAr ? 'ساوند كلاود ☁️' : 'SoundCloud', activeGrad: 'from-orange-600 to-amber-500' },
-            { id: 'scholars', label: isAr ? 'العلماء 🏛️' : 'Scholars', activeGrad: 'from-indigo-600 to-violet-600' },
+            { id: 'tracks', label: isAr ? 'المختارات' : 'Curated', emoji: '🎧', activeGrad: 'from-emerald-600 to-teal-600' },
+            { id: 'paths', label: isAr ? 'مسارات' : 'Paths', emoji: '🎓', activeGrad: 'from-amber-600 to-emerald-600' },
+            { id: 'youtube', label: isAr ? 'يوتيوب' : 'YouTube', emoji: '⭐', activeGrad: 'from-rose-600 to-amber-600' },
+            { id: 'soundcloud', label: isAr ? 'ساوند' : 'SoundCloud', emoji: '☁️', activeGrad: 'from-orange-600 to-amber-500' },
+            { id: 'scholars', label: isAr ? 'العلماء' : 'Scholars', emoji: '🏛️', activeGrad: 'from-indigo-600 to-violet-600' },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={viewMode === tab.id}
+              title={tab.id === 'soundcloud' && isAr ? 'ساوند كلاود' : undefined}
               onClick={() => {
                 soundSynth.playTactileClick();
                 haptic.vibrateLight();
                 setViewMode(tab.id as any);
               }}
-              className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-xs font-bold flex items-center justify-center transition-all cursor-pointer ${
+              className={`min-w-0 min-h-11 px-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer ${
                 viewMode === tab.id
                   ? `bg-gradient-to-r ${tab.activeGrad} text-white shadow-2xs`
                   : 'text-zinc-700 dark:text-zinc-400 hover:bg-amber-50/70 dark:hover:bg-zinc-800'
               }`}
             >
+              <span className="hidden min-[420px]:inline" aria-hidden="true">{tab.emoji}</span>
               <span className="truncate">{tab.label}</span>
             </button>
           ))}
@@ -3494,15 +3559,14 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       {viewMode === 'paths' ? (
         /* Guided Mastery Academy Paths + Saved Timestamped Gems Notebook */
         <div
-          className={`flex-1 overflow-y-auto p-3.5 space-y-3.5 overscroll-contain relative z-10 ${
-            hasActiveStudioDeck ? 'pb-36' : 'pb-8'
-          }`}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-3.5 overscroll-contain relative z-10"
+          style={scrollBottomPadStyle}
         >
           {/* Academy Header Banner */}
           <div className="p-4 rounded-[26px] bg-gradient-to-r from-emerald-900 via-teal-900 to-indigo-950 text-white border-2 border-amber-400/80 shadow-md flex items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-bold">
                   🎓 أكاديمية البناء المنهجي
                 </span>
                 <span className="text-[11px] font-bold text-amber-200">
@@ -3528,7 +3592,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <span className="text-base font-bold text-amber-300 tabular-nums">
                 {completedTrackIds.length}
               </span>
-              <span className="text-[9px] text-emerald-100 font-bold">مجلس مكتمل</span>
+              <span className="text-[11px] text-emerald-100 font-bold">مجلس مكتمل</span>
             </div>
           </div>
 
@@ -3552,7 +3616,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         {path.emoji}
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/25 text-amber-200">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/25 text-amber-200">
                           {path.badgeAr}
                         </span>
                         <h4 className="text-sm sm:text-base font-bold text-white mt-0.5">
@@ -3571,7 +3635,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           haptic.vibrateLight();
                           setIjazahPreviewPath(path);
                         }}
-                        className="px-2.5 py-1 rounded-full bg-amber-300 hover:bg-amber-200 text-zinc-950 text-[10px] font-bold shadow-xs cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-full bg-amber-300 hover:bg-amber-200 text-zinc-950 text-[11px] font-bold shadow-xs cursor-pointer flex items-center gap-1"
                         title="عرض وثيقة وإجازة المسار المنهجي"
                       >
                         <span>📜</span>
@@ -3580,7 +3644,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       <button
                         type="button"
                         onClick={() => handleQueueEntirePath(pathTracks, path.titleAr)}
-                        className="px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 text-emerald-950 text-[10px] font-bold shadow-xs cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 text-emerald-950 text-[11px] font-bold shadow-xs cursor-pointer flex items-center gap-1"
                         title="تشغيل محاضرات المسار متتابعة تلقائياً"
                       >
                         <span>🚗▶️</span>
@@ -3639,7 +3703,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                               {track.titleAr}
                             </p>
                             <p
-                              className={`text-[10px] font-semibold truncate ${
+                              className={`text-[11px] font-semibold truncate ${
                                 isPlayingThis ? 'text-amber-200' : 'text-emerald-800 dark:text-emerald-300'
                               }`}
                             >
@@ -3652,7 +3716,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           <button
                             type="button"
                             onClick={(e) => toggleCompletedTrack(track.id, e)}
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer ${
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${
                               isDone
                                 ? 'bg-emerald-600 text-white border-emerald-700'
                                 : 'bg-amber-100/90 dark:bg-zinc-800 text-amber-950 dark:text-amber-200 border-amber-300'
@@ -3695,7 +3759,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     setIsMudarasahMode((prev) => !prev);
                     setIsMudarasahRevealed(false);
                   }}
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer transition-all ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-all ${
                     isMudarasahMode
                       ? 'bg-emerald-700 text-amber-200 border-amber-400 shadow-xs'
                       : 'bg-amber-400 hover:bg-amber-300 text-zinc-950 border-amber-500'
@@ -3703,7 +3767,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 >
                   {isMudarasahMode ? '📋 عرض الكشكول' : '🧠 بطاقات المدارسة والتثبيت'}
                 </button>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-zinc-950">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-zinc-950">
                   {savedGems.length} {isAr ? 'فائدة' : 'gems'}
                 </span>
               </div>
@@ -3716,16 +3780,16 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 return (
                   <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-950 to-indigo-950 text-white border-2 border-amber-400 shadow-lg space-y-3 animate-in fade-in duration-150">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-bold">
                         🧠 مدارسة وتثبيت بالتكرار المتباعد ({(mudarasahIndex % mudarasahDeck.length) + 1}/{mudarasahDeck.length})
                       </span>
-                      <span className="text-[10px] font-bold text-emerald-200 truncate">
+                      <span className="text-[11px] font-bold text-emerald-200 truncate">
                         🎙️ {activeGem.sheikhAr}
                       </span>
                     </div>
 
                     <div className="space-y-1">
-                      <span className="text-[10px] text-amber-300 font-bold block">
+                      <span className="text-[11px] text-amber-300 font-bold block">
                         📚 المجلس: {activeGem.trackTitleAr}
                       </span>
                       {!isMudarasahRevealed ? (
@@ -3754,21 +3818,21 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                             <button
                               type="button"
                               onClick={() => handleRateGemMastery(activeGem, 1)}
-                              className="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 border border-white/20 text-[10px] font-bold cursor-pointer"
+                              className="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 border border-white/20 text-[11px] font-bold cursor-pointer"
                             >
                               🔄 أعد غداً
                             </button>
                             <button
                               type="button"
                               onClick={() => handleRateGemMastery(activeGem, 2)}
-                              className="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400 text-[10px] font-bold cursor-pointer"
+                              className="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400 text-[11px] font-bold cursor-pointer"
                             >
                               🌿 ترسّخت (+15 XP)
                             </button>
                             <button
                               type="button"
                               onClick={() => handleRateGemMastery(activeGem, 3)}
-                              className="py-2 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 border border-amber-200 text-[10px] font-bold cursor-pointer shadow-sm"
+                              className="py-2 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 border border-amber-200 text-[11px] font-bold cursor-pointer shadow-sm"
                             >
                               👑 أتقنتها (+30 XP)
                             </button>
@@ -3794,11 +3858,11 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 truncate">
+                        <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 truncate">
                           {gem.trackTitleAr} — {gem.sheikhAr}
                         </span>
                         {gem.masteryLevel === 3 && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9px] font-bold shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold shrink-0">
                             👑 متقنة
                           </span>
                         )}
@@ -3807,7 +3871,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         <button
                           type="button"
                           onClick={() => handleJumpToGemTimestamp(gem)}
-                          className="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 font-mono text-[10px] font-bold cursor-pointer flex items-center gap-1"
+                          className="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 font-mono text-[11px] font-bold cursor-pointer flex items-center gap-1"
                           title="تشغيل المحاضرة والقفز مباشرة لهذه الدقيقة"
                         >
                           <span>▶️⏱️</span>
@@ -3816,7 +3880,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         <button
                           type="button"
                           onClick={() => handleDeleteGem(gem.id)}
-                          className="text-[10px] text-rose-600 hover:underline cursor-pointer"
+                          className="text-[11px] text-rose-600 hover:underline cursor-pointer"
                         >
                           حذف
                         </button>
@@ -3834,9 +3898,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       ) : viewMode === 'soundcloud' ? (
         /* SoundCloud Interactive Embedded Sanctuary View */
         <div
-          className={`flex-1 overflow-y-auto p-3.5 space-y-3 overscroll-contain relative z-10 ${
-            hasActiveStudioDeck ? 'pb-36' : 'pb-8'
-          }`}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-3 overscroll-contain relative z-10"
+          style={scrollBottomPadStyle}
         >
           {/* Scholar SoundCloud Selector Pills */}
           <div className="space-y-1.5">
@@ -3846,7 +3909,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   ? '☁️ اختر أرشيف العالم على ساوند كلاود للاستماع الفوري:'
                   : '☁️ Select Verified Scholar SoundCloud Archive:'}
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-900 dark:text-orange-200 border border-orange-300">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-900 dark:text-orange-200 border border-orange-300">
                 {isAr ? 'مُراجع وموثق 100%' : '100% Verified'}
               </span>
             </div>
@@ -3892,7 +3955,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           {deck.scholarAr}
                         </span>
                         <span
-                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
+                          className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
                             isSelected
                               ? 'bg-white/20 text-amber-100'
                               : 'bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200'
@@ -3908,7 +3971,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       >
                         {deck.titleAr}
                       </p>
-                      <div className="flex items-center gap-1.5 mt-1 text-[10px] font-bold">
+                      <div className="flex items-center gap-1.5 mt-1 text-[11px] font-bold">
                         <span className={isSelected ? 'text-white/90' : 'text-orange-700 dark:text-orange-300'}>
                           {deck.badgeAr}
                         </span>
@@ -3925,10 +3988,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
           </div>
 
           {/* Embedded Official SoundCloud Interactive Widget Deck */}
-          <div className="p-3.5 rounded-[26px] bg-gradient-to-br from-orange-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-orange-950/30 border-2 border-orange-300/80 dark:border-orange-500/30 shadow-md space-y-2.5">
+          <div className="p-3.5 rounded-[26px] min-w-0 max-w-full overflow-hidden bg-gradient-to-br from-orange-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-orange-950/30 border-2 border-orange-300/80 dark:border-orange-500/30 shadow-md space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <span className="text-[10px] font-bold text-orange-800 dark:text-orange-300 uppercase block">
+                <span className="text-[11px] font-bold text-orange-800 dark:text-orange-300 uppercase block">
                   ☁️ مشغل ساوند كلاود التفاعلي المباشر • {selectedSoundCloudDeck.rating}
                 </span>
                 <h3 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white truncate">
@@ -3939,7 +4002,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 href={selectedSoundCloudDeck.soundcloudUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 rounded-full bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-bold shrink-0 shadow-2xs"
+                className="px-2.5 py-1 rounded-full bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold shrink-0 shadow-2xs"
               >
                 {isAr ? 'فتح في SoundCloud ↗' : 'Open ↗'}
               </a>
@@ -3947,17 +4010,20 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
             <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300 leading-relaxed">
               {selectedSoundCloudDeck.descriptionAr}
             </p>
-            <div className="rounded-2xl overflow-hidden border border-orange-300/80 dark:border-zinc-700 bg-white shadow-inner">
+            {/* Explicit-height, paint-contained frame: the SoundCloud widget (and its fixed-position
+                consent banner) can never bleed outside the studio panel or over the mini-player. */}
+            <div className="relative isolate w-full max-w-full h-[300px] rounded-2xl overflow-hidden [contain:paint] border border-orange-300/80 dark:border-zinc-700 bg-white shadow-inner">
               <iframe
                 key={selectedSoundCloudDeck.soundcloudUrl}
                 title={selectedSoundCloudDeck.scholarAr}
                 width="100%"
-                height="360"
+                height="300"
                 scrolling="no"
                 frameBorder="no"
-                allow="autoplay"
+                loading="lazy"
+                allow="autoplay; encrypted-media"
                 src={getSoundCloudEmbedUrl(selectedSoundCloudDeck.soundcloudUrl)}
-                className="w-full"
+                className="absolute inset-0 block w-full h-full border-0"
               />
             </div>
           </div>
@@ -3966,9 +4032,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
         /* Unified Full-Height Mobile Scrollable Canvas (82%+ Fluid Viewport) */
         <div
           ref={tracksScrollRef}
-          className={`flex-1 overflow-y-auto overscroll-contain relative z-10 ${
-            hasActiveStudioDeck ? 'pb-36' : 'pb-10'
-          }`}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain relative z-10"
+          style={scrollBottomPadStyle}
         >
           {/* A. ⚡ Interactive Wisdom Story Orbs + 4-Card Swipeable Hero Deck */}
           {!searchQuery.trim() && (
@@ -3984,7 +4049,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         setTopOrbStripMode('stories');
                         setActiveSosId(null);
                       }}
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-all ${
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-all ${
                         topOrbStripMode === 'stories'
                           ? 'bg-emerald-800 text-white shadow-2xs'
                           : 'text-amber-950 dark:text-amber-200'
@@ -4000,7 +4065,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         setTopOrbStripMode('sos');
                         setActiveStoryId(null);
                       }}
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-all ${
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-all ${
                         topOrbStripMode === 'sos'
                           ? 'bg-rose-700 text-white shadow-2xs'
                           : 'text-rose-900 dark:text-rose-300'
@@ -4011,7 +4076,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   </div>
 
                   {pledgedActionIds.length > 0 && (
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 border border-emerald-300">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 border border-emerald-300">
                       🎯 {pledgedActionIds.length} عهد عملي اليوم
                     </span>
                   )}
@@ -4019,7 +4084,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
                 {topOrbStripMode === 'stories' ? (
                   <>
-                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 -mx-3.5 px-3.5">
+                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-fade-end pb-0.5 -mx-3.5 px-3.5">
                       {wisdomStories.map((story) => {
                         const isSelected = activeStoryId === story.id;
                         const isPledged = pledgedActionIds.includes(story.id);
@@ -4046,12 +4111,12 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                               </span>
                             </span>
                             <div className="text-start leading-tight">
-                              <div className="text-[10px] font-bold flex items-center gap-1">
+                              <div className="text-[11px] font-bold flex items-center gap-1">
                                 <span>{story.scholarShortAr}</span>
                                 {isPledged && <span className="text-emerald-500">✔</span>}
                               </div>
                               <div
-                                className={`text-[9px] font-semibold ${
+                                className={`text-[11px] font-semibold ${
                                   isSelected ? 'text-amber-200' : 'text-zinc-500 dark:text-zinc-400'
                                 }`}
                               >
@@ -4089,7 +4154,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                 <div className="flex items-center gap-2">
                                   <span className="text-lg">{story.emoji}</span>
                                   <div>
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-300/80 text-zinc-950">
+                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-300/80 text-zinc-950">
                                       ⚡ ومضة بصيرة • {story.scholarShortAr}
                                     </span>
                                     <h4 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white mt-0.5">
@@ -4107,7 +4172,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                         wisdomStories[(activeStoryIdx + 1) % wisdomStories.length];
                                       setActiveStoryId(nextStory.id);
                                     }}
-                                    className="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-zinc-800 hover:bg-amber-200 text-amber-950 dark:text-amber-200 text-[10px] font-bold border border-amber-300 cursor-pointer"
+                                    className="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-zinc-800 hover:bg-amber-200 text-amber-950 dark:text-amber-200 text-[11px] font-bold border border-amber-300 cursor-pointer"
                                   >
                                     {isAr ? 'الومضة التالية ⏭️' : 'Next ⏭️'}
                                   </button>
@@ -4128,7 +4193,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                               {/* Actionable Daily Micro-Pledge Box */}
                               <div className="p-3 rounded-2xl bg-emerald-900/95 text-white border border-amber-300/70 flex items-center justify-between gap-2">
                                 <div className="min-w-0">
-                                  <span className="text-[10px] font-bold text-amber-300 block">
+                                  <span className="text-[11px] font-bold text-amber-300 block">
                                     🎯 تحويل البصيرة إلى عمل اليوم (+30 XP):
                                   </span>
                                   <p className="text-xs font-bold text-white leading-snug mt-0.5">
@@ -4179,7 +4244,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 ) : (
                   <>
                     {/* 🚑 SOS Spiritual First-Aid Capsules Strip */}
-                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 -mx-3.5 px-3.5">
+                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-fade-end pb-0.5 -mx-3.5 px-3.5">
                       {sosHeartCapsules.map((cap) => {
                         const isSelected = activeSosId === cap.id;
                         return (
@@ -4199,9 +4264,9 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           >
                             <span className="text-base">{cap.emoji}</span>
                             <div className="text-start leading-tight">
-                              <div className="text-[10px] font-bold">{cap.titleAr}</div>
+                              <div className="text-[11px] font-bold">{cap.titleAr}</div>
                               <div
-                                className={`text-[9px] font-semibold ${
+                                className={`text-[11px] font-semibold ${
                                   isSelected ? 'text-amber-200' : 'text-rose-800 dark:text-amber-300'
                                 }`}
                               >
@@ -4280,10 +4345,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               </div>
 
               {/* 2. 🎡 4-Card Swipeable Hero Deck Header */}
-              <div className="flex items-center justify-between px-0.5">
-                <span className="text-[11px] font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1">
+              <div className="flex items-center justify-between gap-2 px-0.5 min-w-0">
+                <span className="text-[11px] font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1 min-w-0">
                   <span>✨</span>
-                  <span>
+                  <span className="truncate">
                     {isAr
                       ? 'منصة البصيرة الذكية (اسحب يميناً ويساراً ⬅️➡️)'
                       : 'Interactive Insight Deck (Swipe ⬅️➡️)'}
@@ -4292,27 +4357,27 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 <button
                   type="button"
                   onClick={handleSpinWheelOfWisdom}
-                  className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 text-[10px] font-bold shadow-2xs flex items-center gap-1 cursor-pointer active:scale-95 transition-transform"
+                  className="shrink-0 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 text-[11px] font-bold shadow-2xs flex items-center gap-1 cursor-pointer active:scale-95 transition-transform"
                 >
                   <span className={isSpinningWheel ? 'animate-spin inline-block' : ''}>🎡</span>
                   <span>{isAr ? 'أدر شمسة البصيرة' : 'Spin Gem Wheel'}</span>
                 </button>
               </div>
 
-              <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-3.5 px-3.5 scroll-px-3.5">
+              <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar scroll-fade-end snap-x snap-mandatory pb-1 -mx-3.5 px-3.5 scroll-px-3.5">
                 {/* Hero Card 1: 🕰️ Circadian Time Prescription + Interactive Wheel of Wisdom */}
                 {circadianPrescription.track && (
-                  <div className="snap-center shrink-0 w-[88%] sm:w-[360px] rounded-[24px] p-3.5 bg-gradient-to-br from-[#064e3b] via-[#0f766e] to-[#1e1b4b] text-white border-2 border-amber-400/90 shadow-[0_12px_28px_-8px_rgba(6,78,59,0.45)] flex flex-col justify-between gap-2.5 relative overflow-hidden">
+                  <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[360px] rounded-[24px] p-3.5 bg-gradient-to-br from-[#064e3b] via-[#0f766e] to-[#1e1b4b] text-white border-2 border-amber-400/90 shadow-[0_12px_28px_-8px_rgba(6,78,59,0.45)] flex flex-col justify-between gap-2.5 relative overflow-hidden">
                     <div className="pointer-events-none absolute -top-10 -end-10 w-28 h-28 rounded-full bg-amber-400/20 blur-xl" />
 
                     <div className="space-y-1.5 relative z-10">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-bold shadow-2xs">
+                        <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-bold shadow-2xs">
                           {circadianPrescription.isSurprise
                             ? '🎡 درّة مختارة من شمسة البصيرة'
                             : circadianPrescription.labelAr}
                         </span>
-                        <span className="text-[10px] font-mono font-bold text-amber-200">
+                        <span className="text-[11px] font-mono font-bold text-amber-200">
                           {circadianPrescription.track.durationFormatted}
                         </span>
                       </div>
@@ -4323,7 +4388,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       <p className="text-[11px] font-bold text-amber-300 truncate">
                         {circadianPrescription.track.sheikhAr} • {circadianPrescription.track.badgeAr}
                       </p>
-                      <p className="text-[10px] text-emerald-100/95 line-clamp-2 leading-relaxed">
+                      <p className="text-[11px] text-emerald-100/95 line-clamp-2 leading-relaxed">
                         💡{' '}
                         {circadianPrescription.track.takeawayAr ||
                           circadianPrescription.descAr}
@@ -4353,30 +4418,30 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 )}
 
                 {/* Hero Card 2: 📻 Interactive FM Frequency Radio Tuner (مِذياع الحرمين والوعي التفاعلي) */}
-                <div className="snap-center shrink-0 w-[88%] sm:w-[350px] rounded-[24px] p-3.5 bg-gradient-to-br from-amber-50 via-white to-emerald-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-emerald-950/40 text-zinc-900 dark:text-white border-2 border-amber-400/85 shadow-sm flex flex-col justify-between gap-2 relative overflow-hidden">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping" />
-                      <span className="text-xs font-bold text-zinc-950 dark:text-white">
+                <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[350px] rounded-[24px] p-3.5 bg-gradient-to-br from-amber-50 via-white to-emerald-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-emerald-950/40 text-zinc-900 dark:text-white border-2 border-amber-400/85 shadow-sm flex flex-col justify-between gap-2 relative overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping shrink-0" />
+                      <span className="text-xs font-bold text-zinc-950 dark:text-white truncate">
                         {isAr ? '📻 مِذياع الأثير الحيّ (24/7 FM)' : '📻 Live 24/7 FM Tuner'}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-mono text-[10px] font-bold border border-emerald-300">
+                    <span className="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-mono text-[11px] font-bold border border-emerald-300">
                       LIVE HD
                     </span>
                   </div>
 
                   {/* Interactive Golden FM Frequency Scale Visual */}
-                  <div className="px-2.5 py-1.5 rounded-xl bg-zinc-950 text-amber-300 border border-amber-400/60 flex items-center justify-between font-mono text-[10px] relative overflow-hidden">
-                    <span>88.0</span>
+                  <div className="px-2.5 py-1.5 rounded-xl bg-zinc-950 text-amber-300 border border-amber-400/60 flex items-center justify-between gap-1 min-w-0 font-mono text-[11px] whitespace-nowrap relative overflow-hidden" dir="ltr">
+                    <span className="hidden min-[400px]:inline">88.0</span>
                     <span className="text-emerald-400 font-bold">98.2 FM 🕌</span>
-                    <span>101.5</span>
+                    <span className="hidden min-[400px]:inline">101.5</span>
                     <span className="text-amber-400 font-bold">104.8 FM 📖</span>
-                    <span>108.0</span>
+                    <span className="hidden min-[400px]:inline">108.0</span>
                   </div>
 
                   {/* 2x2 Tactile Radio Station Grid */}
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5 min-w-0">
                     {quickRadioTracks.map((radioTrack, rIdx) => {
                       const freqs = ['98.2 FM', '101.5 FM', '104.8 FM', '107.3 FM'];
                       const isRadioPlaying =
@@ -4390,21 +4455,21 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           key={radioTrack.id}
                           type="button"
                           onClick={() => handleTogglePlayTrack(radioTrack)}
-                          className={`p-2 rounded-xl border text-start transition-all flex items-center justify-between gap-1.5 cursor-pointer ${
+                          className={`min-w-0 min-h-11 p-2 rounded-xl border text-start transition-all flex items-center justify-between gap-1.5 cursor-pointer ${
                             isRadioPlaying
                               ? 'bg-emerald-700 text-white border-amber-400 shadow-xs ring-2 ring-amber-300/60'
                               : 'bg-white dark:bg-zinc-800 hover:bg-emerald-50/80 text-zinc-900 dark:text-zinc-100 border-amber-300/70 dark:border-zinc-700'
                           }`}
                         >
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div
-                              className={`text-[9px] font-mono font-bold ${
+                              className={`text-[11px] font-mono font-bold truncate ${
                                 isRadioPlaying ? 'text-amber-300' : 'text-emerald-700 dark:text-emerald-400'
                               }`}
                             >
                               {freqs[rIdx % freqs.length]}
                             </div>
-                            <div className="text-[10px] font-bold truncate">
+                            <div className="text-[11px] font-bold truncate">
                               {radioTrack.titleAr.replace('إذاعة ', '').replace('بث ', '')}
                             </div>
                           </div>
@@ -4425,9 +4490,9 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   const isAnswered = selectedQuizOption !== null;
                   const isCorrect = selectedQuizOption === quiz.correctIdx;
                   return (
-                    <div className="snap-center shrink-0 w-[88%] sm:w-[360px] rounded-[24px] p-3.5 bg-gradient-to-br from-[#fffbeb] via-white to-[#ecfdf5] dark:from-zinc-900 dark:via-zinc-900 dark:to-indigo-950/50 text-zinc-950 dark:text-white border-2 border-emerald-400/85 shadow-sm flex flex-col justify-between gap-2">
+                    <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[360px] rounded-[24px] p-3.5 bg-gradient-to-br from-[#fffbeb] via-white to-[#ecfdf5] dark:from-zinc-900 dark:via-zinc-900 dark:to-indigo-950/50 text-zinc-950 dark:text-white border-2 border-emerald-400/85 shadow-sm flex flex-col justify-between gap-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[11px] font-bold">
                           🏆 تحدي البصيرة التفاعلي (+50 XP)
                         </span>
                         <button
@@ -4437,7 +4502,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                             setSelectedQuizOption(null);
                             setQuizIndex((prev) => (prev + 1) % insightQuizzes.length);
                           }}
-                          className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 hover:underline cursor-pointer"
+                          className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:underline cursor-pointer"
                         >
                           سؤال آخر ↻
                         </button>
@@ -4474,7 +4539,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                   haptic.vibrateLight();
                                 }
                               }}
-                              className={`w-full px-2.5 py-1.5 rounded-xl border text-start text-[10px] font-bold transition-all cursor-pointer flex items-center justify-between gap-1.5 ${btnClass}`}
+                              className={`w-full px-2.5 py-1.5 rounded-xl border text-start text-[11px] font-bold transition-all cursor-pointer flex items-center justify-between gap-1.5 ${btnClass}`}
                             >
                               <span className="line-clamp-1">{opt}</span>
                               {isAnswered && isThisCorrect && <span>✔</span>}
@@ -4484,7 +4549,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       </div>
 
                       {isAnswered && (
-                        <div className="text-[10px] font-bold text-emerald-900 dark:text-emerald-300 flex items-center justify-between gap-2 pt-0.5">
+                        <div className="text-[11px] font-bold text-emerald-900 dark:text-emerald-300 flex items-center justify-between gap-2 pt-0.5">
                           <span className="truncate">
                             {isCorrect ? '✨ ' : '💡 '}
                             {quiz.explanationAr}
@@ -4506,9 +4571,9 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 })()}
 
                 {/* Hero Card 4: 🏛️ Live Mastery Rank & 1-Tap Instant Resume Card */}
-                <div className="snap-center shrink-0 w-[88%] sm:w-[340px] rounded-[24px] p-3.5 bg-gradient-to-br from-indigo-950 via-zinc-900 to-emerald-950 text-white border-2 border-indigo-400/70 shadow-sm flex flex-col justify-between gap-2">
+                <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[340px] rounded-[24px] p-3.5 bg-gradient-to-br from-indigo-950 via-zinc-900 to-emerald-950 text-white border-2 border-indigo-400/70 shadow-sm flex flex-col justify-between gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-300/40 text-amber-200 text-[10px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-300/40 text-amber-200 text-[11px] font-bold">
                       {completedTrackIds.length < 3
                         ? '🌱 طالب وعي مجتهد'
                         : completedTrackIds.length < 8
@@ -4522,7 +4587,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
                   {audioState.resumePoint ? (
                     <div className="p-2.5 rounded-xl bg-white/10 border border-amber-300/40 space-y-1">
-                      <div className="flex items-center justify-between text-[10px] text-amber-200 font-bold">
+                      <div className="flex items-center justify-between text-[11px] text-amber-200 font-bold">
                         <span>⏯️ آخر مجلس توقفت عنده:</span>
                         {audioState.resumePoint.currentTime > 5 && (
                           <span className="font-mono px-1.5 py-0.2 rounded bg-black/30">
@@ -4546,7 +4611,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     <button
                       type="button"
                       onClick={() => setViewMode('paths')}
-                      className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold cursor-pointer"
                     >
                       {isAr ? '🎓 مسارات الأكاديمية' : '🎓 Academy Paths'}
                     </button>
@@ -4604,7 +4669,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     soundSynth.playTactileClick();
                     setShowMoodCompassFilter((prev) => !prev);
                   }}
-                  className={`h-8 px-2.5 rounded-xl border text-[10px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-all ${
+                  className={`h-8 px-2.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-all ${
                     showMoodCompassFilter
                       ? 'bg-emerald-700 text-white border-amber-300 shadow-2xs'
                       : 'bg-white dark:bg-zinc-900 text-emerald-900 dark:text-emerald-300 border-amber-300/80 dark:border-zinc-700'
@@ -4618,7 +4683,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
             {/* Optional Expandable Spiritual Mood Compass Pills */}
             {viewMode === 'tracks' && showMoodCompassFilter && (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-3.5 px-3.5 animate-in fade-in duration-150">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end pb-0.5 -mx-3.5 px-3.5 animate-in fade-in duration-150">
                 {moodPrescriptions.map((mood) => {
                   const isSelected = activeCategory === mood.id;
                   return (
@@ -4635,7 +4700,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       }`}
                     >
                       <span className="text-sm leading-none">{mood.emoji}</span>
-                      <span className="text-[10px] font-bold whitespace-nowrap">{mood.titleAr}</span>
+                      <span className="text-[11px] font-bold whitespace-nowrap">{mood.titleAr}</span>
                     </button>
                   );
                 })}
@@ -4644,7 +4709,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
             {/* Horizontal Category Pills (shown in 'tracks' mode) */}
             {viewMode === 'tracks' ? (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-3.5 px-3.5 scroll-px-3.5 snap-x">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end -mx-3.5 px-3.5 py-1.5 -my-1.5 scroll-px-3.5 snap-x">
                 {categories.map((cat) => {
                   const isActive = activeCategory === cat.id;
                   return (
@@ -4656,7 +4721,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         haptic.vibrateLight();
                         setActiveCategory(cat.id as any);
                       }}
-                      className={`snap-start h-7 px-2.5 rounded-full text-[10px] font-bold whitespace-nowrap transition-all flex items-center gap-1 shrink-0 cursor-pointer border ${
+                      className={`snap-start touch-target-y h-8 px-2.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1 shrink-0 cursor-pointer border ${
                         isActive
                           ? 'bg-zinc-900 dark:bg-amber-400 text-amber-300 dark:text-zinc-950 border-zinc-900 dark:border-amber-400 shadow-2xs'
                           : 'bg-white dark:bg-zinc-800/90 hover:bg-amber-50/80 text-zinc-800 dark:text-zinc-200 border-amber-300/70 dark:border-zinc-700'
@@ -4664,7 +4729,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     >
                       <span>{cat.label}</span>
                       <span
-                        className={`text-[9px] px-1.5 py-0.2 rounded-full tabular-nums ${
+                        className={`text-[11px] px-1.5 py-0.2 rounded-full tabular-nums ${
                           isActive
                             ? 'bg-amber-400/25 dark:bg-zinc-950/20 text-amber-200 dark:text-zinc-950 font-bold'
                             : 'bg-amber-100 dark:bg-zinc-700 text-amber-950 dark:text-zinc-300'
@@ -4677,7 +4742,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 })}
               </div>
             ) : (
-              <div className="flex items-center justify-between text-[10px] font-bold text-emerald-800 dark:text-emerald-300 px-0.5">
+              <div className="flex items-center justify-between text-[11px] font-bold text-emerald-800 dark:text-emerald-300 px-0.5">
                 <span>▶️ ٢٤ محاضرة وسلسلة يوتيوب مختارة بتقييم 5.0⭐ (تعمل بالخلفية أو بالفيديو)</span>
                 <span className="font-mono">{filteredTracks.length}</span>
               </div>
@@ -4696,8 +4761,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <VirtualizedList
                 items={filteredTracks}
                 scrollElementRef={tracksScrollRef}
-                getItemKey={(track) => track.id}
-                estimateSize={168}
+                getItemKey={getTrackItemKey}
+                estimateSize={estimateTrackCardHeight}
                 gap={10}
                 overscan={8}
                 measureKey={`${viewMode}:${Boolean(searchQuery.trim())}:${showMoodCompassFilter}:${topOrbStripMode}:${activeStoryId || ''}:${activeSosId || ''}`}
@@ -4766,14 +4831,14 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                 aria-hidden="true"
                                 className="w-1 h-1 rounded-full bg-current opacity-40 shrink-0"
                               />
-                              <bdi dir="ltr" className="font-mono text-[10px] font-bold tabular-nums">
+                              <bdi dir="ltr" className="font-mono text-[11px] font-bold tabular-nums">
                                 <SanctuaryTrackDurationText
                                   isActive={isPlayingThis}
                                   fallback={track.durationFormatted}
                                 />
                               </bdi>
                               <span
-                                className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
+                                className={`text-[11px] px-2 py-0.5 rounded-full font-bold border ${
                                   isPlayingThis
                                     ? 'bg-white/15 text-amber-200 border-amber-300/40'
                                     : theme.badge
@@ -4783,7 +4848,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                               </span>
                               {track.viewsLabel && (
                                 <span
-                                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
                                     isPlayingThis
                                       ? 'bg-amber-400/25 text-amber-100'
                                       : 'bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200'
@@ -4875,7 +4940,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                     }
                                     onRewardToast?.(`⏪ تم استئناف المجلس من الدقيقة ${formatSeconds(savedSec)}`);
                                   }}
-                                  className="px-2 py-1 rounded-full text-[10px] font-bold bg-amber-400 text-zinc-950 border border-amber-300 shadow-2xs cursor-pointer shrink-0 font-mono"
+                                  className="px-2 py-1 rounded-full text-[11px] font-bold bg-amber-400 text-zinc-950 border border-amber-300 shadow-2xs cursor-pointer shrink-0 font-mono"
                                   title="استئناف الاستماع من آخر موضع توقفت عنده"
                                 >
                                   ⏪ {formatSeconds(trackProgressMap[track.id])}
@@ -4888,7 +4953,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                   soundSynth.playTactileClick();
                                   setGemDraftTrack(track);
                                 }}
-                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                className={`px-2 py-1 rounded-full text-[11px] font-bold border cursor-pointer shrink-0 transition-colors ${
                                   isPlayingThis
                                     ? 'bg-white/15 hover:bg-white/25 text-white border-white/25'
                                     : 'bg-white/90 dark:bg-zinc-800 hover:bg-amber-100 text-zinc-800 dark:text-zinc-200 border-amber-300/70 dark:border-zinc-700'
@@ -4904,7 +4969,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                   haptic.vibrateLight();
                                   setExpandedMindMapTrackId((prev) => (prev === track.id ? null : track.id));
                                 }}
-                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                className={`px-2 py-1 rounded-full text-[11px] font-bold border cursor-pointer shrink-0 transition-colors ${
                                   expandedMindMapTrackId === track.id
                                     ? 'bg-amber-500 text-zinc-950 border-amber-300 shadow-xs'
                                     : isPlayingThis
@@ -4917,7 +4982,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                               <button
                                 type="button"
                                 onClick={(e) => handleToggleQueueTrack(track.id, e)}
-                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                className={`px-2 py-1 rounded-full text-[11px] font-bold border cursor-pointer shrink-0 transition-colors ${
                                   upNextQueueIds.includes(track.id)
                                     ? 'bg-indigo-600 text-white border-amber-300 shadow-xs'
                                     : isPlayingThis
@@ -4936,7 +5001,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                               <button
                                 type="button"
                                 onClick={(e) => toggleCompletedTrack(track.id, e)}
-                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                className={`px-2 py-1 rounded-full text-[11px] font-bold border cursor-pointer shrink-0 transition-colors ${
                                   isDone
                                     ? 'bg-emerald-600 text-white border-emerald-700'
                                     : isPlayingThis
@@ -4957,7 +5022,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                   haptic.vibrateLight();
                                   setManuscriptPreviewTrack(track);
                                 }}
-                                className={`px-2 py-1 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 transition-colors ${
+                                className={`px-2 py-1 rounded-full text-[11px] font-bold border cursor-pointer shrink-0 transition-colors ${
                                   isPlayingThis
                                     ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-xs'
                                     : 'bg-gradient-to-r from-amber-100 to-emerald-50 dark:from-amber-950/60 dark:to-emerald-950/50 text-amber-950 dark:text-amber-200 border-amber-400/80'
@@ -5036,9 +5101,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       ) : (
         /* Scholars & Full Series Encyclopedia View */
         <div
-          className={`flex-1 overflow-y-auto p-3.5 space-y-3 overscroll-contain relative z-10 ${
-            hasActiveStudioDeck ? 'pb-36' : 'pb-8'
-          }`}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3.5 space-y-3 overscroll-contain relative z-10"
+          style={scrollBottomPadStyle}
         >
           <div className="space-y-1.5">
             <span className="text-[11px] text-zinc-700 dark:text-zinc-300 font-bold px-1 block">
@@ -5046,7 +5110,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 ? 'اختر العالم أو المفكر لعرض سلاسله ومحاضراته الموثقة كاملة:'
                 : 'Select Scholar to view verified series:'}
             </span>
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end pb-1 -mx-1 px-1">
               {SCHOLARS_DIRECTORY.map((scholar) => {
                 const isSelected = selectedScholarId === scholar.id;
                 const seriesCount = FAITH_AUDIO_SERIES.filter(
@@ -5065,7 +5129,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       );
                       if (firstSeries) setExpandedSeriesId(firstSeries.id);
                     }}
-                    className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 cursor-pointer border-2 ${
+                    className={`min-h-11 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 cursor-pointer border-2 ${
                       isSelected
                         ? 'bg-indigo-600 text-white border-amber-400 shadow-sm'
                         : 'bg-white dark:bg-zinc-900 hover:bg-indigo-50 text-zinc-800 dark:text-zinc-200 border-indigo-200 dark:border-zinc-700 shadow-2xs'
@@ -5074,7 +5138,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     <span>{scholar.avatarEmoji}</span>
                     <span>{scholar.nameAr}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-full tabular-nums ${
+                      className={`text-[11px] px-1.5 py-0.2 rounded-full tabular-nums ${
                         isSelected
                           ? 'bg-amber-400 text-zinc-950 font-bold'
                           : 'bg-indigo-100 dark:bg-zinc-800 text-indigo-900 dark:text-indigo-300'
@@ -5103,7 +5167,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border border-amber-300 font-bold shrink-0">
+              <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border border-amber-300 font-bold shrink-0">
                 {scholarSeriesList.length} {isAr ? 'سلاسل كاملة' : 'Series'}
               </span>
             </div>
@@ -5199,7 +5263,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                     : `▶️ Playing full series: ${series.titleEn}`
                                 );
                               }}
-                              className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-amber-200 border border-amber-400/80 text-[10px] font-bold cursor-pointer shadow-2xs flex items-center gap-1"
+                              className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-amber-200 border border-amber-400/80 text-[11px] font-bold cursor-pointer shadow-2xs flex items-center gap-1"
                             >
                               <span>▶️</span>
                               <span>{isAr ? 'تشغيل السلسلة كاملة' : 'Play Full Series'}</span>
@@ -5226,7 +5290,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                       : `🎯 Playing single lesson only: ${targetEp.titleEn}`
                                   );
                                 }}
-                                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-amber-50 text-zinc-900 dark:text-zinc-100 border border-amber-300 dark:border-zinc-700 text-[10px] font-bold cursor-pointer flex items-center gap-1"
+                                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-amber-50 text-zinc-900 dark:text-zinc-100 border border-amber-300 dark:border-zinc-700 text-[11px] font-bold cursor-pointer flex items-center gap-1"
                               >
                                 <span>🎯</span>
                                 <span>{isAr ? 'الدرس الحالي فقط' : 'This Lesson Only'}</span>
@@ -5247,7 +5311,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                     : '🔁 Series Mode: Play All Continuously'
                                 );
                               }}
-                              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition-all ${
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${
                                 audioState.seriesPlayMode === 'all'
                                   ? 'bg-emerald-700 text-white shadow-2xs'
                                   : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-950'
@@ -5267,7 +5331,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                     : '🎯 Series Mode: Single Lesson Only'
                                 );
                               }}
-                              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition-all ${
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${
                                 audioState.seriesPlayMode === 'single'
                                   ? 'bg-amber-400 text-zinc-950 shadow-2xs'
                                   : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-950'
@@ -5323,7 +5387,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                       {ep.titleAr}
                                     </div>
                                     <div
-                                      className={`flex items-center gap-2 text-[10px] mt-0.5 ${
+                                      className={`flex items-center gap-2 text-[11px] mt-0.5 ${
                                         isEpSelected
                                           ? 'text-emerald-100'
                                           : 'text-zinc-600 dark:text-zinc-400'
@@ -5351,7 +5415,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
                                 <button
                                   type="button"
-                                  className={`px-3 py-1.5 rounded-full text-[10px] font-bold shrink-0 transition-colors ${
+                                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition-colors ${
                                     isEpSelected
                                       ? 'bg-amber-400 text-zinc-950 shadow-xs'
                                       : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs'
@@ -5381,18 +5445,21 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
       {/* 5. Unified Collapsible Bottom Studio Dock (Opaque surface prevents GPU backdrop-blur flicker over video!) */}
       {hasActiveStudioDeck && (
-        <div className="absolute bottom-2.5 inset-x-3 sm:inset-x-4 bg-white/98 dark:bg-zinc-900/98 border-2 border-emerald-500/70 dark:border-emerald-500/40 rounded-[22px] p-2.5 sm:p-3 shadow-[0_18px_45px_rgba(6,78,59,0.3)] flex flex-col gap-1.5 z-30 overflow-hidden transform-gpu">
+        <div
+          ref={studioDockRef}
+          className="absolute bottom-2.5 inset-x-3 sm:inset-x-4 bg-white/98 dark:bg-zinc-900/98 border-2 border-emerald-500/70 dark:border-emerald-500/40 rounded-[22px] p-2.5 sm:p-3 shadow-[0_18px_45px_rgba(6,78,59,0.3)] flex flex-col gap-1.5 z-30 overflow-hidden transform-gpu"
+        >
           {/* Thin Live Golden Progress Ribbon along the top edge when collapsed */}
           {!isBottomDeckExpanded && <SanctuaryCollapsedProgressRibbon />}
 
           {/* Error Banner if Stream Failed */}
           {audioState.hasError && audioState.errorMessage && (
-            <div className="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-950 border border-rose-300 text-[10px] font-bold flex items-center justify-between gap-2">
+            <div className="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-950 border border-rose-300 text-[11px] font-bold flex items-center justify-between gap-2">
               <span className="truncate">{audioState.errorMessage}</span>
               <button
                 type="button"
                 onClick={() => gymFaithAudio.togglePlay()}
-                className="px-2 py-0.5 rounded-full bg-rose-700 text-white text-[10px] font-bold shrink-0 cursor-pointer"
+                className="px-2 py-0.5 rounded-full bg-rose-700 text-white text-[11px] font-bold shrink-0 cursor-pointer"
               >
                 {isAr ? 'إعادة' : 'Retry'}
               </button>
@@ -5416,7 +5483,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   <button
                     type="button"
                     onClick={handleSpeedCycle}
-                    className="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 font-mono text-[10px] font-bold border border-amber-300/80 cursor-pointer tabular-nums"
+                    className="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 font-mono text-[11px] font-bold border border-amber-300/80 cursor-pointer tabular-nums"
                   >
                     ⚡ السرعة: {audioState.playbackRate}x
                   </button>
@@ -5434,7 +5501,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           : '🎯 وضع التشغيل: هذا الدرس فقط (يتوقف عند انتهاء الدرس الحالي)'
                       );
                     }}
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer transition-colors ${
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
                       audioState.seriesPlayMode === 'all'
                         ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 border-emerald-400/80'
                         : 'bg-amber-200 dark:bg-amber-900/60 text-zinc-950 dark:text-amber-100 border-amber-400'
@@ -5447,7 +5514,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   <button
                     type="button"
                     onClick={() => gymFaithAudio.seekBy(15)}
-                    className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold cursor-pointer"
                   >
                     +15 ثانية ⏩
                   </button>
@@ -5460,7 +5527,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         haptic.vibrateLight();
                         gymFaithAudio.toggleAudioOnlyMode();
                       }}
-                      className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-zinc-800 hover:bg-emerald-50 text-emerald-950 dark:text-amber-200 border border-amber-300/80 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-zinc-800 hover:bg-emerald-50 text-emerald-950 dark:text-amber-200 border border-amber-300/80 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                     >
                       {audioState.isAudioOnlyMode ? (
                         <>
@@ -5481,7 +5548,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   <button
                     type="button"
                     onClick={() => handlePlayNextInQueue()}
-                    className="px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold cursor-pointer shadow-2xs"
+                    className="px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer shadow-2xs"
                   >
                     ⏭️ المجلس التالي {upNextQueueIds.length > 0 ? `(${upNextQueueIds.length})` : ''}
                   </button>
@@ -5492,7 +5559,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       haptic.vibrateLight();
                       setIsZenModeOpen(true);
                     }}
-                    className="px-2.5 py-1 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 text-amber-200 border border-amber-300/80 text-[10px] font-bold cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 text-amber-200 border border-amber-300/80 text-[11px] font-bold cursor-pointer flex items-center gap-1"
                   >
                     <span>✨</span>
                     <span>خلوة التدبر</span>
@@ -5502,8 +5569,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
               {/* 🚗 Smart Up-Next Queue Strip when tracks are queued */}
               {upNextQueueIds.length > 0 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1 pt-0.5" dir="rtl">
-                  <span className="text-[9px] font-bold text-indigo-800 dark:text-indigo-300 shrink-0">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end px-1 pt-0.5" dir="rtl">
+                  <span className="text-[11px] font-bold text-indigo-800 dark:text-indigo-300 shrink-0">
                     🚗 طابور المجلس التلقائي:
                   </span>
                   {upNextQueueIds.map((qid, idx) => {
@@ -5512,7 +5579,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     return (
                       <span
                         key={qid}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-950 dark:text-indigo-200 border border-indigo-300/70 text-[9px] font-bold shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-950 dark:text-indigo-200 border border-indigo-300/70 text-[11px] font-bold shrink-0"
                       >
                         <span>
                           {idx + 1}. {qTrack.titleAr}
@@ -5559,7 +5626,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 <p className="text-[11px] sm:text-xs font-bold text-zinc-950 dark:text-white truncate">
                   {audioState.currentTitleAr || (isAr ? 'مقطع صوتي' : 'Audio Track')}
                 </p>
-                <div className="flex items-center gap-1.5 text-[10px] text-emerald-700 dark:text-emerald-300 font-bold">
+                <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 font-bold">
                   <span className="truncate max-w-[105px] sm:max-w-[190px]">
                     {audioState.currentSheikhAr || (isAr ? 'أثير مضمار' : 'Midmar Audio')}
                   </span>
@@ -5577,7 +5644,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                             : '🎯 وضع التشغيل: هذا الدرس فقط'
                         );
                       }}
-                      className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold shrink-0 cursor-pointer border ${
+                      className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold shrink-0 cursor-pointer border ${
                         audioState.seriesPlayMode === 'all'
                           ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border-emerald-300'
                           : 'bg-amber-200 dark:bg-amber-900 text-zinc-950 dark:text-amber-100 border-amber-400'
@@ -5588,7 +5655,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     </button>
                   )}
                   {upNextQueueIds.length > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-200 text-[9px] font-bold shrink-0">
+                    <span className="px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-200 text-[11px] font-bold shrink-0">
                       🚗 +{upNextQueueIds.length}
                     </span>
                   )}
@@ -5624,7 +5691,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <button
                 type="button"
                 onClick={() => handleOneTapGoldenBookmark()}
-                className="h-8 px-2.5 rounded-full bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 border border-amber-300/80 text-[10px] font-bold cursor-pointer flex items-center gap-0.5"
+                className="h-8 px-2.5 rounded-full bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 border border-amber-300/80 text-[11px] font-bold cursor-pointer flex items-center gap-0.5"
                 title={isAr ? 'ختم اللحظة الذهبية بضغطة واحدة 🔖' : '1-Tap Golden Timestamp Bookmark 🔖'}
               >
                 <span>🔖</span>
@@ -5915,7 +5982,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     soundSynth.playTactileClick();
                     setManuscriptTheme(th.id as 'parchment' | 'emerald' | 'sapphire');
                   }}
-                  className={`flex-1 py-1.5 px-2 rounded-xl text-[10px] font-bold cursor-pointer transition-all ${
+                  className={`flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
                     manuscriptTheme === th.id
                       ? 'bg-amber-400 text-zinc-950 shadow-sm'
                       : 'text-amber-100 hover:bg-white/10'
@@ -5942,7 +6009,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               {/* Top Shamsa Seal */}
               <div className="relative z-10 flex flex-col items-center gap-1">
                 <span
-                  className={`px-3 py-0.5 rounded-full text-[10px] font-bold border ${
+                  className={`px-3 py-0.5 rounded-full text-[11px] font-bold border ${
                     manuscriptTheme === 'parchment'
                       ? 'bg-amber-900/10 text-amber-950 border-amber-600/40'
                       : 'bg-amber-400/20 text-amber-200 border-amber-300/40'
@@ -5989,20 +6056,20 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     }`}
                   >
                     <div
-                      className={`text-[9px] font-bold mb-0.5 ${
+                      className={`text-[11px] font-bold mb-0.5 ${
                         manuscriptTheme === 'parchment' ? 'text-emerald-800' : 'text-amber-300'
                       }`}
                     >
                       {node.icon} {node.stage}
                     </div>
-                    <p className="text-[9px] leading-snug opacity-90 line-clamp-3">{node.text}</p>
+                    <p className="text-[11px] leading-snug opacity-90 line-clamp-3">{node.text}</p>
                   </div>
                 ))}
               </div>
 
               {/* Action Pledge Footer */}
               <div
-                className={`relative z-10 p-2 rounded-xl text-[10px] font-bold ${
+                className={`relative z-10 p-2 rounded-xl text-[11px] font-bold ${
                   manuscriptTheme === 'parchment'
                     ? 'bg-emerald-900 text-amber-100'
                     : 'bg-amber-400/20 text-amber-200 border border-amber-300/40'
@@ -6059,7 +6126,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-amber-500/45" />
 
                 <div className="relative z-10 flex flex-col items-center gap-1">
-                  <span className="px-3 py-0.5 rounded-full text-[10px] font-bold bg-emerald-900 text-amber-200 border border-amber-400/50">
+                  <span className="px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-900 text-amber-200 border border-amber-400/50">
                     📜 وثيقة إجازة ومدارسة منهجية • مضمار
                   </span>
                   <h3 className="text-base font-bold text-emerald-950 pt-1">
@@ -6068,7 +6135,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   <p className="text-[11px] font-medium text-amber-900 leading-relaxed">
                     {ijazahPreviewPath.subtitleAr}
                   </p>
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-600/40 text-amber-950 text-[10px] font-bold mt-0.5">
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-600/40 text-amber-950 text-[11px] font-bold mt-0.5">
                     نسبة الإتمام المنهجي: {doneCount}/{totalCount} (
                     {Math.round((doneCount / Math.max(1, totalCount)) * 100)}%)
                   </span>
@@ -6090,7 +6157,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           <div className="text-[11px] font-bold truncate">
                             {idx + 1}. {tr.titleAr}
                           </div>
-                          <div className="text-[9px] text-amber-900 font-bold truncate">
+                          <div className="text-[11px] text-amber-900 font-bold truncate">
                             🎙️ {tr.sheikhAr}
                           </div>
                         </div>
@@ -6102,7 +6169,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   })}
                 </div>
 
-                <div className="relative z-10 p-2 rounded-xl bg-emerald-950 text-amber-100 text-[10px] font-bold">
+                <div className="relative z-10 p-2 rounded-xl bg-emerald-950 text-amber-100 text-[11px] font-bold">
                   🏛️ منهج أهل السنة والجماعة • تلقي العلم للعمل والتزكية
                 </div>
               </div>

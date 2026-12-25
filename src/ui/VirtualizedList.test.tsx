@@ -185,6 +185,41 @@ describe('VirtualizedList', () => {
     expect(scrollPositions[scrollPositions.length - 1]).toBe(150 * 178);
   });
 
+  it('accepts a per-item estimateSize so the total height matches mixed row types', async () => {
+    const items = makeItems(20).map((item, i) => ({ ...item, label: i % 2 === 0 ? 'radio' : 'lecture' }));
+
+    const Harness = () => {
+      const scrollRef = useRef<HTMLDivElement | null>(null);
+      return (
+        <div
+          ref={(node) => {
+            scrollRef.current = node;
+            if (node) mockElementBox(node, 390, 640);
+          }}
+        >
+          <VirtualizedList
+            items={items}
+            scrollElementRef={scrollRef}
+            getItemKey={(item) => item.id}
+            estimateSize={(_index, item) => (item.label === 'radio' ? 82 : 156)}
+            gap={10}
+            overscan={2}
+            initialRect={{ width: 390, height: 640 }}
+            renderItem={(item) => <div>{item.label}</div>}
+          />
+        </div>
+      );
+    };
+
+    await act(async () => {
+      root.render(<Harness />);
+    });
+
+    const firstRow = container.querySelector('[data-index]') as HTMLElement;
+    const listWrapper = firstRow.parentElement as HTMLElement;
+    expect(listWrapper.style.height).toBe(`${10 * 82 + 10 * 156 + 19 * 10}px`);
+  });
+
   it('renders far fewer than 109 DOM rows for the Vocabulary Vault container', async () => {
     const vocab = makeItems(109);
 

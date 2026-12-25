@@ -296,7 +296,7 @@ export const PersistentYouTubeHost: React.FC = () => {
       aria-hidden={!showFloatingVideo}
       className={
         showFloatingVideo
-          ? 'fixed z-[80] bottom-28 end-3 sm:end-6 w-80 sm:w-96 rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.75)] border-2 border-amber-400/80 bg-zinc-950 flex flex-col'
+          ? 'fixed z-[80] bottom-28 end-3 sm:end-6 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] rounded-2xl overflow-hidden [contain:paint] shadow-[0_20px_50px_rgba(0,0,0,0.75)] border-2 border-amber-400/80 bg-zinc-950 flex flex-col'
           : 'fixed -top-[9999px] -left-[9999px] w-[200px] h-[200px] pointer-events-none overflow-hidden'
       }
     >

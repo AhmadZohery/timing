@@ -20,21 +20,14 @@ import {
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { formatAudioProgressLabel } from '../../utils/audioTime';
 
-const formatCapsuleSeconds = (sec: number) => {
-  if (!sec || isNaN(sec)) return '00:00';
-  const hrs = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const s = Math.floor(sec % 60);
-  if (hrs > 0) {
-    return `${hrs}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  }
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-};
+const selectIsLiveStream = (s: { isLiveStream: boolean }) => s.isLiveStream;
 
 const CapsuleProgressBar: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  if (isLive || !Number.isFinite(duration) || duration <= 0) return null;
   return (
     <div className="w-full bg-emerald-100 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden" dir="ltr">
       <div
@@ -47,12 +40,22 @@ const CapsuleProgressBar: React.FC = () => {
   );
 };
 
-const CapsuleProgressTime: React.FC = () => {
+const CapsuleProgressTime: React.FC<{ isAr: boolean }> = ({ isAr }) => {
   const { currentTime, duration } = useAudioProgress();
-  if (duration <= 0) return null;
+  const isLive = useAudioState(selectIsLiveStream);
+  const label = formatAudioProgressLabel(currentTime, duration, isLive, isAr);
+  if (!label) return null;
+  if (isLive) {
+    return (
+      <span className="shrink-0 inline-flex items-center gap-1 px-1.5 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
+        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true" />
+        {label}
+      </span>
+    );
+  }
   return (
-    <span className="shrink-0 font-mono text-[9px] text-zinc-500 dark:text-zinc-400 hidden xs:inline tabular-nums">
-      • <bdi dir="ltr">{formatCapsuleSeconds(currentTime)} / {formatCapsuleSeconds(duration)}</bdi>
+    <span className="shrink-0 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 hidden xs:inline tabular-nums">
+      • <bdi dir="ltr">{label}</bdi>
     </span>
   );
 };
@@ -80,6 +83,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
       currentTitleAr: s.currentTitleAr,
       currentSheikhAr: s.currentSheikhAr,
       playbackRate: s.playbackRate,
+      isLiveStream: s.isLiveStream,
     }),
     shallowEqual
   );
@@ -128,7 +132,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
                 e.stopPropagation();
                 gymFaithAudio.togglePlay();
               }}
-              className="px-2.5 py-0.5 rounded-full bg-rose-700 text-white font-bold shrink-0 cursor-pointer text-[10px]"
+              className="px-2.5 py-0.5 rounded-full bg-rose-700 text-white font-bold shrink-0 cursor-pointer text-[11px]"
             >
               {isAr ? 'إعادة المحاولة' : 'Retry'}
             </button>
@@ -174,11 +178,11 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
               <span className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors block max-w-[135px] xs:max-w-[180px] sm:max-w-[240px]">
                 {audioState.currentTitleAr}
               </span>
-              <div className="flex items-center gap-1.5 text-[10px] text-zinc-600 dark:text-zinc-400 truncate">
+              <div className="flex items-center gap-1.5 text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
                 <span className="font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
                   {audioState.currentSheikhAr}
                 </span>
-                <CapsuleProgressTime />
+                <CapsuleProgressTime isAr={isAr} />
               </div>
             </div>
           </div>
@@ -212,7 +216,8 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
                   soundSynth.playTactileClick();
                   gymFaithAudio.seekBy(-15);
                 }}
-                className="hidden sm:inline-flex min-w-[36px] min-h-[36px] items-center justify-center p-1.5 rounded-full text-zinc-700 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                disabled={audioState.isLiveStream}
+                className="hidden sm:inline-flex min-w-[36px] min-h-[36px] items-center justify-center p-1.5 rounded-full text-zinc-700 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title={isAr ? 'تأخير 15 ثانية' : 'Rewind 15s'}
                 aria-label={isAr ? 'تأخير 15 ثانية' : 'Rewind 15s'}
               >
@@ -253,7 +258,8 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
                   soundSynth.playTactileClick();
                   gymFaithAudio.seekBy(15);
                 }}
-                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-full text-zinc-700 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer active:scale-90"
+                disabled={audioState.isLiveStream}
+                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-full text-zinc-700 dark:text-zinc-300 hover:bg-emerald-50 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer active:scale-90"
                 title={isAr ? 'تقديم 15 ثانية' : 'Forward 15s'}
                 aria-label={isAr ? 'تقديم 15 ثانية' : 'Forward 15s'}
               >
@@ -281,7 +287,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
               <button
                 type="button"
                 onClick={handleCycleSpeed}
-                className="hidden sm:inline-flex px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-[10px] font-mono font-bold text-amber-950 dark:text-amber-200 border border-amber-300/70 hover:bg-amber-200 transition-colors cursor-pointer tabular-nums"
+                className="hidden sm:inline-flex px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-[11px] font-mono font-bold text-amber-950 dark:text-amber-200 border border-amber-300/70 hover:bg-amber-200 transition-colors cursor-pointer tabular-nums"
                 title={isAr ? 'سرعة التشغيل' : 'Speed'}
               >
                 {audioState.playbackRate}x
