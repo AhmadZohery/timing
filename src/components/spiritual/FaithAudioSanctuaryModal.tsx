@@ -23,7 +23,7 @@ export const FaithAudioSanctuaryModal: React.FC<FaithAudioSanctuaryModalProps> =
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[94vh] rounded-[32px] shadow-[0_28px_80px_-12px_rgba(6,78,59,0.35)] relative my-auto overflow-hidden transform-gpu"
+        className="w-full max-w-2xl max-h-[94dvh] min-w-0 rounded-[32px] shadow-[0_28px_80px_-12px_rgba(6,78,59,0.35)] relative my-auto overflow-hidden isolate transform-gpu"
         onClick={(e) => e.stopPropagation()}
         data-no-swipe="true"
       >

@@ -6,6 +6,7 @@ import type {
 } from '../data/gymFaithAudioData';
 import { audioCoordinator } from './audioCoordinator';
 import { offlineAudioService } from './offlineAudioService';
+import { isLiveMediaDuration, normalizeMediaDuration } from '../utils/audioTime';
 
 const DEFAULT_FAITH_CHANNEL: GymAudioChannel = {
   id: 'makkah_quran_radio',
@@ -93,7 +94,10 @@ export interface GymFaithAudioState {
   currentTitleAr: string;
   currentSheikhAr: string;
   currentTime: number;
+  /** Always a finite whole number of seconds (0 when unknown or live). */
   duration: number;
+  /** True while an unbounded live stream (radio, `duration === Infinity`) is loaded. */
+  isLiveStream: boolean;
   volume: number;
   isMuted: boolean;
   playbackRate: number;
@@ -317,6 +321,7 @@ export class GymFaithAudioService {
       currentSheikhAr: currentSheikh,
       currentTime: currentPos,
       duration: currentDur,
+      isLiveStream: false,
       volume: Math.min(1, Math.max(0.1, savedVol)),
       isMuted: false,
       playbackRate: [1, 1.25, 1.5, 2].includes(savedSpeed) ? savedSpeed : 1,
@@ -462,7 +467,9 @@ export class GymFaithAudioService {
     this.audio.addEventListener('timeupdate', () => {
       if (!this.audio) return;
       const cur = Math.floor(this.audio.currentTime);
-      const dur = Math.floor(this.audio.duration) || 0;
+      // Live radio streams report duration === Infinity; keep state finite and flag live instead.
+      const dur = normalizeMediaDuration(this.audio.duration);
+      const isLive = isLiveMediaDuration(this.audio.duration);
 
       if (cur !== this.lastKnownPosition) {
         this.lastKnownPosition = cur;
@@ -477,14 +484,21 @@ export class GymFaithAudioService {
       }
 
       // Smooth real-time state update
-      if (cur !== this.state.currentTime || dur !== this.state.duration) {
-        this.updateState({ currentTime: cur, duration: dur, isLoading: false });
+      if (
+        cur !== this.state.currentTime ||
+        dur !== this.state.duration ||
+        isLive !== this.state.isLiveStream
+      ) {
+        this.updateState({ currentTime: cur, duration: dur, isLiveStream: isLive, isLoading: false });
       }
     });
 
     this.audio.addEventListener('loadedmetadata', () => {
       if (!this.audio) return;
-      this.updateState({ duration: Math.floor(this.audio.duration) || 0 });
+      this.updateState({
+        duration: normalizeMediaDuration(this.audio.duration),
+        isLiveStream: isLiveMediaDuration(this.audio.duration),
+      });
     });
 
     this.audio.addEventListener('ended', () => {
@@ -713,7 +727,7 @@ export class GymFaithAudioService {
       : Math.floor(this.audio?.currentTime || this.state.currentTime) || 0;
     const dur = isYt
       ? Math.floor(this.state.duration) || 0
-      : Math.floor(this.audio?.duration || this.state.duration) || 0;
+      : normalizeMediaDuration(this.audio?.duration) || this.state.duration || 0;
 
     let resume: FaithAudioResumePoint;
 
@@ -1035,7 +1049,7 @@ export class GymFaithAudioService {
           isLoading: true,
           hasError: false,
           errorMessage: null,
-          ...(isDifferent ? { currentTime: 0, duration: 0 } : {}),
+          ...(isDifferent ? { currentTime: 0, duration: 0, isLiveStream: false } : {}),
         });
         localStorage.setItem(STORAGE_CHANNEL_KEY, channel.id);
         this.persistChannelMeta(channel);
@@ -1206,7 +1220,7 @@ export class GymFaithAudioService {
         currentTitleAr: `${series.titleAr} • ${episode.titleAr}`,
         currentSheikhAr: series.sheikhAr,
         currentTime: startSecond,
-        ...(isDifferentYt ? { duration: 0 } : {}),
+        ...(isDifferentYt ? { duration: 0, isLiveStream: false } : {}),
         isPlaying: true,
         isLoading: false,
         hasError: false,
@@ -1246,7 +1260,7 @@ export class GymFaithAudioService {
       isLoading: true,
       hasError: false,
       errorMessage: null,
-      ...(isDifferent ? { currentTime: startSecond, duration: 0 } : {}),
+      ...(isDifferent ? { currentTime: startSecond, duration: 0, isLiveStream: false } : {}),
     });
 
     if (isDifferent) {
@@ -1611,7 +1625,7 @@ export class GymFaithAudioService {
         currentEpisodeId: null,
         currentTitleAr: titleAr,
         currentSheikhAr: sheikhAr,
-        ...(isDifferentYt ? { currentTime: 0, duration: 0 } : {}),
+        ...(isDifferentYt ? { currentTime: 0, duration: 0, isLiveStream: false } : {}),
         isPlaying: true,
         isLoading: false,
         hasError: false,
@@ -1677,7 +1691,7 @@ export class GymFaithAudioService {
       isLoading: true,
       hasError: false,
       errorMessage: null,
-      ...(isDifferent ? { currentTime: 0, duration: 0 } : {}),
+      ...(isDifferent ? { currentTime: 0, duration: 0, isLiveStream: false } : {}),
     });
     this.saveResumePoint();
 

@@ -6,7 +6,11 @@ export interface VirtualizedListProps<T> {
   scrollElementRef: React.RefObject<HTMLElement | null>;
   getItemKey: (item: T, index: number) => string | number;
   renderItem: (item: T, index: number) => React.ReactNode;
-  estimateSize: number;
+  /**
+   * Estimated row height in px, or a per-index estimator. Accurate estimates (e.g. by row type)
+   * keep the total height stable before rows are measured, which prevents scroll jumps.
+   */
+  estimateSize: number | ((index: number, item: T) => number);
   gap?: number;
   overscan?: number;
   initialRect?: Rect;
@@ -97,13 +101,29 @@ export function VirtualizedList<T>({
     return () => ro.disconnect();
   }, [scrollElementRef, computeScrollMargin, measureKey]);
 
-  const estimateItemSize = useCallback(() => estimateSize, [estimateSize]);
+  // Keep caller callbacks in refs so inline lambdas from the parent do not churn the virtualizer's
+  // measurement memo on every render. Keys are only re-resolved when `items` itself changes.
+  const getItemKeyRef = useRef(getItemKey);
+  const estimateSizeRef = useRef(estimateSize);
+  useLayoutEffect(() => {
+    getItemKeyRef.current = getItemKey;
+    estimateSizeRef.current = estimateSize;
+  });
+  const estimateItemSize = useCallback(
+    (index: number) => {
+      const est = estimateSizeRef.current;
+      if (typeof est === 'number') return est;
+      const item = items[index];
+      return item !== undefined ? est(index, item) : 0;
+    },
+    [items]
+  );
   const resolveItemKey = useCallback(
     (index: number) => {
       const item = items[index];
-      return item !== undefined ? getItemKey(item, index) : index;
+      return item !== undefined ? getItemKeyRef.current(item, index) : index;
     },
-    [items, getItemKey]
+    [items]
   );
 
   // TanStack Virtual returns non-memoizable helper functions; React Compiler skips this component safely.

@@ -223,6 +223,35 @@ export interface DailyLog {
   // V17 Physical Health & Desk Worker NEAT Steps
   dailySteps?: number;
   stepGoal?: number;
+  // Exact per-habit reward snapshots for clean undo reversal (no schema index change)
+  habitAwards?: Partial<Record<RevertibleHabitId, HabitAwardRecord>>;
+}
+
+export type HomeRoutineHabitId =
+  | 'quran_wird'
+  | 'adhkar'
+  | 'work_sprint'
+  | 'gym_anchor'
+  | 'surah_mulk'
+  | 'fasting'
+  | 'surah_kahf';
+
+export type RevertibleHabitId =
+  | 'adhkar_morning'
+  | 'adhkar_evening'
+  | 'adhkar_sleep'
+  | 'mulk'
+  | 'fasting'
+  | 'kahf'
+  | 'yasin'
+  | 'qiyam'
+  | 'WORK_MICRO_SPRINT'
+  | 'GYM_ANCHOR';
+
+export interface HabitAwardRecord {
+  pointsAwarded: number;
+  wonShield?: boolean;
+  criticalBonus?: boolean;
 }
 
 export type PrayerName = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha' | 'qiyam';
@@ -730,6 +759,7 @@ export interface AppSettings {
   dailyRoutineAnswers?: DailyRoutineAnswers;
   sprintDurationMinutes?: number;
   monthlyChallenges?: MonthlyChallengeConfig;
+  homeRoutineHabits?: HomeRoutineHabitId[];
 }
 
 export interface UserBehavioralDNA {

@@ -116,6 +116,18 @@ html[lang="en"] {
   scrollbar-width: none;  /* Firefox */
 }
 
+/* Scroll affordance for horizontal chip/deck strips: fades the inline-END edge so users can
+   tell more content scrolls in. RTL-aware (inline-end = left in Arabic). */
+.scroll-fade-end {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 28px);
+  mask-image: linear-gradient(to left, transparent 0, #000 28px);
+}
+[dir="rtl"] .scroll-fade-end,
+.scroll-fade-end:dir(rtl) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px);
+}
+
 html.dark {
   color-scheme: dark;
   --bg-main: #050507;
