@@ -31,3 +31,11 @@ description: Prioritized routing guide to Google's 11 official design skills, sp
 ### Tier 4 — Optional Media Guides (not runtime UI)
 10. **Image generation prompts:** Nano Banana guide — https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana
 11. **Video generation prompts:** Veo 3.1 guide — https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1
+
+## High-Leverage Companion Skills (Non-Google — Strongest for Midmar)
+
+- **Motion, polish & mobile gestures:** `emilkowalski/skills` (`emil-design-eng`, `animate`, `learn-taste`) — https://github.com/emilkowalski/skills
+- **React 19 performance & UI audit:** `vercel-labs/agent-skills` (`react-best-practices`, `web-design-guidelines`) — https://github.com/vercel-labs/agent-skills
+- **Capacitor mobile & Android best practices:** `Cap-go/capgo-skills` — https://github.com/Cap-go/capgo-skills and `ionic-team/capacitor-skills` — https://github.com/ionic-team/capacitor-skills
+- **Intentional frontend direction:** `anthropics/skills` (`frontend-design`) — https://github.com/anthropics/skills/tree/main/skills/frontend-design
+- **Optional exploration only:** `ui-ux-pro-max` (https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) and `taste-skill` (https://github.com/Leonxlnx/taste-skill) — never override Midmar `DESIGN.md`.

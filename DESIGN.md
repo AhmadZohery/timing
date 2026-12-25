@@ -213,3 +213,13 @@ The codebase predates this file (≈1,750 raw hex values, 618 `font-black`, 144 
 | 11 | [Veo 3.1 prompting guide](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1) | Generating promo/launch videos only |
 
 See also [`.agents/skills/google-design-references/SKILL.md`](./.agents/skills/google-design-references/SKILL.md) for agent routing.
+
+### Tier 0 — High-leverage engineering & craft additions (recommended alongside Google's 11)
+| # | Resource | Why it is even stronger for Midmar | Install / access |
+|---|---|---|---|
+| A | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) (`emil-design-eng`, `animate`, `learn-taste`) | Motion physics, easing curves, mobile gestures, and micro-detail polish (by the creator of Sonner) | `npx skills@latest add emilkowalski/skills` |
+| B | [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) (`react-best-practices`, `web-design-guidelines`) | Eliminates waterfalls, re-renders, and bundle bloat + strict UI/a11y audit checklist | `npx skills add vercel-labs/agent-skills` |
+| C | [`Cap-go/capgo-skills`](https://github.com/Cap-go/capgo-skills) (`capacitor-best-practices`, `capacitor-plugins`) | Mobile Capacitor architecture, native performance, storage, and plugin usage | `npx skills add Cap-go/capgo-skills` |
+| D | [`ionic-team/capacitor-skills`](https://github.com/ionic-team/capacitor-skills) | Official Ionic plugin/migration workflows for Android & iOS | Reference |
+| E | [`anthropics/skills`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (`frontend-design`) | Anti-generic visual direction & intentional typography before coding | Reference |
+| F | [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) / [`taste-skill`](https://github.com/Leonxlnx/taste-skill) | Optional style/palette exploration & viewport self-review (never override Midmar `DESIGN.md`) | Optional |
