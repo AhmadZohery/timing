@@ -11,6 +11,7 @@ import {
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { awardSpiritualHabitPoints } from '../../utils/gamification';
+import { CraftedSvgMark } from '../../ui/CraftedSvgMark';
 
 export interface SurahMulkModalProps {
   isOpen: boolean;
@@ -170,8 +171,8 @@ export const SurahMulkModal: React.FC<SurahMulkModalProps> = ({
         {/* Header */}
         <div className="celestial-obsidian-stage text-white p-4 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 text-amber-300 flex items-center justify-center text-xl shrink-0">
-              👑
+            <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 text-habit-gold flex items-center justify-center shrink-0">
+              <CraftedSvgMark variant="crescent" size={24} className="text-habit-gold" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">

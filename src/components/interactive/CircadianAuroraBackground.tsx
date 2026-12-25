@@ -1,9 +1,43 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useSyncExternalStore } from 'react';
 import { useTheme } from '../../context/ThemeContext';
+import { isNative } from '../../platform/native';
+
+const MOBILE_MEDIA_QUERY = '(max-width: 767px)';
+
+function subscribeMobileViewport(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const mql = window.matchMedia(MOBILE_MEDIA_QUERY);
+  if (typeof mql.addEventListener === 'function') {
+    mql.addEventListener('change', onStoreChange);
+    return () => mql.removeEventListener('change', onStoreChange);
+  }
+  mql.addListener(onStoreChange);
+  return () => mql.removeListener(onStoreChange);
+}
+
+function getMobileViewportSnapshot(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia === 'function') {
+    return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+  }
+  return window.innerWidth < 768;
+}
+
+function getMobileViewportServerSnapshot(): boolean {
+  return false;
+}
 
 export const CircadianAuroraBackground: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const isMobileViewport = useSyncExternalStore(
+    subscribeMobileViewport,
+    getMobileViewportSnapshot,
+    getMobileViewportServerSnapshot
+  );
+  const isLightweight = isNative() || isMobileViewport;
 
   const now = new Date();
   const currentHour = now.getHours() + now.getMinutes() / 60;
@@ -59,28 +93,47 @@ export const CircadianAuroraBackground: React.FC = () => {
     };
   }, [currentHour, isDark]);
 
+  // Mobile (<768px) & Capacitor native WebView: zero blur layers, zero infinite animations.
+  if (isLightweight) {
+    return (
+      <div
+        aria-hidden="true"
+        data-aurora-mode="static"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none contain-strict"
+        style={{
+          backgroundImage: [
+            `radial-gradient(68% 42% at 12% 0%, ${auroraTheme.glow1} 0%, transparent 72%)`,
+            `radial-gradient(62% 40% at 92% 28%, ${auroraTheme.glow2} 0%, transparent 72%)`,
+            `radial-gradient(70% 38% at 48% 96%, ${auroraTheme.glow3} 0%, transparent 74%)`,
+          ].join(', '),
+        }}
+      />
+    );
+  }
+
   return (
     <div
       aria-hidden="true"
+      data-aurora-mode="orbs"
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden transition-colors duration-1000 select-none contain-strict transform-gpu"
     >
-      {/* Top Left / Right Breathing Aurora Orbs (GPU optimized, gentle blur on mobile) */}
+      {/* Desktop Ambient Aurora Orbs (md+ web only) */}
       <div
-        className="absolute -top-32 -start-32 w-80 sm:w-[32rem] h-80 sm:h-[32rem] rounded-full blur-2xl sm:blur-3xl opacity-60 sm:opacity-70 transition-all duration-1000 transform-gpu will-change-transform motion-safe:animate-pulse"
+        className="hidden md:block absolute -top-32 -start-32 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-70 transition-all duration-1000 transform-gpu will-change-transform motion-safe:animate-pulse"
         style={{
           background: `radial-gradient(circle, ${auroraTheme.glow1} 0%, transparent 70%)`,
           animationDuration: '10s',
         }}
       />
       <div
-        className="absolute top-1/4 -end-32 w-72 sm:w-[28rem] h-72 sm:h-[28rem] rounded-full blur-2xl sm:blur-3xl opacity-50 sm:opacity-60 transition-all duration-1000 transform-gpu will-change-transform motion-safe:animate-pulse"
+        className="hidden md:block absolute top-1/4 -end-32 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-60 transition-all duration-1000 transform-gpu will-change-transform motion-safe:animate-pulse"
         style={{
           background: `radial-gradient(circle, ${auroraTheme.glow2} 0%, transparent 70%)`,
           animationDuration: '12s',
         }}
       />
       <div
-        className="absolute bottom-10 start-1/3 w-72 sm:w-[30rem] h-72 sm:h-[30rem] rounded-full blur-2xl sm:blur-3xl opacity-40 sm:opacity-50 transition-all duration-1000 transform-gpu will-change-transform motion-safe:animate-pulse"
+        className="hidden md:block absolute bottom-10 start-1/3 w-[30rem] h-[30rem] rounded-full blur-3xl opacity-50 transition-all duration-1000 transform-gpu will-change-transform motion-safe:animate-pulse"
         style={{
           background: `radial-gradient(circle, ${auroraTheme.glow3} 0%, transparent 70%)`,
           animationDuration: '14s',
