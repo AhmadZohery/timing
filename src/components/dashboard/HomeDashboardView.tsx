@@ -22,8 +22,16 @@ import {
   Play,
   Pause,
   Headphones,
+  SlidersHorizontal,
 } from 'lucide-react';
-import type { DailyLog, UserState, StationId, UserProfile } from '../../types';
+import type {
+  DailyLog,
+  UserState,
+  StationId,
+  UserProfile,
+  HomeRoutineHabitId,
+  RevertibleHabitId,
+} from '../../types';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -49,7 +57,12 @@ import type { NafilaTab } from '../spiritual/NawafilGuideModal';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/db';
 import { getHijriDateDetails } from '../../utils/prayerCalculator';
-import { awardSpiritualHabitPoints, getBiologicalDate, upsertDailyLog } from '../../utils/gamification';
+import {
+  awardSpiritualHabitPoints,
+  completeQuickStationHabit,
+  getBiologicalDate,
+  revertHabitCompletion,
+} from '../../utils/gamification';
 import { checkIsFridaySalawatWindow } from '../../utils/tasbihEngine';
 import { SmartDailyAppointmentsWidget } from './SmartDailyAppointmentsWidget';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
@@ -140,6 +153,9 @@ import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { NowCard, type NowNavigationAction } from './NowCard';
 import type { NowHabitFlags } from '../../services/nowContextEngine';
 import { SwipeAction } from '../../ui/SwipeAction';
+import { notify } from '../../ui/toast';
+import { EditHabitsSheet } from './EditHabitsSheet';
+import { resolveVisibleRoutineHabits } from './homeRoutineHabits';
 
 interface HomeDashboardViewProps {
   userState?: UserState;
@@ -894,6 +910,53 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
 
 
   const [routineListRef] = useAutoAnimate<HTMLDivElement>();
+  const [isEditHabitsOpen, setIsEditHabitsOpen] = useState(false);
+
+  const visibleRoutineHabits = useMemo(
+    () => resolveVisibleRoutineHabits(userState?.settings?.homeRoutineHabits),
+    [userState?.settings?.homeRoutineHabits]
+  );
+  const visibleHabitsSet = useMemo(
+    () => new Set<HomeRoutineHabitId>(visibleRoutineHabits),
+    [visibleRoutineHabits]
+  );
+
+  const handleSaveHomeRoutineHabits = async (nextHabits: HomeRoutineHabitId[]) => {
+    try {
+      await db.user_state.update(userState?.id || 'current_user', {
+        'settings.homeRoutineHabits': nextHabits,
+      });
+    } catch {
+      notify.error(
+        isAr ? 'تعذر حفظ تفضيلات العادات' : 'Could not save habit preferences'
+      );
+    }
+  };
+
+  const showUndoableHabitToast = (
+    msg: string,
+    habitId: RevertibleHabitId,
+    habitTitle: string,
+    awardedDate?: string
+  ) => {
+    notify.success(msg, {
+      duration: 5000,
+      action: {
+        label: isAr ? 'تراجع' : 'Undo',
+        onClick: () => {
+          void revertHabitCompletion(habitId, awardedDate).then((undoRes) => {
+            if (undoRes.reverted) {
+              notify.info(
+                isAr
+                  ? `تم التراجع عن ${habitTitle} (-${undoRes.pointsRemoved} نقطة)`
+                  : `Undid ${habitTitle} (-${undoRes.pointsRemoved} XP)`
+              );
+            }
+          });
+        },
+      },
+    });
+  };
 
   const triggerHabitConfetti = (tapEvent?: React.MouseEvent) => {
     try {
@@ -937,19 +1000,30 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       handleOpenAdhkar(isMorningTime ? 'morning' : 'evening');
       return;
     }
+    const habitKey = isMorningTime ? 'adhkar_morning' : 'adhkar_evening';
+    const habitLabel = isMorningTime
+      ? isAr
+        ? 'أذكار الصباح المباركة'
+        : 'Morning Adhkar'
+      : isAr
+      ? 'أذكار المساء وحصن المسلم'
+      : 'Evening Adhkar';
+    const res = await awardSpiritualHabitPoints(habitKey, habitLabel);
+    if (!res.awarded) {
+      if (res.message) onRewardToast(res.message);
+      return;
+    }
     triggerHabitConfetti(e);
     soundSynth.playStreakMilestoneChime();
     haptic.vibrateWorkDone();
-    const habitKey = isMorningTime ? 'adhkar_morning' : 'adhkar_evening';
-    const habitLabel = isMorningTime
-      ? 'أذكار الصباح المباركة'
-      : 'أذكار المساء وحصن المسلم';
-    const res = await awardSpiritualHabitPoints(habitKey, habitLabel);
-    onRewardToast(
+    showUndoableHabitToast(
       res.message ||
         (isAr
-          ? 'تم تسجيل الأذكار بنجاح (+20 نقطة)'
-          : 'Adhkar recorded (+20 pts)')
+          ? 'تم تسجيل الأذكار بنجاح (+15 نقطة)'
+          : 'Adhkar recorded (+15 pts)'),
+      habitKey,
+      habitLabel,
+      res.date
     );
   };
 
@@ -959,23 +1033,18 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       onSelectStation('WORK_MICRO_SPRINT');
       return;
     }
+    const res = await completeQuickStationHabit('WORK_MICRO_SPRINT', 15);
+    if (!res.awarded) return;
     triggerHabitConfetti(e);
     soundSynth.playStreakMilestoneChime();
     haptic.vibrateSprintCelebration();
-    const nextCompleted: StationId[] = [...(completedStations as StationId[]), 'WORK_MICRO_SPRINT'];
-    await upsertDailyLog(todayBioDate, {
-      completedStations: nextCompleted,
-      pointsEarned: (todayLog?.pointsEarned || 0) + 15,
-    });
-    if (userState) {
-      await db.user_state.update('current_user', {
-        totalPoints: (userState.totalPoints || 0) + 15,
-      });
-    }
-    onRewardToast(
+    showUndoableHabitToast(
       isAr
-        ? '⚡ أحسنت! تم توثيق شوط التركيز والعمل العميق (+15 نقطة)'
-        : '⚡ Focus Sprint logged (+15 XP)!'
+        ? 'أحسنت! تم توثيق شوط التركيز والعمل العميق (+15 نقطة)'
+        : 'Focus Sprint logged (+15 XP)!',
+      'WORK_MICRO_SPRINT',
+      isAr ? 'شوط التركيز والعمل العميق' : 'Deep Work Micro-Sprint',
+      res.date
     );
   };
 
@@ -985,23 +1054,18 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       onSelectStation('GYM_ANCHOR');
       return;
     }
+    const res = await completeQuickStationHabit('GYM_ANCHOR', 20);
+    if (!res.awarded) return;
     triggerHabitConfetti(e);
     soundSynth.playStreakMilestoneChime();
     haptic.vibrateSprintCelebration();
-    const nextCompleted: StationId[] = [...(completedStations as StationId[]), 'GYM_ANCHOR'];
-    await upsertDailyLog(todayBioDate, {
-      completedStations: nextCompleted,
-      pointsEarned: (todayLog?.pointsEarned || 0) + 20,
-    });
-    if (userState) {
-      await db.user_state.update('current_user', {
-        totalPoints: (userState.totalPoints || 0) + 20,
-      });
-    }
-    onRewardToast(
+    showUndoableHabitToast(
       isAr
-        ? '🏋️ عاش! تم توثيق مرساة النشاط البدني والرياضة (+20 نقطة)'
-        : '🏋️ Sport Anchor logged (+20 XP)!'
+        ? 'أحسنت! تم توثيق مرساة النشاط البدني والرياضة (+20 نقطة)'
+        : 'Sport Anchor logged (+20 XP)!',
+      'GYM_ANCHOR',
+      isAr ? 'مرساة النشاط البدني والرياضة' : 'Daily Physical & Sport Anchor',
+      res.date
     );
   };
 
@@ -1011,14 +1075,16 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       setIsHomeSurahMulkOpen(true);
       return;
     }
+    const habitLabel = isAr ? 'سورة الملك المنجية' : 'Surah Al-Mulk';
+    const res = await awardSpiritualHabitPoints('mulk', habitLabel);
+    if (!res.awarded) {
+      if (res.message) onRewardToast(res.message);
+      return;
+    }
     triggerHabitConfetti(e);
     soundSynth.playStreakMilestoneChime();
     haptic.vibrateSprintCelebration();
-    const res = await awardSpiritualHabitPoints(
-      'mulk',
-      isAr ? 'سورة الملك المنجية' : 'Surah Al-Mulk'
-    );
-    if (res.message) onRewardToast(res.message);
+    showUndoableHabitToast(res.message, 'mulk', habitLabel, res.date);
   };
 
   const handleCompleteFastingHabit = async (e?: React.MouseEvent) => {
@@ -1027,14 +1093,16 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       setIsFastingModalOpen(true);
       return;
     }
+    const habitLabel = isAr ? 'صيام التطوع المبارك' : 'Sunnah Fasting';
+    const res = await awardSpiritualHabitPoints('fasting', habitLabel);
+    if (!res.awarded) {
+      if (res.message) onRewardToast(res.message);
+      return;
+    }
     triggerHabitConfetti(e);
     soundSynth.playStreakMilestoneChime();
     haptic.vibrateSprintCelebration();
-    const res = await awardSpiritualHabitPoints(
-      'fasting' as any,
-      isAr ? 'صيام التطوع المبارك' : 'Sunnah Fasting'
-    );
-    if (res.message) onRewardToast(res.message);
+    showUndoableHabitToast(res.message, 'fasting', habitLabel, res.date);
   };
 
   const handleOpenFridayHabit = () => {
@@ -1899,12 +1967,27 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
                 {isAr ? 'روتين اليوم' : "Today's routine"}
               </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  haptic.vibrateLight();
+                  setIsEditHabitsOpen(true);
+                }}
+                aria-label={isAr ? 'تعديل عادات روتين اليوم' : "Edit today's routine habits"}
+                className="min-h-[44px] px-3 rounded-[14px] surface-card-3d border border-zinc-200/80 dark:border-white/10 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97]"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isAr ? 'تعديل' : 'Edit'}</span>
+              </button>
             </div>
 
             {/* Architectural 2-Column Bento Habit Cards (Distinct Domain Atmospheres & Jewel Medallions) */}
             <div ref={routineListRef} className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {/* Habit 1: Daily Quran Wird (Sacred Emerald Manuscript Theme) */}
+              {visibleHabitsSet.has('quran_wird') && (
               <SwipeAction
+                key="quran_wird"
                 disabled={Boolean(todayLog?.quranWirdDone)}
                 onComplete={() => {
                   void handleCompleteQuranHabit();
@@ -1972,9 +2055,12 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </span>
               </div>
               </SwipeAction>
+              )}
 
               {/* Habit 2: Morning / Evening Adhkar (Solar Amber / Twilight Theme) */}
+              {visibleHabitsSet.has('adhkar') && (
               <SwipeAction
+                key="adhkar"
                 disabled={isAdhkarDoneToday}
                 onComplete={() => {
                   void handleCompleteAdhkarHabit();
@@ -2046,9 +2132,12 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </span>
               </div>
               </SwipeAction>
+              )}
 
               {/* Habit 3: Deep Work Micro-Sprint (20m) (Electric Indigo Focus Theme) */}
+              {visibleHabitsSet.has('work_sprint') && (
               <SwipeAction
+                key="work_sprint"
                 disabled={isWorkSprintDone}
                 onComplete={() => {
                   void handleCompleteWorkSprintHabit();
@@ -2108,9 +2197,12 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </span>
               </div>
               </SwipeAction>
+              )}
 
               {/* Habit 4: Daily Physical & Sport Anchor (Kinetic Flame Athletic Theme) */}
+              {visibleHabitsSet.has('gym_anchor') && (
               <SwipeAction
+                key="gym_anchor"
                 disabled={isGymDone}
                 onComplete={() => {
                   void handleCompleteGymHabit();
@@ -2170,9 +2262,12 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </span>
               </div>
               </SwipeAction>
+              )}
 
               {/* Habit 5: Surah Al-Mulk (Night Protection) (Starlit Royal Violet Theme) */}
+              {visibleHabitsSet.has('surah_mulk') && (
               <SwipeAction
+                key="surah_mulk"
                 disabled={Boolean(todayLog?.surahMulkDone)}
                 onComplete={() => {
                   void handleCompleteMulkHabit();
@@ -2236,9 +2331,12 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </span>
               </div>
               </SwipeAction>
+              )}
 
               {/* Habit 6: Sunnah Fasting (Sacred Rose-Gold & Alabaster Theme) */}
+              {visibleHabitsSet.has('fasting') && (
               <SwipeAction
+                key="fasting"
                 disabled={Boolean(todayLog?.fastingDone)}
                 onComplete={() => {
                   void handleCompleteFastingHabit();
@@ -2308,10 +2406,12 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </span>
               </div>
               </SwipeAction>
+              )}
 
               {/* Conditional Habit 7: Friday Surah Al-Kahf */}
-              {fridayWindow.isWindow && (
+              {visibleHabitsSet.has('surah_kahf') && fridayWindow.isWindow && (
                 <SwipeAction
+                  key="surah_kahf"
                   className="md:col-span-2"
                   disabled={Boolean(todayLog?.surahKahfDone)}
                   actionLabel={isAr ? 'فتح' : 'Open'}
@@ -3456,6 +3556,14 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       </div>
       )}
 
+
+      <EditHabitsSheet
+        isOpen={isEditHabitsOpen}
+        onClose={() => setIsEditHabitsOpen(false)}
+        isAr={isAr}
+        selectedHabits={visibleRoutineHabits}
+        onChange={handleSaveHomeRoutineHabits}
+      />
 
       {typeof document !== 'undefined' &&
         createPortal(
