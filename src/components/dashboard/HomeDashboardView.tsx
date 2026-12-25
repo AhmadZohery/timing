@@ -19,6 +19,7 @@ import {
   Volume2,
   Globe,
   ChevronDown,
+  ChevronRight,
   Play,
   Pause,
   Headphones,
@@ -156,6 +157,8 @@ import type { NowHabitFlags } from '../../services/nowContextEngine';
 import { SwipeAction } from '../../ui/SwipeAction';
 import { notify } from '../../ui/toast';
 import { EditHabitsSheet } from './EditHabitsSheet';
+import { CompactPrayerStrip } from './CompactPrayerStrip';
+import { DailyAyahCard } from './DailyAyahCard';
 import { resolveVisibleRoutineHabits } from './homeRoutineHabits';
 
 interface HomeDashboardViewProps {
@@ -1221,22 +1224,47 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
     }
   };
 
-  // Never cut scripture mid-ayah: keep whole ayat (split on the end-of-ayah mark) up to a budget.
-  // Avoid regex lookbehind (?<=...) so older WebKit/Safari engines never throw SyntaxError.
-  const ayahDisplay = useMemo(() => {
-    const text = todayTadabburItem.quran.arabicText;
-    const rawMatches = text.match(/[^\u06DD]+(?:\u06DD[\u0660-\u0669\d]*)?/g);
-    const parts = rawMatches ? rawMatches.map((s) => s.trim()).filter(Boolean) : [text];
-    let out = '';
-    for (const p of parts) {
-      if (out && (out + ' ' + p).length > 150) break;
-      out = out ? out + ' ' + p : p;
+  const completedPrayersToday = useMemo(
+    () => Object.values(prayersDoneMap).filter(Boolean).length,
+    [prayersDoneMap]
+  );
+
+  const activeVisibleHabits = useMemo(
+    () => visibleRoutineHabits.filter((h) => h !== 'surah_kahf' || fridayWindow.isWindow),
+    [fridayWindow.isWindow, visibleRoutineHabits]
+  );
+
+  const completedVisibleHabitsToday = useMemo(() => {
+    let done = 0;
+    for (const habitId of activeVisibleHabits) {
+      if (habitId === 'quran_wird' && todayLog?.quranWirdDone) done += 1;
+      else if (habitId === 'adhkar' && isAdhkarDoneToday) done += 1;
+      else if (habitId === 'work_sprint' && isWorkSprintDone) done += 1;
+      else if (habitId === 'gym_anchor' && isGymDone) done += 1;
+      else if (habitId === 'surah_mulk' && todayLog?.surahMulkDone) done += 1;
+      else if (habitId === 'fasting' && todayLog?.fastingDone) done += 1;
+      else if (habitId === 'surah_kahf' && todayLog?.surahKahfDone) done += 1;
     }
-    return out || text;
-  }, [todayTadabburItem.quran.arabicText]);
+    return done;
+  }, [
+    activeVisibleHabits,
+    isAdhkarDoneToday,
+    isGymDone,
+    isWorkSprintDone,
+    todayLog?.fastingDone,
+    todayLog?.quranWirdDone,
+    todayLog?.surahKahfDone,
+    todayLog?.surahMulkDone,
+  ]);
+
+  const todayCompletedItemsCount = completedPrayersToday + completedVisibleHabitsToday;
+  const todayTotalItemsCount = 5 + activeVisibleHabits.length;
+
   return (
     <div id="section-top" className="space-y-4 sm:space-y-5 animate-fade-in">
-      {/* 0. NOW CARD (الآن): the single most important thing to do right now */}
+      {/* ================================================================= */}
+      {/* SECTION 1 — الآن (NOW): Single highest-leverage action right now   */}
+      {/* ================================================================= */}
       <NowCard
         isAr={isAr}
         prayerLocation={userState?.settings?.prayerLocation}
@@ -1248,277 +1276,38 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       />
 
       {/* ================================================================= */}
-      {/* 1. CELESTIAL OBSIDIAN STAGE: PRAYER ARC + 7-DAY WEEK STRIP        */}
-      {/* Approved Unified Hybrid identity (council-reviewed)               */}
+      {/* SECTION 2 — اليوم (TODAY): 5-Prayer Strip → KPI/Arc → My Habits   */}
       {/* ================================================================= */}
-      <div className="celestial-obsidian-stage celestial-stage-curve relative overflow-hidden text-white p-4 sm:p-6 pb-14 sm:pb-14 border border-white/10 space-y-3">
-        {/* Top Row: Live Time + Hijri Date + Monthly Goals Pill */}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                if (onOpenLocationModal) onOpenLocationModal();
-                else triggerPrayerModal();
-              }}
-              title={isAr ? 'ضبط الموقع ومواقيت الصلاة' : 'Configure Location & Prayer Times'}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-[11px] font-semibold text-white tabular-nums cursor-pointer active:scale-95 transition-all"
-            >
-              {isNight ? (
-                <Moon className="w-3.5 h-3.5 text-indigo-300" />
-              ) : (
-                <Sun className="w-3.5 h-3.5 text-amber-400" />
-              )}
+      <section aria-label={isAr ? 'اليوم' : 'Today'} className="space-y-3.5">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
+            {isAr ? 'اليوم' : 'Today'}
+          </h2>
+          <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 tabular-nums">
+            {isAr ? (
+              <>
+                <bdi dir="ltr">{todayCompletedItemsCount}</bdi> من{' '}
+                <bdi dir="ltr">{todayTotalItemsCount}</bdi>
+              </>
+            ) : (
               <bdi dir="ltr">
-                {now.toLocaleTimeString(isAr ? 'ar-EG-u-nu-latn' : 'en-US', {
-                  hour: 'numeric',
-                  minute: '2-digit',
-                })}
+                {todayCompletedItemsCount} / {todayTotalItemsCount}
               </bdi>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                setIsFastingModalOpen(true);
-              }}
-              title={isAr ? 'التقويم الهجري وصيام التطوع' : 'Hijri Calendar & Voluntary Fasting'}
-              className="px-2.5 py-1 rounded-full hover:bg-white/10 text-[11px] leading-[1.7] font-medium text-zinc-200 whitespace-nowrap cursor-pointer active:scale-95 transition-all"
-            >
-              <bdi>{hijriInfo.formattedAr.replace(/\s+هـ$/, '\u00A0هـ')}</bdi>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                setIsQuickScheduleOpen(true);
-              }}
-              title={isAr ? 'ضبط مواعيد العمل والرياضة أو تغيير المحطة الحالية' : 'Customize work & workout hours'}
-              className="touch-target h-9 px-3 rounded-full bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 text-[11px] font-bold text-amber-200 flex items-center gap-1.5 cursor-pointer transition-all shrink-0"
-            >
-              <span>⏰</span>
-              <span>{isAr ? 'مواعيدي' : 'My Schedule'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenMonthlyEvaluation || onOpenEvaluation}
-              className="touch-target h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-white flex items-center gap-1.5 cursor-pointer transition-all shrink-0"
-            >
-              <TargetIcon className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-              <span>{isAr ? 'تحديات الشهر' : 'Monthly Goals'}</span>
-            </button>
-          </div>
+            )}
+          </span>
         </div>
 
-        {/* Dignified Greeting & Personalized Status (Visible on both Mobile & Desktop) */}
-        <div className="space-y-0.5">
-          <h1 className="text-lg sm:text-2xl font-bold text-white">{greeting}</h1>
-          <p className="text-[11px] sm:text-xs text-zinc-300/90 leading-relaxed max-w-3xl line-clamp-2 sm:line-clamp-none">
-            {motivationalMessage}
-          </p>
-        </div>
-
-        {/* Celestial Prayer Arc — photorealistic 3D sun/moon observatory across the five prayers */}
-        <CelestialPrayerArc
-          now={now}
-          doneMap={prayersDoneMap}
+        {/* 2.1 Compact Single-Row 5-Prayer Strip directly beneath NowCard */}
+        <CompactPrayerStrip
           isAr={isAr}
-          userState={userState}
-          onSelectPrayer={(p) => triggerPrayerModal(p)}
+          now={now}
+          prayerLocation={userState?.settings?.prayerLocation}
+          prayers={todayLog?.prayers}
+          onSelectPrayer={(prayerKey) => triggerPrayerModal(prayerKey)}
+          onOpenLocationModal={onOpenLocationModal}
         />
 
-        {/* 7-Day Horizontal Week Calendar Strip (Interactive Day Inspector with 5-Prayer Constellation Dots) */}
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5 pt-1">
-          {weekDaysStrip.map((day) => {
-            const isSelectedDay = selectedWeekDateStr === day.dateStr;
-            const isFutureDay = day.dateStr > todayBioDate;
-            return (
-              <button
-                key={day.dateStr}
-                type="button"
-                aria-pressed={isSelectedDay}
-                aria-label={`${day.dayLabel} ${day.dayNumber}`}
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  setSelectedWeekDateStr((prev) =>
-                    prev === day.dateStr ? null : day.dateStr
-                  );
-                }}
-                className="flex flex-col items-center gap-1.5 group cursor-pointer select-none rounded-2xl min-h-[44px] px-0 focus-visible:outline-offset-4"
-                title={
-                  isAr
-                    ? `اضغط لعرض حصاد يوم ${day.dayLabel} (${day.dateStr}) • ${day.prayersDoneCount}/5 صلوات`
-                    : `Tap to inspect ${day.dayLabel} (${day.dateStr}) • ${day.prayersDoneCount}/5 prayers`
-                }
-              >
-                <div
-                  className={`relative w-full max-w-[2.65rem] h-12 sm:h-13 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs sm:text-sm font-bold tabular-nums transition-all ${
-                    isSelectedDay
-                      ? 'bg-gradient-to-b from-[#1fb23a] to-[#0d7a2a] text-white ring-2 ring-amber-300 shadow-[0_8px_20px_rgba(34,197,94,0.4)] scale-105'
-                      : day.isToday
-                      ? 'bg-gradient-to-b from-[#16a34a] via-[#117a33] to-[#0b5622] text-white ring-2 ring-amber-300/90 ring-offset-1 ring-offset-[#101113] shadow-[0_8px_22px_rgba(245,158,11,0.3)] scale-105'
-                      : day.hasActivity
-                      ? 'bg-gradient-to-b from-emerald-700/85 to-emerald-950/95 text-white border border-emerald-400/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
-                      : isFutureDay
-                      ? 'bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-zinc-300/80'
-                      : 'bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-zinc-200'
-                  }`}
-                >
-                  <span className="leading-none">{day.dayNumber}</span>
-
-                  {/* 5 Micro Prayer Constellation Dots (reflecting 5 daily prayers) */}
-                  <div className="flex items-center gap-[2px]" aria-hidden="true">
-                    {[0, 1, 2, 3, 4].map((dotIdx) => {
-                      const dotFilled = dotIdx < day.prayersDoneCount;
-                      return (
-                        <span
-                          key={dotIdx}
-                          className={`w-1 h-1 rounded-full transition-colors ${
-                            dotFilled
-                              ? day.isToday || isSelectedDay
-                                ? 'bg-amber-300 shadow-[0_0_4px_#fcd34d]'
-                                : 'bg-emerald-300'
-                              : 'bg-white/20'
-                          }`}
-                        />
-                      );
-                    })}
-                  </div>
-
-                  {/* Gold/Emerald Checkmark Seal on Active Past Days */}
-                  {day.hasActivity && !day.isToday && !isSelectedDay && (
-                    <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white ring-1 ring-amber-300/60 flex items-center justify-center shadow-xs">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </span>
-                  )}
-
-                  {/* Crown Dot on Today */}
-                  {day.isToday && (
-                    <span className="absolute -top-1 px-1.5 py-[0.5px] rounded-full bg-amber-400 text-zinc-950 text-[7px] font-black leading-tight shadow-2xs">
-                      {isAr ? 'اليوم' : 'NOW'}
-                    </span>
-                  )}
-                </div>
-
-                <span
-                  className={`text-[11px] leading-[1.7] whitespace-nowrap ${
-                    isSelectedDay
-                      ? 'text-amber-300 font-bold'
-                      : day.isToday
-                      ? 'text-white font-bold'
-                      : day.hasActivity
-                      ? 'text-emerald-200/90 font-semibold'
-                      : 'text-white/50 font-medium'
-                  }`}
-                >
-                  {day.dayLabel}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Interactive Day Snapshot Drawer with Framer Motion AnimatePresence */}
-        <AnimatePresence>
-          {inspectedWeekDay && (
-            <motion.div
-              initial={{ opacity: 0, y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.98 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="p-3 rounded-[20px] bg-white/10 border border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs"
-            >
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full bg-habit-green-ink text-white font-bold text-[11px]">
-                  {inspectedWeekDay.isToday
-                    ? isAr
-                      ? `اليوم (${inspectedWeekDay.dayLabel})`
-                      : `Today (${inspectedWeekDay.dayLabel})`
-                    : `${inspectedWeekDay.dayLabel} ${inspectedWeekDay.dayNumber}`}
-                </span>
-                <span className="text-zinc-200 font-medium">
-                  🕌 <bdi dir="ltr">{inspectedWeekDay.prayersDoneCount}/5</bdi> {isAr ? 'صلوات' : 'Prayers'}
-                </span>
-                <span className="text-zinc-400">•</span>
-                <span className="text-zinc-200 font-medium">
-                  ⚡ {inspectedWeekDay.stationsDoneCount} {isAr ? 'محطات' : 'Stations'}
-                </span>
-                <span className="text-zinc-400">•</span>
-                <span className="text-amber-300 font-bold">
-                  ✨ <bdi dir="ltr">+{inspectedWeekDay.xpEarned}</bdi> {isAr ? 'نقطة' : 'XP'}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={onOpenEvaluation}
-                className="touch-target px-3 py-1.5 rounded-full bg-white text-zinc-950 font-bold text-[11px] cursor-pointer active:scale-95 transition-transform"
-              >
-                {isAr ? 'تقييم ومراجعة اليوم ←' : 'Review Day →'}
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Integrated 1-Tap Current Station Launch Pill + Schedule Customizer inside the Dark Stage */}
-        <div className="w-full max-w-[96%] mx-auto flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              onSelectStation(currentSuggestedStation.id);
-            }}
-            className="flex-1 min-w-0 p-2 sm:p-2.5 rounded-[28px] bg-gradient-to-b from-[#1a8f35] to-[#0e5a24] hover:brightness-110 border border-emerald-300/30 shadow-[0_8px_22px_-6px_rgba(30,184,20,0.5)] flex items-center justify-between gap-2.5 transition-all cursor-pointer active:scale-[0.98] text-start"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-habit-green-ink text-white flex items-center justify-center shrink-0 shadow-md ring-1 ring-habit-green/40">
-                <currentSuggestedStation.icon className="w-[18px] h-[18px]" />
-              </div>
-              <div className="min-w-0">
-                <span className="block text-[10px] sm:text-[11px] font-semibold text-emerald-100 leading-[1.6] truncate">
-                  {currentSuggestedStation.badge}
-                </span>
-                <span className="block text-xs sm:text-sm font-bold text-white leading-snug line-clamp-1">
-                  {currentSuggestedStation.title}
-                </span>
-              </div>
-            </div>
-            <span className="px-3 py-1.5 rounded-full bg-white text-zinc-950 text-xs font-bold shrink-0 shadow-sm">
-              {isAr ? 'ابدأ الآن ←' : 'Start →'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              setIsQuickScheduleOpen(true);
-            }}
-            title={isAr ? 'تغيير المحطة الحالية أو ضبط مواعيد العمل والرياضة' : 'Change current station or adjust schedule'}
-            className="h-12 px-3 rounded-[22px] bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-amber-200 flex flex-col items-center justify-center leading-tight shrink-0 cursor-pointer active:scale-95 transition-all"
-          >
-            <span>⚙️</span>
-            <span className="text-[10px]">{isAr ? 'تغيير' : 'Mode'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ================================================================= */}
-      {/* 2. STREAK RING + MIHRAB VERSE + AMBER FOCUS/AUDIO (bento grid)    */}
-      {/* ================================================================= */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-12 lg:gap-4">
-        {/* Rose — Dual ring: outer flame = monthly streak, inner emerald = today's routine */}
+        {/* 2.2 Streak / XP / Shields / Routine KPI Card */}
         <div
           role="button"
           tabIndex={0}
@@ -1535,16 +1324,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               activateRoutine();
             }
           }}
-          className="bento-3d-rose bento-press col-span-2 lg:col-span-6 rounded-[28px] border border-white/50 dark:border-rose-500/25 p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 text-start cursor-pointer"
+          className="bento-3d-rose bento-press rounded-[24px] border border-white/50 dark:border-rose-500/25 p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 text-start cursor-pointer"
         >
-          <div className="relative w-24 h-24 sm:w-26 sm:h-26 shrink-0 flex items-center justify-center" aria-hidden="true">
+          <div
+            className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center"
+            aria-hidden="true"
+          >
             <svg className="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 100 100">
               <GlowRing
                 r={42}
                 width={9}
                 percent={Math.min(100, (streakDays / 30) * 100)}
-                color="#cc4400"
-                trackClassName="text-[#be123c]/20 dark:text-white/15"
+                color="var(--color-habit-flame-ink)"
+                trackClassName="text-rose-700/20 dark:text-white/15"
                 glowClassName="ring-glow-flame"
                 delay={0.08}
               />
@@ -1552,15 +1344,18 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 r={29}
                 width={9}
                 percent={routinePercent}
-                color="#138508"
-                trackClassName="text-[#be123c]/20 dark:text-white/15"
+                color="var(--color-habit-green-ink)"
+                trackClassName="text-rose-700/20 dark:text-white/15"
                 glowClassName="ring-glow-emerald"
                 delay={0.16}
               />
             </svg>
-            <bdi dir="ltr" className="absolute inline-flex items-baseline leading-none text-rose-950 dark:text-white tabular-nums">
-              <span className="text-[22px] font-bold">{completedRoutineToday}</span>
-              <span className="text-[12px] font-semibold opacity-60">/5</span>
+            <bdi
+              dir="ltr"
+              className="absolute inline-flex items-baseline leading-none text-rose-950 dark:text-white tabular-nums"
+            >
+              <span className="text-xl font-bold">{completedRoutineToday}</span>
+              <span className="text-xs font-semibold opacity-60">/5</span>
             </bdi>
           </div>
           <div className="flex-1 min-w-0 flex flex-col items-start gap-2">
@@ -1583,408 +1378,326 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </span>
             </div>
             <span className="flex items-center gap-1.5 flex-wrap">
-              <span className="touch-target-y inline-flex items-center gap-1 text-[11px] leading-[1.7] font-semibold text-rose-950 dark:text-rose-200 px-2.5 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10">
+              <span className="touch-target-y inline-flex items-center gap-1 text-xs font-semibold text-rose-950 dark:text-rose-200 px-2.5 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10 tabular-nums">
                 <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   <AnimatedNumber value={totalPoints} />
                   {isAr ? '\u00A0نقطة' : ' XP'}
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-950 dark:text-rose-200 px-2 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10">
-                <Shield className="w-3.5 h-3.5 text-sky-700 dark:text-sky-300" aria-hidden="true" />
-                <bdi dir="ltr">{shields}</bdi>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-950 dark:text-rose-200 px-2.5 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10 tabular-nums">
+                <Shield className="w-3.5 h-3.5 text-habit-teal-ink dark:text-habit-teal-glow" aria-hidden="true" />
+                <bdi dir="ltr">
+                  <AnimatedNumber value={shields} />
+                </bdi>
               </span>
             </span>
           </div>
         </div>
 
-        {/* Emerald-gold mihrab verse card, framed by a soft mint panel */}
-        <div className="bento-3d-mint col-span-2 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 rounded-[28px] border border-white/50 dark:border-emerald-500/25 p-3">
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              if (onOpenTadabburModal) {
-                onOpenTadabburModal(todayTadabburItem, 'quran');
-              } else {
-                setActiveQuickSection('spiritual');
-              }
-            }}
-            aria-label={isAr ? 'آية وتدبر اليوم: اضغط لقراءة التفسير' : "Today's ayah: tap to read the tafsir"}
-            className="bento-press relative w-full lg:h-full text-center flex flex-col items-center justify-center gap-1 cursor-pointer drop-shadow-[0_14px_22px_rgba(16,185,129,0.30)]"
-          >
-            {/* Pointed (ogee) mihrab silhouette with a double gold border */}
-            <svg
-              className="absolute inset-0 w-full h-full overflow-visible"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="mhFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#1b9a4a" />
-                  <stop offset="45%" stopColor="#064e3b" />
-                  <stop offset="100%" stopColor="#042f2e" />
-                </linearGradient>
-                <linearGradient id="mhGold" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#fde68a" />
-                  <stop offset="55%" stopColor="#d4a017" />
-                  <stop offset="100%" stopColor="#b45309" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M1.5 97 V40 C1.5 31 9 28 19 22 C33 14 43 8 50 1.5 C57 8 67 14 81 22 C91 28 98.5 31 98.5 40 V97 C98.5 98.5 97.5 99 96 99 H4 C2.5 99 1.5 98.5 1.5 97 Z"
-                fill="url(#mhFill)"
-                stroke="url(#mhGold)"
-                strokeWidth="3"
-                vectorEffect="non-scaling-stroke"
-              />
-              <g transform="translate(3 3) scale(0.94)">
-                <path
-                  d="M1.5 97 V40 C1.5 31 9 28 19 22 C33 14 43 8 50 1.5 C57 8 67 14 81 22 C91 28 98.5 31 98.5 40 V97 C98.5 98.5 97.5 99 96 99 H4 C2.5 99 1.5 98.5 1.5 97 Z"
-                  fill="none"
-                  stroke="url(#mhGold)"
-                  strokeOpacity="0.6"
-                  strokeWidth="1.2"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </g>
-            </svg>
-
-            <div className="relative px-6 pt-[20%] pb-5 flex flex-col items-center gap-1">
-              <span
-                dir="rtl"
-                lang="ar"
-                className="text-[17px] font-normal text-amber-200 tashkeel-text font-quran"
-              >
-                بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
-              </span>
-              <span
-                dir="rtl"
-                lang="ar"
-                className={`text-[16px] lg:text-lg font-normal text-[#fffbeb] tashkeel-text font-quran text-balance ${
-                  ayahDisplay.length > 170
-                    ? 'max-h-[11.5rem] overflow-hidden [mask-image:linear-gradient(#000_78%,transparent)]'
-                    : ''
-                }`}
-              >
-                ﴿{ayahDisplay}﴾
-              </span>
-              <span className="text-xs font-semibold text-amber-100 flex items-center gap-1.5 mt-1">
-                <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{isAr ? 'آية وتدبر اليوم' : 'Daily Ayah'}</span>
-                <span aria-hidden="true">•</span>
-                <span>{todayTadabburItem.quran.surahName}</span>
-                <span aria-hidden="true">{isAr ? '←' : '→'}</span>
-              </span>
-            </div>
-          </button>
-        </div>
-
-        {/* Amber focus sprint dial + Interactive Atheer Acoustic Studio Deck */}
-        <div className="bento-3d-amber col-span-2 lg:col-span-6 rounded-[28px] border border-white/50 dark:border-amber-500/25 p-3.5 sm:p-4 flex items-center gap-3.5">
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              onSelectStation('WORK_MICRO_SPRINT');
-            }}
-            className="bento-press relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-white/75 dark:bg-white/10 flex items-center justify-center cursor-pointer shadow-2xs"
-            aria-label={isAr ? 'ابدأ شوط التركيز 20 دقيقة' : 'Start the 20-minute focus sprint'}
-          >
-            <svg className="absolute inset-0 w-full h-full -rotate-90 overflow-visible" viewBox="0 0 100 100" aria-hidden="true">
-              <GlowRing
-                r={44}
-                width={6}
-                percent={isWorkSprintDone ? 100 : 25}
-                color="#a33600"
-                trackClassName="text-amber-900/15 dark:text-amber-200/20"
-                glowClassName=""
-                minDot={false}
-              />
-            </svg>
-            <span className="relative flex flex-col items-center text-amber-950 dark:text-amber-100">
-              <bdi dir="ltr" className="text-2xl sm:text-3xl font-bold tabular-nums leading-none">20</bdi>
-              <span className="text-[11px] font-semibold leading-[1.6] mt-0.5">{isAr ? 'دقيقة' : 'min'}</span>
-            </span>
-          </button>
-
-          {/* Interactive Royal Emerald-Gold Atheer Broadcast Studio Deck */}
-          <div className="flex-1 min-w-0 rounded-[24px] bg-gradient-to-br from-[#064e3b] via-[#0f5132] to-[#1e1b4b] text-white p-3 border-2 border-amber-300/60 shadow-[0_12px_28px_-6px_rgba(6,78,59,0.45)] flex flex-col justify-between gap-2 relative overflow-hidden">
-            <div className="pointer-events-none absolute -top-8 -end-8 w-28 h-28 rounded-full bg-amber-300/20 blur-xl animate-pulse" />
-            <div className="pointer-events-none absolute -bottom-8 -start-8 w-24 h-24 rounded-full bg-emerald-400/20 blur-xl" />
-
-            {/* Top Row: Mini Rotating Shamsa Play/Pause + Track Metadata + Mobile-Visible Live Equalizer */}
-            <div className="flex items-center justify-between gap-2.5 relative z-10">
+        {/* 2.3 Celestial Obsidian Stage: Prayer Arc + 7-Day Consistency Snapshot */}
+        <div className="celestial-obsidian-stage celestial-stage-curve relative overflow-hidden text-white p-4 sm:p-6 pb-14 sm:pb-14 border border-white/10 space-y-3">
+          {/* Top Row: Live Time + Hijri Date + Monthly Goals Pill */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  gymFaithAudio.togglePlay();
-                }}
-                aria-label={faithPlaying ? (isAr ? 'إيقاف الأثير مؤقتاً' : 'Pause Audio') : (isAr ? 'تشغيل الأثير فوراً' : 'Play Audio')}
-                className={`relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-90 transition-all shadow-md border ${
-                  faithPlaying
-                    ? 'bg-gradient-to-br from-amber-300 to-amber-500 text-zinc-950 border-white ring-2 ring-amber-300/60'
-                    : 'bg-gradient-to-br from-amber-200 to-amber-400 hover:brightness-110 text-zinc-950 border-amber-100'
-                }`}
-              >
-                {faithPlaying ? (
-                  <Pause className="w-4 h-4 fill-current" />
-                ) : (
-                  <Play className="w-4 h-4 fill-current ms-0.5" />
-                )}
-                {faithPlaying && (
-                  <span className="absolute -top-0.5 -end-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-zinc-950 animate-ping" />
-                )}
-              </button>
-
-              <div
-                role="button"
-                tabIndex={0}
                 onClick={() => {
                   soundSynth.playTactileClick();
                   haptic.vibrateLight();
-                  if (onOpenFaithAudio) onOpenFaithAudio();
-                  else onSelectStation('GYM_ANCHOR');
+                  if (onOpenLocationModal) onOpenLocationModal();
+                  else triggerPrayerModal();
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
+                title={isAr ? 'ضبط الموقع ومواقيت الصلاة' : 'Configure Location & Prayer Times'}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-white tabular-nums cursor-pointer active:scale-[0.97] transition-transform"
+              >
+                {isNight ? (
+                  <Moon className="w-3.5 h-3.5 text-indigo-300" />
+                ) : (
+                  <Sun className="w-3.5 h-3.5 text-habit-gold" />
+                )}
+                <bdi dir="ltr">
+                  {now.toLocaleTimeString(isAr ? 'ar-EG-u-nu-latn' : 'en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })}
+                </bdi>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  haptic.vibrateLight();
+                  setIsFastingModalOpen(true);
+                }}
+                title={isAr ? 'التقويم الهجري وصيام التطوع' : 'Hijri Calendar & Voluntary Fasting'}
+                className="px-2.5 py-1 rounded-full hover:bg-white/10 text-xs leading-[1.7] font-medium text-zinc-200 whitespace-nowrap cursor-pointer active:scale-[0.97] transition-transform"
+              >
+                <bdi>{hijriInfo.formattedAr.replace(/\s+هـ$/, '\u00A0هـ')}</bdi>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  haptic.vibrateLight();
+                  setIsQuickScheduleOpen(true);
+                }}
+                title={isAr ? 'ضبط مواعيد العمل والرياضة أو تغيير المحطة الحالية' : 'Customize work & workout hours'}
+                className="touch-target h-9 px-3 rounded-full bg-habit-gold/15 hover:bg-habit-gold/25 border border-habit-gold/35 text-xs font-bold text-amber-200 flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97] shrink-0"
+              >
+                <Calendar className="w-3.5 h-3.5 text-habit-gold" aria-hidden="true" />
+                <span>{isAr ? 'مواعيدي' : 'My Schedule'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenMonthlyEvaluation || onOpenEvaluation}
+                className="touch-target h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97] shrink-0"
+              >
+                <TargetIcon className="w-3.5 h-3.5 text-habit-gold" aria-hidden="true" />
+                <span>{isAr ? 'تحديات الشهر' : 'Monthly Goals'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Dignified Greeting & Personalized Status */}
+          <div className="space-y-0.5">
+            <h1 className="text-lg sm:text-2xl font-bold text-white">{greeting}</h1>
+            <p className="text-xs text-zinc-300/90 leading-relaxed max-w-3xl line-clamp-2 sm:line-clamp-none">
+              {motivationalMessage}
+            </p>
+          </div>
+
+          {/* Celestial Prayer Arc — photorealistic 3D sun/moon observatory across the five prayers */}
+          <CelestialPrayerArc
+            now={now}
+            doneMap={prayersDoneMap}
+            isAr={isAr}
+            userState={userState}
+            onSelectPrayer={(p) => triggerPrayerModal(p)}
+          />
+
+          {/* 7-Day Horizontal Week Calendar Strip (Interactive Day Inspector with 5-Prayer Constellation Dots) */}
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5 pt-1">
+            {weekDaysStrip.map((day) => {
+              const isSelectedDay = selectedWeekDateStr === day.dateStr;
+              const isFutureDay = day.dateStr > todayBioDate;
+              return (
+                <button
+                  key={day.dateStr}
+                  type="button"
+                  aria-pressed={isSelectedDay}
+                  aria-label={`${day.dayLabel} ${day.dayNumber}`}
+                  onClick={() => {
                     soundSynth.playTactileClick();
                     haptic.vibrateLight();
-                    if (onOpenFaithAudio) onOpenFaithAudio();
-                    else onSelectStation('GYM_ANCHOR');
+                    setSelectedWeekDateStr((prev) =>
+                      prev === day.dateStr ? null : day.dateStr
+                    );
+                  }}
+                  className="flex flex-col items-center gap-1.5 group cursor-pointer select-none rounded-2xl min-h-[44px] px-0 focus-visible:outline-offset-4"
+                  title={
+                    isAr
+                      ? `اضغط لعرض حصاد يوم ${day.dayLabel} (${day.dateStr}) • ${day.prayersDoneCount}/5 صلوات`
+                      : `Tap to inspect ${day.dayLabel} (${day.dateStr}) • ${day.prayersDoneCount}/5 prayers`
                   }
-                }}
-                className="min-w-0 flex-1 cursor-pointer text-start"
-              >
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/40">
-                    {faithPlaying ? (isAr ? '🔊 يصدح الآن' : '🔊 Live') : (isAr ? '۞ محراب الأثير' : '۞ Atheer')}
+                >
+                  <div
+                    className={`relative w-full max-w-[2.65rem] h-12 sm:h-13 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs sm:text-sm font-bold tabular-nums transition-transform ${
+                      isSelectedDay
+                        ? 'bg-habit-green-ink text-white ring-2 ring-habit-gold scale-105'
+                        : day.isToday
+                        ? 'bg-habit-green-ink text-white ring-2 ring-habit-gold/90 ring-offset-1 ring-offset-habit-obsidian scale-105'
+                        : day.hasActivity
+                        ? 'bg-gradient-to-b from-emerald-700/85 to-emerald-950/95 text-white border border-emerald-400/40'
+                        : isFutureDay
+                        ? 'bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-zinc-300/80'
+                        : 'bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-zinc-200'
+                    }`}
+                  >
+                    <span className="leading-none">{day.dayNumber}</span>
+
+                    {/* 5 Micro Prayer Constellation Dots (reflecting 5 daily prayers) */}
+                    <div className="flex items-center gap-0.5" aria-hidden="true">
+                      {[0, 1, 2, 3, 4].map((dotIdx) => {
+                        const dotFilled = dotIdx < day.prayersDoneCount;
+                        return (
+                          <span
+                            key={dotIdx}
+                            className={`w-1 h-1 rounded-full transition-colors ${
+                              dotFilled
+                                ? day.isToday || isSelectedDay
+                                  ? 'bg-amber-300'
+                                  : 'bg-emerald-300'
+                                : 'bg-white/20'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+
+                    {/* Emerald Checkmark Seal on Active Past Days */}
+                    {day.hasActivity && !day.isToday && !isSelectedDay && (
+                      <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-habit-green-ink text-white ring-1 ring-habit-gold/60 flex items-center justify-center shadow-xs">
+                        <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      </span>
+                    )}
+
+                    {/* Active Today Indicator Dot */}
+                    {day.isToday && (
+                      <span
+                        className="absolute -top-1 w-2 h-2 rounded-full bg-habit-gold ring-2 ring-habit-obsidian"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+
+                  <span
+                    className={`text-xs leading-[1.7] whitespace-nowrap ${
+                      isSelectedDay
+                        ? 'text-amber-300 font-bold'
+                        : day.isToday
+                        ? 'text-white font-bold'
+                        : day.hasActivity
+                        ? 'text-emerald-200/90 font-semibold'
+                        : 'text-white/50 font-medium'
+                    }`}
+                  >
+                    {day.dayLabel}
                   </span>
-                  <span className="text-[10px] font-bold text-emerald-200 truncate">
-                    {faithAudioState.currentSheikhAr || (isAr ? 'يوتيوب 5.0⭐ • ساوند كلاود' : 'YouTube & SoundCloud')}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Interactive Day Snapshot Drawer with Framer Motion AnimatePresence */}
+          <AnimatePresence>
+            {inspectedWeekDay && (
+              <motion.div
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                className="p-3 rounded-[20px] bg-white/10 border border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs"
+              >
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-full bg-habit-green-ink text-white font-bold text-xs">
+                    {inspectedWeekDay.isToday
+                      ? isAr
+                        ? `اليوم (${inspectedWeekDay.dayLabel})`
+                        : `Today (${inspectedWeekDay.dayLabel})`
+                      : `${inspectedWeekDay.dayLabel} ${inspectedWeekDay.dayNumber}`}
+                  </span>
+                  <span className="text-zinc-200 font-medium tabular-nums">
+                    <bdi dir="ltr">{inspectedWeekDay.prayersDoneCount}/5</bdi>{' '}
+                    {isAr ? 'صلوات' : 'Prayers'}
+                  </span>
+                  <span className="text-zinc-400">•</span>
+                  <span className="text-zinc-200 font-medium tabular-nums">
+                    {inspectedWeekDay.stationsDoneCount} {isAr ? 'محطات' : 'Stations'}
+                  </span>
+                  <span className="text-zinc-400">•</span>
+                  <span className="text-amber-300 font-bold tabular-nums">
+                    <bdi dir="ltr">+{inspectedWeekDay.xpEarned}</bdi> {isAr ? 'نقطة' : 'XP'}
                   </span>
                 </div>
-                <p className="text-xs font-bold text-white truncate mt-0.5">
-                  {faithAudioState.currentTitleAr || (isAr ? 'أكاديمية الوعي، التلاوات، وسلاسل العلماء' : 'Awareness Academy & Quran')}
-                </p>
-              </div>
 
-              {/* Mobile-Visible Animated Golden-Emerald Spectrum */}
-              <span dir="ltr" className="flex items-center justify-center gap-[2px] h-7 px-1 shrink-0" aria-hidden="true">
-                {WAVE_BARS.slice(12, 21).map((h, i) => (
-                  <span
-                    key={i}
-                    className={`wave-bar w-[2.5px] shrink-0 rounded-full bg-gradient-to-t from-emerald-300 to-amber-300 ${
-                      faithPlaying ? 'wave-bar-play' : 'opacity-50'
-                    }`}
-                    style={
-                      {
-                        height: Math.max(6, Math.round(h * 0.5)),
-                        '--d': `${850 + (i % 5) * 120}ms`,
-                        '--dl': `-${i * 65}ms`,
-                      } as React.CSSProperties
-                    }
-                  />
-                ))}
+                <button
+                  type="button"
+                  onClick={onOpenEvaluation}
+                  className="touch-target px-3 py-1.5 rounded-full bg-white text-zinc-950 font-bold text-xs cursor-pointer active:scale-[0.97] transition-transform inline-flex items-center gap-1"
+                >
+                  <span>{isAr ? 'تقييم ومراجعة اليوم' : 'Review Day'}</span>
+                  <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Integrated 1-Tap Current Station Launch Pill + Schedule Customizer inside the Dark Stage */}
+          <div className="w-full max-w-[96%] mx-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                onSelectStation(currentSuggestedStation.id);
+              }}
+              className="flex-1 min-w-0 p-2 sm:p-2.5 rounded-[24px] bg-habit-green-ink hover:bg-habit-green-ink-deep border border-emerald-300/30 shadow-md flex items-center justify-between gap-2.5 transition-all cursor-pointer active:scale-[0.97] text-start"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center shrink-0 ring-1 ring-white/25">
+                  <currentSuggestedStation.icon className="w-[18px] h-[18px]" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-xs font-semibold text-emerald-100 leading-[1.6] truncate">
+                    {currentSuggestedStation.badge}
+                  </span>
+                  <span className="block text-xs sm:text-sm font-bold text-white leading-snug line-clamp-1">
+                    {currentSuggestedStation.title}
+                  </span>
+                </div>
+              </div>
+              <span className="px-3 py-1.5 rounded-full bg-white text-zinc-950 text-xs font-bold shrink-0 shadow-xs inline-flex items-center gap-1">
+                <span>{isAr ? 'ابدأ الآن' : 'Start'}</span>
+                <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
               </span>
-            </div>
+            </button>
 
-            {/* Bottom Row: 1-Tap Quick Station Switchers + Open 80+ Academy Studio Modal */}
-            <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-white/15 relative z-10 overflow-x-auto no-scrollbar">
-              <div className="flex items-center gap-1 shrink-0">
-                {[
-                  { id: 'makkah_quran_radio', label: isAr ? '🕋 تلاوات' : 'Quran' },
-                  { id: 'seerah_radio', label: isAr ? '⚔️ السيرة' : 'Seerah' },
-                  { id: 'tafseer_radio', label: isAr ? '💡 تفسير' : 'Tafsir' },
-                ].map((st) => {
-                  const activeSt =
-                    faithAudioState.mode === 'channel' && faithAudioState.currentChannelId === st.id;
-                  return (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        gymFaithAudio.setChannel(st.id, true);
-                      }}
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-all cursor-pointer border ${
-                        activeSt
-                          ? 'bg-amber-400 text-zinc-950 border-white shadow-xs'
-                          : 'bg-white/10 hover:bg-white/20 text-emerald-100 border-white/15'
-                      }`}
-                    >
-                      {st.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  if (onOpenFaithAudio) onOpenFaithAudio();
-                  else onSelectStation('GYM_ANCHOR');
-                }}
-                className="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-emerald-300 hover:brightness-105 text-zinc-950 text-[10px] font-black flex items-center gap-1 shrink-0 cursor-pointer shadow-xs"
-              >
-                <Headphones className="w-3 h-3" />
-                <span>{isAr ? 'أكاديمية الأثير (80+) ✨' : 'Studio (80+)'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                setIsQuickScheduleOpen(true);
+              }}
+              aria-label={
+                isAr
+                  ? 'تغيير المحطة الحالية أو ضبط مواعيد العمل والرياضة'
+                  : 'Change current station or adjust schedule'
+              }
+              title={isAr ? 'تغيير المحطة الحالية أو ضبط مواعيد العمل والرياضة' : 'Change current station or adjust schedule'}
+              className="min-h-[48px] px-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-amber-200 flex flex-col items-center justify-center gap-0.5 leading-tight shrink-0 cursor-pointer active:scale-[0.97] transition-transform"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isAr ? 'تغيير' : 'Mode'}</span>
+            </button>
           </div>
         </div>
 
-        {/* Notification permission nudge: slim row below the hero content, never above the fold */}
-        {notificationSlot ? <div className="col-span-2 lg:col-span-12">{notificationSlot}</div> : null}
-      </div>
-
-      {/* ================================================================= */}
-      {/* 3. HABITLINE "ROUTINE STACKS" PASTEL CARDS WITH LAYOUT-ID RING     */}
-      {/* ================================================================= */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
-            {isAr ? 'مجموعات الروتين' : 'Routine Stacks'}
-          </h2>
-          {onOpenLifestyleModal && (
+        {/* 2.4 عاداتي (My Habits) — Customizable 3–5 Swipeable Habits with Edge Clearance */}
+        <div id="section-routine" className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2 px-1 flex-wrap">
+            <div className="flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
+                {isAr ? 'عاداتي' : 'My Habits'}
+              </h3>
+              <span className="px-2.5 py-0.5 rounded-full bg-habit-mint-soft dark:bg-habit-green-ink/25 text-habit-green-ink dark:text-habit-mint text-xs font-bold tabular-nums">
+                <bdi dir="ltr">
+                  {completedVisibleHabitsToday}/{activeVisibleHabits.length}
+                </bdi>
+              </span>
+            </div>
             <button
               type="button"
-              onClick={onOpenLifestyleModal}
-              className="px-3 py-1.5 rounded-full surface-card-3d border border-zinc-200/80 dark:border-white/10 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer shadow-2xs"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                setIsEditHabitsOpen(true);
+              }}
+              aria-label={isAr ? 'تعديل عادات روتين اليوم' : "Edit today's routine habits"}
+              className="min-h-[44px] px-3 rounded-[14px] surface-card-3d border border-zinc-200/80 dark:border-white/10 text-xs font-semibold text-habit-teal-ink dark:text-habit-teal-glow hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97]"
             >
-              {isAr ? 'تخصيص النمط ⚙️' : 'Persona ⚙️'}
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isAr ? 'تعديل' : 'Edit'}</span>
             </button>
-          )}
-        </div>
+          </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {[
-            {
-              id: 'today',
-              badge: isAr ? '٥ صلوات + ٥ مهام' : '5 Prayers + 5 Habits',
-              badgeBg: 'bg-habit-green-ink text-white',
-              cardBg: 'bento-3d-mint border-white/50 dark:border-emerald-500/25',
-              title: isAr ? 'روتين ومواقيت اليوم' : "Today's Routine",
-              sub: isAr ? 'الفرائض والأوراد الأساسية' : 'Prayers & Core Habits',
-            },
-            {
-              id: 'stations',
-              badge: isAr
-                ? `${completedStations.length}/${allStationIds.length} محطات`
-                : `${completedStations.length}/${allStationIds.length} Stations`,
-              badgeBg: 'bg-[#5448e8] text-white',
-              cardBg: 'bento-3d-lavender border-white/50 dark:border-indigo-500/25',
-              title: isAr ? 'خريطة المحطات' : 'Lifestyle Stations',
-              sub: isAr ? 'التركيز، العمل، والرياضة' : 'Focus, Work & Gym',
-            },
-            {
-              id: 'spiritual',
-              badge: isAr ? '٤ أبواب' : '4 Portals',
-              badgeBg: 'bg-[#a824e0] text-white',
-              cardBg: 'bento-3d-rose border-white/50 dark:border-rose-500/25',
-              title: isAr ? 'المحراب والتدبر' : 'Sacred Sanctuary',
-              sub: isAr ? 'القرآن، الأذكار، والأثير' : 'Quran, Adhkar & Audio',
-            },
-            {
-              id: 'growth',
-              badge: isAr ? 'اللغات والحكمة' : 'Growth',
-              badgeBg: 'bg-habit-flame-ink text-white',
-              cardBg: 'bento-3d-amber border-white/50 dark:border-amber-500/25',
-              title: isAr ? 'اللغات والشعر' : 'Languages & Wisdom',
-              sub: isAr ? 'المفردات، الشعر، والنماذج' : 'Vocab, Poetry & Models',
-            },
-          ].map((stack) => {
-            const isSelected = activeQuickSection === stack.id;
-            return (
-              <motion.button
-                key={stack.id}
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  setActiveQuickSection(stack.id);
-                  const targetSectionId =
-                    stack.id === 'today'
-                      ? 'section-routine'
-                      : stack.id === 'stations'
-                      ? 'section-roadmap'
-                      : stack.id === 'spiritual'
-                      ? 'section-spiritual'
-                      : 'section-wisdom';
-                  setTimeout(() => {
-                    document
-                      .getElementById(targetSectionId)
-                      ?.scrollIntoView({ behavior: reduceMotionPref ? 'auto' : 'smooth', block: 'start' });
-                  }, 60);
-                }}
-                className={`relative p-3.5 rounded-[24px] border text-start transition-all cursor-pointer ${
-                  stack.cardBg
-                } ${isSelected ? 'shadow-md' : 'opacity-90 hover:opacity-100'}`}
-              >
-                {isSelected && (
-                  <motion.span
-                    layoutId="habitline-stack-active-ring"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-[24px] ring-2 ring-[#141517] dark:ring-white pointer-events-none"
-                  />
-                )}
-                <span
-                  className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${stack.badgeBg}`}
-                >
-                  {stack.badge}
-                </span>
-                <span className="block text-xs sm:text-sm font-bold text-zinc-900 dark:text-white mt-2 truncate">
-                  {stack.title}
-                </span>
-                <span className="block text-[11px] text-zinc-600 dark:text-zinc-300 mt-0.5 truncate">
-                  {stack.sub}
-                </span>
-              </motion.button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ================================================================= */}
-      {/* TAB 1: TODAY'S ROUTINE & PRAYERS (mobile-image.png & dashboard-07) */}
-      {/* ================================================================= */}
-      <div className={activeQuickSection === 'today' ? 'space-y-4 animate-fade-in' : 'hidden'}>
-          {/* 1.1 "Today's routine" (روتين اليوم) — Primary 6 Clean 1-Tap Habit Cards First */}
-          <div id="section-routine" className="space-y-2.5">
-            {/* Section Header (Next-Best-Action pill superseded by the Now card at the top of Home) */}
-            <div className="flex items-center justify-between gap-2 px-1 flex-wrap">
-              <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
-                {isAr ? 'روتين اليوم' : "Today's routine"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  setIsEditHabitsOpen(true);
-                }}
-                aria-label={isAr ? 'تعديل عادات روتين اليوم' : "Edit today's routine habits"}
-                className="min-h-[44px] px-3 rounded-[14px] surface-card-3d border border-zinc-200/80 dark:border-white/10 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97]"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{isAr ? 'تعديل' : 'Edit'}</span>
-              </button>
-            </div>
-
-            {/* Architectural 2-Column Bento Habit Cards (Distinct Domain Atmospheres & Jewel Medallions) */}
-            <div ref={routineListRef} className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          {/* px-1 gives clean horizontal clearance so Android predictive-back edge swipes do not collide */}
+          <div ref={routineListRef} className="grid grid-cols-1 md:grid-cols-2 gap-2.5 px-1">
               {/* Habit 1: Daily Quran Wird (Sacred Emerald Manuscript Theme) */}
               {visibleHabitsSet.has('quran_wird') && (
               <SwipeAction
@@ -2527,35 +2240,225 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAnomalyModalOpen(true)}
-                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-rose-500/15 to-pink-500/10 border border-rose-500/30 text-xs font-bold text-rose-950 dark:text-rose-200 shrink-0 cursor-pointer shadow-2xs active:scale-95 transition-transform flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-rose-500/15 to-pink-500/10 border border-rose-500/30 text-xs font-bold text-rose-950 dark:text-rose-200 shrink-0 cursor-pointer shadow-2xs active:scale-[0.97] transition-transform flex items-center gap-1.5"
               >
-                <span>🛡️</span>
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{isAr ? 'توثيق ظرف طارئ' : 'Streak Shield'}</span>
               </button>
             </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* SECTION 3 — تأمل واكتشف (EXPLORE): Daily Ayah + Atheer + Highlights */}
+      {/* ================================================================= */}
+      <section aria-label={isAr ? 'تأمل واكتشف' : 'Explore'} className="space-y-3.5">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
+            {isAr ? 'تأمل واكتشف' : 'Explore'}
+          </h2>
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            {isAr ? 'التدبر، الأثير، وومضات المعرفة' : 'Tadabbur, Atheer & Daily Highlights'}
+          </span>
+        </div>
+
+        {/* 3.1 Daily Ayah (ArabicText + InkHighlight) + Atheer Quick-Resume Bento */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+          <div className="lg:col-span-6">
+            <DailyAyahCard
+              isAr={isAr}
+              item={todayTadabburItem}
+              onOpen={() => {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                if (onOpenTadabburModal) {
+                  onOpenTadabburModal(todayTadabburItem, 'quran');
+                } else {
+                  setActiveQuickSection('spiritual');
+                }
+              }}
+            />
           </div>
 
-          {/* 1.15 Smart Daily Appointments, Occasions, Pre-Event Gift Prep & Post-Satisfaction Hub */}
-          <SmartDailyAppointmentsWidget
-            onOpenFullModal={() => setIsSmartAppointmentsOpen(true)}
-            onRewardToast={onRewardToast}
-          />
+          {/* Amber 20m Focus Sprint Dial + Atheer Audio Quick-Resume Studio Deck */}
+          <div className="bento-3d-amber lg:col-span-6 rounded-[24px] border border-white/50 dark:border-amber-500/25 p-3.5 sm:p-4 flex items-center gap-3.5">
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                onSelectStation('WORK_MICRO_SPRINT');
+              }}
+              className="bento-press relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-white/75 dark:bg-white/10 flex items-center justify-center cursor-pointer shadow-2xs"
+              aria-label={isAr ? 'ابدأ شوط التركيز 20 دقيقة' : 'Start the 20-minute focus sprint'}
+            >
+              <svg className="absolute inset-0 w-full h-full -rotate-90 overflow-visible" viewBox="0 0 100 100" aria-hidden="true">
+                <GlowRing
+                  r={44}
+                  width={6}
+                  percent={isWorkSprintDone ? 100 : 25}
+                  color="var(--color-habit-flame-ink-deep)"
+                  trackClassName="text-amber-900/15 dark:text-amber-200/20"
+                  glowClassName=""
+                  minDot={false}
+                />
+              </svg>
+              <span className="relative flex flex-col items-center text-amber-950 dark:text-amber-100">
+                <bdi dir="ltr" className="text-2xl sm:text-3xl font-bold tabular-nums leading-none">
+                  20
+                </bdi>
+                <span className="text-xs font-semibold leading-[1.6] mt-0.5">
+                  {isAr ? 'دقيقة' : 'min'}
+                </span>
+              </span>
+            </button>
 
-          {/* 1.2 Official 5-Prayer Strip & Detailed Khushu Logger */}
-          <PrayerTimesBar
-            todayLog={todayLog}
-            userState={userState}
-            onOpenLocationModal={onOpenLocationModal}
-            onRewardToast={onRewardToast}
-            onOpenSmartTasbih={onOpenSmartTasbih}
-            externalTriggerPrayer={externalTriggerPrayer}
-          />
+            <div className="flex-1 min-w-0 rounded-[24px] bg-gradient-to-br from-emerald-950 via-habit-obsidian to-indigo-950 text-white p-3 border border-habit-gold/50 shadow-sm flex flex-col justify-between gap-2 relative overflow-hidden">
+              <div className="flex items-center justify-between gap-2.5 relative z-10">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    soundSynth.playTactileClick();
+                    haptic.vibrateLight();
+                    gymFaithAudio.togglePlay();
+                  }}
+                  aria-label={
+                    faithPlaying
+                      ? isAr
+                        ? 'إيقاف الأثير مؤقتاً'
+                        : 'Pause Audio'
+                      : isAr
+                      ? 'تشغيل الأثير فوراً'
+                      : 'Play Audio'
+                  }
+                  className={`relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.97] transition-transform shadow-sm border ${
+                    faithPlaying
+                      ? 'bg-habit-green-ink text-white border-white/50 ring-2 ring-habit-emerald/50'
+                      : 'bg-white text-habit-obsidian hover:bg-zinc-100 border-white/80'
+                  }`}
+                >
+                  {faithPlaying ? (
+                    <Pause className="w-4 h-4 fill-current" />
+                  ) : (
+                    <Play className="w-4 h-4 fill-current ms-0.5" />
+                  )}
+                </button>
 
-          {/* ============================================================== */}
-          {/* 1.3 MOTIVATING 4-CARD DAILY HIGHLIGHTS BENTO (ومضات اليوم)      */}
-          {/* Instant 1-tap access to Vocab, Wisdom, Chess Lab & Books       */}
-          {/* ============================================================== */}
-          <div className="space-y-2.5 pt-1">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    soundSynth.playTactileClick();
+                    haptic.vibrateLight();
+                    if (onOpenFaithAudio) onOpenFaithAudio();
+                    else onSelectStation('GYM_ANCHOR');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      soundSynth.playTactileClick();
+                      haptic.vibrateLight();
+                      if (onOpenFaithAudio) onOpenFaithAudio();
+                      else onSelectStation('GYM_ANCHOR');
+                    }
+                  }}
+                  className="min-w-0 flex-1 cursor-pointer text-start"
+                >
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-habit-gold/20 text-amber-200 border border-habit-gold/40">
+                      {faithPlaying ? (isAr ? 'يصدح الآن' : 'Live') : isAr ? 'محراب الأثير' : 'Atheer'}
+                    </span>
+                    <span className="text-xs font-semibold text-emerald-200 truncate">
+                      {faithAudioState.currentSheikhAr ||
+                        (isAr ? 'إذاعات القرآن والسيرة' : 'Quran & Seerah Streams')}
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-white truncate mt-0.5">
+                    {faithAudioState.currentTitleAr ||
+                      (isAr
+                        ? 'أكاديمية الوعي، التلاوات، وسلاسل العلماء'
+                        : 'Awareness Academy & Quran')}
+                  </p>
+                </div>
+
+                <span
+                  dir="ltr"
+                  className="flex items-center justify-center gap-0.5 h-7 px-1 shrink-0"
+                  aria-hidden="true"
+                >
+                  {WAVE_BARS.slice(12, 21).map((h, i) => (
+                    <span
+                      key={i}
+                      className={`wave-bar w-0.5 shrink-0 rounded-full bg-gradient-to-t from-emerald-300 to-amber-300 ${
+                        faithPlaying ? 'wave-bar-play' : 'opacity-50'
+                      }`}
+                      style={
+                        {
+                          height: Math.max(6, Math.round(h * 0.5)),
+                          '--d': `${850 + (i % 5) * 120}ms`,
+                          '--dl': `-${i * 65}ms`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ))}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-white/15 relative z-10 overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-1 shrink-0">
+                  {[
+                    { id: 'makkah_quran_radio', label: isAr ? 'تلاوات' : 'Quran' },
+                    { id: 'seerah_radio', label: isAr ? 'السيرة' : 'Seerah' },
+                    { id: 'tafseer_radio', label: isAr ? 'تفسير' : 'Tafsir' },
+                  ].map((st) => {
+                    const activeSt =
+                      faithAudioState.mode === 'channel' &&
+                      faithAudioState.currentChannelId === st.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          soundSynth.playTactileClick();
+                          haptic.vibrateLight();
+                          gymFaithAudio.setChannel(st.id, true);
+                        }}
+                        className={`touch-target-y px-2.5 py-0.5 rounded-full text-xs font-bold transition-colors cursor-pointer border ${
+                          activeSt
+                            ? 'bg-habit-green-ink text-white border-white/40 shadow-xs'
+                            : 'bg-white/10 hover:bg-white/20 text-emerald-100 border-white/15'
+                        }`}
+                      >
+                        {st.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundSynth.playTactileClick();
+                    haptic.vibrateLight();
+                    if (onOpenFaithAudio) onOpenFaithAudio();
+                    else onSelectStation('GYM_ANCHOR');
+                  }}
+                  className="touch-target-y px-2.5 py-1 rounded-full bg-white hover:bg-zinc-100 text-habit-obsidian text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer shadow-xs"
+                >
+                  <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isAr ? 'استوديو الأثير' : 'Atheer Studio'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {notificationSlot ? <div className="lg:col-span-12">{notificationSlot}</div> : null}
+        </div>
+
+        {/* 3.2 Motivating 4-Card Daily Highlights Bento */}
+        <div className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between px-1">
               <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
                 {isAr ? 'ومضات وإلهام اليوم' : 'Daily Highlights'}
@@ -2577,7 +2480,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#5448e8] text-white text-[10px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-habit-obsidian text-white text-xs font-bold">
                       {currentLangObj.flag} {isAr ? 'كلمة اليوم' : 'Word of Day'}
                     </span>
                     <button
@@ -2699,29 +2602,156 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#a824e0] text-white text-[10px] font-bold">
-                      📚 {isAr ? 'محراب القراءة' : 'Reading Shelf'}
+                    <span className="px-2.5 py-0.5 rounded-full bg-habit-obsidian text-white text-xs font-bold">
+                      {isAr ? 'محراب القراءة' : 'Reading Shelf'}
                     </span>
-                    <span className="text-[10px] font-bold text-rose-950 dark:text-rose-200">
-                      {isAr ? '+15 XP للصفحات' : '+15 XP'}
+                    <span className="text-xs font-bold text-rose-950 dark:text-rose-200 tabular-nums">
+                      <bdi dir="ltr">+15 XP</bdi>
                     </span>
                   </div>
                   <p className="text-xs font-bold text-zinc-900 dark:text-white truncate">
                     {isAr ? 'رف الكتب والورد القرائي اليومي' : 'Bookshelf & Daily Pages Tracker'}
                   </p>
-                  <p className="text-[11px] text-zinc-700 dark:text-rose-100/80 line-clamp-1">
+                  <p className="text-xs text-zinc-700 dark:text-rose-100/80 line-clamp-1">
                     {isAr
                       ? 'تتبع الصفحات (+5/+10 ص)، مؤقت قراءة هادئ، ودفتر الفوائد والاقتباسات'
                       : 'Log pages read, focus timer, and book quotes vault'}
                   </p>
                 </div>
-                <span className="text-[11px] font-bold text-rose-900 dark:text-rose-300 flex items-center justify-between">
+                <span className="text-xs font-bold text-rose-900 dark:text-rose-300 flex items-center justify-between">
                   <span>{isAr ? 'افتح رف الكتب وسجّل صفحاتك' : 'Open Bookshelf'}</span>
-                  <span>{isAr ? '←' : '→'}</span>
+                  <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
                 </span>
               </button>
             </div>
           </div>
+
+        {/* 3.3 Smart Daily Appointments, Occasions & Pre-Event Gift Prep Hub */}
+        <SmartDailyAppointmentsWidget
+          onOpenFullModal={() => setIsSmartAppointmentsOpen(true)}
+          onRewardToast={onRewardToast}
+        />
+      </section>
+
+      {/* ================================================================= */}
+      {/* SECTION 4 — مجموعات الروتين (ROUTINE STACKS & DEEP SANCTUARIES)   */}
+      {/* ================================================================= */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
+            {isAr ? 'مجموعات الروتين' : 'Routine Stacks'}
+          </h2>
+          {onOpenLifestyleModal && (
+            <button
+              type="button"
+              onClick={onOpenLifestyleModal}
+              className="touch-target-y px-3 py-1.5 rounded-full surface-card-3d border border-zinc-200/80 dark:border-white/10 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer shadow-2xs inline-flex items-center gap-1.5"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isAr ? 'تخصيص النمط' : 'Persona'}</span>
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {[
+            {
+              id: 'today',
+              badge: isAr ? 'الميقات والسنن' : 'Meeqat & Sunnah',
+              badgeBg: 'bg-habit-green-ink text-white',
+              cardBg: 'bento-3d-mint border-white/50 dark:border-emerald-500/25',
+              title: isAr ? 'ميقات الصلوات والرواتب' : 'Prayer Sanctuary',
+              sub: isAr ? 'السنن، القضاء، والتسبيح' : 'Sunnah, Qadaa & Tasbih',
+            },
+            {
+              id: 'stations',
+              badge: isAr
+                ? `${completedStations.length}/${allStationIds.length} محطات`
+                : `${completedStations.length}/${allStationIds.length} Stations`,
+              badgeBg: 'bg-habit-teal-ink text-white',
+              cardBg: 'bento-3d-lavender border-white/50 dark:border-indigo-500/25',
+              title: isAr ? 'خريطة المحطات' : 'Lifestyle Stations',
+              sub: isAr ? 'التركيز، العمل، والرياضة' : 'Focus, Work & Gym',
+            },
+            {
+              id: 'spiritual',
+              badge: isAr ? '4 أبواب' : '4 Portals',
+              badgeBg: 'bg-habit-obsidian text-white',
+              cardBg: 'bento-3d-rose border-white/50 dark:border-rose-500/25',
+              title: isAr ? 'المحراب والتدبر' : 'Sacred Sanctuary',
+              sub: isAr ? 'القرآن، الأذكار، والأثير' : 'Quran, Adhkar & Audio',
+            },
+            {
+              id: 'growth',
+              badge: isAr ? 'اللغات والحكمة' : 'Growth',
+              badgeBg: 'bg-habit-flame-ink text-white',
+              cardBg: 'bento-3d-amber border-white/50 dark:border-amber-500/25',
+              title: isAr ? 'اللغات والشعر' : 'Languages & Wisdom',
+              sub: isAr ? 'المفردات، الشعر، والنماذج' : 'Vocab, Poetry & Models',
+            },
+          ].map((stack) => {
+            const isSelected = activeQuickSection === stack.id;
+            return (
+              <motion.button
+                key={stack.id}
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  haptic.vibrateLight();
+                  setActiveQuickSection(stack.id);
+                  const targetSectionId =
+                    stack.id === 'today'
+                      ? 'section-prayers'
+                      : stack.id === 'stations'
+                      ? 'section-roadmap'
+                      : stack.id === 'spiritual'
+                      ? 'section-spiritual'
+                      : 'section-wisdom';
+                  setTimeout(() => {
+                    document
+                      .getElementById(targetSectionId)
+                      ?.scrollIntoView({ behavior: reduceMotionPref ? 'auto' : 'smooth', block: 'start' });
+                  }, 60);
+                }}
+                className={`relative p-3.5 rounded-[24px] border text-start transition-all cursor-pointer ${
+                  stack.cardBg
+                } ${isSelected ? 'shadow-md' : 'opacity-90 hover:opacity-100'}`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="habitline-stack-active-ring"
+                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    className="absolute inset-0 rounded-[24px] ring-2 ring-habit-obsidian dark:ring-white pointer-events-none"
+                  />
+                )}
+                <span
+                  className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums ${stack.badgeBg}`}
+                >
+                  {stack.badge}
+                </span>
+                <span className="block text-xs sm:text-sm font-bold text-zinc-900 dark:text-white mt-2 truncate">
+                  {stack.title}
+                </span>
+                <span className="block text-xs text-zinc-600 dark:text-zinc-300 mt-0.5 truncate">
+                  {stack.sub}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* TAB 1: DETAILED PRAYER MEEQAT, SUNNAH RAWATIB, QADAA & TASBIH SANCTUARY */}
+      <div className={activeQuickSection === 'today' ? 'space-y-4 animate-fade-in' : 'hidden'}>
+        <PrayerTimesBar
+          todayLog={todayLog}
+          userState={userState}
+          onOpenLocationModal={onOpenLocationModal}
+          onRewardToast={onRewardToast}
+          onOpenSmartTasbih={onOpenSmartTasbih}
+          externalTriggerPrayer={externalTriggerPrayer}
+        />
       </div>
 
       {/* ============================================================ */}
