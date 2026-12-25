@@ -52,6 +52,7 @@ import { useOverlayBackHandler } from '../services/modalStore';
 import { Sheet } from '../ui/Sheet';
 import { AnimatedNumber } from '../ui/AnimatedNumber';
 import { notify } from '../ui/toast';
+import { getHijriDateDetails } from '../utils/prayerCalculator';
 
 export type HeaderPinActionId =
   | 'courses'
@@ -324,7 +325,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenQuickReminder,
   onOpenCourses,
   onOpenPinModal,
-  isPwaStandalone,
   activeProfileName,
   activeProfileEmoji,
   pendingBufferCount,
@@ -813,24 +813,103 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const currentHour = new Date().getHours();
-  const mobileTimeGreeting =
+  const hijriInfo = React.useMemo(() => getHijriDateDetails(), []);
+
+  const mobileGreeting =
     language === 'ar'
-      ? currentHour >= 4 && currentHour < 12
-        ? 'صباح الخير 👋'
-        : currentHour >= 12 && currentHour < 17
-        ? 'طاب يومك 👋'
-        : 'مساء النور ✨'
-      : currentHour >= 4 && currentHour < 12
-      ? 'Good Morning 👋'
-      : currentHour >= 12 && currentHour < 17
-      ? 'Good Afternoon 👋'
-      : 'Good Evening ✨';
+      ? activeProfileName
+        ? `طاب يومك يا ${activeProfileName}`
+        : 'طاب يومك'
+      : activeProfileName
+      ? `Good day, ${activeProfileName}`
+      : 'Good day';
+
+  const mobileSubtitle =
+    language === 'ar'
+      ? hijriInfo.formattedAr
+      : `${hijriInfo.day} ${hijriInfo.monthNameEn} ${hijriInfo.year} AH`;
+
+  const avatarInitial =
+    activeProfileEmoji ||
+    (activeProfileName ? activeProfileName.trim().charAt(0) : language === 'ar' ? 'م' : 'M');
 
   return (
-    <header className="sticky top-0 z-30 w-full px-2.5 sm:px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1 transition-colors duration-200">
-      <div className={`w-full ${isFullWidth ? 'max-w-none' : 'max-w-[1720px] mx-auto'} rounded-[24px] sm:rounded-[20px] bg-[#141517] sm:bg-white/95 dark:bg-[#141517]/95 backdrop-blur-xl border border-white/10 sm:border-zinc-200/80 dark:border-white/10 shadow-xl shadow-black/15 sm:shadow-zinc-200/30 dark:shadow-black/40 px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300`}>
-        {/* Avatar + Greeting on Mobile (< sm) / Logo & Brand on Desktop (sm+) */}
+    <header className="sticky top-0 z-30 w-full pt-[env(safe-area-inset-top)] md:px-4 md:pt-[max(0.5rem,env(safe-area-inset-top))] md:pb-1 transition-colors duration-200">
+      {/* Clean 52px Mobile Header (< md) */}
+      <div className="flex md:hidden min-h-[52px] w-full items-center justify-between gap-2 px-4 py-1 bg-habit-bg/95 dark:bg-habit-obsidian/95 border-b border-zinc-200/70 dark:border-white/10">
+        {/* Start side: standalone 44x44 Profile Avatar + single-line greeting & compact Hijri subtitle */}
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={() => {
+              soundSynth.playTactileClick();
+              haptic.vibrateLight();
+              setShowControlCenter(true);
+            }}
+            aria-label={language === 'ar' ? 'الحساب ومركز التحكم' : 'Account & Control Center'}
+            aria-expanded={showControlCenter}
+            aria-haspopup="dialog"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full shrink-0 flex items-center justify-center bg-habit-obsidian text-habit-mint border-2 border-habit-emerald font-bold text-sm cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100 transition-transform"
+          >
+            <span>{avatarInitial}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundSynth.playTactileClick();
+              haptic.vibrateLight();
+              onGoHome?.();
+              if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            title={language === 'ar' ? 'العودة إلى الصفحة الرئيسية' : 'Return to Home'}
+            className="min-w-0 flex-1 min-h-[44px] flex flex-col justify-center text-start cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100 transition-transform select-none"
+          >
+            <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate leading-snug">
+              {mobileGreeting}
+            </span>
+            <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400 truncate leading-snug">
+              {mobileSubtitle}
+            </span>
+          </button>
+        </div>
+
+        {/* End side (max 2 controls on < md): Streak pill + Search/Command button */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleStreakClick}
+            title={streakTier.title}
+            aria-label={language === 'ar' ? `سلسلة الإنجاز: ${streakDays} يوم` : `Streak: ${streakDays} days`}
+            className="min-h-[44px] h-11 px-3 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
+          >
+            <Flame className="w-4 h-4 fill-habit-flame text-habit-flame shrink-0" aria-hidden="true" />
+            <AnimatedNumber value={streakDays} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundSynth.playTactileClick();
+              haptic.vibrateLight();
+              if (onOpenCommandPalette) {
+                onOpenCommandPalette();
+              } else {
+                setShowControlCenter(true);
+              }
+            }}
+            title={language === 'ar' ? 'البحث الشامل والأوامر (⌘K)' : 'Quick Search & Commands (⌘K)'}
+            aria-label={language === 'ar' ? 'البحث الشامل والأوامر' : 'Search & Commands'}
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100 flex items-center justify-center shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
+          >
+            <Search className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop Header (md+) — Preserved Intact */}
+      <div className={`hidden md:flex w-full ${isFullWidth ? 'max-w-none' : 'max-w-[1720px] mx-auto'} rounded-[20px] bg-white/95 dark:bg-[#141517]/95 backdrop-blur-xl border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-zinc-200/30 dark:shadow-black/40 px-5 py-2 items-center justify-between gap-4 transition-all duration-300`}>
+        {/* Logo & Brand on Desktop (md+) */}
         <button
           type="button"
           onClick={() => {
@@ -839,54 +918,30 @@ export const Header: React.FC<HeaderProps> = ({
             onGoHome?.();
             if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="min-h-[42px] sm:min-h-0 flex items-center justify-start gap-2.5 shrink-0 text-start cursor-pointer group active:scale-95 transition-transform select-none tap-spring"
+          className="flex items-center justify-start gap-2.5 shrink-0 text-start cursor-pointer group active:scale-95 transition-transform select-none tap-spring"
           title={language === 'ar' ? 'العودة إلى الصفحة الرئيسية' : 'Return to Home'}
         >
-          {/* Mobile Circular Avatar (Matches Habitline mobile-image.png) */}
-          <div
-            onClick={(e) => {
-              if (onOpenProfileModal) {
-                e.stopPropagation();
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                onOpenProfileModal();
-              }
-            }}
-            title={language === 'ar' ? 'تبديل الملف الشخصي' : 'Switch Profile'}
-            className="sm:hidden w-10 h-10 rounded-full bg-gradient-to-tr from-[#1eb814] via-emerald-400 to-teal-300 p-0.5 shadow-md shrink-0 cursor-pointer active:scale-90 transition-transform"
-          >
-            <div className="w-full h-full rounded-full bg-[#1e2024] flex items-center justify-center text-base">
-              <span>{activeProfileEmoji || '🦅'}</span>
-            </div>
-          </div>
-
-          {/* Desktop Logo */}
           <img
             src="/favicon.svg?v=20261019"
             alt="Midmar Logo"
-            className="hidden sm:block w-9 h-9 rounded-xl shadow-md shadow-emerald-950/30 group-hover:scale-105 group-hover:shadow-emerald-500/30 transition-all object-cover shrink-0"
+            className="w-9 h-9 rounded-xl shadow-md shadow-emerald-950/30 group-hover:scale-105 group-hover:shadow-emerald-500/30 transition-all object-cover shrink-0"
           />
 
-          {/* Mobile 2-Line Greeting vs Desktop Brand */}
           <div className="block">
-            <span className="sm:hidden block text-[11px] font-medium text-zinc-400 leading-tight">
-              {mobileTimeGreeting}
-            </span>
-            <h1 className="text-sm sm:text-base font-bold tracking-tight text-white sm:text-slate-900 dark:text-zinc-100 flex items-center gap-1.5 leading-tight">
-              <span className="sm:hidden">{activeProfileName || t('app_name')}</span>
-              <span className="hidden sm:inline">{t('app_name')}</span>
-              <span className="hidden sm:inline-flex text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
+            <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-zinc-100 flex items-center gap-1.5 leading-tight">
+              <span>{t('app_name')}</span>
+              <span className="inline-flex text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
                 {t('life_os')}
               </span>
             </h1>
-            <p className="text-[10px] text-slate-500 dark:text-zinc-400 hidden sm:block leading-none mt-0.5">
+            <p className="text-[10px] text-slate-500 dark:text-zinc-400 leading-none mt-0.5">
               {t('app_subtitle')}
             </p>
           </div>
         </button>
 
         {/* Stats: Streak, Shield, Points & Offline status (Desktop / Tablet) */}
-        <div className="hidden md:flex items-center gap-1.5 sm:gap-2 text-xs relative">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-xs relative">
           {/* Living Dynamic Streak Flame with Celebration */}
           <button
             type="button"
@@ -939,81 +994,12 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Action Controls & Toggles */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* Mobile Habitline Circular Glass Buttons (< md) — Matches mobile-image.png */}
-          <div className="flex md:hidden items-center gap-1.5 relative">
-            <button
-              type="button"
-              onClick={handleStreakClick}
-              title={streakTier.title}
-              className="h-10 px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center gap-1.5 font-mono text-xs font-bold text-white shadow-2xs active:scale-95 transition-all cursor-pointer"
-            >
-              <Flame className="w-3.5 h-3.5 fill-[#ff5500] text-[#ff5500]" />
-              <AnimatedNumber value={streakDays} />
-            </button>
-
-            {onOpenQuickReminder && (
-              <button
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  onOpenQuickReminder();
-                }}
-                className="touch-target relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white active:scale-95 transition-all cursor-pointer"
-                title={language === 'ar' ? 'مركز المنبهات والإشعارات والأذان' : 'Alarms & Notifications Hub'}
-                aria-label={language === 'ar' ? 'مركز المنبهات والإشعارات والأذان' : 'Alarms & Notifications Hub'}
-              >
-                <Bell className="w-4 h-4 text-[#bce8c2]" />
-                <span className="absolute top-2 end-2 w-2 h-2 rounded-full bg-[#1eb814] ring-2 ring-[#141517]" />
-              </button>
-            )}
-          </div>
-
-          {/* Mobile Direct App Icon Install Button (< md, shown when in browser) */}
-          {!isPwaStandalone && onOpenA2hsModal && (
-            <button
-              type="button"
-              onClick={async () => {
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                if (isInstallable) {
-                  const installed = await promptInstall();
-                  if (!installed) {
-                    onOpenA2hsModal();
-                  }
-                } else {
-                  onOpenA2hsModal();
-                }
-              }}
-              className="touch-target md:hidden w-10 h-10 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 flex items-center justify-center text-emerald-300 active:scale-95 transition-all cursor-pointer"
-              title={language === 'ar' ? 'تثبيت أيقونة التطبيق على شاشة الموبايل' : 'Install App Icon'}
-              aria-label={language === 'ar' ? 'تثبيت أيقونة التطبيق' : 'Install App'}
-            >
-              <Download className="w-4 h-4" />
-            </button>
-          )}
-
-          {/* Mobile Clean Circular Glass Search Button (< md) */}
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              onOpenCommandPalette?.();
-            }}
-            className="touch-target md:hidden w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white active:scale-95 transition-all cursor-pointer"
-            title={language === 'ar' ? 'البحث الشامل والأوامر (⌘K)' : 'Quick Search (⌘K)'}
-            aria-label={language === 'ar' ? 'البحث الشامل' : 'Search'}
-          >
-            <Search className="w-4 h-4" />
-          </button>
-
           {/* Pinned Quick Action Buttons (Desktop / Tablet Only, Max 4) */}
-          <div className="hidden md:flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
             {pinnedActions.map((actionId) => renderPinnedAction(actionId))}
           </div>
 
-          {/* Unified LifeOS Control Center Dropdown */}
+          {/* Unified LifeOS Control Center Trigger */}
           <div ref={controlCenterRef} className="relative">
             <button
               type="button"
@@ -1022,29 +1008,32 @@ export const Header: React.FC<HeaderProps> = ({
                 haptic.vibrateLight();
                 setShowControlCenter(!showControlCenter);
               }}
-              className={`touch-target w-10 h-10 sm:w-auto sm:min-h-[38px] flex items-center justify-center gap-1.5 sm:px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all cursor-pointer shadow-xs ${
+              className={`min-h-[38px] flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all cursor-pointer shadow-xs ${
                 showControlCenter
                   ? 'bg-habit-green-ink text-white border-[#1eb814] shadow-emerald-600/20 ring-2 ring-emerald-500/20'
-                  : 'bg-white/10 sm:bg-[#141517] dark:bg-white/10 border-white/10 sm:border-[#141517] dark:border-white/10 text-white hover:opacity-90'
+                  : 'bg-[#141517] dark:bg-white/10 border-[#141517] dark:border-white/10 text-white hover:opacity-90'
               }`}
               title={language === 'ar' ? 'مركز التحكم والإنتاجية' : 'Midmar Control Center'}
               aria-label={language === 'ar' ? 'مركز التحكم والإنتاجية' : 'Midmar Control Center'}
             >
-              <SlidersHorizontal className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${showControlCenter ? 'text-white' : 'text-[#bce8c2]'}`} />
-              <span className="hidden sm:inline">{language === 'ar' ? 'مركز التحكم' : 'Control Center'}</span>
-              <ChevronDown className={`hidden sm:inline w-3 h-3 transition-transform ${showControlCenter ? 'rotate-180' : ''}`} />
+              <SlidersHorizontal className={`w-3.5 h-3.5 ${showControlCenter ? 'text-white' : 'text-[#bce8c2]'}`} />
+              <span>{language === 'ar' ? 'مركز التحكم' : 'Control Center'}</span>
+              <ChevronDown className={`w-3 h-3 transition-transform ${showControlCenter ? 'rotate-180' : ''}`} />
             </button>
+          </div>
+        </div>
+      </div>
 
-            {/* Control Center Bottom Sheet — Portaled via src/ui/Sheet with top X close, Y-drag dismiss, Android Back & safe-area padding */}
-            <Sheet
-              isOpen={showControlCenter}
-              onClose={() => setShowControlCenter(false)}
-              backHandlerId="header-control-center"
-              title={language === 'ar' ? 'مركز التحكم' : 'Control Center'}
-              subtitle={activeProfileName || (language === 'ar' ? 'إدارة الإعدادات والوصول السريع' : 'Quick controls & settings')}
-              closeLabel={language === 'ar' ? 'إغلاق مركز التحكم' : 'Close control center'}
-              contentClassName="p-3 space-y-2.5 pb-24 lg:pb-4"
-            >
+      {/* Control Center Bottom Sheet — Shared across Mobile (Avatar tap / Search fallback) and Desktop (Control Center button) */}
+      <Sheet
+        isOpen={showControlCenter}
+        onClose={() => setShowControlCenter(false)}
+        backHandlerId="header-control-center"
+        title={language === 'ar' ? 'مركز التحكم' : 'Control Center'}
+        subtitle={activeProfileName || (language === 'ar' ? 'إدارة الإعدادات والوصول السريع' : 'Quick controls & settings')}
+        closeLabel={language === 'ar' ? 'إغلاق مركز التحكم' : 'Close control center'}
+        contentClassName="p-3 space-y-2.5 pb-24 lg:pb-4"
+      >
                   {/* Obsidian Hero Profile & Live Status Card */}
                   <div className="rounded-[22px] celestial-obsidian-stage text-white p-3.5 border border-white/10 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -1724,10 +1713,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
-            </Sheet>
-          </div>
-        </div>
-      </div>
+      </Sheet>
 
       {/* Pin Customizer Modal */}
       {isPinModalOpen && typeof document !== 'undefined' && createPortal(
