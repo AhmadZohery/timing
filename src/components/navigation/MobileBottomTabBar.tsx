@@ -1,30 +1,34 @@
-import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
-  Home,
-  Compass,
-  CheckCircle2,
-  X,
-  ChevronRight,
-  ChevronLeft,
-  Headphones,
+  Activity,
+  Award,
   BookOpen,
+  CheckCircle2,
+  Compass,
+  Disc,
+  Headphones,
+  LayoutGrid,
   Lightbulb,
   MapPin,
-  Award,
-  Activity,
+  MoonStar,
   Shield,
+  SlidersHorizontal,
+  Sparkles,
+  Sun,
 } from 'lucide-react';
 import type { DailyLog, StationId, UserState } from '../../types';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { resolveStationMetadata, LIFESTYLE_PERSONAS } from '../../utils/lifestyleEngine';
+import { getHijriDateDetails } from '../../utils/prayerCalculator';
 import { useAudioState } from '../../services/gymFaithAudioService';
-import { useOverlayBackHandler } from '../../services/modalStore';
+import { Sheet } from '../../ui/Sheet';
+import { ListRow } from '../../ui/ListRow';
+import { CraftedSvgMark } from '../../ui/CraftedSvgMark';
 
-interface MobileBottomTabBarProps {
+export interface MobileBottomTabBarProps {
   currentStation: StationId;
   completedStations: string[];
   onSelectStation: (stationId: StationId) => void;
@@ -39,7 +43,48 @@ interface MobileBottomTabBarProps {
   onOpenSmartTasbih?: () => void;
   onOpenPrayerLocation?: () => void;
   onOpenFaithAudio?: () => void;
+  onOpenNiyyahModal?: () => void;
 }
+
+type ActiveSheet = 'mihrab' | 'work' | 'more' | null;
+
+const WORK_STATION_BUCKETS: ReadonlyArray<{
+  id: 'exec' | 'shield' | 'harvest';
+  labelAr: string;
+  labelEn: string;
+  stations: readonly Exclude<StationId, 'HOME'>[];
+}> = [
+  {
+    id: 'exec',
+    labelAr: 'تنفيذ',
+    labelEn: 'Execute',
+    stations: ['COMMUTE_MORNING', 'WORK_MICRO_SPRINT', 'GYM_ANCHOR', 'EVENING_SPRINT'],
+  },
+  {
+    id: 'shield',
+    labelAr: 'درع التشتت',
+    labelEn: 'Focus Shield',
+    stations: ['ONE_SEC_FRICTION', 'SOCIAL_MEDIA_BREAK'],
+  },
+  {
+    id: 'harvest',
+    labelAr: 'الحصاد',
+    labelEn: 'Harvest',
+    stations: ['RETROSPECTIVE_CHECKIN', 'GRAND_REWARD_STATE'],
+  },
+];
+
+const TOTAL_WORK_STATIONS = 8;
+
+const PILL_SPRING = {
+  type: 'spring' as const,
+  stiffness: 400,
+  damping: 30,
+};
+
+const REDUCED_TRANSITION = {
+  duration: 0.01,
+};
 
 export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
   currentStation,
@@ -56,712 +101,491 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
   onOpenSmartTasbih,
   onOpenPrayerLocation,
   onOpenFaithAudio,
+  onOpenNiyyahModal,
 }) => {
   const { language } = useTranslation();
   const isAr = language === 'ar';
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
-  const [isStationsSheetOpen, setIsStationsSheetOpen] = useState(false);
-  const [isSpiritualSheetOpen, setIsSpiritualSheetOpen] = useState(false);
-  useOverlayBackHandler('mobile-stations-sheet', isStationsSheetOpen, () => setIsStationsSheetOpen(false));
-  useOverlayBackHandler('mobile-spiritual-sheet', isSpiritualSheetOpen, () => setIsSpiritualSheetOpen(false));
+  const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
   const isPlayingAudio = useAudioState((state) => state.isPlaying);
 
   const personaId = userState?.settings?.lifestylePersona || 'builder_exec';
   const personaConfig = LIFESTYLE_PERSONAS[personaId] || LIFESTYLE_PERSONAS.builder_exec;
   const overrides = userState?.settings?.stationCustomOverrides;
+  const hijriInfo = useMemo(() => getHijriDateDetails(), []);
 
-  const handleSelect = (id: StationId) => {
+  const isHomeActive = currentStation === 'HOME';
+  const isWorkActive = currentStation !== 'HOME';
+  const pillTransition = prefersReducedMotion ? REDUCED_TRANSITION : PILL_SPRING;
+
+  const triggerFeedback = () => {
     soundSynth.playTactileClick();
     haptic.vibrateLight();
+  };
+
+  const handleSelectStation = (id: StationId) => {
+    triggerFeedback();
+    setActiveSheet(null);
     onSelectStation(id);
-    setIsStationsSheetOpen(false);
-    setIsSpiritualSheetOpen(false);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const allStationIds: StationId[] = [
-    'COMMUTE_MORNING',
-    'WORK_MICRO_SPRINT',
-    'ONE_SEC_FRICTION',
-    'SOCIAL_MEDIA_BREAK',
-    'GYM_ANCHOR',
-    'EVENING_SPRINT',
-    'RETROSPECTIVE_CHECKIN',
-    'GRAND_REWARD_STATE',
-  ];
+  const handleOpenCallback = (cb?: () => void) => {
+    triggerFeedback();
+    setActiveSheet(null);
+    cb?.();
+  };
 
-  const isStationActive = currentStation !== 'HOME';
-  const progressPercent = Math.round((completedStations.length / allStationIds.length) * 100);
-  const sheetRingRadius = 19;
-  const sheetRingCircumference = 2 * Math.PI * sheetRingRadius;
-  const sheetRingOffset =
-    sheetRingCircumference - (progressPercent / 100) * sheetRingCircumference;
+  const handleWorkTabClick = () => {
+    if (isHomeActive) {
+      handleSelectStation('WORK_MICRO_SPRINT');
+      return;
+    }
+    triggerFeedback();
+    setActiveSheet((prev) => (prev === 'work' ? null : 'work'));
+  };
+
+  const completedCount = completedStations.filter((id) => id !== 'HOME').length;
+  const adhkarDone = Boolean(todayLog?.adhkarMorningDone || todayLog?.adhkarEveningDone);
+
+  const sanctuaryCards: Array<{
+    id: string;
+    title: string;
+    subtitle: string;
+    icon: React.ComponentType<{ className?: string }>;
+    iconToneClass: string;
+    liveDot?: boolean;
+    onClick: () => void;
+  }> = [
+    {
+      id: 'prayer-qibla',
+      title: isAr ? 'مواقيت الصلاة والقبلة' : 'Prayer & Qibla',
+      subtitle: isAr ? 'القبلة ومواقيت الأذان' : '3D Qibla & Adhan',
+      icon: MapPin,
+      iconToneClass: 'text-habit-gold',
+      onClick: () => handleOpenCallback(onOpenPrayerLocation),
+    },
+    {
+      id: 'atheer-audio',
+      title: isAr ? 'استوديو الأثير' : 'Atheer Audio',
+      subtitle: isPlayingAudio
+        ? isAr
+          ? 'بث حي الآن'
+          : 'Live now'
+        : isAr
+        ? 'الدروس والتلاوات'
+        : 'Lessons & audio',
+      icon: Headphones,
+      iconToneClass: 'text-habit-emerald',
+      liveDot: isPlayingAudio,
+      onClick: () => handleOpenCallback(onOpenFaithAudio),
+    },
+    {
+      id: 'quran-wird',
+      title: isAr ? 'ورد القرآن والحفظ' : 'Quran Wird',
+      subtitle: todayLog?.quranWirdDone
+        ? isAr
+          ? 'مكتمل اليوم'
+          : 'Completed today'
+        : isAr
+        ? 'متابعة السورة والصفحات'
+        : 'Track daily pages',
+      icon: BookOpen,
+      iconToneClass: 'text-habit-mint',
+      onClick: () => handleOpenCallback(onOpenWirdModal),
+    },
+    {
+      id: 'adhkar',
+      title: isAr ? 'الأذكار وحصن المسلم' : 'Adhkar',
+      subtitle: adhkarDone
+        ? isAr
+          ? 'مكتمل اليوم'
+          : 'Completed today'
+        : isAr
+        ? 'صباح · مساء · نوم'
+        : 'Morning · Evening',
+      icon: Shield,
+      iconToneClass: 'text-habit-violet-glow',
+      onClick: () => handleOpenCallback(onOpenAdhkarModal),
+    },
+    {
+      id: 'mulk-kahf',
+      title: isAr ? 'سورة الملك والكهف' : 'Mulk & Kahf',
+      subtitle: isAr ? 'ورد الليل والجمعة' : 'Night & Friday reading',
+      icon: MoonStar,
+      iconToneClass: 'text-habit-teal-glow',
+      onClick: () =>
+        onOpenWirdModal
+          ? handleOpenCallback(onOpenWirdModal)
+          : handleSelectStation('RETROSPECTIVE_CHECKIN'),
+    },
+    {
+      id: 'smart-tasbih',
+      title: isAr ? 'المسبحة الذكية' : 'Smart Tasbih',
+      subtitle: isAr ? 'تسبيح واستغفار لمسي' : 'Haptic Dhikr counter',
+      icon: Disc,
+      iconToneClass: 'text-habit-mint',
+      onClick: () => handleOpenCallback(onOpenSmartTasbih),
+    },
+    {
+      id: 'tadabbur',
+      title: isAr ? 'آية وتدبر اليوم' : 'Daily Tadabbur',
+      subtitle: isAr ? 'تفسير ابن كثير وتأمل' : 'Ibn Kathir & reflection',
+      icon: Lightbulb,
+      iconToneClass: 'text-habit-gold',
+      onClick: () => handleOpenCallback(onOpenTadabburModal),
+    },
+    {
+      id: 'niyyah-fasting',
+      title: isAr ? 'النية والصيام' : 'Niyyah & Fasting',
+      subtitle: hijriInfo.isWhiteDay
+        ? isAr
+          ? 'اليوم من أيام البيض'
+          : 'White Day fasting'
+        : hijriInfo.isTomorrowWhiteDay
+        ? isAr
+          ? 'غداً أول أيام البيض'
+          : 'White Days tomorrow'
+        : isAr
+        ? 'تجديد النية وصيام السنة'
+        : 'Intentions & Sunnah fast',
+      icon: Sparkles,
+      iconToneClass: 'text-habit-emerald',
+      onClick: () => {
+        if (onOpenNiyyahModal) {
+          handleOpenCallback(onOpenNiyyahModal);
+        } else if (onOpenTadabburModal) {
+          handleOpenCallback(onOpenTadabburModal);
+        } else {
+          handleSelectStation('COMMUTE_MORNING');
+        }
+      },
+    },
+  ];
 
   return (
     <>
-      {/* ================================================================= */}
-      {/* HABITLINE OBSIDIAN FLOATING PILL DOCK (< lg screens only)         */}
-      {/* Mirrors the top #141517 stage with pure white active capsules     */}
-      {/* ================================================================= */}
+      {/* Unified 4-Tab Obsidian Dock (< lg screens) */}
       <nav
-        aria-label={isAr ? 'منصة التحكم التنفيذية العائمة' : 'Floating Command Dock'}
-        className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-8 max-w-md mx-auto z-40 transition-all duration-300"
+        aria-label={isAr ? 'التنقل الرئيسي' : 'Primary Navigation'}
+        className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-8 max-w-md mx-auto z-40"
       >
-        <div className="relative rounded-[28px] dock-obsidian backdrop-blur-2xl border border-white/12 p-1.5 flex items-center justify-between gap-1 select-none">
-          {/* TAB 1: 🏠 الرئيسية (Home Sanctuary) */}
+        <div className="relative rounded-[28px] bg-habit-obsidian/97 border border-white/12 p-1.5 shadow-(--shadow-photometric-lg) grid grid-cols-4 gap-1 select-none">
+          {/* TAB 1: اليوم / Today */}
           <button
             type="button"
-            onClick={() => handleSelect('HOME')}
-            className={`relative flex-1 min-w-[44px] min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-[22px] transition-all cursor-pointer select-none tap-spring active:scale-95 ${
-              currentStation === 'HOME'
-                ? 'text-zinc-950 font-bold'
-                : 'text-zinc-400 hover:text-white'
+            onClick={() => handleSelectStation('HOME')}
+            aria-current={isHomeActive ? 'page' : undefined}
+            className={`relative min-h-[50px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[22px] transition-colors cursor-pointer select-none active:scale-[0.97] motion-reduce:active:scale-100 ${
+              isHomeActive ? 'text-zinc-950' : 'text-zinc-300 hover:text-white'
             }`}
           >
-            {currentStation === 'HOME' && (
-              <motion.div
-                layoutId="habitline-dock-active"
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-[22px] bg-white shadow-md"
+            {isHomeActive && (
+              <motion.span
+                layoutId="unified-dock-pill"
+                transition={pillTransition}
+                className="absolute inset-0 rounded-[22px] bg-white shadow-(--shadow-photometric-sm)"
+                aria-hidden="true"
               />
             )}
-            <div className="relative z-10">
-              <Home
-                className={`w-5 h-5 transition-transform stroke-[2] ${
-                  currentStation === 'HOME' ? 'text-zinc-950' : ''
-                }`}
-              />
-            </div>
-            <span className="text-[10px] mt-0.5 tracking-tight relative z-10 font-bold truncate max-w-full">
-              {isAr ? 'الرئيسية' : 'Home'}
+            <Sun className="w-5 h-5 relative z-10 stroke-[2]" aria-hidden="true" />
+            <span className="text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full">
+              {isAr ? 'اليوم' : 'Today'}
             </span>
           </button>
 
-          {/* TAB 2: 🧭 مسار المحطات (Stations Journey & Velocity) */}
+          {/* TAB 2: المحراب / Sanctuary */}
           <button
             type="button"
             onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              setIsStationsSheetOpen(true);
+              triggerFeedback();
+              setActiveSheet((prev) => (prev === 'mihrab' ? null : 'mihrab'));
             }}
-            className={`relative flex-1 min-w-[44px] min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-[22px] transition-all cursor-pointer select-none tap-spring active:scale-95 ${
-              isStationActive
-                ? 'text-zinc-950 font-bold'
-                : 'text-zinc-400 hover:text-white'
+            aria-expanded={activeSheet === 'mihrab'}
+            aria-haspopup="dialog"
+            className={`relative min-h-[50px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[22px] transition-colors cursor-pointer select-none active:scale-[0.97] motion-reduce:active:scale-100 ${
+              activeSheet === 'mihrab'
+                ? 'bg-white/12 text-white'
+                : 'text-zinc-300 hover:text-white'
             }`}
           >
-            {isStationActive && (
-              <motion.div
-                layoutId="habitline-dock-active"
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-[22px] bg-white shadow-md"
-              />
-            )}
-            <div className="relative z-10">
-              <Compass
-                className={`w-5 h-5 transition-transform stroke-[2] ${
-                  isStationActive ? 'text-zinc-950' : ''
-                }`}
-              />
-              <span
-                className={`absolute -top-1.5 -end-3 px-1 py-0.2 rounded-full text-[8.5px] font-mono font-bold leading-none ${
-                  completedStations.length > 0
-                    ? 'bg-habit-green-ink text-white'
-                    : isStationActive
-                    ? 'bg-zinc-900 text-white'
-                    : 'bg-white/15 text-zinc-300'
-                }`}
-              >
-                {completedStations.length}/{allStationIds.length}
-              </span>
-            </div>
-            <span className="text-[10px] mt-0.5 tracking-tight relative z-10 font-bold truncate max-w-full">
-              {isAr ? 'المحطات' : 'Stations'}
-            </span>
-          </button>
-
-          {/* TAB 3 (CENTER HERO): 🏛️ محراب السكينة (Habitline Vibrant Green Core) */}
-          <div className="relative -mt-4 shrink-0 px-1">
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playStreakMilestoneChime();
-                haptic.vibrateSprintCelebration();
-                setIsSpiritualSheetOpen(true);
-              }}
-              className="group relative w-12 h-12 rounded-[20px] bg-habit-green-ink hover:bg-habit-green-ink-deep text-white flex flex-col items-center justify-center shadow-[0_8px_24px_rgba(30,184,20,0.45)] ring-4 ring-[#141517] tap-spring active:scale-90 transition-transform cursor-pointer overflow-hidden"
-              title={isAr ? 'محراب السكينة والقرآن والأذكار' : 'Spiritual Sanctuary'}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="w-5 h-5 text-white group-hover:scale-110 transition-transform"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 21V10C4 6 7.5 3 12 3C16.5 3 20 6 20 10V21" />
-                <path d="M7 21V11.5C7 9 9.2 7 12 7C14.8 7 17 9 17 11.5V21" />
-                <circle cx="12" cy="11.5" r="1.5" fill="currentColor" />
-                <path d="M12 7V10" />
-              </svg>
-              <span className="text-[8.5px] font-bold tracking-tight text-white mt-0.5">
-                {isAr ? 'المحراب' : 'Mihrab'}
-              </span>
-            </button>
-          </div>
-
-          {/* TAB 4: 🎙️ أثير الوعي والدروس (Faith Audio Sanctuary) */}
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              if (onOpenFaithAudio) {
-                onOpenFaithAudio();
-              } else {
-                setIsSpiritualSheetOpen(true);
-              }
-            }}
-            className={`relative flex-1 min-w-[44px] min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-[22px] transition-all cursor-pointer select-none tap-spring active:scale-95 ${
-              isPlayingAudio
-                ? 'bg-[#ff5500]/20 text-[#ff5500]'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            <div className="relative">
-              {isPlayingAudio ? (
-                <div className="w-5 h-5 flex items-end justify-center gap-0.5 py-0.5">
-                  <span className="w-1 bg-[#ff5500] rounded-full animate-bounce h-2.5" />
-                  <span className="w-1 bg-[#ff5500] rounded-full animate-pulse h-4" />
-                  <span className="w-1 bg-[#ff5500] rounded-full animate-bounce h-2" />
-                </div>
-              ) : (
-                <Headphones className="w-5 h-5 stroke-[2]" />
-              )}
-            </div>
-            <span
-              className={`text-[10px] mt-0.5 tracking-tight relative z-10 font-bold truncate max-w-full ${
-                isPlayingAudio ? 'text-[#ff5500]' : ''
-              }`}
-            >
-              {isPlayingAudio ? (isAr ? 'بث حي' : 'Live') : (isAr ? 'الأثير' : 'Audio')}
-            </span>
-          </button>
-
-          {/* TAB 5: 🧭 الرادار التنفيذي والطاقة (Executive Radar & Cognitive Energy) */}
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              onOpenCompanionHub?.();
-            }}
-            className="group relative flex-1 min-w-[44px] min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-[22px] transition-all cursor-pointer select-none tap-spring active:scale-95 text-zinc-400 hover:text-white"
-          >
-            <div className="relative">
-              <svg
-                viewBox="0 0 24 24"
-                className="w-5 h-5 stroke-[2] group-hover:scale-110 transition-transform"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <circle cx="12" cy="12" r="4.5" strokeDasharray="2 2" />
-                <polygon
-                  points="12,5.5 13.8,10.2 18.5,12 13.8,13.8 12,18.5 10.2,13.8 5.5,12 10.2,10.2"
-                  fill="currentColor"
-                  fillOpacity="0.2"
+            <BookOpen className="w-5 h-5 relative z-10 stroke-[2]" aria-hidden="true" />
+            <span className="text-[11px] font-semibold leading-tight relative z-10 inline-flex items-center justify-center gap-1 max-w-full">
+              <span className="truncate">{isAr ? 'المحراب' : 'Sanctuary'}</span>
+              {isPlayingAudio && (
+                <span
+                  aria-label={isAr ? 'بث صوتي نشط' : 'Audio playing'}
+                  className="w-1.5 h-1.5 rounded-full bg-habit-emerald shrink-0"
                 />
-                <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-              </svg>
-              <span className="absolute -top-0.5 -end-0.5 w-2 h-2 rounded-full bg-[#7c3aed]" />
-            </div>
-            <span className="text-[10px] mt-0.5 tracking-tight relative z-10 font-bold truncate max-w-full">
-              {isAr ? 'الرادار' : 'Radar'}
+              )}
+            </span>
+          </button>
+
+          {/* TAB 3: العمل / Work */}
+          <button
+            type="button"
+            onClick={handleWorkTabClick}
+            aria-current={isWorkActive ? 'page' : undefined}
+            aria-expanded={activeSheet === 'work'}
+            aria-haspopup={isWorkActive ? 'dialog' : undefined}
+            className={`relative min-h-[50px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[22px] transition-colors cursor-pointer select-none active:scale-[0.97] motion-reduce:active:scale-100 ${
+              isWorkActive ? 'text-zinc-950' : 'text-zinc-300 hover:text-white'
+            }`}
+          >
+            {isWorkActive && (
+              <motion.span
+                layoutId="unified-dock-pill"
+                transition={pillTransition}
+                className="absolute inset-0 rounded-[22px] bg-white shadow-(--shadow-photometric-sm)"
+                aria-hidden="true"
+              />
+            )}
+            <Compass className="w-5 h-5 relative z-10 stroke-[2]" aria-hidden="true" />
+            <span className="text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full">
+              {isAr ? 'العمل' : 'Work'}
+            </span>
+          </button>
+
+          {/* TAB 4: المزيد / More */}
+          <button
+            type="button"
+            onClick={() => {
+              triggerFeedback();
+              setActiveSheet((prev) => (prev === 'more' ? null : 'more'));
+            }}
+            aria-expanded={activeSheet === 'more'}
+            aria-haspopup="dialog"
+            className={`relative min-h-[50px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[22px] transition-colors cursor-pointer select-none active:scale-[0.97] motion-reduce:active:scale-100 ${
+              activeSheet === 'more'
+                ? 'bg-white/12 text-white'
+                : 'text-zinc-300 hover:text-white'
+            }`}
+          >
+            <LayoutGrid className="w-5 h-5 relative z-10 stroke-[2]" aria-hidden="true" />
+            <span className="text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full">
+              {isAr ? 'المزيد' : 'More'}
             </span>
           </button>
         </div>
       </nav>
 
-      {/* ================================================================= */}
-      {/* POPUP 1: HABITLINE STATIONS CENTERED POPUP (خريطة محطات اليوم)      */}
-      {/* ================================================================= */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {isStationsSheetOpen && (
-              <div className="lg:hidden fixed inset-0 z-[100] flex items-center justify-center p-3.5">
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={() => setIsStationsSheetOpen(false)}
-                  className="fixed inset-0 bg-black/65 backdrop-blur-xs cursor-pointer"
-                />
-
-                <motion.div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label={isAr ? 'خريطة محطات اليوم' : 'Daily Stations Map'}
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ type: 'spring', damping: 28, stiffness: 360 }}
-                  className="relative z-10 w-full max-w-md max-h-[85dvh] overflow-y-auto sheet-surface rounded-[32px] border border-zinc-200/80 dark:border-white/10 p-5 space-y-4 shadow-2xl"
-                >
-                  {/* Header */}
-                  <div className="flex flex-col items-center">
-                    <div className="w-full flex items-center justify-between">
-                      <div>
-                        <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                          {isAr ? 'خريطة محطات اليوم' : 'Daily Stations Map'}
-                        </h3>
-                        <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                          {isAr ? 'انتقل بين محطات يومك بلمسة واحدة' : 'Switch between your daily stations'}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setIsStationsSheetOpen(false)}
-                        aria-label={isAr ? 'إغلاق' : 'Close'}
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white dark:bg-zinc-800 border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 cursor-pointer tap-spring"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Habitline Obsidian Progress & Persona Card */}
-                  <div className="rounded-[26px] celestial-obsidian-stage text-white p-4 border border-white/10 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-xl shrink-0">
-                        {personaConfig.avatarEmoji}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-white truncate">
-                            {isAr ? personaConfig.titleAr : personaConfig.titleEn}
-                          </span>
-                          {onOpenLifestyleModal && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setIsStationsSheetOpen(false);
-                                onOpenLifestyleModal();
-                              }}
-                              className="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-emerald-300 cursor-pointer shrink-0"
-                            >
-                              {isAr ? 'تخصيص' : 'Edit'}
-                            </button>
-                          )}
-                        </div>
-                        <span className="block text-xs text-zinc-400 mt-0.5">
-                          {isAr
-                            ? `تم إنجاز ${completedStations.length} من ${allStationIds.length} محطات اليوم`
-                            : `${completedStations.length} of ${allStationIds.length} stations completed`}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* SVG Circular Ring */}
-                    <div className="relative w-12 h-12 shrink-0 flex items-center justify-center">
-                      <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
-                        <circle
-                          cx="24"
-                          cy="24"
-                          r={sheetRingRadius}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="4.5"
-                          className="text-white/15"
-                        />
-                        <circle
-                          cx="24"
-                          cy="24"
-                          r={sheetRingRadius}
-                          fill="none"
-                          stroke="#1eb814"
-                          strokeWidth="4.5"
-                          strokeLinecap="round"
-                          strokeDasharray={sheetRingCircumference}
-                          strokeDashoffset={sheetRingOffset}
-                          className="transition-all duration-500"
-                        />
-                      </svg>
-                      <span className="absolute text-[10px] font-bold text-white tabular-nums">
-                        {progressPercent}%
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* All Stations List (Habitline Soft Mint #bce8c2 for done, Pure White pending) */}
-                  <div className="space-y-2.5 pt-0.5 overflow-y-auto max-h-[48dvh] pe-0.5">
-                    {allStationIds.map((stationId, idx) => {
-                      const meta = resolveStationMetadata(stationId, personaId, overrides, isAr);
-                      const Icon = meta.icon;
-                      const isActive = currentStation === stationId;
-                      const isCompleted = completedStations.includes(stationId);
-
-                      return (
-                        <button
-                          key={stationId}
-                          type="button"
-                          onClick={() => handleSelect(stationId)}
-                          className={`w-full flex items-center justify-between p-4 rounded-[22px] border transition-all cursor-pointer text-start tap-spring active:scale-[0.98] ${
-                            isActive
-                              ? 'bg-[#141517] dark:bg-white border-[#141517] dark:border-white text-white dark:text-zinc-950 shadow-md'
-                              : isCompleted
-                              ? 'bg-[#bce8c2] dark:bg-emerald-950/70 border-[#22c55e]/50 text-zinc-900 dark:text-white'
-                              : 'bg-white dark:bg-zinc-900 border-zinc-100 dark:border-white/10 text-zinc-900 dark:text-white shadow-[0_4px_16px_rgba(0,0,0,0.03)]'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div
-                              className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                                isCompleted
-                                  ? 'bg-habit-green-ink text-white'
-                                  : isActive
-                                  ? 'bg-habit-flame-ink text-white'
-                                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
-                              }`}
-                            >
-                              {isCompleted ? (
-                                <CheckCircle2 className="w-4 h-4" />
-                              ) : (
-                                <Icon className="w-4 h-4" />
-                              )}
-                            </div>
-
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span
-                                  className={`font-mono text-[10px] ${
-                                    isActive
-                                      ? 'text-zinc-400 dark:text-zinc-500'
-                                      : 'text-zinc-400 dark:text-zinc-500'
-                                  }`}
-                                >
-                                  #{idx + 1}
-                                </span>
-                                <span className="text-sm font-bold truncate">
-                                  {isAr ? meta.titleAr : meta.titleEn}
-                                </span>
-                              </div>
-                              <p
-                                className={`text-xs truncate mt-0.5 ${
-                                  isActive
-                                    ? 'text-zinc-300 dark:text-zinc-600'
-                                    : isCompleted
-                                    ? 'text-zinc-700 dark:text-emerald-200/80'
-                                    : 'text-zinc-500 dark:text-zinc-400'
-                                }`}
-                              >
-                                {meta.descriptionAr || meta.descriptionEn}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="shrink-0 text-end ps-2">
-                            {isCompleted ? (
-                              <span className="text-xs font-bold text-zinc-800 dark:text-emerald-200">
-                                {isAr ? 'اليوم ✓' : 'Done ✓'}
-                              </span>
-                            ) : isActive ? (
-                              <span className="px-2.5 py-1 rounded-full bg-white/15 dark:bg-zinc-900/15 text-[11px] font-bold">
-                                {isAr ? 'الآن' : 'Now'}
-                              </span>
-                            ) : (
-                              <span className="text-xs font-medium text-zinc-400 flex items-center gap-0.5">
-                                <bdi dir="ltr">{meta.shortTime}</bdi>
-                                {isAr ? (
-                                  <ChevronLeft className="w-3.5 h-3.5" />
-                                ) : (
-                                  <ChevronRight className="w-3.5 h-3.5" />
-                                )}
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Quick Daily Evaluation & Pride Ticket Trigger */}
-                  {onOpenEvaluationModal && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        setIsStationsSheetOpen(false);
-                        onOpenEvaluationModal();
-                      }}
-                      className="w-full py-3.5 px-4 rounded-[22px] bg-gradient-to-r from-[#7c3aed] to-[#10b981] text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer tap-spring active:scale-98 shadow-md"
-                    >
-                      <Award className="w-4 h-4" />
-                      <span>{isAr ? 'تقييم اليوم وتذكرة الفخر المسائية' : 'Daily Review & Pride Ticket'}</span>
-                    </button>
+      {/* SHEET 1: MihrabHubSheet (Obsidian Sanctuary) */}
+      <Sheet
+        isOpen={activeSheet === 'mihrab'}
+        onClose={() => setActiveSheet(null)}
+        variant="obsidian"
+        backHandlerId="mobile-mihrab-sheet"
+        snapPoints={[0.62, 0.92]}
+        initialSnap={0}
+        title={
+          <span className="inline-flex items-center gap-2.5">
+            <CraftedSvgMark variant="mihrab" size={24} className="text-habit-gold shrink-0" />
+            <span>{isAr ? 'المحراب' : 'Sanctuary'}</span>
+          </span>
+        }
+        subtitle={isAr ? 'مساحة السكينة والعبادة' : 'Space of serenity and worship'}
+        contentClassName="px-4 py-4 pb-8"
+      >
+        <div className="grid grid-cols-2 gap-2.5">
+          {sanctuaryCards.map((card) => {
+            const CardIcon = card.icon;
+            return (
+              <button
+                key={card.id}
+                type="button"
+                onClick={card.onClick}
+                className="min-h-[88px] rounded-[24px] p-3.5 bg-white/8 hover:bg-white/12 border border-white/10 text-start flex flex-col justify-between gap-2 transition-transform cursor-pointer active:scale-[0.97] motion-reduce:active:scale-100"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-9 h-9 rounded-[14px] bg-white/10 flex items-center justify-center shrink-0">
+                    <CardIcon className={`w-4 h-4 ${card.iconToneClass}`} aria-hidden="true" />
+                  </span>
+                  {card.liveDot && (
+                    <span
+                      aria-hidden="true"
+                      className="w-2 h-2 rounded-full bg-habit-emerald shrink-0"
+                    />
                   )}
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-white leading-snug truncate">
+                    {card.title}
+                  </div>
+                  <div className="text-[11px] font-medium text-zinc-300 mt-0.5 truncate">
+                    {card.subtitle}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Sheet>
 
-      {/* ================================================================= */}
-      {/* POPUP 2: HABITLINE SPIRITUAL SANCTUARY POPUP (محراب السكينة)      */}
-      {/* ================================================================= */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {isSpiritualSheetOpen && (
-              <div className="lg:hidden fixed inset-0 z-[100] flex items-center justify-center p-3.5">
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={() => setIsSpiritualSheetOpen(false)}
-                  className="fixed inset-0 bg-black/65 backdrop-blur-xs cursor-pointer"
-                />
+      {/* SHEET 2: WorkStationsSheet (8 Non-HOME Stations in 3 Buckets) */}
+      <Sheet
+        isOpen={activeSheet === 'work'}
+        onClose={() => setActiveSheet(null)}
+        variant="light"
+        backHandlerId="mobile-work-sheet"
+        snapPoints={[0.65, 0.92]}
+        initialSnap={0}
+        title={isAr ? 'العمل والمحطات' : 'Work & Stations'}
+        subtitle={
+          isAr
+            ? `${completedCount} من ${TOTAL_WORK_STATIONS} محطات مكتملة اليوم`
+            : `${completedCount} of ${TOTAL_WORK_STATIONS} stations completed today`
+        }
+        contentClassName="px-4 py-3 pb-8 space-y-4"
+      >
+        {WORK_STATION_BUCKETS.map((bucket) => (
+          <section key={bucket.id} aria-label={isAr ? bucket.labelAr : bucket.labelEn} className="space-y-2">
+            <h3 className="text-xs font-bold text-zinc-600 dark:text-zinc-400 px-1">
+              {isAr ? bucket.labelAr : bucket.labelEn}
+            </h3>
+            <div className="space-y-1.5">
+              {bucket.stations.map((stationId) => {
+                const meta = resolveStationMetadata(stationId, personaId, overrides, isAr);
+                const StationIcon = meta.icon;
+                const isActive = currentStation === stationId;
+                const isCompleted = completedStations.includes(stationId);
 
-                <motion.div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label={isAr ? 'محراب القرآن والسكينة' : 'Spiritual & Quran'}
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ type: 'spring', damping: 28, stiffness: 360 }}
-                  className="relative z-10 w-full max-w-md max-h-[85dvh] overflow-y-auto sheet-surface rounded-[32px] border border-zinc-200/80 dark:border-white/10 p-5 space-y-4 shadow-2xl"
-                >
-                  {/* Header */}
-                  <div className="flex flex-col items-center">
-                    <div className="w-full flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className="w-10 h-10 rounded-full bg-habit-green-ink text-white flex items-center justify-center shadow-sm">
-                          <BookOpen className="w-5 h-5" />
+                return (
+                  <ListRow
+                    key={stationId}
+                    onClick={() => handleSelectStation(stationId)}
+                    leading={
+                      isCompleted ? (
+                        <CheckCircle2 className="w-4 h-4 text-habit-green-ink" />
+                      ) : (
+                        <StationIcon className="w-4 h-4" />
+                      )
+                    }
+                    title={isAr ? meta.titleAr : meta.titleEn}
+                    meta={isAr ? meta.descriptionAr : meta.descriptionEn}
+                    trailing={
+                      isActive ? (
+                        <span className="px-2.5 py-0.5 rounded-full bg-habit-obsidian dark:bg-white text-white dark:text-zinc-950 text-[11px] font-semibold">
+                          {isAr ? 'الآن' : 'Now'}
                         </span>
-                        <div>
-                          <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                            {isAr ? 'محراب القرآن والسكينة' : 'Sacred Sanctuary'}
-                          </h3>
-                          <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                            {isAr ? 'القرآن، التدبر، الأذكار، والأثير الإيماني' : 'Quran, Tadabbur, Tasbih & Audio'}
-                          </span>
-                        </div>
-                      </div>
+                      ) : isCompleted ? (
+                        <span className="px-2.5 py-0.5 rounded-full bg-habit-green-ink text-white text-[11px] font-semibold">
+                          {isAr ? 'مكتمل' : 'Done'}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-medium tabular-nums">
+                          <bdi dir="ltr">{meta.shortTime}</bdi>
+                        </span>
+                      )
+                    }
+                    showChevron={!isActive && !isCompleted}
+                    className={
+                      isActive
+                        ? 'bg-habit-mint-soft/80 dark:bg-emerald-950/60 border border-habit-green-ink/35'
+                        : 'bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10'
+                    }
+                  />
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </Sheet>
 
-                      <button
-                        type="button"
-                        onClick={() => setIsSpiritualSheetOpen(false)}
-                        aria-label={isAr ? 'إغلاق' : 'Close'}
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white dark:bg-zinc-800 border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-200 cursor-pointer tap-spring"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
+      {/* SHEET 3: MoreHubSheet (Light) */}
+      <Sheet
+        isOpen={activeSheet === 'more'}
+        onClose={() => setActiveSheet(null)}
+        variant="light"
+        backHandlerId="mobile-more-sheet"
+        snapPoints={[0.65, 0.92]}
+        initialSnap={0}
+        title={isAr ? 'المزيد' : 'More'}
+        subtitle={isAr ? personaConfig.titleAr : personaConfig.titleEn}
+        contentClassName="px-4 py-3 pb-8 space-y-4"
+      >
+        <section aria-label={isAr ? 'القيادة والمتابعة' : 'Command & Review'} className="space-y-1.5">
+          <h3 className="text-xs font-bold text-zinc-600 dark:text-zinc-400 px-1">
+            {isAr ? 'القيادة والمتابعة' : 'Command & Review'}
+          </h3>
 
-                  {/* Habitline Pastel Stack Cards Grid */}
-                  <div className="grid grid-cols-1 gap-2.5 pt-0.5 overflow-y-auto max-h-[60dvh] pe-0.5">
-                    {/* 1. Quran Wird (Soft Mint #d4f5dc) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        setIsSpiritualSheetOpen(false);
-                        onOpenWirdModal?.();
-                      }}
-                      className="bento-3d-mint bento-press flex items-center justify-between p-4 rounded-[24px] border border-[#22c55e]/40 text-start transition-all cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-full bg-habit-green-ink text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <BookOpen className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-sm font-bold text-zinc-900 dark:text-white truncate">
-                            {isAr ? 'ورد القرآن الكريم والتثبيت' : 'Daily Quran Wird & Revision'}
-                          </h4>
-                          <p className="text-xs text-zinc-700 dark:text-emerald-200/80 mt-0.5 truncate">
-                            {isAr ? 'تتبع السورة والصفحات اليومية' : 'Track daily Surah and pages'}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="px-3 py-1 rounded-full bg-habit-green-ink text-white text-[11px] font-bold shrink-0">
-                        {todayLog?.quranWirdDone ? (isAr ? 'اليوم ✓' : 'Done ✓') : (isAr ? 'فتح ←' : 'Open →')}
-                      </span>
-                    </button>
+          {onOpenCompanionHub && (
+            <ListRow
+              onClick={() => handleOpenCallback(onOpenCompanionHub)}
+              leading={<Activity className="w-4 h-4 text-habit-teal-ink" />}
+              title={isAr ? 'الرادار التنفيذي والأثر الأسبوعي' : 'Executive Radar & Hub'}
+              meta={
+                isAr
+                  ? 'الأثر الأسبوعي · صندوق التأجيل · الأصوات'
+                  : 'Weekly matrix · Buffer queue · Soundscape'
+              }
+              className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10"
+            />
+          )}
 
-                    {/* 2. Morning & Evening Adhkar (Soft Lavender #e2defc) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        setIsSpiritualSheetOpen(false);
-                        onOpenAdhkarModal?.();
-                      }}
-                      className="bento-3d-lavender bento-press flex items-center justify-between p-4 rounded-[24px] border border-indigo-400/40 text-start transition-all cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-full bg-[#5448e8] text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <Shield className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-sm font-bold text-zinc-900 dark:text-white truncate">
-                            {isAr ? 'أذكار الصباح والمساء وحصن المسلم' : 'Morning & Evening Adhkar'}
-                          </h4>
-                          <p className="text-xs text-zinc-700 dark:text-indigo-200/80 mt-0.5 truncate">
-                            {isAr ? 'الأذكار الموثقة مع عداد التكرار الذكي' : 'Verified Adhkar with smart counter'}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="px-3 py-1 rounded-full bg-[#5448e8] text-white text-[11px] font-bold shrink-0">
-                        {todayLog?.adhkarMorningDone || todayLog?.adhkarEveningDone
-                          ? isAr
-                            ? 'اليوم ✓'
-                            : 'Done ✓'
-                          : isAr
-                          ? 'قراءة ←'
-                          : 'Read →'}
-                      </span>
-                    </button>
+          {onOpenEvaluationModal && (
+            <ListRow
+              onClick={() => handleOpenCallback(onOpenEvaluationModal)}
+              leading={<Award className="w-4 h-4 text-habit-flame-ink" />}
+              title={isAr ? 'تقييم اليوم وتذكرة الفخر' : 'Daily Review & Pride Ticket'}
+              meta={
+                isAr
+                  ? 'تقرير البركة والمراجعة المسائية'
+                  : 'Barakah report & evening review'
+              }
+              className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10"
+            />
+          )}
 
-                    {/* 3. Daily Tadabbur (Soft Lilac #f0dcf7) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        setIsSpiritualSheetOpen(false);
-                        onOpenTadabburModal?.();
-                      }}
-                      className="flex items-center justify-between p-4 rounded-[24px] bg-[#f0dcf7] dark:bg-purple-950/60 border border-purple-400/40 text-start tap-spring active:scale-[0.98] transition-all cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-full bg-[#a824e0] text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <Lightbulb className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-sm font-bold text-zinc-900 dark:text-white truncate">
-                            {isAr ? 'آية وتدبر اليوم (تفسير ابن كثير)' : 'Daily Tadabbur & Ibn Kathir'}
-                          </h4>
-                          <p className="text-xs text-zinc-700 dark:text-purple-200/80 mt-0.5 truncate">
-                            {isAr ? 'تدبر قرآني موثق وأحاديث نبوية صحيحة' : 'Authentic Tafsir and Sahih Hadith'}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="px-3 py-1 rounded-full bg-[#a824e0] text-white text-[11px] font-bold shrink-0">
-                        {isAr ? 'تدبر ←' : 'Reflect →'}
-                      </span>
-                    </button>
+          <ListRow
+            onClick={() => {
+              triggerFeedback();
+              setActiveSheet('work');
+            }}
+            leading={<Compass className="w-4 h-4 text-habit-green-ink" />}
+            title={isAr ? 'خريطة محطات اليوم' : 'All Daily Stations'}
+            meta={
+              isAr
+                ? `${completedCount} من ${TOTAL_WORK_STATIONS} محطات مكتملة`
+                : `${completedCount} of ${TOTAL_WORK_STATIONS} stations completed`
+            }
+            className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10"
+          />
+        </section>
 
-                    {/* 4. Smart Haptic Tasbih (Soft Rose #fce2e6) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        setIsSpiritualSheetOpen(false);
-                        onOpenSmartTasbih?.();
-                      }}
-                      className="bento-3d-rose bento-press flex items-center justify-between p-4 rounded-[24px] border border-rose-400/40 text-start transition-all cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-full bg-[#e11d48] text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <Activity className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-sm font-bold text-zinc-900 dark:text-white truncate">
-                            {isAr ? 'المسبحة اللمسية الذكية' : 'Haptic Smart Tasbih'}
-                          </h4>
-                          <p className="text-xs text-zinc-700 dark:text-rose-200/80 mt-0.5 truncate">
-                            {isAr ? 'ختام الصلاة، الحوقلة، والاستغفار بالاهتزاز' : 'Post-prayer Dhikr with tactile haptics'}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="px-3 py-1 rounded-full bg-[#e11d48] text-white text-[11px] font-bold shrink-0">
-                        {isAr ? 'تسبيح ←' : 'Tasbih →'}
-                      </span>
-                    </button>
+        <section aria-label={isAr ? 'التخصيص والوصول السريع' : 'Personalization & Shortcuts'} className="space-y-1.5">
+          <h3 className="text-xs font-bold text-zinc-600 dark:text-zinc-400 px-1">
+            {isAr ? 'التخصيص والوصول السريع' : 'Personalization & Shortcuts'}
+          </h3>
 
-                    {/* 5. Faith & Intellectual Audio Sanctuary (Soft Amber #fde6d8) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        setIsSpiritualSheetOpen(false);
-                        onOpenFaithAudio?.();
-                      }}
-                      className="bento-3d-amber bento-press flex items-center justify-between p-4 rounded-[24px] border border-amber-400/40 text-start transition-all cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-full bg-habit-flame-ink text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <Headphones className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-sm font-bold text-zinc-900 dark:text-white truncate">
-                            {isAr ? 'أثير الوعي والدروس الإيمانية' : 'Faith & Audio Sanctuary'}
-                          </h4>
-                          <p className="text-xs text-zinc-700 dark:text-amber-200/80 mt-0.5 truncate">
-                            {isAr ? 'السيرة النبوية، التزكية، ومشغل ساوندكلاود' : 'Prophetic biography & SoundCloud stream'}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="px-3 py-1 rounded-full bg-habit-flame-ink text-white text-[11px] font-bold shrink-0">
-                        {isAr ? 'استماع ←' : 'Listen →'}
-                      </span>
-                    </button>
+          {onOpenLifestyleModal && (
+            <ListRow
+              onClick={() => handleOpenCallback(onOpenLifestyleModal)}
+              leading={<SlidersHorizontal className="w-4 h-4 text-habit-teal-ink" />}
+              title={isAr ? 'نمط الحياة وتخصيص المحطات' : 'Lifestyle Persona & Stations'}
+              meta={isAr ? personaConfig.titleAr : personaConfig.titleEn}
+              className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10"
+            />
+          )}
 
-                    {/* 6. Prayer Location & Adhan (Clean White / Obsidian) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        setIsSpiritualSheetOpen(false);
-                        onOpenPrayerLocation?.();
-                      }}
-                      className="flex items-center justify-between p-4 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 text-start tap-spring active:scale-[0.98] transition-all cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shrink-0 shadow-xs">
-                          <MapPin className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-sm font-bold text-zinc-900 dark:text-white truncate">
-                            {isAr ? 'مواقيت الصلاة وموقع الأذان' : 'Prayer Times Location'}
-                          </h4>
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
-                            {isAr ? 'تحديد المدينة أو الموقع عبر GPS' : 'GPS location & calculation settings'}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="px-3 py-1 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-[11px] font-bold shrink-0">
-                        {isAr ? 'ضبط ←' : 'Setup →'}
-                      </span>
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
+          <ListRow
+            onClick={() => {
+              triggerFeedback();
+              setActiveSheet('mihrab');
+            }}
+            leading={<BookOpen className="w-4 h-4 text-habit-green-ink" />}
+            title={isAr ? 'محراب السكينة والقرآن' : 'Mihrab & Quran Sanctuary'}
+            meta={
+              isAr
+                ? 'الصلاة · القرآن · الأذكار · الأثير'
+                : 'Prayer · Quran · Adhkar · Audio'
+            }
+            className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10"
+          />
+        </section>
+      </Sheet>
     </>
   );
 };
