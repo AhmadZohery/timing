@@ -25,7 +25,7 @@ import {
   Radio,
   Check,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
@@ -148,7 +148,6 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
   const [naturalText, setNaturalText] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [nlpPreview, setNlpPreview] = useState<LocalReminderNLPResult | null>(null);
-  const [testPushStatus, setTestPushStatus] = useState<string | null>(null);
   const [isTestingLockscreen, setIsTestingLockscreen] = useState(false);
 
   // Audio Preview state for Tab 3 (Sounds)
@@ -210,7 +209,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
         const perm = await autonomousNotificationScheduler.requestPermission();
         setNotifPerm(perm);
         if (perm !== 'granted') {
-          setTestPushStatus(
+          notify.error(
             isAr
               ? '⚠️ يرجى السماح بالإشعارات من إعدادات الهاتف أولاً لتصلك التنبيهات.'
               : '⚠️ Please allow notifications in phone settings first.'
@@ -233,7 +232,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
         const perm = await autonomousNotificationScheduler.requestPermission();
         setNotifPerm(perm);
         if (perm !== 'granted') {
-          setTestPushStatus(
+          notify.error(
             isAr
               ? '⚠️ يرجى السماح بالإشعارات من المتصفح أولاً لتصلك التنبيهات.'
               : '⚠️ Please allow browser notifications first.'
@@ -285,33 +284,33 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
       } catch {}
     }
 
-    setTestPushStatus(
+    notify.success(
       isAr
         ? '✅ تم إرسال الإشعار الفوري بنجاح وتشغيل نغمة التنبيه!'
         : '✅ Instant notification sent successfully!'
     );
-    setTimeout(() => setTestPushStatus(null), 5000);
   };
 
   const handleTestLockscreen = async () => {
     soundSynth.playTactileClick();
     haptic.vibrateLight();
     setIsTestingLockscreen(true);
-    setTestPushStatus(
+    notify.info(
       isAr
         ? '⏳ تم إطلاق أمر التنبيه.. اقفل شاشة هاتفك الآن لتتأكد من وصوله والتطبيق مغلق (خلال 5 ثوانٍ)'
-        : 'Test alert sent! Lock your phone now (fires in 5s)...'
+        : 'Test alert sent! Lock your phone now (fires in 5s)...',
+      { duration: 6000 }
     );
     try {
       const res = await autonomousNotificationScheduler.testLockscreenAlarm(5);
       if (!res.success) {
-        setTestPushStatus(res.message);
+        notify.error(res.message);
       } else {
         setNotifPerm('granted');
+        notify.success(res.message);
       }
     } finally {
       setIsTestingLockscreen(false);
-      setTimeout(() => setTestPushStatus(null), 8000);
     }
   };
 
@@ -721,20 +720,6 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
         {/* 2. SCROLLABLE CONTENT BODY                                   */}
         {/* ============================================================ */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          {/* Status Toast Banner inside Modal */}
-          <AnimatePresence>
-            {testPushStatus && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="p-3.5 rounded-[20px] bg-[#141517] text-white border border-[#1eb814]/50 text-xs font-bold text-center leading-relaxed shadow-md"
-              >
-                {testPushStatus}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
           {/* ========================================================== */}
           {/* TAB 1: ALARMS & SMART VOICE REMINDERS                      */}
           {/* ========================================================== */}

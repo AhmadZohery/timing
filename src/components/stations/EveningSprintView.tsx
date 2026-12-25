@@ -36,6 +36,7 @@ import { resolveStationMetadata, PERSONA_CONFIGS } from '../../utils/lifestyleEn
 import confetti from 'canvas-confetti';
 import { LanguageMasteryCard } from '../learning/LanguageMasteryCard';
 import { getBiologicalDate, upsertDailyLog, triggerCelebrationConfetti } from '../../utils/gamification';
+import { notify } from '../../ui/toast';
 
 export type EveningFocusMode =
   | 'LANGUAGE_MASTERY'
@@ -123,7 +124,6 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
       return '';
     }
   });
-  const [savedNotes, setSavedNotes] = useState(false);
   const [activeProject, setActiveProject] = useState(() => {
     try {
       const saved = localStorage.getItem('midmar_evening_coding_notes');
@@ -236,8 +236,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
         notes: `[${activeProject}] ${commitHash}: ${githubNotes}`,
       } as any);
     } catch {}
-    setSavedNotes(true);
-    setTimeout(() => setSavedNotes(false), 2500);
+    notify.success(t('notes_saved'));
   };
 
   const formatTime = (seconds: number) => {
@@ -626,12 +625,6 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                     </p>
                   </div>
                 </div>
-
-                {savedNotes && (
-                  <span className="text-[10px] font-bold text-zinc-950 bg-[#bce8c2] px-2.5 py-1 rounded-full animate-fade-in">
-                    {isAr ? 'تم الحفظ تلقائياً ✔' : 'Saved Auto ✔'}
-                  </span>
-                )}
               </div>
 
               {/* Title / Objective input */}
@@ -688,8 +681,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                         notes: `[${universalProjectTitle || mode}] ${universalNotes}`,
                       } as any);
                     } catch {}
-                    setSavedNotes(true);
-                    setTimeout(() => setSavedNotes(false), 2000);
+                    notify.success(t('notes_saved'));
                   }}
                   className="min-h-[44px] py-2.5 px-5 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs cursor-pointer shadow-sm transition-all active:scale-95"
                 >
@@ -850,7 +842,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                   onClick={handleSaveCodingNotes}
                   className="min-h-[44px] py-2.5 px-6 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-xs font-bold cursor-pointer shadow-sm transition-all active:scale-95"
                 >
-                  {savedNotes ? t('notes_saved') : t('save_coding_notes')}
+                  {t('save_coding_notes')}
                 </button>
               </div>
             </div>

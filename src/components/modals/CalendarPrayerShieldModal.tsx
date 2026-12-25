@@ -28,6 +28,7 @@ import {
   dateFromLocalDayKey,
 } from '../../utils/prayerCalculator';
 import type { ExternalCalendarEvent, PrayerShieldBuffer, FocusSlot } from '../../types';
+import { notify } from '../../ui/toast';
 
 interface CalendarPrayerShieldModalProps {
   isOpen: boolean;
@@ -48,7 +49,6 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
   const [fileName, setFileName] = useState('');
   const [parsedEvents, setParsedEvents] = useState<ExternalCalendarEvent[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [savedCount, setSavedCount] = useState<number | null>(null);
   const [bufferBefore, setBufferBefore] = useState(15);
   const [bufferAfter, setBufferAfter] = useState(25);
 
@@ -202,15 +202,19 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
       }));
 
       await db.external_calendar_events.bulkPut(recordsToSave);
-      setSavedCount(recordsToSave.length);
       if (onEventsImported) {
         onEventsImported(recordsToSave.length);
       }
-      setTimeout(() => {
-        setSavedCount(null);
-      }, 3000);
+      notify.success(
+        isAr
+          ? `تم حفظ ${recordsToSave.length} موعد في التقويم المحلي ✅`
+          : `Saved ${recordsToSave.length} events locally ✅`
+      );
     } catch (err) {
       console.error('Failed to save external calendar events:', err);
+      notify.error(
+        isAr ? 'تعذر حفظ مواعيد التقويم محلياً' : 'Failed to save calendar events locally'
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -439,7 +443,7 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
                       className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer shadow-xs"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{savedCount ? (isAr ? 'تم الحفظ ✅' : 'Saved ✅') : (isAr ? 'حفظ محلياً' : 'Save')}</span>
+                      <span>{isAr ? 'حفظ محلياً' : 'Save'}</span>
                     </button>
                     <button
                       onClick={handleClearCalendar}
