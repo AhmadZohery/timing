@@ -34,6 +34,7 @@ import {
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { NotificationSoundsModal } from './NotificationSoundsModal';
+import { notify } from '../../ui/toast';
 
 export { MUADHIN_OPTIONS };
 
@@ -53,7 +54,6 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
   const [activeTab, setActiveTab] = useState<'location' | 'adhan'>('location');
   const [searchQuery, setSearchQuery] = useState('');
   const [isLocatingGps, setIsLocatingGps] = useState(false);
-  const [gpsError, setGpsError] = useState<string | null>(null);
 
   // Adhan state
   const prayerAudio = userState?.settings?.prayerAudioSettings || {
@@ -208,12 +208,11 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
 
   const handleUseGps = () => {
     if (!('geolocation' in navigator)) {
-      setGpsError('خاصية تحديد الموقع الجغرافي غير مدعومة في متصفحك.');
+      notify.error('خاصية تحديد الموقع الجغرافي غير مدعومة في متصفحك.');
       return;
     }
 
     setIsLocatingGps(true);
-    setGpsError(null);
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -241,7 +240,7 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
           err.code === 1
             ? 'تم رفض إذن الموقع. يمكنك اختيار مدينتك من القائمة أدناه.'
             : err.message;
-        setGpsError(`تعذر الحصول على الموقع: ${errorDetail}`);
+        notify.error(`تعذر الحصول على الموقع: ${errorDetail}`);
       },
       { timeout: 10000, enableHighAccuracy: true }
     );
@@ -666,11 +665,6 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
                   : '📍 تحديد موقعي الحالي عبر GPS (بنقرة واحدة)'}
               </span>
             </button>
-            {gpsError && (
-              <p className="text-[11px] text-rose-500 font-bold mt-1.5 text-center">
-                {gpsError}
-              </p>
-            )}
           </div>
 
           {/* Qibla Direction Realtime Geodesic Card */}

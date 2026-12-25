@@ -8,7 +8,6 @@ import {
   Trash2,
   Lock,
   Sparkles,
-  AlertCircle,
   Eye,
   EyeOff,
 } from 'lucide-react';
@@ -16,6 +15,7 @@ import { authService } from '../../services/authService';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { notify } from '../../ui/toast';
 import type { AuthAccount } from '../../types';
 
 interface QuickPinModalProps {
@@ -47,12 +47,10 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
   const [email, setEmail] = useState('');
 
   // Status & Feedback
-  const [statusMsg, setStatusMsg] = useState<{ text: string; isError: boolean } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
-    setStatusMsg(null);
     setPin('');
     setConfirmPin('');
 
@@ -75,26 +73,19 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
 
   const handleSavePin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatusMsg(null);
 
     const cleanPin = pin.trim();
     if (cleanPin.length < 4 || cleanPin.length > 6) {
       soundSynth.playWarningSound();
       haptic.vibrateWarning();
-      setStatusMsg({
-        text: isAr ? 'يجب أن يتكون رمز الـ PIN من 4 إلى 6 أرقام' : 'PIN must be 4 to 6 digits',
-        isError: true,
-      });
+      notify.error(isAr ? 'يجب أن يتكون رمز الـ PIN من 4 إلى 6 أرقام' : 'PIN must be 4 to 6 digits');
       return;
     }
 
     if (cleanPin !== confirmPin.trim()) {
       soundSynth.playWarningSound();
       haptic.vibrateWarning();
-      setStatusMsg({
-        text: isAr ? 'رمز الـ PIN وتأكيده غير متطابقين' : 'PIN and confirmation do not match',
-        isError: true,
-      });
+      notify.error(isAr ? 'رمز الـ PIN وتأكيده غير متطابقين' : 'PIN and confirmation do not match');
       return;
     }
 
@@ -107,24 +98,16 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
       if (res.success) {
         soundSynth.playCompletionChime();
         haptic.vibrateSprintCelebration();
-        setStatusMsg({
-          text: isAr ? 'تم تحديث وحفظ رمز الـ PIN بنجاح! 🔑' : 'Quick PIN updated successfully! 🔑',
-          isError: false,
-        });
+        notify.success(isAr ? 'تم تحديث وحفظ رمز الـ PIN بنجاح! 🔑' : 'Quick PIN updated successfully! 🔑');
         setPin('');
         setConfirmPin('');
         const updated = await authService.getCurrentAccount();
         setAccount(updated);
-        setTimeout(() => {
-          onClose();
-        }, 1500);
+        onClose();
       } else {
         soundSynth.playWarningSound();
         haptic.vibrateWarning();
-        setStatusMsg({
-          text: res.error || (isAr ? 'فشل حفظ رمز PIN' : 'Failed to update PIN'),
-          isError: true,
-        });
+        notify.error(res.error || (isAr ? 'فشل حفظ رمز PIN' : 'Failed to update PIN'));
       }
     } finally {
       setIsSubmitting(false);
@@ -141,22 +124,16 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
       if (res.success) {
         soundSynth.playCompletionChime();
         haptic.vibrateSprintCelebration();
-        setStatusMsg({
-          text: isAr ? 'تم حذف رمز الـ PIN بنجاح. الدخول الآن بكلمة المرور فقط.' : 'PIN removed successfully.',
-          isError: false,
-        });
+        notify.success(
+          isAr ? 'تم حذف رمز الـ PIN بنجاح. الدخول الآن بكلمة المرور فقط.' : 'PIN removed successfully.'
+        );
         const updated = await authService.getCurrentAccount();
         setAccount(updated);
-        setTimeout(() => {
-          onClose();
-        }, 1500);
+        onClose();
       } else {
         soundSynth.playWarningSound();
         haptic.vibrateWarning();
-        setStatusMsg({
-          text: res.error || (isAr ? 'فشل حذف رمز PIN' : 'Failed to remove PIN'),
-          isError: true,
-        });
+        notify.error(res.error || (isAr ? 'فشل حذف رمز PIN' : 'Failed to remove PIN'));
       }
     } finally {
       setIsSubmitting(false);
@@ -165,7 +142,6 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatusMsg(null);
 
     const cleanName = displayName.trim();
     const cleanUser = username.trim();
@@ -173,20 +149,14 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
     if (!cleanName) {
       soundSynth.playWarningSound();
       haptic.vibrateWarning();
-      setStatusMsg({
-        text: isAr ? 'يرجى إدخال اسمك الكريم أو لقبك' : 'Please enter your display name',
-        isError: true,
-      });
+      notify.error(isAr ? 'يرجى إدخال اسمك الكريم أو لقبك' : 'Please enter your display name');
       return;
     }
 
     if (!cleanUser) {
       soundSynth.playWarningSound();
       haptic.vibrateWarning();
-      setStatusMsg({
-        text: isAr ? 'يرجى إدخال اسم المستخدم لتسجيل الدخول' : 'Please enter a username',
-        isError: true,
-      });
+      notify.error(isAr ? 'يرجى إدخال اسم المستخدم لتسجيل الدخول' : 'Please enter a username');
       return;
     }
 
@@ -199,23 +169,15 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
       if (res.success) {
         soundSynth.playCompletionChime();
         haptic.vibrateSprintCelebration();
-        setStatusMsg({
-          text: isAr ? 'تم تحديث بيانات الحساب والاسم بنجاح! ✨' : 'Profile updated successfully! ✨',
-          isError: false,
-        });
+        notify.success(isAr ? 'تم تحديث بيانات الحساب والاسم بنجاح! ✨' : 'Profile updated successfully! ✨');
         const updated = await authService.getCurrentAccount();
         setAccount(updated);
         onProfileUpdated?.();
-        setTimeout(() => {
-          onClose();
-        }, 1500);
+        onClose();
       } else {
         soundSynth.playWarningSound();
         haptic.vibrateWarning();
-        setStatusMsg({
-          text: res.error || (isAr ? 'فشل تحديث البيانات' : 'Failed to update profile'),
-          isError: true,
-        });
+        notify.error(res.error || (isAr ? 'فشل تحديث البيانات' : 'Failed to update profile'));
       }
     } finally {
       setIsSubmitting(false);
@@ -260,24 +222,6 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
           </button>
         </div>
 
-        {/* Status / Alert Message */}
-        {statusMsg && (
-          <div
-            className={`p-3 rounded-2xl text-xs flex items-center gap-2.5 animate-in fade-in duration-200 ${
-              statusMsg.isError
-                ? 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
-                : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
-            }`}
-          >
-            {statusMsg.isError ? (
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
-            )}
-            <span className="font-bold">{statusMsg.text}</span>
-          </div>
-        )}
-
         {/* Tab Switcher */}
         <div className="flex items-center p-1 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
           <button
@@ -286,7 +230,6 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
               soundSynth.playTactileClick();
               haptic.vibrateLight();
               setActiveTab('pin');
-              setStatusMsg(null);
             }}
             className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'pin'
@@ -303,7 +246,6 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
               soundSynth.playTactileClick();
               haptic.vibrateLight();
               setActiveTab('profile');
-              setStatusMsg(null);
             }}
             className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'profile'

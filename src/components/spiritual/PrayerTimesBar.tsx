@@ -45,6 +45,7 @@ import { MUADHIN_OPTIONS } from '../../utils/prayerCalculator';
 import type { NafilaTab } from './NawafilGuideModal';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { ModalLoadingFallback } from '../common/ModalLoadingFallback';
+import { notify } from '../../ui/toast';
 
 const NawafilGuideModal = lazyWithRetry(
   () => import('./NawafilGuideModal').then((m) => ({ default: m.NawafilGuideModal })),
@@ -479,7 +480,7 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
 
   const handleUseGps = () => {
     if (!('geolocation' in navigator)) {
-      alert(isAr ? 'خدمة تحديد الموقع الجغرافي غير مدعومة في متصفحك' : 'Geolocation is not supported');
+      notify.error(isAr ? 'خدمة تحديد الموقع الجغرافي غير مدعومة في متصفحك' : 'Geolocation is not supported');
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -512,7 +513,7 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
         }
       },
       (err) => {
-        alert(isAr ? `تعذر الوصول للموقع: ${err.message}` : `GPS error: ${err.message}`);
+        notify.error(isAr ? `تعذر الوصول للموقع: ${err.message}` : `GPS error: ${err.message}`);
       }
     );
   };

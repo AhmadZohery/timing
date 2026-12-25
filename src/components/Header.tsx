@@ -51,6 +51,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useOverlayBackHandler } from '../services/modalStore';
 import { Sheet } from '../ui/Sheet';
 import { AnimatedNumber } from '../ui/AnimatedNumber';
+import { notify } from '../ui/toast';
 
 export type HeaderPinActionId =
   | 'courses'
@@ -336,7 +337,6 @@ export const Header: React.FC<HeaderProps> = ({
   const isOnline = useOnlineStatus();
   const [showControlCenter, setShowControlCenter] = useState(false);
   const [isMuted, setIsMuted] = useState(() => soundSynth.isAudioMuted());
-  const [streakToast, setStreakToast] = useState<string | null>(null);
 
   const [pinnedActions, setPinnedActions] = useState<HeaderPinActionId[]>(() => {
     try {
@@ -442,8 +442,7 @@ export const Header: React.FC<HeaderProps> = ({
   const handleStreakClick = () => {
     soundSynth.playStreakMilestoneChime();
     haptic.vibrateSprintCelebration();
-    setStreakToast(streakTier.title);
-    setTimeout(() => setStreakToast(null), 3000);
+    notify.reward(streakTier.title, { duration: 3000 });
     onOpenEvaluationModal?.();
   };
 
@@ -900,17 +899,6 @@ export const Header: React.FC<HeaderProps> = ({
             {streakTier.iconEmoji && <span className="text-[11px] leading-none">{streakTier.iconEmoji}</span>}
           </button>
 
-          {/* Streak Celebration Popup Toast */}
-          {streakToast && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="absolute -bottom-8 end-0 sm:end-auto z-40 whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-bold shadow-lg animate-fade-in flex items-center gap-1.5 border border-slate-800 dark:border-zinc-200"
-            >
-              <span>{streakToast}</span>
-            </div>
-          )}
-
           {/* Streak Shields — Clickable to open Daily Evaluation & Resilience */}
           <button
             type="button"
@@ -962,15 +950,6 @@ export const Header: React.FC<HeaderProps> = ({
               <Flame className="w-3.5 h-3.5 fill-[#ff5500] text-[#ff5500]" />
               <AnimatedNumber value={streakDays} />
             </button>
-            {streakToast && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="absolute -bottom-9 end-0 z-40 whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-bold shadow-lg animate-fade-in flex items-center gap-1.5 border border-slate-800 dark:border-zinc-200"
-              >
-                <span>{streakToast}</span>
-              </div>
-            )}
 
             {onOpenQuickReminder && (
               <button

@@ -10,6 +10,7 @@ import {
   type ImportValidationReport,
 } from '../../services/customDeckService';
 import { spacedRepetition } from '../../services/spacedRepetitionService';
+import { notify } from '../../ui/toast';
 
 interface CustomDeckModalProps {
   isOpen: boolean;
@@ -29,7 +30,6 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
   const [targetLevel, setTargetLevel] = useState<'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'>('A1');
   const [report, setReport] = useState<ImportValidationReport | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [successMsg, setSuccessMsg] = useState('');
 
   if (!isOpen) return null;
 
@@ -84,14 +84,11 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
         savedCount++;
       });
 
-      setSuccessMsg(`تم استيراد ${savedCount} بطاقة بنجاح إلى بنك المفردات المخصص! 🎉`);
+      notify.success(`تم استيراد ${savedCount} بطاقة بنجاح إلى بنك المفردات المخصص! 🎉`);
       if (onImportComplete) {
         onImportComplete(savedCount);
       }
-      setTimeout(() => {
-        setSuccessMsg('');
-        onClose();
-      }, 1400);
+      onClose();
     } catch (e) {
       console.error('Failed to save cards:', e);
     } finally {
@@ -203,13 +200,6 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
-          {successMsg && (
-            <div className="p-4 rounded-2xl bento-3d-mint text-emerald-700 dark:text-emerald-300 text-sm font-bold flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 shrink-0" />
-              <span>{successMsg}</span>
-            </div>
-          )}
-
           {activeTab === 'upload' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
