@@ -19,6 +19,7 @@ import { ZeroTypingChips, ZERO_TYPING_PRESETS } from '../common/ZeroTypingChips'
 import { MizanMuhasabahCard } from '../spiritual/MizanMuhasabahCard';
 import confetti from 'canvas-confetti';
 import { getBiologicalDate, upsertDailyLog, triggerCelebrationConfetti } from '../../utils/gamification';
+import { notify } from '../../ui/toast';
 
 interface RetrospectiveCheckinViewProps {
   isCompleted: boolean;
@@ -51,9 +52,6 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
     Number(localStorage.getItem('midmar_day_rating') || '4')
   );
   const [speechSupported, setSpeechSupported] = useState(true);
-  const [isSaved, setIsSaved] = useState(false);
-
-  const [voiceError, setVoiceError] = useState<string | null>(null);
 
   useEffect(() => {
     setSpeechSupported(speechService.isSupported());
@@ -68,8 +66,12 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
       setIsRecording(false);
     } else {
       if (!speechSupported) {
-        setVoiceError(language === 'ar' ? 'ميزة التعرف على الصوت غير مدعومة في متصفحك الحالي، يمكنك الكتابة يدوياً.' : 'Voice recognition is not supported in this browser. Please type manually.');
-        setTimeout(() => setVoiceError(null), 4000);
+        notify.error(
+          language === 'ar'
+            ? 'ميزة التعرف على الصوت غير مدعومة في متصفحك الحالي، يمكنك الكتابة يدوياً.'
+            : 'Voice recognition is not supported in this browser. Please type manually.',
+          { duration: 4000 }
+        );
         return;
       }
 
@@ -89,9 +91,7 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
     }
   };
 
-  const handleSave = () => {
-    soundSynth.playTactileClick();
-    haptic.vibrateLight();
+  const persistDraft = () => {
     onSaveRetrospective(voiceText, goldenNuggetText);
     try {
       const wins = [
@@ -109,12 +109,17 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
           .join(' • '),
       } as any).catch(() => {});
     } catch {}
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 2500);
+  };
+
+  const handleSave = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    persistDraft();
+    notify.success(language === 'ar' ? 'تم الحفظ ✔' : 'Saved ✔');
   };
 
   const handleComplete = (e: React.MouseEvent<HTMLButtonElement>) => {
-    handleSave();
+    persistDraft();
     soundSynth.playCompletionChime();
     haptic.vibrateSprintCelebration();
     try {
@@ -223,13 +228,6 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
                 <span className="text-[11px] font-mono text-rose-800 dark:text-rose-300 font-bold tabular-nums">
                   🎙️ {voiceText.trim() ? voiceText.trim().split(/\s+/).length : 0} {language === 'ar' ? 'كلمة' : 'words'}
                 </span>
-              </div>
-            )}
-
-            {/* Voice Error Banner */}
-            {voiceError && (
-              <div className="p-3 rounded-[18px] bg-[#fde6d8] dark:bg-amber-950/45 border border-amber-400/35 text-amber-950 dark:text-amber-200 text-xs font-medium animate-fade-in">
-                ⚠️ {voiceError}
               </div>
             )}
 
@@ -402,8 +400,9 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
                       setDayRating(star);
                       localStorage.setItem('midmar_day_rating', String(star));
                       upsertDailyLog(getBiologicalDate(), { moodRating: star } as any).catch(() => {});
-                      setIsSaved(true);
-                      setTimeout(() => setIsSaved(false), 1500);
+                      notify.success(language === 'ar' ? 'تم حفظ تقييم اليوم ✔' : 'Day rating saved ✔', {
+                        id: 'day-rating-saved',
+                      });
                     }}
                     className={`min-h-[44px] min-w-[44px] tap-spring p-2 sm:p-2.5 rounded-2xl transition-all active:scale-88 cursor-pointer flex items-center justify-center ${
                       star <= dayRating
@@ -427,7 +426,7 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
           className="tap-spring py-2.5 px-5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95 self-start sm:self-center"
         >
           <Save className="w-4 h-4" />
-          <span>{isSaved ? 'تم الحفظ ✔' : t('save_draft')}</span>
+          <span>{t('save_draft')}</span>
         </button>
 
         <div className="flex items-center gap-2 self-end sm:self-center">

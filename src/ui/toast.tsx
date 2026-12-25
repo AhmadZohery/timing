@@ -2,16 +2,10 @@
  * Unified Toast System (Sonner) — DESIGN.md §7 & §8
  *
  * TODO (gradual migration of remaining hand-rolled toast / timed status states):
- * - src/components/modals/QuickReminderModal.tsx (testPushStatus async banner)
  * - src/components/modals/SettingsBackupModal.tsx (notificationMsg, serverSyncMsg, securityStatus, aiTestResult, importStatus)
- * - src/components/modals/CalendarPrayerShieldModal.tsx (savedCount confirmation)
- * - src/components/learning/CefrAdvancementModal.tsx (copiedCert)
  * - src/components/learning/LanguageQuizModal.tsx (copiedCert)
  * - src/components/spiritual/NawafilGuideModal.tsx (copiedId)
  * - src/components/spiritual/NiyyahSanctuaryModal.tsx (isCopied)
- * - src/components/stations/RetrospectiveCheckinView.tsx (voiceError, isSaved)
- * - src/components/stations/CommuteMorningView.tsx (isQuoteSaved)
- * - src/components/stations/EveningSprintView.tsx (savedNotes)
  * - src/components/stations/GrandRewardView.tsx (isGratitudeSaved)
  * - src/components/dashboard/AiBehavioralCopilotCard.tsx (appliedSprintSuccess)
  * - src/components/common/ErrorBoundary.tsx (copied)

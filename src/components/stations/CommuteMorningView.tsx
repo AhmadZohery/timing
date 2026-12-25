@@ -26,6 +26,7 @@ import { WIRD_PRESETS, getActiveSpiritualWirds } from '../../utils/spiritualWird
 import { getDailyTadabburItem, type DailyTadabburItem } from '../../data/dailyTadabburData';
 import confetti from 'canvas-confetti';
 import { getBiologicalDate, upsertDailyLog, triggerCelebrationConfetti } from '../../utils/gamification';
+import { notify } from '../../ui/toast';
 
 interface CommuteMorningViewProps {
   quranProgress: QuranProgress | undefined;
@@ -62,7 +63,6 @@ export const CommuteMorningView: React.FC<CommuteMorningViewProps> = ({
   const isAr = language === 'ar';
   const [showGridModal, setShowGridModal] = useState(false);
   const [showFlexibleTrackerModal, setShowFlexibleTrackerModal] = useState(false);
-  const [isQuoteSaved, setIsQuoteSaved] = useState(false);
 
   // Dynamic persona & station metadata
   const personaId = userState?.settings?.lifestylePersona || 'builder_exec';
@@ -448,16 +448,11 @@ export const CommuteMorningView: React.FC<CommuteMorningViewProps> = ({
               if (val) {
                 upsertDailyLog(getBiologicalDate(), { goldenNugget: val } as any).catch(() => {});
               }
-              setIsQuoteSaved(true);
-              setTimeout(() => setIsQuoteSaved(false), 2200);
+              notify.success(isAr ? 'تم الحفظ بنجاح ✔' : 'Saved ✔');
             }}
-            className={`min-h-[44px] tap-spring py-2.5 px-5 rounded-full font-bold text-xs cursor-pointer shadow-sm transition-all shrink-0 active:scale-95 ${
-              isQuoteSaved
-                ? 'bg-habit-green-ink text-white shadow-[#1eb814]/25 ring-2 ring-[#1eb814]/30'
-                : 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 hover:opacity-90'
-            }`}
+            className="min-h-[44px] tap-spring py-2.5 px-5 rounded-full font-bold text-xs cursor-pointer shadow-sm transition-all shrink-0 active:scale-95 bg-[#141517] dark:bg-white text-white dark:text-zinc-950 hover:opacity-90"
           >
-            {isQuoteSaved ? (isAr ? 'تم الحفظ بنجاح ✔' : 'Saved ✔') : t('save_template')}
+            {t('save_template')}
           </button>
         </div>
 

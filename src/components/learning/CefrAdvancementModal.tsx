@@ -6,7 +6,6 @@ import {
   GraduationCap,
   ShieldCheck,
   Copy,
-  Check,
 } from 'lucide-react';
 import {
   type VocabularyWord,
@@ -18,6 +17,7 @@ import { speechService } from '../../services/speechService';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { triggerCelebrationConfetti } from '../../utils/gamification';
+import { notify } from '../../ui/toast';
 
 interface CefrAdvancementModalProps {
   isOpen: boolean;
@@ -56,7 +56,6 @@ export const CefrAdvancementModal: React.FC<CefrAdvancementModalProps> = ({
   const [isAnswerSubmitted, setIsAnswerSubmitted] = useState(false);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [copiedCert, setCopiedCert] = useState(false);
 
   const levelInfo = CEFR_LEVELS_INFO.find((i) => i.level === level) || CEFR_LEVELS_INFO[0];
 
@@ -424,22 +423,14 @@ export const CefrAdvancementModal: React.FC<CefrAdvancementModalProps> = ({
                       haptic.vibrateLight();
                       const certText = `🎓 شهادة اعتماد الكفاءة اللغوية الرسمية (CEFR)\n══════════════════════════════\nاللغة: ${languageName}\nالمستوى المعتمد: ${level} - ${levelInfo.titleAr} (${levelInfo.nameEn})\nنسبة النجاح: ${Math.round(passRatio * 100)}% (${score}/${questions.length})\nالمعيار المرجعي: الإطار الأوروبي المشترك للغات (CEFR)\nتاريخ الاعتماد: ${new Date().toLocaleDateString('ar-EG')}\nالحالة: معتمد وموثق في المنظومة 🛡️`;
                       navigator.clipboard.writeText(certText);
-                      setCopiedCert(true);
-                      setTimeout(() => setCopiedCert(false), 2500);
+                      notify.success(
+                        isAr ? 'تم نسخ شهادة الاعتماد للحافظة 📋' : 'Certificate copied to clipboard 📋'
+                      );
                     }}
                     className="inline-flex items-center gap-2 py-3 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs shadow-md cursor-pointer transition-transform active:scale-95"
                   >
-                    {copiedCert ? (
-                      <>
-                        <Check className="w-4 h-4 text-black" />
-                        <span>{isAr ? 'تم نسخ الشهادة للحافظة!' : 'Certificate Copied!'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4 text-black" />
-                        <span>{isAr ? 'نسخ شهادة الاعتماد 📋' : 'Copy Level Certificate 📋'}</span>
-                      </>
-                    )}
+                    <Copy className="w-4 h-4 text-black" />
+                    <span>{isAr ? 'نسخ شهادة الاعتماد 📋' : 'Copy Level Certificate 📋'}</span>
                   </button>
 
                   <button
