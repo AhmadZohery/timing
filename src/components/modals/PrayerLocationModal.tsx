@@ -1,4 +1,10 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { Suspense, useState, useMemo, useEffect } from 'react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
+
+const QiblaGlobe = lazyWithRetry(
+  () => import('../../ui/QiblaGlobe').then((m) => ({ default: m.QiblaGlobe })),
+  'QiblaGlobe'
+);
 import {
   MapPin,
   Compass,
@@ -630,6 +636,20 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
                 🕌 الجمعة (+120د)
               </span>
             </div>
+          </div>
+
+          {/* Interactive 3D Qibla Globe (lazy WebGL ~6KB, arc to Makkah) */}
+          <div className="rounded-3xl bg-habit-obsidian border border-emerald-500/20 p-3 flex flex-col items-center gap-1.5">
+            <Suspense
+              fallback={
+                <div className="w-[168px] h-[168px] rounded-full bg-emerald-950/50 border border-emerald-500/20 animate-pulse" />
+              }
+            >
+              <QiblaGlobe latitude={currentLat} longitude={currentLng} size={168} dark />
+            </Suspense>
+            <span className="text-[11px] font-bold text-amber-300">
+              اتجاه القبلة نحو مكة المكرمة
+            </span>
           </div>
 
           {/* 1-Tap GPS Auto Detection */}
