@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
+import { useState, useEffect, useRef, useCallback, useSyncExternalStore, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db/db';
@@ -19,6 +19,7 @@ import { useTranslation } from './i18n/LanguageContext';
 import { useTheme } from './context/ThemeContext';
 import { AppToaster, notify } from './ui/toast';
 import { modalStore, useOverlayStackSync } from './services/modalStore';
+import { isNative } from './platform/native';
 import { initNativeLifecycle, syncNativeStatusBar } from './platform/nativeLifecycle';
 import {
   MIDMAR_NOTIFICATION_ACTION_EVENT,
@@ -60,6 +61,7 @@ import { authService } from './services/authService';
 import { ModalLoadingFallback } from './components/common/ModalLoadingFallback';
 
 import { lazyWithRetry } from './utils/lazyWithRetry';
+import { buildStationHistoryState, getStationHistoryAction } from './utils/stationHistory';
 
 const CompanionSidebar = lazyWithRetry(
   () => import('./components/dashboard/CompanionSidebar').then((m) => ({ default: m.CompanionSidebar })),
@@ -165,6 +167,33 @@ const getSavedStation = (): StationId => {
   return 'HOME';
 };
 
+const DESKTOP_SIDEBAR_MEDIA_QUERY = '(min-width: 1024px)';
+
+function subscribeDesktopSidebarViewport(onStoreChange: () => void): () => void {
+  if (isNative() || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const mql = window.matchMedia(DESKTOP_SIDEBAR_MEDIA_QUERY);
+  mql.addEventListener('change', onStoreChange);
+  return () => {
+    mql.removeEventListener('change', onStoreChange);
+  };
+}
+
+function getDesktopSidebarViewportSnapshot(): boolean {
+  if (isNative() || typeof window === 'undefined') {
+    return false;
+  }
+  if (typeof window.matchMedia === 'function') {
+    return window.matchMedia(DESKTOP_SIDEBAR_MEDIA_QUERY).matches;
+  }
+  return window.innerWidth >= 1024;
+}
+
+function getDesktopSidebarServerSnapshot(): boolean {
+  return false;
+}
+
 export function App() {
   // Dexie Reactive Live Queries (Zero-Cloud / 100% Offline)
   const userState = useLiveQuery(() => db.user_state.get('current_user'));
@@ -187,18 +216,36 @@ export function App() {
   );
 
   const [activeStation, setActiveStationState] = useState<StationId>(getSavedStation);
+  const activeStationRef = useRef<StationId>(activeStation);
+
+  useEffect(() => {
+    activeStationRef.current = activeStation;
+  }, [activeStation]);
 
   const setActiveStation = (st: StationId) => {
+    const prevStation = activeStationRef.current;
+    activeStationRef.current = st;
     setActiveStationState(st);
     try {
       localStorage.setItem('midmar_active_station', st);
-      if (typeof window !== 'undefined' && window.location.hash !== `#${st.toLowerCase()}`) {
-        // Returning HOME replaces history so Android Back from Home minimizes the app instead of
-        // walking back through stale station hashes.
-        if (st === 'HOME') {
-          window.history.replaceState({ station: st }, '', `#${st.toLowerCase()}`);
-        } else {
-          window.history.pushState({ station: st }, '', `#${st.toLowerCase()}`);
+      if (typeof window !== 'undefined') {
+        const currentHistoryState: unknown = window.history.state;
+        const action = getStationHistoryAction(prevStation, st, currentHistoryState);
+        const targetHash = `#${st.toLowerCase()}`;
+        if (action === 'push') {
+          window.history.pushState(
+            buildStationHistoryState(st, 'push', currentHistoryState),
+            '',
+            targetHash
+          );
+        } else if (action === 'replace') {
+          window.history.replaceState(
+            buildStationHistoryState(st, 'replace', currentHistoryState),
+            '',
+            targetHash
+          );
+        } else if (action === 'back') {
+          window.history.back();
         }
       }
       if (userState?.id) {
@@ -206,6 +253,12 @@ export function App() {
       }
     } catch {}
   };
+
+  const canMountDesktopSidebar = useSyncExternalStore(
+    subscribeDesktopSidebarViewport,
+    getDesktopSidebarViewportSnapshot,
+    getDesktopSidebarServerSnapshot
+  );
 
   const hasAudioTrack = useAudioState((s) =>
     Boolean(s.isPlaying || s.isLoading || s.currentTime > 0 || s.currentSeriesId)
@@ -513,13 +566,18 @@ export function App() {
       const cleanHash = window.location.hash.replace('#', '').toUpperCase();
       if (!cleanHash) {
         if (activeStation !== 'HOME') {
+          activeStationRef.current = 'HOME';
           setActiveStationState('HOME');
           localStorage.setItem('midmar_active_station', 'HOME');
+          if (userState?.id) {
+            db.user_state.update(userState.id, { activeStation: 'HOME' }).catch(() => {});
+          }
         }
         return;
       }
       const match = STATION_ORDER.find((s) => s === cleanHash || s.toLowerCase() === cleanHash.toLowerCase());
       if (match && match !== activeStation) {
+        activeStationRef.current = match;
         setActiveStationState(match);
         localStorage.setItem('midmar_active_station', match);
         if (userState?.id) {
@@ -835,6 +893,7 @@ export function App() {
   const quranProgress = quranList?.[0];
   const bookProgress = bookList?.[0];
   const isSurvival = userState?.survivalMode ?? false;
+  const showDesktopCompanionSidebar = !isFullWidthWorkspace && canMountDesktopSidebar;
   return (
     <>
       <AppToaster />
@@ -983,7 +1042,7 @@ export function App() {
       ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
             {/* Primary Station Focus Workspace with Touch Gestures & Spring Transitions */}
-            <section className={isFullWidthWorkspace ? 'col-span-12 space-y-3 sm:space-y-4' : 'col-span-12 lg:col-span-8 xl:col-span-9 space-y-3 sm:space-y-4'}>
+            <section className={showDesktopCompanionSidebar ? 'col-span-12 lg:col-span-8 xl:col-span-9 space-y-3 sm:space-y-4' : 'col-span-12 space-y-3 sm:space-y-4'}>
               <ErrorBoundary
                 fallbackTitle={language === 'ar' ? 'تنبيه مؤقت في محطة العمل الحالية' : 'Temporary alert in current station'}
                 onReset={() => setActiveStation('HOME')}
@@ -1094,8 +1153,8 @@ export function App() {
             </ErrorBoundary>
           </section>
 
-          {/* Persistent Companion Command Hub (Desktop: visible only when not full width) */}
-          {!isFullWidthWorkspace && (
+          {/* Persistent Companion Command Hub (Desktop web >=1024px only: never mounted/fetched on Android APK or <1024px) */}
+          {showDesktopCompanionSidebar && (
             <section className="hidden lg:block lg:col-span-4 xl:col-span-3">
               <Suspense
                 fallback={

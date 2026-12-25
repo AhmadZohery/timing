@@ -22,6 +22,7 @@ import {
 } from '../../data/dailyTadabburData';
 import { QuranAyahAudioPlayer } from '../spiritual/QuranAyahAudioPlayer';
 import { IslamicRubElHizb } from '../common/IslamicRubElHizb';
+import { InkHighlight } from '../../ui/InkHighlight';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
@@ -549,7 +550,15 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                       {quran.practicalTakeaways.map((takeaway, tIdx) => (
                         <li key={tIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-zinc-200 font-sans">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                          <span>{takeaway}</span>
+                          <span>
+                            {tIdx === 0 ? (
+                              <InkHighlight type="underline" color="var(--color-habit-gold, #f59e0b)">
+                                {takeaway}
+                              </InkHighlight>
+                            ) : (
+                              takeaway
+                            )}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -639,7 +648,15 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                       {hadith.practicalTakeaways.map((takeaway, tIdx) => (
                         <li key={tIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-zinc-200 font-sans">
                           <CheckCircle2 className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
-                          <span>{takeaway}</span>
+                          <span>
+                            {tIdx === 0 ? (
+                              <InkHighlight type="underline" color="var(--color-habit-gold, #f59e0b)">
+                                {takeaway}
+                              </InkHighlight>
+                            ) : (
+                              takeaway
+                            )}
+                          </span>
                         </li>
                       ))}
                     </ul>
