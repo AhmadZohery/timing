@@ -799,7 +799,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span className="flex items-center gap-1.5 text-zinc-900 dark:text-zinc-100">
                       <Waves className="w-3.5 h-3.5 text-[#5448e8]" />
-                      <span>{language === 'ar' ? 'أثير التركيز وعزل التشتت (أصوات طبيعية):' : 'Focus Acoustics (Zero Cloud):'}</span>
+                      <span>{language === 'ar' ? 'مَسمَع التركيز وعزل التشتت (أصوات طبيعية):' : 'Focus Acoustics (Zero Cloud):'}</span>
                     </span>
                     {ambientSound !== 'none' && learningTimer.isRunning && (
                       <span className="text-[#1eb814] dark:text-emerald-400 flex items-center gap-1 text-[10px] animate-pulse font-mono">

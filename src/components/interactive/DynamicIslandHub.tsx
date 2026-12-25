@@ -679,7 +679,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
                       haptic.vibrateLight();
                     }}
                     className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-emerald-300 transition-all cursor-pointer select-none active:scale-95"
-                    title={audioState.currentTitleAr || (isAr ? 'أثير السكينة (انقر للإيقاف)' : 'Faith Audio (Click to pause)')}
+                    title={audioState.currentTitleAr || (isAr ? 'مَسمَع (انقر للإيقاف)' : 'Masma‘ (Click to pause)')}
                   >
                     <div className="flex items-end gap-0.5 h-2.5">
                       <span className="w-0.5 bg-emerald-400 rounded-full animate-bounce" style={{ height: '70%', animationDuration: '0.6s' }} />
@@ -687,7 +687,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
                       <span className="w-0.5 bg-emerald-400 rounded-full animate-bounce" style={{ height: '50%', animationDuration: '0.7s' }} />
                     </div>
                     <span className="text-[9px] font-bold font-sans truncate max-w-[62px]">
-                      {audioState.currentTitleAr ? audioState.currentTitleAr.replace(/^(سورة|تلاوة|كتاب)\s+/, '') : (isAr ? 'أثير' : 'Audio')}
+                      {audioState.currentTitleAr ? audioState.currentTitleAr.replace(/^(سورة|تلاوة|كتاب)\s+/, '') : (isAr ? 'مَسمَع' : 'Masma‘')}
                     </span>
                   </button>
                 ) : (
@@ -830,7 +830,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
                         }
                       }}
                       className="flex items-center gap-2.5 min-w-0 cursor-pointer group flex-1"
-                      title={isAr ? 'فتح مشغل الأثير الكامل' : 'Open Faith Audio Sanctuary'}
+                      title={isAr ? 'فتح مشغل مَسمَع الكامل' : 'Open Masma‘ Studio'}
                     >
                       <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white shrink-0 shadow-sm relative">
                         <Radio className="w-4 h-4" />
@@ -841,7 +841,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-emerald-300">
-                            {audioState.isPlaying ? (isAr ? 'أثير حي يعمل الآن' : 'Live Audio') : (isAr ? 'أثير متوقف مؤقتاً' : 'Audio Paused')}
+                            {audioState.isPlaying ? (isAr ? 'مَسمَع حي يعمل الآن' : 'Masma‘ Live') : (isAr ? 'مَسمَع متوقف مؤقتاً' : 'Masma‘ Paused')}
                           </span>
                           {audioState.isPlaying && (
                             <div className="flex items-end gap-0.5 h-2">
@@ -852,7 +852,7 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
                           )}
                         </div>
                         <h4 className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors truncate">
-                          {audioState.currentTitleAr || (isAr ? 'أثير السكينة والقرآن' : 'Faith Stream')}
+                          {audioState.currentTitleAr || (isAr ? 'مَسمَع مضمار' : 'Masma‘ Stream')}
                         </h4>
                         {audioState.currentSheikhAr && (
                           <p className="text-[10px] text-white/50 truncate">
@@ -935,14 +935,14 @@ export const DynamicIslandHub: React.FC<DynamicIslandHubProps> = ({
                     }
                   }}
                   className="p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] hover:border-emerald-400/30 flex items-center justify-between gap-2 cursor-pointer transition-all group"
-                  title={isAr ? 'فتح أثير السكينة' : 'Open Faith Audio'}
+                  title={isAr ? 'فتح مَسمَع' : 'Open Masma‘'}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
                       <Radio className="w-3 h-3" />
                     </div>
                     <span className="text-[11px] font-bold text-white/80 group-hover:text-emerald-300 truncate">
-                      {isAr ? 'أثير السكينة والقرآن الكريم (تلاوات وسيرة)' : 'Faith Audio & Quran Stream'}
+                      {isAr ? 'مَسمَع — إذاعات العالم والقرآن والدروس' : 'Masma‘ — World Radio & Audio'}
                     </span>
                   </div>
                   <span className="text-[10px] font-bold text-emerald-300 group-hover:translate-x-[-2px] transition-transform shrink-0 flex items-center gap-0.5">

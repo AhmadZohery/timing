@@ -355,13 +355,13 @@ const QuickCommandPaletteModalContent: React.FC<QuickCommandPaletteModalProps> =
       },
       {
         id: 'faith_audio_hub',
-        title: isAr ? 'أثير الوعي والدروس الإيمانية والفكرية 🎙️' : 'Faith & Intellectual Audio Sanctuary 🎙️',
-        subtitle: isAr ? 'د. أحمد عبد المنعم، م. أيمن عبد الرحيم، الشيخ أمجد سمير، تضمين ساوند كلاود' : 'Scholars, intellectual series, and SoundCloud player',
+        title: isAr ? 'مَسمَع — إذاعات العالم والتركيز والدروس 🎙️' : 'Masma‘ — World Radio & Audio Studio 🎙️',
+        subtitle: isAr ? 'إذاعات SomaFM وBBC والقرآن وسلاسل العلماء وتضمين ساوند كلاود' : 'Focus & world radio, scholars, and SoundCloud player',
         category: 'spiritual',
         icon: Headphones,
         iconColor: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
-        badge: 'أثير',
-        keywords: ['دروس', 'صوتيات', 'أحمد عبد المنعم', 'أيمن عبد الرحيم', 'أمجد سمير', 'ساوند', 'ساوند كلاود', 'soundcloud', 'audio', 'podcast', 'sheikh', 'بودكاست'],
+        badge: 'مَسمَع',
+        keywords: ['مسمع', 'مَسمَع', 'masma', 'راديو', 'إذاعات', 'دروس', 'صوتيات', 'أحمد عبد المنعم', 'أيمن عبد الرحيم', 'أمجد سمير', 'ساوند', 'ساوند كلاود', 'soundcloud', 'audio', 'radio', 'bbc', 'somafm', 'podcast', 'sheikh', 'بودكاست'],
         action: () => {
           onOpenFaithAudio?.();
           onClose();

@@ -409,7 +409,7 @@ export const GymFaithAudioPlayer: React.FC<GymFaithAudioPlayerProps> = ({
             }
           }}
           className="flex items-center gap-3.5 min-w-0 flex-1 cursor-pointer group select-none"
-          title={isAr ? 'انقر لفتح استوديو الأثير الكامل (65+ مادة صوتية وإذاعة)' : 'Click to open Full Audio Studio (65+)'}
+          title={isAr ? 'انقر لفتح مَسمَع الكامل (إذاعات العالم والدروس)' : 'Click to open Masma‘ Studio'}
         >
           <div
             className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0 border shadow-md relative overflow-hidden group-hover:scale-105 transition-transform ${
@@ -433,7 +433,7 @@ export const GymFaithAudioPlayer: React.FC<GymFaithAudioPlayerProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#fde6d8] text-[#141517]">
                 {audioState.mode === 'series'
-                  ? (isAr ? '✨ أثير السلاسل والدروس' : 'Faith Series')
+                  ? (isAr ? '✨ مَسمَع السلاسل والدروس' : 'Masma‘ Series')
                   : (isAr ? currentChannel.badgeAr : currentChannel.badgeEn)}
               </span>
               <span className="text-[11px] text-[#bce8c2] font-bold truncate">
@@ -462,10 +462,10 @@ export const GymFaithAudioPlayer: React.FC<GymFaithAudioPlayerProps> = ({
                 onOpenFullModal();
               }}
               className="px-3.5 py-2 rounded-full bg-[#bce8c2] hover:bg-[#d4f5dc] text-[#141517] text-xs font-black shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
-              title={isAr ? 'فتح استوديو الأثير الكامل (65+ مادة صوتية)' : 'Open Full Audio Studio (65+)'}
+              title={isAr ? 'فتح مَسمَع الكامل' : 'Open Masma‘ Studio'}
             >
               <span>🎧</span>
-              <span>{isAr ? 'استوديو الأثير (65+)' : 'Studio (65+)'}</span>
+              <span>{isAr ? 'مَسمَع (70+)' : 'Masma‘ (70+)'}</span>
             </button>
           )}
 

@@ -170,14 +170,14 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
     },
     {
       id: 'atheer-audio',
-      title: isAr ? 'استوديو الأثير' : 'Atheer Audio',
+      title: isAr ? 'مَسمَع' : 'Masma‘',
       subtitle: isPlayingAudio
         ? isAr
           ? 'بث حي الآن'
           : 'Live now'
         : isAr
-        ? 'الدروس والتلاوات'
-        : 'Lessons & audio',
+        ? 'إذاعات العالم والدروس'
+        : 'World radio & lessons',
       icon: Headphones,
       iconToneClass: 'text-habit-emerald',
       liveDot: isPlayingAudio,
@@ -607,8 +607,8 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
             title={isAr ? 'محراب السكينة والقرآن' : 'Mihrab & Quran Sanctuary'}
             meta={
               isAr
-                ? 'الصلاة · القرآن · الأذكار · الأثير'
-                : 'Prayer · Quran · Adhkar · Audio'
+                ? 'الصلاة · القرآن · الأذكار · مَسمَع'
+                : 'Prayer · Quran · Adhkar · Masma‘'
             }
             className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10"
           />

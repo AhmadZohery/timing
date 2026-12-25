@@ -120,9 +120,9 @@ describe('MobileBottomTabBar (4-Tab Obsidian Dock)', () => {
     const mihrabDialog = Array.from(document.body.querySelectorAll<HTMLElement>('[role="dialog"]')).at(-1);
     expect(mihrabDialog?.className).toContain('celestial-obsidian-stage');
 
-    // Click Atheer Audio inside Mihrab sheet
+    // Click Masma‘ Audio inside Mihrab sheet
     const audioCard = Array.from(mihrabDialog!.querySelectorAll<HTMLButtonElement>('button')).find(
-      (b) => b.textContent?.includes('استوديو الأثير')
+      (b) => b.textContent?.includes('مَسمَع')
     );
     expect(audioCard).toBeDefined();
     await act(async () => {

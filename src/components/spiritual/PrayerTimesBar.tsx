@@ -518,12 +518,42 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
     );
   };
 
+  const isPrayerAlreadyLogged = (prayer: PrayerName): boolean => {
+    const status = todayLog?.prayers?.[prayer]?.status;
+    return status === 'on_time' || status === 'in_group' || status === 'late' || status === 'excused';
+  };
+
+  const isPrayerDue = (prayer: PrayerName): boolean => {
+    const target = prayerTimes[prayer as keyof typeof prayerTimes];
+    if (!(target instanceof Date)) return true;
+    return target.getTime() <= currentTime.getTime();
+  };
+
+  const notifyPrayerNotDue = (prayer: PrayerName) => {
+    const target = prayerTimes[prayer as keyof typeof prayerTimes];
+    const pObj = prayerCards.find((c) => c.name === prayer);
+    const title = pObj?.title || prayer;
+    const formatted = target instanceof Date ? formatPrayerTime(target, isAr) : '';
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    notify.info(
+      isAr
+        ? `لم يحن وقت صلاة ${title} بعد${formatted ? ` (${formatted})` : ''}`
+        : `${title} is not due yet${formatted ? ` (${formatted})` : ''}`
+    );
+  };
+
   const handleMarkPrayer = async (
     prayer: PrayerName,
     status: 'on_time' | 'in_group' | 'late' | 'excused',
     sunnahDetails?: PrayerSunnahDetails,
     tapEvent?: React.MouseEvent
   ) => {
+    if (!isPrayerDue(prayer) && !isPrayerAlreadyLogged(prayer)) {
+      setSelectedPrayerAction(null);
+      notifyPrayerNotDue(prayer);
+      return;
+    }
     try {
       const originX =
         tapEvent && typeof window !== 'undefined'
@@ -589,6 +619,10 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
   const prayers = todayLog?.prayers || {};
 
   const handleOpenPrayerModal = (prayerName: PrayerName) => {
+    if (!isPrayerDue(prayerName) && !isPrayerAlreadyLogged(prayerName)) {
+      notifyPrayerNotDue(prayerName);
+      return;
+    }
     setSelectedPrayerAction(prayerName);
     const existing = prayers[prayerName];
     setModalStatus(
@@ -1223,9 +1257,13 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
                 <button
                   type="button"
                   onClick={async (e) => {
-                    soundSynth.playStreakMilestoneChime();
-                    haptic.vibrateSprintCelebration();
                     if (!isActiveDone) {
+                      if (!isPrayerDue(activeCard.name)) {
+                        notifyPrayerNotDue(activeCard.name);
+                        return;
+                      }
+                      soundSynth.playStreakMilestoneChime();
+                      haptic.vibrateSprintCelebration();
                       await handleMarkPrayer(
                         activeCard.name,
                         'in_group',
@@ -1238,6 +1276,8 @@ export const PrayerTimesBar: React.FC<PrayerTimesBarProps> = ({
                         e
                       );
                     } else {
+                      soundSynth.playTactileClick();
+                      haptic.vibrateLight();
                       handleOpenPrayerModal(activeCard.name);
                     }
                   }}

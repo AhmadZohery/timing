@@ -1105,7 +1105,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             <span
               className="flex items-end gap-0.5 h-6 px-2"
               role="img"
-              aria-label={isAr ? 'أثير السيرة يعمل' : 'Faith audio playing'}
+              aria-label={isAr ? 'مَسمَع السيرة يعمل' : 'Masma‘ audio playing'}
             >
               {[10, 18, 14, 22, 12].map((h, i) => (
                 <span

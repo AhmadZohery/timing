@@ -589,7 +589,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         return `أنت الآن ضمن ساعات عملك وتركيزك (${userWorkStartHour}:00 – ${userWorkEndHour}:00)؛ ركّز في أولوياتك الكبرى وأنجز مهامك في أشواط تركيز عميقة دون تشتت.`;
       }
       if (isWorkoutWindow) {
-        return 'انتهت ساعات العمل وحان موعد شحذ الجسد وتجديد النشاط البدني؛ انطلق لتمرينك مستمعاً لأثير السيرة النبوية فالمؤمن القوي أحب إلى الله.';
+        return 'انتهت ساعات العمل وحان موعد شحذ الجسد وتجديد النشاط البدني؛ انطلق لتمرينك مستمعاً لمَسمَع السيرة النبوية فالمؤمن القوي أحب إلى الله.';
       }
       if (isMaghrib) {
         return 'اقترب اليوم من ختامه؛ دوّن فكرتك الذهبية وإنجازاتك، واحمد الله على التوفيق والسداد، واستعد لمراجعة اليوم.';
@@ -642,7 +642,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             ? '🥊 جولات الملاكمة والفنون القتالية مع السيرة'
             : 'Boxing & Combat Sports with Faith Stream',
           description: isAr
-            ? 'مؤقت الجولات الاحترافي مع أثير السيرة النبوية وبطولات الصحابة.'
+            ? 'مؤقت الجولات الاحترافي مع مَسمَع السيرة النبوية وبطولات الصحابة.'
             : 'Pro round timer & combat drills with prophetic biography stream.',
           cta: isAr ? 'انطلق إلى حلبة النزال 🥊' : 'Enter Combat Arena 🥊',
           icon: Dumbbell,
@@ -657,7 +657,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             ? '⚽ مباراة كرة القدم والبادل واللياقة'
             : 'Football & Padel Match Tracker',
           description: isAr
-            ? 'تسجيل الأهداف وصناعة اللعب، تقييم الأداء البدني وأثير الهمة العالية.'
+            ? 'تسجيل الأهداف وصناعة اللعب، تقييم الأداء البدني ومَسمَع الهمة العالية.'
             : 'Track goals, assists, match intensity and physical performance.',
           cta: isAr ? 'انطلق إلى سجل المباراة ⚽' : 'Track Match ⚽',
           icon: Dumbbell,
@@ -672,7 +672,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             ? '🔥 كلاس فيتنس وتدريب جماعي مكثف'
             : 'High-Intensity Fitness Class',
           description: isAr
-            ? 'شوط حرق السعرات واللياقة العالية مع أثير السيرة النبوية والتحفيز.'
+            ? 'شوط حرق السعرات واللياقة العالية مع مَسمَع السيرة النبوية والتحفيز.'
             : 'Cardio conditioning, calories burning and high energy faith stream.',
           cta: isAr ? 'انطلق إلى كلاس الفيتنس 🔥' : 'Start Fitness Class 🔥',
           icon: Dumbbell,
@@ -683,10 +683,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       return {
         id: 'GYM_ANCHOR' as StationId,
         title: isAr
-          ? '🏋️ النشاط البدني وأثير السيرة النبوية (الجيم)'
+          ? '🏋️ النشاط البدني ومَسمَع السيرة النبوية (الجيم)'
           : 'Strength Training & Faith Stream (Gym)',
         description: isAr
-          ? 'تمارين القوة واللياقة وشحن العزيمة مع أثير السيرة النبوية في موعدك المحدد.'
+          ? 'تمارين القوة واللياقة وشحن العزيمة مع مَسمَع السيرة النبوية في موعدك المحدد.'
           : 'Weightlifting routines & inspiring prophetic history at your scheduled time.',
         cta: isAr ? 'انطلق إلى الجيم مع السيرة النبوية 🎙️' : 'Start Gym with Faith Stream 🎙️',
         icon: Dumbbell,
@@ -2258,7 +2258,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             {isAr ? 'تأمل واكتشف' : 'Explore'}
           </h2>
           <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            {isAr ? 'التدبر، الأثير، وومضات المعرفة' : 'Tadabbur, Atheer & Daily Highlights'}
+            {isAr ? 'التدبر، مَسمَع، وومضات المعرفة' : 'Tadabbur, Masma‘ & Daily Highlights'}
           </span>
         </div>
 
@@ -2326,11 +2326,11 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   aria-label={
                     faithPlaying
                       ? isAr
-                        ? 'إيقاف الأثير مؤقتاً'
-                        : 'Pause Audio'
+                        ? 'إيقاف مَسمَع مؤقتاً'
+                        : 'Pause Masma‘'
                       : isAr
-                      ? 'تشغيل الأثير فوراً'
-                      : 'Play Audio'
+                      ? 'تشغيل مَسمَع فوراً'
+                      : 'Play Masma‘'
                   }
                   className={`relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.97] transition-transform shadow-sm border ${
                     faithPlaying
@@ -2367,7 +2367,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 >
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-habit-gold/20 text-amber-200 border border-habit-gold/40">
-                      {faithPlaying ? (isAr ? 'يصدح الآن' : 'Live') : isAr ? 'محراب الأثير' : 'Atheer'}
+                      {faithPlaying ? (isAr ? 'يصدح الآن' : 'Live') : isAr ? 'مَسمَع' : 'Masma‘'}
                     </span>
                     <span className="text-xs font-semibold text-emerald-200 truncate">
                       {faithAudioState.currentSheikhAr ||
@@ -2448,7 +2448,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   className="touch-target-y px-2.5 py-1 rounded-full bg-white hover:bg-zinc-100 text-habit-obsidian text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer shadow-xs"
                 >
                   <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{isAr ? 'استوديو الأثير' : 'Atheer Studio'}</span>
+                  <span>{isAr ? 'مَسمَع' : 'Masma‘'}</span>
                 </button>
               </div>
             </div>
@@ -2679,7 +2679,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               badgeBg: 'bg-habit-obsidian text-white',
               cardBg: 'bento-3d-rose border-white/50 dark:border-rose-500/25',
               title: isAr ? 'المحراب والتدبر' : 'Sacred Sanctuary',
-              sub: isAr ? 'القرآن، الأذكار، والأثير' : 'Quran, Adhkar & Audio',
+              sub: isAr ? 'القرآن، الأذكار، ومَسمَع' : 'Quran, Adhkar & Masma‘',
             },
             {
               id: 'growth',

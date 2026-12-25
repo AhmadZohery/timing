@@ -649,7 +649,7 @@ export class GymFaithAudioService {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: this.state.currentTitleAr,
         artist: this.state.currentSheikhAr,
-        album: this.state.mode === 'series' ? 'سلاسل السيرة والهمم' : 'أثير الرياضة الإيماني',
+        album: this.state.mode === 'series' ? 'سلاسل السيرة والهمم' : 'مَسمَع مضمار',
         artwork: [
           {
             src: './icons/midmar-royal-192.png',
@@ -1595,7 +1595,7 @@ export class GymFaithAudioService {
     return false;
   }
 
-  public async playCustomUrl(url: string, titleAr: string, sheikhAr: string) {
+  public async playCustomUrl(url: string, titleAr: string, sheikhAr: string, isLive = false) {
     this.clearFadeTimer();
     this.clearReconnectTimeout();
     this.reconnectAttempts = 0;
@@ -1691,7 +1691,7 @@ export class GymFaithAudioService {
       isLoading: true,
       hasError: false,
       errorMessage: null,
-      ...(isDifferent ? { currentTime: 0, duration: 0, isLiveStream: false } : {}),
+      ...(isDifferent ? { currentTime: 0, duration: 0, isLiveStream: Boolean(isLive) } : { isLiveStream: Boolean(isLive) || this.state.isLiveStream }),
     });
     this.saveResumePoint();
 

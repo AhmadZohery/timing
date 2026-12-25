@@ -15,6 +15,8 @@ import {
   Loader2,
   Tv,
   Headphones,
+  Radio,
+  Globe,
 } from 'lucide-react';
 import {
   gymFaithAudio,
@@ -51,6 +53,7 @@ export interface MobileAudioTrack {
     | 'adhkar'
     | 'tazkiyah'
     | 'radio'
+    | 'world_radio'
     | 'mindset'
     | 'zawaj'
     | 'siyra'
@@ -59,6 +62,7 @@ export interface MobileAudioTrack {
   audioUrl: string;
   durationFormatted: string;
   badgeAr: string;
+  badgeEn?: string;
   icon: string;
   isLive?: boolean;
   sourceType?: 'mp3' | 'youtube' | 'soundcloud';
@@ -1219,10 +1223,149 @@ export const VERIFIED_FAITH_TRACKS: MobileAudioTrack[] = [
     audioUrl: ch.streamUrl,
     durationFormatted: 'بث مباشر 24/7',
     badgeAr: ch.badgeAr,
+    badgeEn: ch.badgeEn,
     icon: ch.icon || '📻',
     isLive: true,
   })),
+
+  // --- 8. إذاعات العالم والتركيز الحية (غير ديني — 8 Verified 24/7 HTTPS Streams) ---
+  {
+    id: 'soma_groove_salad',
+    titleAr: 'راديو التركيز الهادئ — Groove Salad',
+    titleEn: 'Groove Salad — Calm Focus Beats',
+    sheikhAr: 'SomaFM • إيقاعات هادئة ومحيطية للعمل العميق',
+    sheikhEn: 'SomaFM • Ambient & Chill Beats for deep work',
+    category: 'world_radio',
+    audioUrl: 'https://ice1.somafm.com/groovesalad-128-mp3',
+    durationFormatted: 'مباشر 24/7',
+    badgeAr: 'مباشر • غير ديني',
+    badgeEn: 'Live • Focus',
+    icon: '🎧',
+    isLive: true,
+    sourceType: 'mp3',
+    takeawayAr: 'موسيقى محيطية وإيقاعات هادئة للعمل العميق والتركيز المستمر بلا تشتيت.',
+  },
+  {
+    id: 'soma_drone_zone',
+    titleAr: 'أمواج السكون — Drone Zone',
+    titleEn: 'Drone Zone — Deep Atmospheric Soundscapes',
+    sheikhAr: 'SomaFM • أصوات محيطية عميقة للدراسة والقراءة',
+    sheikhEn: 'SomaFM • Deep atmospheric soundscapes for studying & reading',
+    category: 'world_radio',
+    audioUrl: 'https://ice1.somafm.com/dronezone-128-mp3',
+    durationFormatted: 'مباشر 24/7',
+    badgeAr: 'مباشر • غير ديني',
+    badgeEn: 'Live • Study',
+    icon: '🌌',
+    isLive: true,
+    sourceType: 'mp3',
+    takeawayAr: 'طبقات صوتية عميقة وهادئة تعزل الضوضاء أثناء القراءة والمذاكرة.',
+  },
+  {
+    id: 'soma_deep_space',
+    titleAr: 'فضاء الهدوء — Deep Space One',
+    titleEn: 'Deep Space One — Calm Cosmic Ambient',
+    sheikhAr: 'SomaFM • محيط كوني هادئ بلا كلمات',
+    sheikhEn: 'SomaFM • Calm cosmic ambient, zero vocals',
+    category: 'world_radio',
+    audioUrl: 'https://ice1.somafm.com/deepspaceone-128-mp3',
+    durationFormatted: 'مباشر 24/7',
+    badgeAr: 'مباشر • غير ديني',
+    badgeEn: 'Live • Zero Vocals',
+    icon: '🪐',
+    isLive: true,
+    sourceType: 'mp3',
+    takeawayAr: 'أجواء كونية صافية تماماً بدون كلمات لتصفية الذهن والكتابة.',
+  },
+  {
+    id: 'soma_lush',
+    titleAr: 'استراحة هادئة — Lush',
+    titleEn: 'Lush — Soft Mellow Chillout',
+    sheikhAr: 'SomaFM • استرخاء ناعم ودافئ',
+    sheikhEn: 'SomaFM • Soft mellow chillout',
+    category: 'world_radio',
+    audioUrl: 'https://ice1.somafm.com/lush-128-mp3',
+    durationFormatted: 'مباشر 24/7',
+    badgeAr: 'مباشر • غير ديني',
+    badgeEn: 'Live • Chillout',
+    icon: '🍃',
+    isLive: true,
+    sourceType: 'mp3',
+    takeawayAr: 'موسيقى استرخاء ناعمة ودافئة لفترات الراحة وتجديد النشاط.',
+  },
+  {
+    id: 'soma_beat_blender',
+    titleAr: 'إيقاع العمل الليلي — Beat Blender',
+    titleEn: 'Beat Blender — Late-Night Coding & Workflow',
+    sheikhAr: 'SomaFM • إيقاع برمجة وسهر هادئ',
+    sheikhEn: 'SomaFM • Late-night coding & workflow',
+    category: 'world_radio',
+    audioUrl: 'https://ice1.somafm.com/beatblender-128-mp3',
+    durationFormatted: 'مباشر 24/7',
+    badgeAr: 'مباشر • غير ديني',
+    badgeEn: 'Live • Workflow',
+    icon: '💻',
+    isLive: true,
+    sourceType: 'mp3',
+    takeawayAr: 'إيقاعات متوازنة تدعم جلسات البرمجة والتصميم والعمل الليلي.',
+  },
+  {
+    id: 'rp_main_mix',
+    titleAr: 'راديو بارادايس — العالم',
+    titleEn: 'Radio Paradise — Global Main Mix',
+    sheikhAr: 'Radio Paradise • موسيقى وثقافة عالمية بلا إعلانات',
+    sheikhEn: 'Radio Paradise • Ad-free eclectic global music & culture',
+    category: 'world_radio',
+    audioUrl: 'https://stream.radioparadise.com/mp3-128',
+    durationFormatted: 'مباشر 24/7',
+    badgeAr: 'مباشر • غير ديني',
+    badgeEn: 'Live • Culture',
+    icon: '🌍',
+    isLive: true,
+    sourceType: 'mp3',
+    takeawayAr: 'بث عالمي منتقى بعناية دون إعلانات يجمع الموسيقى والثقافة المتنوعة.',
+  },
+  {
+    id: 'rp_mellow_mix',
+    titleAr: 'راديو بارادايس — الهادئ',
+    titleEn: 'Radio Paradise — Mellow Mix',
+    sheikhAr: 'Radio Paradise • أكوستيك ومحيطي دافئ',
+    sheikhEn: 'Radio Paradise • Warm mellow acoustic & ambient',
+    category: 'world_radio',
+    audioUrl: 'https://stream.radioparadise.com/mellow-128',
+    durationFormatted: 'مباشر 24/7',
+    badgeAr: 'مباشر • غير ديني',
+    badgeEn: 'Live • Acoustic',
+    icon: '☕',
+    isLive: true,
+    sourceType: 'mp3',
+    takeawayAr: 'أنغام أكوستيك دافئة وهادئة مريحة للأعصاب بلا مقاطعات إعلانية.',
+  },
+  {
+    id: 'bbc_world_service',
+    titleAr: 'بي بي سي العالمية — أخبار وثقافة',
+    titleEn: 'BBC World Service — Global News & Culture',
+    sheikhAr: 'BBC World Service • بث إخباري وثقافي بالإنجليزية',
+    sheikhEn: 'BBC World Service • Live global news & culture in English',
+    category: 'world_radio',
+    audioUrl: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service',
+    durationFormatted: 'مباشر 24/7',
+    badgeAr: 'أخبار وثقافة • غير ديني',
+    badgeEn: 'Live • News & Culture',
+    icon: '🌐',
+    isLive: true,
+    sourceType: 'mp3',
+    takeawayAr: 'متابعة حية للأخبار الدولية والثقافة والعلوم وتقوية الاستماع بالإنجليزية.',
+  },
 ];
+
+const QUICK_WORLD_RADIO_TRACKS = VERIFIED_FAITH_TRACKS.filter(
+  (t) => t.category === 'world_radio'
+).slice(0, 4);
+
+const QUICK_QURAN_RADIO_TRACKS = VERIFIED_FAITH_TRACKS.filter(
+  (t) => t.category === 'radio'
+).slice(0, 4);
 
 export interface GuidedAcademyPath {
   id: string;
@@ -1326,14 +1469,14 @@ const formatSanctuarySeconds = formatAudioClock;
 // list's total height does not drift (and jump) while rows are being measured.
 const getTrackItemKey = (track: MobileAudioTrack) => track.id;
 const estimateTrackCardHeight = (_index: number, track: MobileAudioTrack) =>
-  track.category === 'radio' ? 82 : 156;
+  track.category === 'radio' ? 86 : track.category === 'world_radio' ? 124 : 156;
 const selectIsLiveStream = (s: { isLiveStream: boolean }) => s.isLiveStream;
 
 const SanctuaryLiveBadge: React.FC<{ className?: string }> = ({ className = '' }) => (
   <span
-    className={`inline-flex items-center gap-1 px-1.5 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold shrink-0 ${className}`}
+    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold border border-solar-gold/40 text-[11px] font-bold shrink-0 ${className}`}
   >
-    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true" />
+    <span className="w-1.5 h-1.5 rounded-full bg-solar-gold animate-pulse" aria-hidden="true" />
     {LIVE_LABEL_AR}
   </span>
 );
@@ -1461,9 +1604,9 @@ const SanctuaryCollapsedProgressRibbon: React.FC = () => {
   const { currentTime, duration } = useAudioProgress();
   if (!Number.isFinite(duration) || duration <= 0) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-emerald-100 dark:bg-zinc-800">
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-white/15">
       <div
-        className="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-teal-500 transition-all duration-300"
+        className="h-full bg-gradient-to-r from-solar-gold via-amber-300 to-emerald-400 transition-all duration-300"
         style={{
           width: `${Math.min(100, Math.round((currentTime / Math.max(1, duration)) * 100))}%`,
         }}
@@ -1505,7 +1648,7 @@ const SanctuaryExpandedScrubber: React.FC<{
   return (
     <>
       <div className="flex items-center gap-2 px-1" dir="ltr">
-        <span className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
+        <span className="text-[11px] font-mono font-bold text-white/80 tabular-nums shrink-0">
           {formatSanctuarySeconds(currentTime)}
         </span>
         <input
@@ -1515,9 +1658,9 @@ const SanctuaryExpandedScrubber: React.FC<{
           value={Math.min(currentTime, duration)}
           onChange={(e) => gymFaithAudio.seekTo(Number(e.target.value))}
           aria-label={isAr ? 'شريط التقدم الصوتي' : 'Audio progress scrubber'}
-          className="flex-1 h-1.5 bg-emerald-200 dark:bg-zinc-700 rounded-full appearance-none cursor-pointer accent-emerald-600"
+          className="flex-1 h-1.5 bg-white/20 rounded-full appearance-none cursor-pointer accent-solar-gold"
         />
-        <span className="text-[11px] font-mono font-bold text-zinc-600 dark:text-zinc-400 tabular-nums shrink-0">
+        <span className="text-[11px] font-mono font-bold text-white/80 tabular-nums shrink-0">
           {formatSanctuarySeconds(duration)}
         </span>
       </div>
@@ -1525,7 +1668,7 @@ const SanctuaryExpandedScrubber: React.FC<{
       {/* 📑 Track-Aware Semantic Chapter Milestones (فصول ومحطات المحاضرة الذكية) */}
       {duration > 120 && (
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end px-1" dir="rtl">
-          <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
+          <span className="text-[11px] font-bold text-solar-gold shrink-0">
             📑 فصول المجلس:
           </span>
           {chapters.map((ch, idx) => {
@@ -1545,10 +1688,10 @@ const SanctuaryExpandedScrubber: React.FC<{
                   gymFaithAudio.seekTo(targetSec);
                   onRewardToast?.(`📑 ${ch.stage}: ${ch.text}`);
                 }}
-                className={`px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-all ${
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 cursor-pointer transition-all ${
                   isCurrentChapter
-                    ? 'bg-emerald-700 text-amber-200 border-amber-400 shadow-2xs'
-                    : 'bg-amber-50/90 dark:bg-zinc-800 hover:bg-emerald-50 text-emerald-950 dark:text-emerald-200 border-amber-300/80'
+                    ? 'bg-solar-gold text-plum-deep border-solar-gold shadow-2xs'
+                    : 'bg-white/10 hover:bg-white/20 text-white border-white/15'
                 }`}
               >
                 {ch.icon} {ch.stage} ({formatSanctuarySeconds(targetSec)})
@@ -1567,8 +1710,8 @@ const SanctuaryDeckTimeLabel: React.FC = () => {
   if (isLive) return <SanctuaryLiveBadge />;
   if (!Number.isFinite(duration) || duration <= 0) return null;
   return (
-    <span className="font-mono text-[11px] text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
-      • {formatSanctuarySeconds(currentTime)} / {formatSanctuarySeconds(duration)}
+    <span className="font-mono text-[11px] text-solar-gold tabular-nums shrink-0">
+      • <bdi dir="ltr">{formatSanctuarySeconds(currentTime)} / {formatSanctuarySeconds(duration)}</bdi>
     </span>
   );
 };
@@ -1758,6 +1901,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
   const [expandedSeriesId, setExpandedSeriesId] = useState<string | null>('series_ayman_zawaj_bayt_muslim');
   const [activeCategory, setActiveCategory] = useState<
     | 'all'
+    | 'world_radio'
+    | 'radio'
     | 'favorites'
     | 'men_fiqh'
     | 'women_fiqh'
@@ -1768,8 +1913,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     | 'quran'
     | 'adhkar'
     | 'tazkiyah'
-    | 'radio'
   >(savedStudioPrefs?.activeCategory || 'all');
+  const [fmTunerMode, setFmTunerMode] = useState<'world' | 'quran'>('world');
   const [searchQuery, setSearchQuery] = useState('');
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => gymFaithAudio.getFavorites());
@@ -2214,18 +2359,19 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
   );
 
   const categories = useMemo(() => [
-    { id: 'all', label: isAr ? '✨ الكل' : 'All', count: allCombinedTracks.length },
-    { id: 'favorites', label: isAr ? '💖 المفضلة' : 'Favorites', count: favoriteIds.length },
-    { id: 'men_fiqh', label: isAr ? '🧔 دروس وفقه الرجل' : 'Men Fiqh & Character', count: allCombinedTracks.filter(t => t.category === 'men_fiqh').length },
-    { id: 'women_fiqh', label: isAr ? '🧕 دروس وفقه المرأة' : 'Women Fiqh & Sanctuary', count: allCombinedTracks.filter(t => t.category === 'women_fiqh').length },
-    { id: 'quran', label: isAr ? '📖 تلاوات خاشعة' : 'Recitations', count: allCombinedTracks.filter(t => t.category === 'quran').length },
-    { id: 'radio', label: isAr ? '📻 إذاعات حية 24/7' : 'Live Radios', count: allCombinedTracks.filter(t => t.category === 'radio').length },
-    { id: 'tazkiyah', label: isAr ? '💖 تزكية ورقائق' : 'Tazkiyah', count: allCombinedTracks.filter(t => t.category === 'tazkiyah').length },
-    { id: 'mindset', label: isAr ? '🧠 فكر ووعي' : 'Mindset', count: allCombinedTracks.filter(t => t.category === 'mindset').length },
-    { id: 'siyra', label: isAr ? '🕌 السيرة النبوية' : 'Seerah', count: allCombinedTracks.filter(t => t.category === 'siyra').length },
-    { id: 'khutbah', label: isAr ? '🎙️ خطب ومواعظ' : 'Khutbahs', count: allCombinedTracks.filter(t => t.category === 'khutbah').length },
-    { id: 'zawaj', label: isAr ? '🏡 البيت المسلم' : 'Marriage & Home', count: allCombinedTracks.filter(t => t.category === 'zawaj').length },
-    { id: 'adhkar', label: isAr ? '🌸 أذكار ورقية' : 'Adhkar', count: allCombinedTracks.filter(t => t.category === 'adhkar').length },
+    { id: 'all', label: isAr ? 'الكل' : 'All', count: allCombinedTracks.length },
+    { id: 'world_radio', label: isAr ? 'إذاعات العالم والتركيز' : 'Focus & World Radio', count: allCombinedTracks.filter(t => t.category === 'world_radio').length },
+    { id: 'radio', label: isAr ? 'إذاعات القرآن 24/7' : 'Quran Live Radios', count: allCombinedTracks.filter(t => t.category === 'radio').length },
+    { id: 'favorites', label: isAr ? 'المفضلة' : 'Favorites', count: favoriteIds.length },
+    { id: 'quran', label: isAr ? 'تلاوات خاشعة' : 'Recitations', count: allCombinedTracks.filter(t => t.category === 'quran').length },
+    { id: 'mindset', label: isAr ? 'فكر ووعي' : 'Mindset', count: allCombinedTracks.filter(t => t.category === 'mindset').length },
+    { id: 'tazkiyah', label: isAr ? 'تزكية ورقائق' : 'Tazkiyah', count: allCombinedTracks.filter(t => t.category === 'tazkiyah').length },
+    { id: 'men_fiqh', label: isAr ? 'دروس وفقه الرجل' : 'Men Fiqh & Character', count: allCombinedTracks.filter(t => t.category === 'men_fiqh').length },
+    { id: 'women_fiqh', label: isAr ? 'دروس وفقه المرأة' : 'Women Fiqh & Sanctuary', count: allCombinedTracks.filter(t => t.category === 'women_fiqh').length },
+    { id: 'siyra', label: isAr ? 'السيرة النبوية' : 'Seerah', count: allCombinedTracks.filter(t => t.category === 'siyra').length },
+    { id: 'khutbah', label: isAr ? 'خطب ومواعظ' : 'Khutbahs', count: allCombinedTracks.filter(t => t.category === 'khutbah').length },
+    { id: 'zawaj', label: isAr ? 'البيت المسلم' : 'Marriage & Home', count: allCombinedTracks.filter(t => t.category === 'zawaj').length },
+    { id: 'adhkar', label: isAr ? 'أذكار ورقية' : 'Adhkar', count: allCombinedTracks.filter(t => t.category === 'adhkar').length },
   ], [isAr, favoriteIds, allCombinedTracks]);
 
   const filteredTracks = useMemo(() => {
@@ -2241,8 +2387,11 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       const matchSearch =
         !q ||
         track.titleAr.toLowerCase().includes(q) ||
+        track.titleEn.toLowerCase().includes(q) ||
         track.sheikhAr.toLowerCase().includes(q) ||
+        track.sheikhEn.toLowerCase().includes(q) ||
         track.badgeAr.toLowerCase().includes(q) ||
+        (track.badgeEn && track.badgeEn.toLowerCase().includes(q)) ||
         (track.takeawayAr && track.takeawayAr.toLowerCase().includes(q));
       return matchCat && matchSearch;
     });
@@ -2313,7 +2462,12 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       if (matchedChannel) {
         gymFaithAudio.setChannel(matchedChannel.id, true);
       } else {
-        gymFaithAudio.playCustomUrl(track.audioUrl, track.titleAr, track.sheikhAr);
+        gymFaithAudio.playCustomUrl(
+          track.audioUrl,
+          track.titleAr,
+          track.sheikhAr,
+          Boolean(track.isLive || track.category === 'world_radio' || track.category === 'radio')
+        );
       }
       onRewardToast?.(
         isAr ? `▶️ جاري تشغيل: ${track.titleAr}` : `Playing: ${track.titleEn}`
@@ -2423,11 +2577,9 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     return { paddingBottom: `calc(${reserved}px + env(safe-area-inset-bottom, 0px))` };
   }, [hasActiveStudioDeck, studioDockHeight]);
 
-  // Quick Live Radio Stations for 1-Tap FM Tuning
-  const quickRadioTracks = useMemo(
-    () => allCombinedTracks.filter((t) => t.category === 'radio').slice(0, 4),
-    [allCombinedTracks]
-  );
+  // Quick Live Radio Stations for 1-Tap FM Tuning (Separated: Focus & World vs Quran)
+  const quickRadioTracks = QUICK_QURAN_RADIO_TRACKS;
+  const quickWorldRadioTracks = QUICK_WORLD_RADIO_TRACKS;
 
   // Circadian Time-of-Day Smart Prescription & Wheel of Wisdom (شمسة البصيرة الدوّارة ووصفة الساعة)
   const circadianPrescription = useMemo(() => {
@@ -2462,7 +2614,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     const activeId = wheelSurpriseTrackId || defaultTrackId;
     const track =
       allCombinedTracks.find((t) => t.id === activeId) ||
-      allCombinedTracks.find((t) => t.category !== 'radio') ||
+      allCombinedTracks.find((t) => t.category !== 'radio' && t.category !== 'world_radio') ||
       allCombinedTracks[0];
 
     return { labelAr, descAr, badgeGradient, track, isSurprise: Boolean(wheelSurpriseTrackId) };
@@ -2473,7 +2625,12 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     soundSynth.playTactileClick();
     haptic.vibrateMedium();
     setIsSpinningWheel(true);
-    const pool = allCombinedTracks.filter((t) => t.category !== 'radio' && t.id !== circadianPrescription.track?.id);
+    const pool = allCombinedTracks.filter(
+      (t) =>
+        t.category !== 'radio' &&
+        t.category !== 'world_radio' &&
+        t.id !== circadianPrescription.track?.id
+    );
     setTimeout(() => {
       if (pool.length > 0) {
         const picked = pool[Math.floor(Math.random() * pool.length)];
@@ -2783,12 +2940,12 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
       }
     }
     // Smart Auto-Pilot fallback: pick next uncompleted non-radio track
-    const nonRadio = allCombinedTracks.filter((t) => t.category !== 'radio');
+    const nonRadio = allCombinedTracks.filter((t) => t.category !== 'radio' && t.category !== 'world_radio');
     const curIdx = nonRadio.findIndex((t) => t.id === playingTrackId);
     const fallbackTrack = nonRadio[(curIdx + 1) % Math.max(1, nonRadio.length)];
     if (fallbackTrack) {
       handleTogglePlayTrack(fallbackTrack);
-      onRewardToast?.(`⏭️ اقتراح الأثير المتصل: ${fallbackTrack.titleAr}`);
+      onRewardToast?.(`⏭️ اقتراح مَسمَع المتصل: ${fallbackTrack.titleAr}`);
     }
   };
 
@@ -2952,70 +3109,78 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
     []
   );
 
-  // Color-coded 3D Bento card palette per track category
+  // Edition 3 Opaline Plum, Jewel Emerald & Solar Gold card accents per category
   const getCategoryCardTheme = (cat: MobileAudioTrack['category']) => {
     switch (cat) {
+      case 'world_radio':
+        return {
+          card: 'opaline-glass border-emerald-jewel/30 dark:border-emerald-500/30 hover:border-emerald-jewel/65',
+          iconBox: 'bg-emerald-mist dark:bg-emerald-950/70 text-emerald-jewel dark:text-emerald-300 border-emerald-jewel/25 dark:border-emerald-500/30',
+          sheikhText: 'text-emerald-jewel dark:text-emerald-300',
+          badge: 'bg-emerald-mist dark:bg-emerald-950/60 text-emerald-jewel dark:text-emerald-200 border-emerald-jewel/30 dark:border-emerald-500/35',
+          playBtn: 'bg-emerald-jewel hover:bg-emerald-800 text-white shadow-sm',
+        };
       case 'quran':
       case 'adhkar':
         return {
-          card: 'bg-gradient-to-br from-emerald-50/95 via-white to-teal-50/70 dark:from-emerald-950/45 dark:via-zinc-900 dark:to-teal-950/35 border-emerald-300/80 dark:border-emerald-500/30 hover:border-emerald-400',
-          iconBox: 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 border-emerald-300/70',
-          sheikhText: 'text-emerald-800 dark:text-emerald-300',
-          badge: 'bg-emerald-100/90 dark:bg-emerald-900/50 text-emerald-900 dark:text-emerald-200 border-emerald-300/60',
-          playBtn: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_6px_16px_-4px_rgba(5,150,105,0.55)]',
+          card: 'opaline-glass border-emerald-jewel/20 dark:border-emerald-500/25 hover:border-emerald-jewel/55',
+          iconBox: 'bg-emerald-mist dark:bg-emerald-950/65 text-emerald-jewel dark:text-emerald-300 border-emerald-jewel/20 dark:border-emerald-500/30',
+          sheikhText: 'text-emerald-jewel dark:text-emerald-300',
+          badge: 'bg-emerald-mist/90 dark:bg-emerald-950/55 text-emerald-jewel dark:text-emerald-200 border-emerald-jewel/25 dark:border-emerald-500/30',
+          playBtn: 'bg-emerald-jewel hover:bg-emerald-800 text-white shadow-sm',
         };
       case 'men_fiqh':
         return {
-          card: 'bg-gradient-to-br from-amber-50/95 via-white to-orange-50/70 dark:from-amber-950/45 dark:via-zinc-900 dark:to-orange-950/35 border-amber-300/85 dark:border-amber-500/30 hover:border-amber-400',
-          iconBox: 'bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 border-amber-300/70',
-          sheikhText: 'text-amber-900 dark:text-amber-300',
-          badge: 'bg-amber-100/90 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border-amber-300/60',
-          playBtn: 'bg-amber-600 hover:bg-amber-700 text-white shadow-[0_6px_16px_-4px_rgba(217,119,6,0.55)]',
+          card: 'opaline-glass border-solar-gold/35 dark:border-solar-gold/25 hover:border-solar-gold/70',
+          iconBox: 'bg-solar-gold-soft dark:bg-amber-950/60 text-solar-gold-ink dark:text-amber-200 border-solar-gold/35',
+          sheikhText: 'text-solar-gold-ink dark:text-amber-300',
+          badge: 'bg-solar-gold-soft dark:bg-amber-950/50 text-solar-gold-ink dark:text-amber-200 border-solar-gold/35',
+          playBtn: 'bg-plum-royal hover:bg-plum-deep text-white shadow-sm',
         };
       case 'women_fiqh':
         return {
-          card: 'bg-gradient-to-br from-rose-50/95 via-white to-pink-50/70 dark:from-rose-950/45 dark:via-zinc-900 dark:to-pink-950/35 border-rose-300/85 dark:border-rose-500/30 hover:border-rose-400',
-          iconBox: 'bg-rose-100 dark:bg-rose-900/60 text-rose-900 dark:text-rose-200 border-rose-300/70',
-          sheikhText: 'text-rose-800 dark:text-rose-300',
-          badge: 'bg-rose-100/90 dark:bg-rose-900/50 text-rose-950 dark:text-rose-200 border-rose-300/60',
-          playBtn: 'bg-rose-600 hover:bg-rose-700 text-white shadow-[0_6px_16px_-4px_rgba(225,29,72,0.5)]',
+          card: 'opaline-glass border-plum-border dark:border-plum-royal/40 hover:border-plum-royal/65',
+          iconBox: 'bg-plum-soft dark:bg-plum-royal/45 text-plum-royal dark:text-purple-200 border-plum-border dark:border-plum-royal/50',
+          sheikhText: 'text-plum-royal dark:text-purple-300',
+          badge: 'bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-purple-200 border-plum-border dark:border-plum-royal/50',
+          playBtn: 'bg-plum-royal hover:bg-plum-deep text-white shadow-sm',
         };
       case 'mindset':
       case 'siyra':
         return {
-          card: 'bg-gradient-to-br from-indigo-50/95 via-white to-violet-50/70 dark:from-indigo-950/45 dark:via-zinc-900 dark:to-violet-950/35 border-indigo-300/80 dark:border-indigo-500/30 hover:border-indigo-400',
-          iconBox: 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-900 dark:text-indigo-200 border-indigo-300/70',
-          sheikhText: 'text-indigo-800 dark:text-indigo-300',
-          badge: 'bg-indigo-100/90 dark:bg-indigo-900/50 text-indigo-950 dark:text-indigo-200 border-indigo-300/60',
-          playBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-[0_6px_16px_-4px_rgba(79,70,229,0.5)]',
+          card: 'opaline-glass border-plum-border dark:border-plum-royal/40 hover:border-plum-royal/65',
+          iconBox: 'bg-plum-soft dark:bg-plum-royal/45 text-plum-royal dark:text-purple-200 border-plum-border dark:border-plum-royal/50',
+          sheikhText: 'text-plum-royal dark:text-purple-300',
+          badge: 'bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-purple-200 border-plum-border dark:border-plum-royal/50',
+          playBtn: 'bg-plum-royal hover:bg-plum-deep text-white shadow-sm',
         };
       case 'radio':
         return {
-          card: 'bg-gradient-to-br from-sky-50/95 via-white to-cyan-50/75 dark:from-sky-950/45 dark:via-zinc-900 dark:to-cyan-950/35 border-sky-300/85 dark:border-sky-500/30 hover:border-sky-400',
-          iconBox: 'bg-sky-100 dark:bg-sky-900/60 text-sky-900 dark:text-sky-200 border-sky-300/70',
-          sheikhText: 'text-sky-800 dark:text-sky-300',
-          badge: 'bg-sky-100/90 dark:bg-sky-900/50 text-sky-950 dark:text-sky-200 border-sky-300/60',
-          playBtn: 'bg-sky-600 hover:bg-sky-700 text-white shadow-[0_6px_16px_-4px_rgba(2,132,199,0.5)]',
+          card: 'opaline-glass border-plum-border dark:border-plum-royal/40 hover:border-plum-royal/65',
+          iconBox: 'bg-plum-soft dark:bg-plum-royal/45 text-plum-royal dark:text-purple-200 border-plum-border dark:border-plum-royal/50',
+          sheikhText: 'text-plum-royal dark:text-purple-300',
+          badge: 'bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-purple-200 border-plum-border dark:border-plum-royal/50',
+          playBtn: 'bg-plum-royal hover:bg-plum-deep text-white shadow-sm',
         };
       default:
         return {
-          card: 'bg-gradient-to-br from-orange-50/90 via-white to-amber-50/65 dark:from-orange-950/40 dark:via-zinc-900 dark:to-amber-950/30 border-orange-300/80 dark:border-orange-500/30 hover:border-orange-400',
-          iconBox: 'bg-orange-100 dark:bg-orange-900/60 text-orange-900 dark:text-orange-200 border-orange-300/70',
-          sheikhText: 'text-orange-900 dark:text-orange-300',
-          badge: 'bg-orange-100/90 dark:bg-orange-900/50 text-orange-950 dark:text-orange-200 border-orange-300/60',
-          playBtn: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_6px_16px_-4px_rgba(5,150,105,0.5)]',
+          card: 'opaline-glass border-solar-gold/30 dark:border-solar-gold/25 hover:border-solar-gold/60',
+          iconBox: 'bg-solar-gold-soft dark:bg-amber-950/60 text-solar-gold-ink dark:text-amber-200 border-solar-gold/30',
+          sheikhText: 'text-solar-gold-ink dark:text-amber-300',
+          badge: 'bg-solar-gold-soft dark:bg-amber-950/50 text-solar-gold-ink dark:text-amber-200 border-solar-gold/30',
+          playBtn: 'bg-emerald-jewel hover:bg-emerald-800 text-white shadow-sm',
         };
     }
   };
 
   return (
-    <div className="flex flex-col h-[93dvh] sm:h-[88dvh] max-h-[880px] w-full min-w-0 bg-[#faf7f0] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 rounded-[32px] overflow-hidden isolate shadow-[0_24px_80px_rgba(6,78,59,0.28)] border-2 border-amber-300/80 dark:border-amber-500/30 relative">
+    <div className="flex flex-col h-[93dvh] sm:h-[88dvh] max-h-[880px] w-full min-w-0 bg-opaline-canvas dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 rounded-[28px] overflow-hidden isolate shadow-[0_24px_80px_rgba(42,22,51,0.3)] border border-plum-border dark:border-plum-royal/45 relative">
       {/* Subtle Mamluk Geometric Watermark */}
-      <div className="pointer-events-none absolute inset-0 bg-islamic-pattern opacity-[0.045] dark:opacity-[0.03]" />
+      <div className="pointer-events-none absolute inset-0 bg-islamic-pattern opacity-[0.035] dark:opacity-[0.03]" />
 
-      {/* 1. Sleek Compact 2-Row Royal Mihrab Crown Header (Liberates 82%+ Mobile Scroll Canvas) */}
-      <div className="bg-gradient-to-br from-[#ecfdf5] via-[#fef9c3]/70 to-[#e0e7ff]/75 dark:from-emerald-950/90 dark:via-zinc-900 dark:to-indigo-950/85 px-3 pt-2.5 pb-2 border-b border-amber-300/70 dark:border-amber-500/25 shrink-0 relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-amber-400 to-indigo-500" />
+      {/* 1. Sleek Compact 2-Row Edition 3 Opaline Plum Crown Header (Liberates 82%+ Mobile Scroll Canvas) */}
+      <div className="bg-gradient-to-br from-plum-soft/90 via-opaline-canvas to-emerald-mist/60 dark:from-plum-deep/95 dark:via-zinc-950 dark:to-zinc-900 px-3 pt-2.5 pb-2.5 border-b border-plum-border dark:border-white/10 shrink-0 relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-plum-royal via-solar-gold to-emerald-jewel" />
 
         {/* Live Atmospheric Sanctuary Weather Visual Overlays */}
         {ambientMode === 'rain' && (
@@ -3052,10 +3217,11 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 }
               }}
               title={isAr ? 'اضغط للتشغيل أو الإيقاف المؤقت' : 'Tap to Play / Pause'}
-              className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer group shadow-[0_4px_14px_rgba(6,78,59,0.25)] active:scale-95 transition-transform"
+              aria-label={audioState.isPlaying ? (isAr ? 'إيقاف مؤقت' : 'Pause') : (isAr ? 'تشغيل' : 'Play')}
+              className="relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer group shadow-[0_6px_16px_rgba(42,22,51,0.3)] active:scale-[0.97] transition-transform"
             >
               {audioState.isPlaying && (
-                <span className="pointer-events-none absolute -inset-0.5 rounded-full border-2 border-amber-400/70 animate-ping opacity-40" />
+                <span className="pointer-events-none absolute -inset-0.5 rounded-full border-2 border-solar-gold/75 animate-ping opacity-40" />
               )}
               <svg
                 viewBox="0 0 100 100"
@@ -3065,19 +3231,19 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               >
                 <defs>
                   <radialGradient id="shamsaDiscGrad" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#fef3c7" />
-                    <stop offset="45%" stopColor="#059669" />
-                    <stop offset="82%" stopColor="#064e3b" />
-                    <stop offset="100%" stopColor="#d97706" />
+                    <stop offset="0%" stopColor="#fbf3e2" />
+                    <stop offset="48%" stopColor="#3f234b" />
+                    <stop offset="84%" stopColor="#2a1633" />
+                    <stop offset="100%" stopColor="#d49b35" />
                   </radialGradient>
                 </defs>
-                <circle cx="50" cy="50" r="48" fill="url(#shamsaDiscGrad)" stroke="#f59e0b" strokeWidth="2.5" />
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#fde68a" strokeWidth="0.8" strokeDasharray="4 3" opacity="0.75" />
-                <rect x="26" y="26" width="48" height="48" rx="4" fill="none" stroke="#fbbf24" strokeWidth="1.4" opacity="0.85" />
-                <rect x="26" y="26" width="48" height="48" rx="4" fill="none" stroke="#fbbf24" strokeWidth="1.4" opacity="0.85" transform="rotate(45 50 50)" />
-                <circle cx="50" cy="50" r="15" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
+                <circle cx="50" cy="50" r="48" fill="url(#shamsaDiscGrad)" stroke="#d49b35" strokeWidth="2.5" />
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#fbf3e2" strokeWidth="0.8" strokeDasharray="4 3" opacity="0.65" />
+                <rect x="26" y="26" width="48" height="48" rx="4" fill="none" stroke="#d49b35" strokeWidth="1.4" opacity="0.85" />
+                <rect x="26" y="26" width="48" height="48" rx="4" fill="none" stroke="#d49b35" strokeWidth="1.4" opacity="0.85" transform="rotate(45 50 50)" />
+                <circle cx="50" cy="50" r="16" fill="#fbf3e2" stroke="#d49b35" strokeWidth="2" />
               </svg>
-              <div className="absolute inset-0 flex items-center justify-center text-emerald-900">
+              <div className="absolute inset-0 flex items-center justify-center text-plum-deep">
                 {audioState.isPlaying ? (
                   <Pause className="w-3.5 h-3.5 fill-current" />
                 ) : (
@@ -3088,32 +3254,32 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/80">
-                  {isAr ? '۞ مِحراب الوعي' : '۞ Mihrab'}
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-plum-royal text-white dark:bg-solar-gold/20 dark:text-solar-gold border border-solar-gold/40">
+                  {isAr ? 'مَسمَع' : 'Masma‘'}
                 </span>
                 {completedTrackIds.length > 0 && (
-                  <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-950 dark:text-indigo-200 border border-indigo-300">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-950/60 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/25 dark:border-emerald-500/30 tabular-nums">
                     🎓 {completedTrackIds.length}
                   </span>
                 )}
                 {audioState.isPlaying && (
-                  <div className="flex items-end gap-[2px] h-3 px-1 py-0.5 rounded-full bg-emerald-900/10 dark:bg-emerald-400/15">
+                  <div className="flex items-end gap-[2px] h-3 px-1.5 py-0.5 rounded-full bg-plum-royal/10 dark:bg-solar-gold/15">
                     {[5, 10, 7, 11].map((h, idx) => (
                       <span
                         key={idx}
-                        className="w-[2px] rounded-full bg-gradient-to-t from-emerald-600 to-amber-500 wave-bar wave-bar-play"
+                        className="w-[2px] rounded-full bg-gradient-to-t from-plum-royal to-solar-gold dark:from-emerald-400 dark:to-solar-gold wave-bar wave-bar-play"
                         style={{ height: `${h}px`, '--d': `${0.5 + idx * 0.08}s` } as React.CSSProperties}
                       />
                     ))}
                   </div>
                 )}
               </div>
-              <h2 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white truncate">
+              <h2 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white truncate mt-0.5">
                 {audioState.isPlaying && audioState.currentTitleAr
                   ? audioState.currentTitleAr
                   : isAr
-                  ? 'أكاديمية واستوديو أثير الوعي'
-                  : 'Midmar Faith & Awareness Studio'}
+                  ? 'مَسمَع — إذاعات العالم والصوتيات'
+                  : 'Masma‘ — World Radio & Audio Studio'}
               </h2>
             </div>
           </div>
@@ -3129,14 +3295,14 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 setIsAmbiencePopoverOpen(false);
                 setIsCustomDrawerOpen(false);
               }}
-              className={`px-2 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`touch-target min-h-9 px-2.5 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 isSmartConciergeOpen
-                  ? 'bg-indigo-600 text-white border-amber-300 ring-2 ring-amber-300/60'
-                  : 'bg-gradient-to-r from-amber-100 to-emerald-100 dark:from-indigo-950 dark:to-emerald-950 text-zinc-950 dark:text-amber-200 border-amber-400/90'
+                  ? 'bg-plum-royal text-white border-solar-gold ring-2 ring-solar-gold/40'
+                  : 'opaline-glass text-plum-royal dark:text-solar-gold border-plum-border dark:border-white/15 hover:bg-plum-soft/70 dark:hover:bg-white/10'
               }`}
               title={isAr ? 'مستشار القلب والوقت الذكي' : 'Smart Concierge'}
             >
-              <span>🧭</span>
+              <span aria-hidden="true">🧭</span>
               <span className="hidden xs:inline">{isAr ? 'رشّح لي' : 'Advise'}</span>
             </button>
 
@@ -3149,14 +3315,14 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 setIsSmartConciergeOpen(false);
                 setIsCustomDrawerOpen(false);
               }}
-              className={`px-2 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`touch-target min-h-9 px-2.5 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 ambientMode !== 'off' || isAmbiencePopoverOpen
-                  ? 'bg-indigo-600 text-white border-amber-300 shadow-2xs'
-                  : 'bg-white/90 dark:bg-zinc-800 text-indigo-950 dark:text-indigo-200 border-indigo-300/80 dark:border-zinc-700'
+                  ? 'bg-emerald-jewel text-white border-emerald-jewel shadow-2xs'
+                  : 'opaline-glass text-zinc-800 dark:text-zinc-200 border-plum-border dark:border-white/15'
               }`}
               title={isAr ? 'مازج أجواء الخشوع والطبيعة (مطر • نسيم • دفء)' : 'Nature Ambience Mixer'}
             >
-              <span>{ambientMode === 'rain' ? '🌧️' : ambientMode === 'breeze' ? '🍃' : ambientMode === 'warmth' ? '🕯️' : '🌧️'}</span>
+              <span aria-hidden="true">{ambientMode === 'rain' ? '🌧️' : ambientMode === 'breeze' ? '🍃' : ambientMode === 'warmth' ? '🕯️' : '🌧️'}</span>
               <span className="hidden sm:inline">{isAr ? 'أجواء' : 'Ambience'}</span>
             </button>
 
@@ -3168,10 +3334,11 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 setIsSmartConciergeOpen(false);
                 setIsAmbiencePopoverOpen(false);
               }}
-              className={`px-2 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer ${
+              aria-label={isAr ? 'إضافة رابط خاص' : 'Add Custom Link'}
+              className={`touch-target min-w-9 min-h-9 px-2 rounded-full border text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center ${
                 isCustomDrawerOpen
-                  ? 'bg-emerald-700 text-white border-emerald-800'
-                  : 'bg-white/90 dark:bg-zinc-800 text-emerald-900 dark:text-emerald-200 border-emerald-300/80 dark:border-zinc-700'
+                  ? 'bg-emerald-jewel text-white border-emerald-jewel'
+                  : 'opaline-glass text-emerald-jewel dark:text-emerald-300 border-plum-border dark:border-white/15'
               }`}
               title={isAr ? 'إضافة وحفظ رابط يوتيوب أو ساوند كلاود خاص' : 'Add Custom Link'}
             >
@@ -3184,14 +3351,15 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 soundSynth.playTactileClick();
                 setIsSleepModalOpen(true);
               }}
-              className={`flex items-center gap-1 px-2 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer ${
+              aria-label={isAr ? 'مؤقت النوم' : 'Sleep Timer'}
+              className={`touch-target min-w-9 min-h-9 flex items-center justify-center gap-1 px-2 rounded-full border text-[11px] font-bold transition-all cursor-pointer ${
                 sleepSecondsLeft !== null
-                  ? 'bg-indigo-600 text-white border-indigo-700 font-mono animate-pulse'
-                  : 'bg-white/90 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border-amber-300/80 dark:border-zinc-700'
+                  ? 'bg-plum-royal text-white border-solar-gold font-mono animate-pulse'
+                  : 'opaline-glass text-plum-royal dark:text-zinc-200 border-plum-border dark:border-white/15'
               }`}
               title={isAr ? 'مؤقت النوم' : 'Sleep Timer'}
             >
-              <Moon className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-300" />
+              <Moon className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold" />
               {sleepSecondsLeft !== null && (
                 <span className="tabular-nums">
                   {Math.floor(sleepSecondsLeft / 60)}:{String(sleepSecondsLeft % 60).padStart(2, '0')}
@@ -3202,8 +3370,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
             <button
               type="button"
               onClick={onClose}
-              aria-label={isAr ? 'إغلاق الاستوديو' : 'Close Studio'}
-              className="w-8 h-8 rounded-full bg-white/90 dark:bg-zinc-800 hover:bg-rose-50 text-zinc-700 dark:text-zinc-200 hover:text-rose-700 border border-zinc-300/80 dark:border-zinc-700 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              aria-label={isAr ? 'إغلاق مَسمَع' : 'Close Masma‘'}
+              className="touch-target w-9 h-9 rounded-full opaline-glass hover:bg-rose-50 dark:hover:bg-rose-950/50 text-zinc-700 dark:text-zinc-200 hover:text-rose-700 border border-plum-border dark:border-white/15 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -3459,15 +3627,15 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
         {/* Row 2: 5-Mode Interactive Studio Switcher integrated cleanly into Crown */}
         <div
           role="tablist"
-          aria-label={isAr ? 'أقسام الأثير' : 'Atheer sections'}
-          className="mt-2 grid grid-cols-5 bg-white/90 dark:bg-zinc-950/90 p-0.5 rounded-xl border border-amber-300/70 dark:border-zinc-800 gap-0.5 shadow-inner relative z-10"
+          aria-label={isAr ? 'أقسام مَسمَع' : 'Masma‘ sections'}
+          className="mt-2.5 grid grid-cols-5 opaline-glass p-1 rounded-2xl gap-1 relative z-10"
         >
           {[
-            { id: 'tracks', label: isAr ? 'المختارات' : 'Curated', emoji: '🎧', activeGrad: 'from-emerald-600 to-teal-600' },
-            { id: 'paths', label: isAr ? 'مسارات' : 'Paths', emoji: '🎓', activeGrad: 'from-amber-600 to-emerald-600' },
-            { id: 'youtube', label: isAr ? 'يوتيوب' : 'YouTube', emoji: '⭐', activeGrad: 'from-rose-600 to-amber-600' },
-            { id: 'soundcloud', label: isAr ? 'ساوند' : 'SoundCloud', emoji: '☁️', activeGrad: 'from-orange-600 to-amber-500' },
-            { id: 'scholars', label: isAr ? 'العلماء' : 'Scholars', emoji: '🏛️', activeGrad: 'from-indigo-600 to-violet-600' },
+            { id: 'tracks', label: isAr ? 'المختارات' : 'Curated', emoji: '🎧' },
+            { id: 'paths', label: isAr ? 'مسارات' : 'Paths', emoji: '🎓' },
+            { id: 'youtube', label: isAr ? 'يوتيوب' : 'YouTube', emoji: '⭐' },
+            { id: 'soundcloud', label: isAr ? 'ساوند' : 'SoundCloud', emoji: '☁️' },
+            { id: 'scholars', label: isAr ? 'العلماء' : 'Scholars', emoji: '🏛️' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -3480,10 +3648,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 haptic.vibrateLight();
                 setViewMode(tab.id as any);
               }}
-              className={`min-w-0 min-h-11 px-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer ${
+              className={`min-w-0 min-h-11 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-[0.97] ${
                 viewMode === tab.id
-                  ? `bg-gradient-to-r ${tab.activeGrad} text-white shadow-2xs`
-                  : 'text-zinc-700 dark:text-zinc-400 hover:bg-amber-50/70 dark:hover:bg-zinc-800'
+                  ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-plum-soft/70 dark:hover:bg-white/10'
               }`}
             >
               <span className="hidden min-[420px]:inline" aria-hidden="true">{tab.emoji}</span>
@@ -4365,88 +4533,156 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               </div>
 
               <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar scroll-fade-end snap-x snap-mandatory pb-1 -mx-3.5 px-3.5 scroll-px-3.5">
-                {/* Hero Card 1: 🕰️ Circadian Time Prescription + Interactive Wheel of Wisdom */}
+                {/* Hero Card 1: 🕰️ Edition 3 Plum Cockpit Now-Playing / Circadian Spotlight */}
                 {circadianPrescription.track && (
-                  <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[360px] rounded-[24px] p-3.5 bg-gradient-to-br from-[#064e3b] via-[#0f766e] to-[#1e1b4b] text-white border-2 border-amber-400/90 shadow-[0_12px_28px_-8px_rgba(6,78,59,0.45)] flex flex-col justify-between gap-2.5 relative overflow-hidden">
-                    <div className="pointer-events-none absolute -top-10 -end-10 w-28 h-28 rounded-full bg-amber-400/20 blur-xl" />
+                  <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[360px] rounded-[24px] p-4 plum-cockpit text-white flex flex-col justify-between gap-2.5 relative overflow-hidden">
+                    <div className="pointer-events-none absolute -top-10 -end-10 w-28 h-28 rounded-full bg-solar-gold/20 blur-xl" />
 
                     <div className="space-y-1.5 relative z-10">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-bold shadow-2xs">
-                          {circadianPrescription.isSurprise
-                            ? '🎡 درّة مختارة من شمسة البصيرة'
-                            : circadianPrescription.labelAr}
-                        </span>
-                        <span className="text-[11px] font-mono font-bold text-amber-200">
-                          {circadianPrescription.track.durationFormatted}
+                        {audioState.isPlaying ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold border border-solar-gold/40 text-[11px] font-bold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-solar-gold animate-pulse" aria-hidden="true" />
+                            <span>{isAr ? 'يصدح الآن في مَسمَع' : 'Now Playing on Masma‘'}</span>
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full bg-solar-gold text-plum-deep text-[11px] font-bold shadow-2xs">
+                            {circadianPrescription.isSurprise
+                              ? '🎡 درّة مختارة من شمسة البصيرة'
+                              : circadianPrescription.labelAr}
+                          </span>
+                        )}
+                        <span className="text-[11px] font-mono font-bold text-solar-gold/90 tabular-nums">
+                          {audioState.isPlaying ? (isAr ? 'مباشر' : 'LIVE') : circadianPrescription.track.durationFormatted}
                         </span>
                       </div>
 
                       <h3 className="text-xs sm:text-sm font-bold text-white line-clamp-1">
-                        {circadianPrescription.track.titleAr}
+                        {audioState.isPlaying && audioState.currentTitleAr
+                          ? audioState.currentTitleAr
+                          : circadianPrescription.track.titleAr}
                       </h3>
-                      <p className="text-[11px] font-bold text-amber-300 truncate">
-                        {circadianPrescription.track.sheikhAr} • {circadianPrescription.track.badgeAr}
+                      <p className="text-[11px] font-bold text-solar-gold truncate">
+                        {audioState.isPlaying && audioState.currentSheikhAr
+                          ? audioState.currentSheikhAr
+                          : `${circadianPrescription.track.sheikhAr} • ${circadianPrescription.track.badgeAr}`}
                       </p>
-                      <p className="text-[11px] text-emerald-100/95 line-clamp-2 leading-relaxed">
+                      <p className="text-[11px] text-white/80 line-clamp-2 leading-relaxed">
                         💡{' '}
                         {circadianPrescription.track.takeawayAr ||
                           circadianPrescription.descAr}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/15 relative z-10">
+                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/15 relative z-10">
                       <button
                         type="button"
                         onClick={handleSpinWheelOfWisdom}
-                        className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-amber-200 border border-amber-300/40 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
+                        className="min-h-11 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-solar-gold border border-solar-gold/30 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer active:scale-[0.97] transition-transform"
                       >
-                        <span className={isSpinningWheel ? 'animate-spin inline-block' : ''}>🎡</span>
-                        <span>{isAr ? 'فاجئني بدرّة أخرى' : 'Surprise Me'}</span>
+                        <span className={isSpinningWheel ? 'animate-spin inline-block' : ''} aria-hidden="true">🎡</span>
+                        <span>{isAr ? 'فاجئني بدرّة' : 'Surprise Me'}</span>
                       </button>
 
                       <button
                         type="button"
-                        onClick={() => handleTogglePlayTrack(circadianPrescription.track)}
-                        className="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-[11px] font-bold flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95 transition-transform"
+                        onClick={() =>
+                          audioState.isPlaying
+                            ? gymFaithAudio.togglePlay()
+                            : handleTogglePlayTrack(circadianPrescription.track)
+                        }
+                        className="min-h-11 px-4 py-1.5 rounded-xl bg-solar-gold hover:bg-amber-400 text-plum-deep text-[11px] font-bold flex items-center gap-1.5 shadow-md cursor-pointer active:scale-[0.97] transition-transform"
                       >
-                        <span>{isAr ? 'تشغيل الآن' : 'Play Now'}</span>
-                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>
+                          {audioState.isPlaying
+                            ? isAr
+                              ? 'إيقاف مؤقت'
+                              : 'Pause'
+                            : isAr
+                            ? 'تشغيل الآن'
+                            : 'Play Now'}
+                        </span>
+                        {audioState.isPlaying ? (
+                          <Pause className="w-3.5 h-3.5 fill-current" />
+                        ) : (
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                        )}
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* Hero Card 2: 📻 Interactive FM Frequency Radio Tuner (مِذياع الحرمين والوعي التفاعلي) */}
-                <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[350px] rounded-[24px] p-3.5 bg-gradient-to-br from-amber-50 via-white to-emerald-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-emerald-950/40 text-zinc-900 dark:text-white border-2 border-amber-400/85 shadow-sm flex flex-col justify-between gap-2 relative overflow-hidden">
+                {/* Hero Card 2: 📻 Interactive 24/7 FM Tuner (Separated: Focus & World Radio vs Quran Radio) */}
+                <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[350px] rounded-[24px] p-3.5 opaline-glass text-zinc-900 dark:text-white border border-plum-border dark:border-white/12 flex flex-col justify-between gap-2 relative overflow-hidden">
                   <div className="flex items-center justify-between gap-2 min-w-0">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping shrink-0" />
+                      <Radio className="w-4 h-4 text-emerald-jewel dark:text-emerald-400 shrink-0" aria-hidden="true" />
                       <span className="text-xs font-bold text-zinc-950 dark:text-white truncate">
-                        {isAr ? '📻 مِذياع الأثير الحيّ (24/7 FM)' : '📻 Live 24/7 FM Tuner'}
+                        {isAr ? 'مِذياع مَسمَع الحيّ (24/7)' : 'Masma‘ Live 24/7 Radio'}
                       </span>
                     </div>
-                    <span className="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-mono text-[11px] font-bold border border-emerald-300">
-                      LIVE HD
-                    </span>
+                    <div className="inline-flex items-center p-0.5 rounded-full bg-plum-soft dark:bg-white/10 border border-plum-border dark:border-white/15 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundSynth.playTactileClick();
+                          setFmTunerMode('world');
+                        }}
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
+                          fmTunerMode === 'world'
+                            ? 'bg-emerald-jewel text-white'
+                            : 'text-zinc-700 dark:text-zinc-300'
+                        }`}
+                      >
+                        {isAr ? 'العالم' : 'World'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundSynth.playTactileClick();
+                          setFmTunerMode('quran');
+                        }}
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
+                          fmTunerMode === 'quran'
+                            ? 'bg-plum-royal text-white'
+                            : 'text-zinc-700 dark:text-zinc-300'
+                        }`}
+                      >
+                        {isAr ? 'القرآن' : 'Quran'}
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Interactive Golden FM Frequency Scale Visual */}
-                  <div className="px-2.5 py-1.5 rounded-xl bg-zinc-950 text-amber-300 border border-amber-400/60 flex items-center justify-between gap-1 min-w-0 font-mono text-[11px] whitespace-nowrap relative overflow-hidden" dir="ltr">
-                    <span className="hidden min-[400px]:inline">88.0</span>
-                    <span className="text-emerald-400 font-bold">98.2 FM 🕌</span>
-                    <span className="hidden min-[400px]:inline">101.5</span>
-                    <span className="text-amber-400 font-bold">104.8 FM 📖</span>
-                    <span className="hidden min-[400px]:inline">108.0</span>
+                  {/* Interactive Plum & Gold Frequency Scale Visual */}
+                  <div className="px-2.5 py-1.5 rounded-xl bg-plum-deep text-solar-gold border border-solar-gold/35 flex items-center justify-between gap-1 min-w-0 font-mono text-[11px] whitespace-nowrap relative overflow-hidden" dir="ltr">
+                    {fmTunerMode === 'world' ? (
+                      <>
+                        <span className="text-emerald-300 font-bold">LIVE • FOCUS</span>
+                        <span>SomaFM</span>
+                        <span className="text-solar-gold font-bold">BBC • RP</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="hidden min-[400px]:inline">88.0</span>
+                        <span className="text-emerald-300 font-bold">98.2 FM</span>
+                        <span className="hidden min-[400px]:inline">101.5</span>
+                        <span className="text-solar-gold font-bold">104.8 FM</span>
+                        <span className="hidden min-[400px]:inline">108.0</span>
+                      </>
+                    )}
                   </div>
 
                   {/* 2x2 Tactile Radio Station Grid */}
                   <div className="grid grid-cols-2 gap-1.5 min-w-0">
-                    {quickRadioTracks.map((radioTrack, rIdx) => {
-                      const freqs = ['98.2 FM', '101.5 FM', '104.8 FM', '107.3 FM'];
+                    {(fmTunerMode === 'world' ? quickWorldRadioTracks : quickRadioTracks).map((radioTrack, rIdx) => {
+                      const freqs =
+                        fmTunerMode === 'world'
+                          ? ['FOCUS', 'STUDY', 'SPACE', 'CHILL']
+                          : ['98.2 FM', '101.5 FM', '104.8 FM', '107.3 FM'];
                       const isRadioPlaying =
                         audioState.isPlaying &&
                         (playingTrackId === radioTrack.id ||
+                          audioState.currentCustomUrl === radioTrack.audioUrl ||
                           audioState.currentTitleAr === radioTrack.titleAr ||
                           (audioState.mode === 'channel' &&
                             audioState.currentChannelId === radioTrack.id.replace('track_radio_', '')));
@@ -4455,28 +4691,34 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           key={radioTrack.id}
                           type="button"
                           onClick={() => handleTogglePlayTrack(radioTrack)}
-                          className={`min-w-0 min-h-11 p-2 rounded-xl border text-start transition-all flex items-center justify-between gap-1.5 cursor-pointer ${
+                          className={`min-w-0 min-h-11 p-2 rounded-xl border text-start transition-all flex items-center justify-between gap-1.5 cursor-pointer active:scale-[0.97] ${
                             isRadioPlaying
-                              ? 'bg-emerald-700 text-white border-amber-400 shadow-xs ring-2 ring-amber-300/60'
-                              : 'bg-white dark:bg-zinc-800 hover:bg-emerald-50/80 text-zinc-900 dark:text-zinc-100 border-amber-300/70 dark:border-zinc-700'
+                              ? 'bg-plum-royal text-white border-solar-gold shadow-xs ring-2 ring-solar-gold/40'
+                              : 'bg-white dark:bg-zinc-900 hover:bg-plum-soft/60 dark:hover:bg-white/10 text-zinc-900 dark:text-zinc-100 border-plum-border dark:border-white/12'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
                             <div
                               className={`text-[11px] font-mono font-bold truncate ${
-                                isRadioPlaying ? 'text-amber-300' : 'text-emerald-700 dark:text-emerald-400'
+                                isRadioPlaying
+                                  ? 'text-solar-gold'
+                                  : fmTunerMode === 'world'
+                                  ? 'text-emerald-jewel dark:text-emerald-400'
+                                  : 'text-plum-royal dark:text-solar-gold'
                               }`}
                             >
                               {freqs[rIdx % freqs.length]}
                             </div>
                             <div className="text-[11px] font-bold truncate">
-                              {radioTrack.titleAr.replace('إذاعة ', '').replace('بث ', '')}
+                              {(isAr ? radioTrack.titleAr : radioTrack.titleEn)
+                                .replace('إذاعة ', '')
+                                .replace('بث ', '')}
                             </div>
                           </div>
                           {isRadioPlaying ? (
-                            <Pause className="w-3.5 h-3.5 fill-current text-amber-300 shrink-0" />
+                            <Pause className="w-3.5 h-3.5 fill-current text-solar-gold shrink-0" />
                           ) : (
-                            <Play className="w-3.5 h-3.5 fill-current text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <Play className="w-3.5 h-3.5 fill-current text-emerald-jewel dark:text-emerald-400 shrink-0" />
                           )}
                         </button>
                       );
@@ -4490,9 +4732,9 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   const isAnswered = selectedQuizOption !== null;
                   const isCorrect = selectedQuizOption === quiz.correctIdx;
                   return (
-                    <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[360px] rounded-[24px] p-3.5 bg-gradient-to-br from-[#fffbeb] via-white to-[#ecfdf5] dark:from-zinc-900 dark:via-zinc-900 dark:to-indigo-950/50 text-zinc-950 dark:text-white border-2 border-emerald-400/85 shadow-sm flex flex-col justify-between gap-2">
+                    <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[360px] rounded-[24px] p-3.5 opaline-glass text-zinc-950 dark:text-white border border-plum-border dark:border-white/12 flex flex-col justify-between gap-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[11px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-jewel text-white text-[11px] font-bold">
                           🏆 تحدي البصيرة التفاعلي (+50 XP)
                         </span>
                         <button
@@ -4502,7 +4744,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                             setSelectedQuizOption(null);
                             setQuizIndex((prev) => (prev + 1) % insightQuizzes.length);
                           }}
-                          className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:underline cursor-pointer"
+                          className="text-[11px] font-bold text-plum-royal dark:text-solar-gold hover:underline cursor-pointer"
                         >
                           سؤال آخر ↻
                         </button>
@@ -4517,12 +4759,12 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           const isThisSelected = selectedQuizOption === oIdx;
                           const isThisCorrect = oIdx === quiz.correctIdx;
                           let btnClass =
-                            'bg-white dark:bg-zinc-800 hover:bg-amber-50/70 text-zinc-800 dark:text-zinc-200 border-amber-300/80 dark:border-zinc-700';
+                            'bg-white dark:bg-zinc-900 hover:bg-plum-soft/60 dark:hover:bg-white/10 text-zinc-800 dark:text-zinc-200 border-plum-border dark:border-white/12';
                           if (isAnswered) {
                             if (isThisCorrect) {
-                              btnClass = 'bg-emerald-600 text-white border-emerald-700 font-bold';
+                              btnClass = 'bg-emerald-jewel text-white border-emerald-jewel font-bold';
                             } else if (isThisSelected) {
-                              btnClass = 'bg-rose-100 text-rose-900 border-rose-400';
+                              btnClass = 'bg-rose-100 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200 border-rose-400';
                             }
                           }
                           return (
@@ -4549,7 +4791,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       </div>
 
                       {isAnswered && (
-                        <div className="text-[11px] font-bold text-emerald-900 dark:text-emerald-300 flex items-center justify-between gap-2 pt-0.5">
+                        <div className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-300 flex items-center justify-between gap-2 pt-0.5">
                           <span className="truncate">
                             {isCorrect ? '✨ ' : '💡 '}
                             {quiz.explanationAr}
@@ -4560,7 +4802,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                               setSelectedQuizOption(null);
                               setQuizIndex((prev) => (prev + 1) % insightQuizzes.length);
                             }}
-                            className="px-2 py-0.5 rounded-full bg-amber-300 text-zinc-950 shrink-0 cursor-pointer"
+                            className="px-2.5 py-0.5 rounded-full bg-solar-gold text-plum-deep shrink-0 cursor-pointer"
                           >
                             التالي ⬅️
                           </button>
@@ -4571,9 +4813,9 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 })()}
 
                 {/* Hero Card 4: 🏛️ Live Mastery Rank & 1-Tap Instant Resume Card */}
-                <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[340px] rounded-[24px] p-3.5 bg-gradient-to-br from-indigo-950 via-zinc-900 to-emerald-950 text-white border-2 border-indigo-400/70 shadow-sm flex flex-col justify-between gap-2">
+                <div className="snap-start shrink-0 w-[85%] max-w-[360px] min-w-0 sm:w-[340px] rounded-[24px] p-3.5 plum-cockpit text-white flex flex-col justify-between gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-300/40 text-amber-200 text-[11px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white/12 border border-solar-gold/35 text-solar-gold text-[11px] font-bold">
                       {completedTrackIds.length < 3
                         ? '🌱 طالب وعي مجتهد'
                         : completedTrackIds.length < 8
@@ -4586,8 +4828,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   </div>
 
                   {audioState.resumePoint ? (
-                    <div className="p-2.5 rounded-xl bg-white/10 border border-amber-300/40 space-y-1">
-                      <div className="flex items-center justify-between text-[11px] text-amber-200 font-bold">
+                    <div className="p-2.5 rounded-xl bg-white/10 border border-solar-gold/35 space-y-1">
+                      <div className="flex items-center justify-between text-[11px] text-solar-gold font-bold">
                         <span>⏯️ آخر مجلس توقفت عنده:</span>
                         {audioState.resumePoint.currentTime > 5 && (
                           <span className="font-mono px-1.5 py-0.2 rounded bg-black/30">
@@ -4600,7 +4842,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       </p>
                     </div>
                   ) : (
-                    <p className="text-[11px] text-indigo-100/90 leading-relaxed">
+                    <p className="text-[11px] text-white/80 leading-relaxed">
                       {isAr
                         ? 'كل محاضرة تستمع إليها يُحفظ موضع توقفك فيها تلقائياً بالثانية، مع إمكانية تدوين الفوائد بالوقت.'
                         : 'Every lecture automatically saves your exact resume timestamp.'}
@@ -4634,28 +4876,29 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
             </div>
           )}
 
-          {/* B. Sticky Search & Compact Category Filter Strip (Opaque surface prevents GPU backdrop-filter flashing over video) */}
-          <div className="sticky top-0 z-20 px-3.5 py-2 bg-[#faf7f0]/98 dark:bg-zinc-950/98 border-b border-amber-300/70 dark:border-zinc-800 space-y-1.5 shadow-2xs">
+          {/* B. Sticky Search & Compact Category Filter Strip (Opaque Edition 3 surface prevents GPU backdrop-filter flashing over video) */}
+          <div className="sticky top-0 z-20 px-3.5 py-2.5 bg-opaline-canvas/98 dark:bg-zinc-950/98 border-b border-plum-border dark:border-white/10 space-y-2 shadow-2xs">
             {/* Compact Search Row + Mood Compass Toggle */}
             <div className="flex items-center gap-1.5">
               <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={
                     isAr
-                      ? 'ابحث عن درس أو شيخ (أيمن عبد الرحيم، السيد، القنيبي، الطريفي، السكران...)'
-                      : 'Search lecture, scholar, recitation...'
+                      ? 'ابحث عن إذاعة (Groove Salad، BBC) أو شيخ أو درس...'
+                      : 'Search Focus Radio (SomaFM, BBC), scholar, or lecture...'
                   }
-                  className="w-full h-8 ps-8 pe-7 rounded-xl bg-white dark:bg-zinc-900 border border-amber-300/80 dark:border-zinc-700 focus:border-emerald-600 text-xs font-bold text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none transition-colors shadow-2xs"
+                  className="w-full h-10 ps-9 pe-8 rounded-2xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/15 focus:border-plum-royal dark:focus:border-solar-gold text-xs font-semibold text-zinc-900 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 transition-colors shadow-2xs"
                 />
                 {searchQuery && (
                   <button
                     type="button"
+                    aria-label={isAr ? 'مسح البحث' : 'Clear search'}
                     onClick={() => setSearchQuery('')}
-                    className="absolute end-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white p-0.5"
+                    className="touch-target absolute end-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white p-1"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -4669,13 +4912,13 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     soundSynth.playTactileClick();
                     setShowMoodCompassFilter((prev) => !prev);
                   }}
-                  className={`h-8 px-2.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-all ${
+                  className={`min-h-10 px-3 rounded-2xl border text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-all ${
                     showMoodCompassFilter
-                      ? 'bg-emerald-700 text-white border-amber-300 shadow-2xs'
-                      : 'bg-white dark:bg-zinc-900 text-emerald-900 dark:text-emerald-300 border-amber-300/80 dark:border-zinc-700'
+                      ? 'bg-plum-royal text-white border-plum-royal dark:bg-solar-gold dark:text-plum-deep dark:border-solar-gold shadow-2xs'
+                      : 'bg-white dark:bg-zinc-900 text-plum-royal dark:text-zinc-200 border-plum-border dark:border-white/15'
                   }`}
                 >
-                  <span>🌿</span>
+                  <span aria-hidden="true">🌿</span>
                   <span>{isAr ? 'بوصلة القلب' : 'Moods'}</span>
                 </button>
               )}
@@ -4695,11 +4938,11 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         haptic.vibrateLight();
                         setActiveCategory(isSelected ? 'all' : (mood.id as any));
                       }}
-                      className={`px-2.5 py-1 rounded-xl border text-start transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                      className={`px-2.5 py-1.5 rounded-xl border text-start transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
                         isSelected ? mood.activeClass : mood.idleClass
                       }`}
                     >
-                      <span className="text-sm leading-none">{mood.emoji}</span>
+                      <span className="text-sm leading-none" aria-hidden="true">{mood.emoji}</span>
                       <span className="text-[11px] font-bold whitespace-nowrap">{mood.titleAr}</span>
                     </button>
                   );
@@ -4712,6 +4955,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end -mx-3.5 px-3.5 py-1.5 -my-1.5 scroll-px-3.5 snap-x">
                 {categories.map((cat) => {
                   const isActive = activeCategory === cat.id;
+                  const isWorldRadio = cat.id === 'world_radio';
                   return (
                     <button
                       key={cat.id}
@@ -4721,18 +4965,26 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         haptic.vibrateLight();
                         setActiveCategory(cat.id as any);
                       }}
-                      className={`snap-start touch-target-y h-8 px-2.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1 shrink-0 cursor-pointer border ${
+                      className={`snap-start touch-target-y min-h-9 px-3 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 cursor-pointer border active:scale-[0.97] ${
                         isActive
-                          ? 'bg-zinc-900 dark:bg-amber-400 text-amber-300 dark:text-zinc-950 border-zinc-900 dark:border-amber-400 shadow-2xs'
-                          : 'bg-white dark:bg-zinc-800/90 hover:bg-amber-50/80 text-zinc-800 dark:text-zinc-200 border-amber-300/70 dark:border-zinc-700'
+                          ? isWorldRadio
+                            ? 'bg-emerald-jewel dark:bg-emerald-400 text-white dark:text-zinc-950 border-emerald-jewel dark:border-emerald-400 shadow-xs'
+                            : 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep border-plum-royal dark:border-solar-gold shadow-xs'
+                          : isWorldRadio
+                          ? 'bg-emerald-mist dark:bg-emerald-950/55 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 text-emerald-jewel dark:text-emerald-300 border-emerald-jewel/35 dark:border-emerald-500/35'
+                          : 'bg-white dark:bg-zinc-900 hover:bg-plum-soft/65 dark:hover:bg-white/10 text-zinc-800 dark:text-zinc-200 border-plum-border dark:border-white/12'
                       }`}
                     >
+                      {isWorldRadio && <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                      {cat.id === 'radio' && <Radio className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
                       <span>{cat.label}</span>
                       <span
                         className={`text-[11px] px-1.5 py-0.2 rounded-full tabular-nums ${
                           isActive
-                            ? 'bg-amber-400/25 dark:bg-zinc-950/20 text-amber-200 dark:text-zinc-950 font-bold'
-                            : 'bg-amber-100 dark:bg-zinc-700 text-amber-950 dark:text-zinc-300'
+                            ? 'bg-white/20 dark:bg-black/15 text-current font-bold'
+                            : isWorldRadio
+                            ? 'bg-emerald-jewel/15 dark:bg-emerald-500/20 text-emerald-jewel dark:text-emerald-200'
+                            : 'bg-plum-soft dark:bg-zinc-800 text-plum-royal dark:text-zinc-300'
                         }`}
                       >
                         {cat.count}
@@ -4742,17 +4994,33 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 })}
               </div>
             ) : (
-              <div className="flex items-center justify-between text-[11px] font-bold text-emerald-800 dark:text-emerald-300 px-0.5">
+              <div className="flex items-center justify-between text-[11px] font-bold text-emerald-jewel dark:text-emerald-300 px-0.5">
                 <span>▶️ ٢٤ محاضرة وسلسلة يوتيوب مختارة بتقييم 5.0⭐ (تعمل بالخلفية أو بالفيديو)</span>
                 <span className="font-mono">{filteredTracks.length}</span>
               </div>
             )}
           </div>
 
-          {/* C. Color-Coded Tactile 3D Bento Track Cards (Virtualized) */}
-          <div className="p-3.5">
+          {/* C. Edition 3 Opaline Glass Track Cards (Virtualized) */}
+          <div className="p-3.5 space-y-2.5">
+            {viewMode === 'tracks' && activeCategory === 'world_radio' && (
+              <div className="px-3.5 py-2.5 rounded-2xl bg-emerald-mist/90 dark:bg-emerald-950/45 border border-emerald-jewel/25 dark:border-emerald-500/30 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Globe className="w-4 h-4 text-emerald-jewel dark:text-emerald-300 shrink-0" aria-hidden="true" />
+                  <p className="text-xs font-bold text-emerald-jewel dark:text-emerald-200 truncate">
+                    {isAr
+                      ? 'إذاعات عالمية للتركيز والعمل والأخبار (غير دينية • بث حي 24/7)'
+                      : 'Non-Religious Focus, Ambient & Global News Radio (Live 24/7)'}
+                  </p>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-jewel text-white text-[11px] font-bold shrink-0">
+                  {isAr ? 'مباشر' : 'LIVE'}
+                </span>
+              </div>
+            )}
+
             {filteredTracks.length === 0 ? (
-              <div className="text-center py-14 px-4 rounded-3xl bg-white/80 dark:bg-zinc-900/60 border border-amber-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-bold">
+              <div className="text-center py-14 px-4 rounded-3xl opaline-glass text-zinc-600 dark:text-zinc-400 text-xs font-bold">
                 {isAr
                   ? 'لم يتم العثور على أي مقطع مطابق لبحثك — جرب اختيار تصنيف آخر أعلاه'
                   : 'No tracks found matching your query'}
@@ -4765,8 +5033,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 estimateSize={estimateTrackCardHeight}
                 gap={10}
                 overscan={8}
-                measureKey={`${viewMode}:${Boolean(searchQuery.trim())}:${showMoodCompassFilter}:${topOrbStripMode}:${activeStoryId || ''}:${activeSosId || ''}`}
+                measureKey={`${viewMode}:${activeCategory}:${Boolean(searchQuery.trim())}:${showMoodCompassFilter}:${topOrbStripMode}:${activeStoryId || ''}:${activeSosId || ''}`}
                 renderItem={(track) => {
+                  const isLiveRadioTrack =
+                    track.category === 'radio' || track.category === 'world_radio';
                   const isPlayingThis =
                     audioState.isPlaying &&
                     ((track.category === 'radio' &&
@@ -4782,10 +5052,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   return (
                     <div
                       onClick={() => handleTogglePlayTrack(track)}
-                      className={`p-3 sm:p-3.5 rounded-[22px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] flex flex-col gap-2 cursor-pointer border-2 ${
+                      className={`p-3.5 rounded-[24px] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] flex flex-col gap-2 cursor-pointer border ${
                         isPlayingThis
-                          ? 'bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white border-amber-400 shadow-[0_12px_28px_-6px_rgba(5,150,105,0.45)] ring-2 ring-amber-300/60'
-                          : `${theme.card} text-zinc-900 dark:text-zinc-100 shadow-[0_6px_16px_-8px_rgba(24,24,27,0.12)]`
+                          ? 'plum-cockpit text-white border-solar-gold/80 ring-2 ring-solar-gold/30'
+                          : `${theme.card} text-zinc-900 dark:text-zinc-100`
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3">
@@ -4793,7 +5063,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                           <div
                             className={`w-11 h-11 rounded-2xl flex items-center justify-center text-lg shrink-0 border transition-transform ${
                               isPlayingThis
-                                ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-sm'
+                                ? 'bg-solar-gold text-plum-deep border-solar-gold shadow-sm'
                                 : theme.iconBox
                             }`}
                           >
@@ -4811,21 +5081,21 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                   isPlayingThis ? 'text-white' : 'text-zinc-950 dark:text-white'
                                 }`}
                               >
-                                {track.titleAr}
+                                {isAr ? track.titleAr : track.titleEn}
                               </span>
                             </div>
 
                             <div
                               className={`flex items-center gap-1.5 mt-1 text-[11px] flex-wrap ${
-                                isPlayingThis ? 'text-emerald-100' : 'text-zinc-600 dark:text-zinc-400'
+                                isPlayingThis ? 'text-white/80' : 'text-zinc-600 dark:text-zinc-400'
                               }`}
                             >
                               <span
                                 className={`font-bold truncate ${
-                                  isPlayingThis ? 'text-amber-300' : theme.sheikhText
+                                  isPlayingThis ? 'text-solar-gold' : theme.sheikhText
                                 }`}
                               >
-                                {track.sheikhAr}
+                                {isAr ? track.sheikhAr : track.sheikhEn}
                               </span>
                               <span
                                 aria-hidden="true"
@@ -4834,24 +5104,42 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                               <bdi dir="ltr" className="font-mono text-[11px] font-bold tabular-nums">
                                 <SanctuaryTrackDurationText
                                   isActive={isPlayingThis}
-                                  fallback={track.durationFormatted}
+                                  fallback={
+                                    isLiveRadioTrack
+                                      ? isAr
+                                        ? 'مباشر 24/7'
+                                        : 'Live 24/7'
+                                      : track.durationFormatted
+                                  }
                                 />
                               </bdi>
                               <span
-                                className={`text-[11px] px-2 py-0.5 rounded-full font-bold border ${
+                                className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-bold border ${
                                   isPlayingThis
-                                    ? 'bg-white/15 text-amber-200 border-amber-300/40'
+                                    ? 'bg-white/15 text-solar-gold border-solar-gold/40'
                                     : theme.badge
                                 }`}
                               >
-                                {track.badgeAr}
+                                {isLiveRadioTrack && (
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full animate-pulse ${
+                                      isPlayingThis
+                                        ? 'bg-solar-gold'
+                                        : track.category === 'world_radio'
+                                        ? 'bg-emerald-jewel dark:bg-emerald-400'
+                                        : 'bg-plum-royal dark:bg-purple-300'
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span>{isAr ? track.badgeAr : track.badgeEn || track.badgeAr}</span>
                               </span>
                               {track.viewsLabel && (
                                 <span
                                   className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
                                     isPlayingThis
-                                      ? 'bg-amber-400/25 text-amber-100'
-                                      : 'bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200'
+                                      ? 'bg-solar-gold/25 text-solar-gold'
+                                      : 'bg-solar-gold-soft dark:bg-amber-950/60 text-solar-gold-ink dark:text-amber-200'
                                   }`}
                                 >
                                   {track.viewsLabel}
@@ -4866,14 +5154,14 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                             type="button"
                             onClick={(e) => toggleFavorite(track.id, e)}
                             aria-label={isAr ? 'مفضلة' : 'Favorite'}
-                            className={`touch-target w-9 h-9 rounded-full flex items-center justify-center transition-colors border ${
+                            className={`touch-target w-10 h-10 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
                               isFav
                                 ? isPlayingThis
                                   ? 'text-rose-200 bg-rose-500/30 border-rose-300/50'
-                                  : 'text-rose-600 bg-rose-100 dark:bg-rose-950/60 border-rose-300'
+                                  : 'text-rose-600 bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-500/40'
                                 : isPlayingThis
                                 ? 'text-white/80 hover:text-white border-white/20 bg-white/10'
-                                : 'text-zinc-500 hover:text-rose-600 bg-white/80 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700'
+                                : 'text-zinc-500 hover:text-rose-600 bg-white/90 dark:bg-zinc-900 border-plum-border dark:border-white/12'
                             }`}
                           >
                             <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
@@ -4890,9 +5178,9 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                                 ? 'تشغيل'
                                 : 'Play'
                             }
-                            className={`touch-target w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-95 ${
+                            className={`touch-target w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-[0.97] cursor-pointer ${
                               isPlayingThis
-                                ? 'bg-amber-400 text-zinc-950 shadow-md font-bold'
+                                ? 'bg-solar-gold text-plum-deep shadow-md font-bold'
                                 : theme.playBtn
                             }`}
                           >
@@ -4909,18 +5197,32 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         <div
                           className={`text-[11px] font-medium px-3 py-1.5 rounded-xl border leading-relaxed ${
                             isPlayingThis
-                              ? 'bg-white/10 text-amber-100 border-white/20'
-                              : 'bg-white/75 dark:bg-zinc-950/60 text-zinc-700 dark:text-zinc-300 border-amber-200/70 dark:border-zinc-800'
+                              ? 'bg-white/10 text-white/90 border-white/15'
+                              : 'bg-opaline-canvas/80 dark:bg-zinc-950/65 text-zinc-700 dark:text-zinc-300 border-plum-border/80 dark:border-white/10'
                           }`}
                         >
-                          <span className="font-bold text-amber-600 dark:text-amber-400 me-1">
-                            💡 خلاصة المحاضرة:
+                          <span
+                            className={`font-bold me-1 ${
+                              isPlayingThis
+                                ? 'text-solar-gold'
+                                : track.category === 'world_radio'
+                                ? 'text-emerald-jewel dark:text-emerald-400'
+                                : 'text-plum-royal dark:text-solar-gold'
+                            }`}
+                          >
+                            {track.category === 'world_radio'
+                              ? isAr
+                                ? '🎧 طابع الإذاعة:'
+                                : '🎧 Vibe:'
+                              : isAr
+                              ? '💡 خلاصة المحاضرة:'
+                              : '💡 Takeaway:'}
                           </span>
                           {track.takeawayAr}
                         </div>
                       )}
 
-                      {track.category !== 'radio' && (
+                      {!isLiveRadioTrack && (
                         <div className="space-y-2 pt-1 border-t border-amber-200/50 dark:border-zinc-800/80">
                           <div className="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar pb-0.5">
                             <div className="flex items-center gap-1 shrink-0">
@@ -5443,23 +5745,23 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
         </div>
       )}
 
-      {/* 5. Unified Collapsible Bottom Studio Dock (Opaque surface prevents GPU backdrop-blur flicker over video!) */}
+      {/* 5. Unified Collapsible Bottom Studio Dock — Edition 3 Plum Cockpit with Solar Gold CTA */}
       {hasActiveStudioDeck && (
         <div
           ref={studioDockRef}
-          className="absolute bottom-2.5 inset-x-3 sm:inset-x-4 bg-white/98 dark:bg-zinc-900/98 border-2 border-emerald-500/70 dark:border-emerald-500/40 rounded-[22px] p-2.5 sm:p-3 shadow-[0_18px_45px_rgba(6,78,59,0.3)] flex flex-col gap-1.5 z-30 overflow-hidden transform-gpu"
+          className="absolute bottom-2.5 inset-x-3 sm:inset-x-4 plum-cockpit text-white rounded-[24px] p-2.5 sm:p-3 flex flex-col gap-1.5 z-30 overflow-hidden transform-gpu"
         >
-          {/* Thin Live Golden Progress Ribbon along the top edge when collapsed */}
+          {/* Thin Live Solar Gold Progress Ribbon along the top edge when collapsed */}
           {!isBottomDeckExpanded && <SanctuaryCollapsedProgressRibbon />}
 
           {/* Error Banner if Stream Failed */}
           {audioState.hasError && audioState.errorMessage && (
-            <div className="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-950 border border-rose-300 text-[11px] font-bold flex items-center justify-between gap-2">
+            <div className="px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-100 border border-rose-400/40 text-[11px] font-bold flex items-center justify-between gap-2">
               <span className="truncate">{audioState.errorMessage}</span>
               <button
                 type="button"
                 onClick={() => gymFaithAudio.togglePlay()}
-                className="px-2 py-0.5 rounded-full bg-rose-700 text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                className="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold shrink-0 cursor-pointer"
               >
                 {isAr ? 'إعادة' : 'Retry'}
               </button>
@@ -5468,7 +5770,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
 
           {/* Expandable Scrubber + Semantic Chapter Milestones + Studio Utility & Queue Tray */}
           {isBottomDeckExpanded && (
-            <div className="space-y-2 pt-0.5 pb-1 border-b border-emerald-200/70 dark:border-zinc-800">
+            <div className="space-y-2 pt-0.5 pb-1.5 border-b border-white/12">
               <SanctuaryExpandedScrubber
                 allCombinedTracks={allCombinedTracks}
                 playingTrackId={playingTrackId}
@@ -5483,7 +5785,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   <button
                     type="button"
                     onClick={handleSpeedCycle}
-                    className="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 font-mono text-[11px] font-bold border border-amber-300/80 cursor-pointer tabular-nums"
+                    className="px-2.5 py-1 rounded-full bg-solar-gold/20 hover:bg-solar-gold/30 text-solar-gold font-mono text-[11px] font-bold border border-solar-gold/40 cursor-pointer tabular-nums"
                   >
                     ⚡ السرعة: {audioState.playbackRate}x
                   </button>
@@ -5503,8 +5805,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     }}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
                       audioState.seriesPlayMode === 'all'
-                        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 border-emerald-400/80'
-                        : 'bg-amber-200 dark:bg-amber-900/60 text-zinc-950 dark:text-amber-100 border-amber-400'
+                        ? 'bg-emerald-jewel/40 text-emerald-200 border-emerald-400/40'
+                        : 'bg-solar-gold text-plum-deep border-solar-gold'
                     }`}
                     title="اختر بين تشغيل السلسلة كاملة بالتتابع أو هذا الدرس فقط"
                   >
@@ -5514,7 +5816,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   <button
                     type="button"
                     onClick={() => gymFaithAudio.seekBy(15)}
-                    className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 text-[11px] font-bold cursor-pointer"
                   >
                     +15 ثانية ⏩
                   </button>
@@ -5527,16 +5829,16 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         haptic.vibrateLight();
                         gymFaithAudio.toggleAudioOnlyMode();
                       }}
-                      className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-zinc-800 hover:bg-emerald-50 text-emerald-950 dark:text-amber-200 border border-amber-300/80 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-solar-gold border border-solar-gold/35 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                     >
                       {audioState.isAudioOnlyMode ? (
                         <>
-                          <Tv className="w-3 h-3 text-amber-600" />
+                          <Tv className="w-3 h-3 text-solar-gold" />
                           <span>إظهار الفيديو</span>
                         </>
                       ) : (
                         <>
-                          <Headphones className="w-3 h-3 text-emerald-600" />
+                          <Headphones className="w-3 h-3 text-emerald-300" />
                           <span>صوت فقط</span>
                         </>
                       )}
@@ -5548,7 +5850,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   <button
                     type="button"
                     onClick={() => handlePlayNextInQueue()}
-                    className="px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer shadow-2xs"
+                    className="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold cursor-pointer border border-white/20"
                   >
                     ⏭️ المجلس التالي {upNextQueueIds.length > 0 ? `(${upNextQueueIds.length})` : ''}
                   </button>
@@ -5559,7 +5861,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       haptic.vibrateLight();
                       setIsZenModeOpen(true);
                     }}
-                    className="px-2.5 py-1 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 text-amber-200 border border-amber-300/80 text-[11px] font-bold cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-full bg-emerald-jewel hover:bg-emerald-700 text-white border border-solar-gold/40 text-[11px] font-bold cursor-pointer flex items-center gap-1"
                   >
                     <span>✨</span>
                     <span>خلوة التدبر</span>
@@ -5570,7 +5872,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               {/* 🚗 Smart Up-Next Queue Strip when tracks are queued */}
               {upNextQueueIds.length > 0 && (
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end px-1 pt-0.5" dir="rtl">
-                  <span className="text-[11px] font-bold text-indigo-800 dark:text-indigo-300 shrink-0">
+                  <span className="text-[11px] font-bold text-solar-gold shrink-0">
                     🚗 طابور المجلس التلقائي:
                   </span>
                   {upNextQueueIds.map((qid, idx) => {
@@ -5579,7 +5881,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     return (
                       <span
                         key={qid}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-950 dark:text-indigo-200 border border-indigo-300/70 text-[11px] font-bold shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-white border border-white/15 text-[11px] font-bold shrink-0"
                       >
                         <span>
                           {idx + 1}. {qTrack.titleAr}
@@ -5587,7 +5889,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                         <button
                           type="button"
                           onClick={() => handleToggleQueueTrack(qid)}
-                          className="text-rose-600 hover:text-rose-800 font-bold ms-0.5 cursor-pointer"
+                          className="text-rose-300 hover:text-rose-100 font-bold ms-0.5 cursor-pointer"
                         >
                           ✕
                         </button>
@@ -5603,9 +5905,9 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
           <div className="flex items-center justify-between gap-2">
             <div
               onClick={() => setIsBottomDeckExpanded((prev) => !prev)}
-              className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
+              className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer"
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-xs border border-amber-300/60 relative overflow-hidden">
+              <div className="w-10 h-10 rounded-xl bg-white/12 text-solar-gold flex items-center justify-center shrink-0 border border-solar-gold/35 relative overflow-hidden">
                 {audioState.isLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : audioState.isPlaying ? (
@@ -5613,7 +5915,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     {[6, 12, 8, 13].map((h, idx) => (
                       <span
                         key={idx}
-                        className="w-[2px] rounded-full bg-amber-300 wave-bar wave-bar-play"
+                        className="w-[2px] rounded-full bg-solar-gold wave-bar wave-bar-play"
                         style={{ height: `${h}px`, '--d': `${0.5 + idx * 0.08}s` } as React.CSSProperties}
                       />
                     ))}
@@ -5623,12 +5925,12 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] sm:text-xs font-bold text-zinc-950 dark:text-white truncate">
+                <p className="text-[11px] sm:text-xs font-bold text-white truncate">
                   {audioState.currentTitleAr || (isAr ? 'مقطع صوتي' : 'Audio Track')}
                 </p>
-                <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 font-bold">
+                <div className="flex items-center gap-1.5 text-[11px] text-white/75 font-bold">
                   <span className="truncate max-w-[105px] sm:max-w-[190px]">
-                    {audioState.currentSheikhAr || (isAr ? 'أثير مضمار' : 'Midmar Audio')}
+                    {audioState.currentSheikhAr || (isAr ? 'مَسمَع مضمار' : 'Masma‘ Audio')}
                   </span>
                   <SanctuaryDeckTimeLabel />
                   {audioState.mode === 'series' && (
@@ -5646,8 +5948,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                       }}
                       className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold shrink-0 cursor-pointer border ${
                         audioState.seriesPlayMode === 'all'
-                          ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border-emerald-300'
-                          : 'bg-amber-200 dark:bg-amber-900 text-zinc-950 dark:text-amber-100 border-amber-400'
+                          ? 'bg-emerald-jewel/50 text-emerald-100 border-emerald-400/40'
+                          : 'bg-solar-gold text-plum-deep border-solar-gold'
                       }`}
                       title="تبديل بين تشغيل السلسلة كاملة أو هذا الدرس فقط"
                     >
@@ -5655,7 +5957,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                     </button>
                   )}
                   {upNextQueueIds.length > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-200 text-[11px] font-bold shrink-0">
+                    <span className="px-1.5 py-0.2 rounded-full bg-white/15 text-solar-gold text-[11px] font-bold shrink-0">
                       🚗 +{upNextQueueIds.length}
                     </span>
                   )}
@@ -5668,7 +5970,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <button
                 type="button"
                 onClick={() => gymFaithAudio.seekBy(-15)}
-                className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center cursor-pointer"
+                aria-label={isAr ? 'تأخير 15 ثانية' : 'Rewind 15s'}
+                className="touch-target w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center cursor-pointer"
                 title="-15s"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -5677,7 +5980,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <button
                 type="button"
                 onClick={() => gymFaithAudio.togglePlay()}
-                className="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white flex items-center justify-center shadow-md active:scale-95 transition-transform cursor-pointer"
+                aria-label={audioState.isPlaying ? (isAr ? 'إيقاف مؤقت' : 'Pause') : (isAr ? 'تشغيل' : 'Play')}
+                className="w-11 h-11 rounded-full bg-solar-gold hover:bg-amber-400 text-plum-deep flex items-center justify-center shadow-md active:scale-[0.97] transition-transform cursor-pointer"
               >
                 {audioState.isLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -5691,10 +5995,10 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <button
                 type="button"
                 onClick={() => handleOneTapGoldenBookmark()}
-                className="h-8 px-2.5 rounded-full bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 border border-amber-300/80 text-[11px] font-bold cursor-pointer flex items-center gap-0.5"
+                className="touch-target h-9 px-2.5 rounded-full bg-white/10 hover:bg-white/20 text-solar-gold border border-solar-gold/35 text-[11px] font-bold cursor-pointer flex items-center gap-0.5"
                 title={isAr ? 'ختم اللحظة الذهبية بضغطة واحدة 🔖' : '1-Tap Golden Timestamp Bookmark 🔖'}
               >
-                <span>🔖</span>
+                <span aria-hidden="true">🔖</span>
                 <span className="hidden xs:inline">{isAr ? 'ختم' : 'Mark'}</span>
               </button>
 
@@ -5704,7 +6008,8 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   soundSynth.playTactileClick();
                   setIsBottomDeckExpanded((prev) => !prev);
                 }}
-                className="w-8 h-8 rounded-full bg-emerald-50 dark:bg-zinc-800 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 flex items-center justify-center cursor-pointer"
+                aria-label={isBottomDeckExpanded ? (isAr ? 'تصغير الشريط' : 'Collapse dock') : (isAr ? 'توسيع الشريط' : 'Expand dock')}
+                className="touch-target w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center cursor-pointer"
                 title={isBottomDeckExpanded ? 'تصغير الشريط' : 'إظهار فصول المجلس وأدوات الاستوديو'}
               >
                 {isBottomDeckExpanded ? (
@@ -5722,7 +6027,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
                   setIsDeckStopped(true);
                 }}
                 aria-label={isAr ? 'إيقاف الصوت' : 'Stop Audio'}
-                className="w-7 h-7 rounded-full text-zinc-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
+                className="touch-target w-8 h-8 rounded-full text-white/70 hover:text-rose-200 hover:bg-rose-500/25 flex items-center justify-center cursor-pointer"
                 title={isAr ? 'إيقاف' : 'Stop'}
               >
                 <X className="w-3.5 h-3.5" />

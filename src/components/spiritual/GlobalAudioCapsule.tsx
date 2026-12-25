@@ -156,7 +156,7 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
               }
             }}
             className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none group"
-            title={isAr ? 'انقر لتوسيع استوديو الصوتيات الكامل 🎙️' : 'Click to open full audio studio'}
+            title={isAr ? 'انقر لتوسيع استوديو مَسمَع الكامل 🎙️' : 'Click to open Masma‘ audio studio'}
           >
             {/* Live Visual Artwork / Waveform Badge */}
             <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 overflow-hidden shadow-xs border border-amber-300/60">
@@ -302,8 +302,8 @@ export const GlobalAudioCapsule: React.FC<GlobalAudioCapsuleProps> = ({ onOpenFa
                 onOpenFaithHub();
               }}
               className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-full text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-              title={isAr ? 'توسيع الاستوديو الكامل 🎙️' : 'Expand full studio'}
-              aria-label={isAr ? 'توسيع الاستوديو الكامل' : 'Expand full studio'}
+              title={isAr ? 'توسيع مَسمَع الكامل 🎙️' : 'Expand Masma‘ studio'}
+              aria-label={isAr ? 'توسيع مَسمَع الكامل' : 'Expand Masma‘ studio'}
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
