@@ -151,6 +151,7 @@ const SmartAmbientNudgeCard = lazyWithRetry(
 );
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { NowCard, type NowNavigationAction } from './NowCard';
+import { AnimatedNumber } from '../../ui/AnimatedNumber';
 import type { NowHabitFlags } from '../../services/nowContextEngine';
 import { SwipeAction } from '../../ui/SwipeAction';
 import { notify } from '../../ui/toast';
@@ -1570,13 +1571,13 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <span className="block text-xs font-medium text-zinc-700 dark:text-rose-200/85 tabular-nums">
                 {isAr ? (
                   <>
-                    شعلة <bdi dir="ltr">{streakDays}/30</bdi> • روتين اليوم{' '}
-                    <bdi dir="ltr">{completedRoutineToday}/5</bdi>
+                    شعلة <AnimatedNumber value={streakDays} />/30 • روتين اليوم{' '}
+                    <AnimatedNumber value={completedRoutineToday} />/5
                   </>
                 ) : (
                   <>
-                    <bdi dir="ltr">{streakDays}/30</bdi> streak •{' '}
-                    <bdi dir="ltr">{completedRoutineToday}/5</bdi> routine
+                    <AnimatedNumber value={streakDays} />/30 streak •{' '}
+                    <AnimatedNumber value={completedRoutineToday} />/5 routine
                   </>
                 )}
               </span>
@@ -1585,7 +1586,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <span className="touch-target-y inline-flex items-center gap-1 text-[11px] leading-[1.7] font-semibold text-rose-950 dark:text-rose-200 px-2.5 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10">
                 <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
-                  <bdi dir="ltr">{totalPoints}</bdi>
+                  <AnimatedNumber value={totalPoints} />
                   {isAr ? '\u00A0نقطة' : ' XP'}
                 </span>
               </span>

@@ -50,6 +50,7 @@ import { useTranslation } from '../i18n/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { useOverlayBackHandler } from '../services/modalStore';
 import { Sheet } from '../ui/Sheet';
+import { AnimatedNumber } from '../ui/AnimatedNumber';
 
 export type HeaderPinActionId =
   | 'courses'
@@ -895,7 +896,7 @@ export const Header: React.FC<HeaderProps> = ({
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono font-bold text-xs shadow-xs transition-all cursor-pointer active:scale-95 ${streakTier.badgeClass}`}
           >
             <Flame className={`w-3.5 h-3.5 ${streakTier.flameClass}`} />
-            <span>{streakDays}</span>
+            <AnimatedNumber value={streakDays} />
             {streakTier.iconEmoji && <span className="text-[11px] leading-none">{streakTier.iconEmoji}</span>}
           </button>
 
@@ -922,7 +923,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 dark:bg-cyan-950/40 dark:hover:bg-cyan-900/50 border border-sky-200 dark:border-cyan-800/40 text-sky-700 dark:text-cyan-400 font-mono text-xs shadow-xs active:scale-95 transition-all cursor-pointer"
           >
             <Shield className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400 fill-sky-600/20" />
-            <span>{userState?.streakShields ?? 0}</span>
+            <AnimatedNumber value={userState?.streakShields ?? 0} />
           </button>
 
           {/* Total Points — Clickable to open Rewards Store */}
@@ -937,7 +938,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/40 text-amber-700 dark:text-amber-400 font-mono text-xs shadow-xs active:scale-95 transition-all cursor-pointer"
           >
             <Trophy className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span>{userState?.totalPoints ?? 0}</span>
+            <AnimatedNumber value={userState?.totalPoints ?? 0} />
           </button>
 
           {/* Offline Ready Badge */}
@@ -959,7 +960,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="h-10 px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 flex items-center gap-1.5 font-mono text-xs font-bold text-white shadow-2xs active:scale-95 transition-all cursor-pointer"
             >
               <Flame className="w-3.5 h-3.5 fill-[#ff5500] text-[#ff5500]" />
-              <span>{streakDays}</span>
+              <AnimatedNumber value={streakDays} />
             </button>
             {streakToast && (
               <div
