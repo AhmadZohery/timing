@@ -97,7 +97,7 @@ export const PositiveFrictionView: React.FC<PositiveFrictionViewProps> = ({
         particleCount: 55,
         spread: 65,
         origin: { x, y },
-        colors: ['#1eb814', '#bce8c2', '#fde6d8', '#fce2e6'],
+        colors: ['#126e55', '#e9f5f0', '#d49b35', '#3f234b'],
       });
     } catch {
       triggerCelebrationConfetti();
@@ -114,19 +114,19 @@ export const PositiveFrictionView: React.FC<PositiveFrictionViewProps> = ({
 
   return (
     <div className="space-y-5 animate-fade-in max-w-3xl mx-auto py-2" dir={isRTL ? 'rtl' : 'ltr'}>
-      {/* Habitline Obsidian Station Hero Banner */}
-      <div className="celestial-obsidian-stage rounded-[28px] text-white p-4 sm:p-5 border border-white/10 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      {/* Edition 3 Plum Cockpit Station Hero Banner */}
+      <div className="plum-cockpit rounded-[28px] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-habit-flame-ink text-white flex items-center justify-center shadow-lg shadow-[#ff5500]/25 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-solar-gold/20 border border-solar-gold/35 text-solar-gold flex items-center justify-center shadow-inner shrink-0">
             <StationIcon className="w-6 h-6" />
           </div>
           <div className="min-w-0 space-y-1 text-start">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[10px] font-bold border border-white/10">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[11px] font-bold border border-white/15">
                 {isAr ? `المحطة ${stationStepNumber} من 8` : `Station ${stationStepNumber} of 8`}
               </span>
-              <span className="text-[11px] text-zinc-300 font-bold">
-                {persona.badge} • <bdi dir="ltr" className="font-mono tabular-nums text-[#fde6d8]">{meta.shortTime}</bdi>
+              <span className="text-[11px] text-white/80 font-bold">
+                {persona.badge} • <bdi dir="ltr" className="font-mono tabular-nums text-solar-gold">{meta.shortTime}</bdi>
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-bold text-white truncate">
@@ -137,30 +137,30 @@ export const PositiveFrictionView: React.FC<PositiveFrictionViewProps> = ({
 
         <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
           {completedBreaths > 0 && (
-            <span className="text-xs px-3 py-1.5 rounded-full bg-[#bce8c2] text-zinc-950 font-bold shadow-xs">
+            <span className="text-xs px-3 py-1.5 rounded-full bg-emerald-mist text-emerald-jewel font-bold shadow-xs">
               {isAr ? 'مكتملة اليوم ✓' : 'Completed ✓'}
             </span>
           )}
-          <span className="text-xs px-3.5 py-1.5 rounded-full bg-[#fde6d8] text-zinc-950 font-mono font-bold tabular-nums shadow-sm">
-            +10 XP
+          <span className="text-xs px-3.5 py-1.5 rounded-full bg-solar-gold-soft text-plum-deep font-mono font-bold tabular-nums shadow-sm">
+            <bdi dir="ltr">+10 XP</bdi>
           </span>
         </div>
       </div>
 
-      {/* Positive Friction Context Banner — Habitline Soft Rose Surface */}
-      <div className="bento-3d-rose p-5 rounded-[28px] border border-white/60 dark:border-rose-500/30 text-center space-y-2">
-        <span className="inline-block px-3 py-1 rounded-full bg-white/90 dark:bg-zinc-900 text-[11px] font-mono font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300 shadow-2xs">
+      {/* Positive Friction Context Banner — Edition 3 Plum Soft Surface */}
+      <div className="opaline-glass bg-plum-soft/75 dark:bg-plum-royal/25 p-5 rounded-[28px] border border-plum-border dark:border-plum-royal/45 text-center space-y-2">
+        <span className="inline-block px-3 py-1 rounded-full bg-white/90 dark:bg-plum-deep/80 text-[11px] font-mono font-bold text-plum-royal dark:text-solar-gold border border-plum-border/60 dark:border-white/10 shadow-2xs">
           {isAr ? 'وقفة كسر الاندفاع الدوباميني (One-Sec Positive Friction)' : 'Positive Friction & Dopamine Interrupt'}
         </span>
-        <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 max-w-xl mx-auto leading-relaxed font-medium">
+        <p className="text-xs sm:text-sm text-plum-deep dark:text-zinc-200 max-w-xl mx-auto leading-relaxed font-medium">
           {description}
         </p>
       </div>
 
-      {/* Interactive Dopamine Breathing Regulator — Crisp White Habitline Bento */}
-      <div className="p-6 sm:p-8 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center space-y-5">
+      {/* Interactive Dopamine Breathing Regulator — Edition 3 Opaline Glass */}
+      <div className="p-6 sm:p-8 rounded-[28px] opaline-glass flex flex-col items-center justify-center text-center space-y-5">
         <div className="space-y-1">
-          <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-zinc-100">
+          <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
             {isAr ? 'دائرة التنفس الصندوقي لتهدئة الجهاز العصبي' : 'Box Breathing Nervous Reset'}
           </h3>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
@@ -173,19 +173,19 @@ export const PositiveFrictionView: React.FC<PositiveFrictionViewProps> = ({
           <div
             className={`absolute inset-0 rounded-full transition-all duration-1000 ${
               breathPhase === 'inhale'
-                ? 'scale-100 bg-[#d4f5dc] dark:bg-emerald-500/20 border-2 border-[#1eb814] animate-pulse'
+                ? 'scale-100 bg-emerald-mist dark:bg-emerald-jewel/25 border-2 border-emerald-jewel animate-pulse'
                 : breathPhase === 'hold'
-                ? 'scale-105 bg-[#fde6d8] dark:bg-amber-500/25 border-2 border-[#ff5500]'
+                ? 'scale-105 bg-solar-gold-soft dark:bg-solar-gold/20 border-2 border-solar-gold'
                 : breathPhase === 'exhale'
-                ? 'scale-85 bg-[#e2defc] dark:bg-indigo-500/20 border-2 border-[#5448e8]'
-                : 'scale-90 bg-[#fce2e6] dark:bg-rose-500/15 border-2 border-rose-400'
+                ? 'scale-85 bg-plum-soft dark:bg-plum-royal/30 border-2 border-plum-royal'
+                : 'scale-90 bg-opaline-canvas dark:bg-plum-deep/50 border-2 border-plum-border dark:border-solar-gold/40'
             }`}
           />
           <div className="relative z-10 flex flex-col items-center justify-center space-y-1">
-            <span className="text-3xl sm:text-4xl font-bold font-mono text-zinc-950 dark:text-zinc-100 tabular-nums">
+            <span className="text-3xl sm:text-4xl font-bold font-mono text-plum-deep dark:text-zinc-100 tabular-nums">
               {breathCount}
             </span>
-            <span className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200 max-w-[130px] text-center">
+            <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-200 max-w-[130px] text-center tashkeel-text">
               {getBreathLabel()}
             </span>
           </div>
@@ -193,20 +193,20 @@ export const PositiveFrictionView: React.FC<PositiveFrictionViewProps> = ({
 
         <div className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 font-mono font-medium">
           <span>{isAr ? 'الدورات المكتملة:' : 'Completed Cycles:'}</span>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#bce8c2] text-zinc-950 font-bold tabular-nums">
+          <span className="px-2.5 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist font-bold tabular-nums">
             {completedBreaths}
           </span>
         </div>
       </div>
 
-      {/* Conscious Decision Branching — Habitline Pastel Action Grid */}
-      <div className="p-5 sm:p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-4">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 text-center">
+      {/* Conscious Decision Branching — Edition 3 Action Grid */}
+      <div className="p-5 sm:p-6 rounded-[28px] opaline-glass space-y-4">
+        <h4 className="text-xs font-bold text-zinc-500 dark:text-zinc-400 text-center">
           {isAr ? 'سؤال الوعي والنية: ما هي خطوتك التالية؟' : 'Conscious Intent: What is your next move?'}
         </h4>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {/* Action 1: Return to Focus / Home — Soft Lavender */}
+          {/* Action 1: Return to Focus / Home — Plum Soft */}
           <button
             type="button"
             onClick={() => {
@@ -214,15 +214,15 @@ export const PositiveFrictionView: React.FC<PositiveFrictionViewProps> = ({
               haptic.vibrateLight();
               onReturnHome();
             }}
-            className="bento-3d-lavender bento-press p-4 rounded-[22px] border border-white/60 dark:border-indigo-400/25 text-zinc-950 dark:text-zinc-100 text-xs font-bold transition-all cursor-pointer flex flex-col items-center gap-2 text-center"
+            className="opaline-glass bg-plum-soft/80 dark:bg-plum-royal/25 bento-press min-h-[44px] p-4 rounded-[22px] border border-plum-border dark:border-plum-royal/45 text-plum-deep dark:text-zinc-100 text-xs font-bold transition-all cursor-pointer flex flex-col items-center gap-2 text-center"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#5448e8] text-white flex items-center justify-center shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-plum-royal text-white flex items-center justify-center shadow-xs">
               <Home className="w-4 h-4" />
             </div>
             <span>{isAr ? 'العودة للرئيسية والتركيز' : 'Return to Home'}</span>
           </button>
 
-          {/* Action 2: 3-Min Zero Inertia Break — Soft Amber */}
+          {/* Action 2: 3-Min Zero Inertia Break — Solar Gold Soft */}
           <button
             type="button"
             onClick={() => {
@@ -232,19 +232,19 @@ export const PositiveFrictionView: React.FC<PositiveFrictionViewProps> = ({
                 onOpenZeroInertia();
               }
             }}
-            className="bento-3d-amber bento-press p-4 rounded-[22px] border border-white/60 dark:border-amber-400/35 text-zinc-950 dark:text-amber-100 text-xs font-bold transition-all cursor-pointer flex flex-col items-center gap-2 text-center"
+            className="opaline-glass bg-solar-gold-soft/85 dark:bg-solar-gold/15 bento-press min-h-[44px] p-4 rounded-[22px] border border-solar-gold/35 text-plum-deep dark:text-solar-gold-soft text-xs font-bold transition-all cursor-pointer flex flex-col items-center gap-2 text-center"
           >
-            <div className="w-9 h-9 rounded-xl bg-habit-flame-ink text-white flex items-center justify-center shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-solar-gold-ink text-white flex items-center justify-center shadow-xs">
               <Zap className="w-4 h-4" />
             </div>
             <span>{isAr ? 'كسر الجمود (مهمة مصغرة 3د)' : 'Zero-Inertia Break (3m)'}</span>
           </button>
 
-          {/* Action 3: Proceed to Next Station — Habitline Emerald Pill CTA */}
+          {/* Action 3: Proceed to Next Station — Jewel Emerald CTA */}
           <button
             type="button"
             onClick={handleProceedWithCelebration}
-            className="bento-press p-4 rounded-[22px] bg-habit-green-ink hover:bg-habit-green-ink-deep text-white text-xs font-bold transition-all cursor-pointer flex flex-col items-center gap-2 text-center shadow-lg shadow-[#1eb814]/25"
+            className="bento-press min-h-[44px] p-4 rounded-[22px] bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold transition-all cursor-pointer flex flex-col items-center gap-2 text-center shadow-md"
           >
             <div className="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center">
               <ArrowIcon className="w-4 h-4" />

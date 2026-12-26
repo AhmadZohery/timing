@@ -250,22 +250,22 @@ const CATEGORY_META: Record<
   tazkiyah: {
     labelAr: '🌿 تزكية ورقائق',
     labelEn: 'Tazkiyah & Soul',
-    badgeClass: 'bg-[#d4f5dc] text-emerald-950 dark:bg-emerald-950/70 dark:text-emerald-200',
+    badgeClass: 'bg-emerald-mist text-emerald-jewel dark:bg-emerald-jewel/30 dark:text-emerald-mist',
   },
   productivity: {
     labelAr: '⚡ إنتاجية وتركيز عميق',
     labelEn: 'Deep Work & Habits',
-    badgeClass: 'bg-[#e2defc] text-indigo-950 dark:bg-indigo-950/70 dark:text-indigo-200',
+    badgeClass: 'bg-plum-soft text-plum-royal dark:bg-plum-royal/35 dark:text-plum-soft',
   },
   history: {
     labelAr: '🕌 سيرة وتاريخ وفكر',
     labelEn: 'Seerah & History',
-    badgeClass: 'bg-[#fde6d8] text-amber-950 dark:bg-amber-950/70 dark:text-amber-200',
+    badgeClass: 'bg-solar-gold-soft text-solar-gold-ink dark:bg-solar-gold/20 dark:text-solar-gold',
   },
   mindset: {
     labelAr: '🧠 عقلية وقيادة',
     labelEn: 'Mindset & Strategy',
-    badgeClass: 'bg-sky-100 text-sky-950 dark:bg-sky-950/70 dark:text-sky-200',
+    badgeClass: 'bg-plum-soft/80 text-plum-deep dark:bg-plum-deep/65 dark:text-plum-border',
   },
 };
 
@@ -551,16 +551,16 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
       role="dialog"
       aria-modal="true"
       aria-label={isAr ? 'مكتبة القراءة ورف الكتب التفاعلي' : 'Interactive Book Reading Sanctuary'}
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-plum-deep/70 backdrop-blur-md animate-fade-in"
     >
-      <div className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-[30px] bg-white dark:bg-[#121316] border border-zinc-200/80 dark:border-white/12 shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden">
-        {/* 1. Header Stage */}
-        <div className="celestial-obsidian-stage p-4 sm:p-5 border-b border-white/10 text-white flex items-center justify-between gap-3 shrink-0 relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full bg-amber-400/15 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 -start-12 w-40 h-40 rounded-full bg-[#bce8c2]/15 blur-2xl" />
+      <div className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-[30px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/12 shadow-2xl overflow-hidden">
+        {/* 1. Header Stage (Edition 3 Plum Cockpit) */}
+        <div className="plum-cockpit p-4 sm:p-5 border-0 border-b border-solar-gold/25 text-white flex items-center justify-between gap-3 shrink-0 relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full bg-solar-gold/18 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-12 -start-12 w-40 h-40 rounded-full bg-emerald-jewel/25 blur-2xl" />
 
           <div className="flex items-center gap-3 relative z-10 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-[#fde6d8] text-zinc-950 flex items-center justify-center text-2xl shrink-0 shadow-md font-bold">
+            <div className="w-12 h-12 rounded-2xl bg-solar-gold-soft text-plum-deep border border-solar-gold/40 flex items-center justify-center text-2xl shrink-0 shadow-md font-bold">
               📚
             </div>
             <div className="min-w-0">
@@ -568,11 +568,11 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                 <h2 className="text-sm sm:text-lg font-bold text-white truncate">
                   {isAr ? 'محراب القراءة ورف الكتب التفاعلي' : 'Book Reading Sanctuary & Tracker'}
                 </h2>
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#bce8c2] text-zinc-950">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-mist text-emerald-jewel tabular-nums">
                   {isAr ? `${readingBooks.length} قيد القراءة • ${completedCount} مكتملة` : `${readingBooks.length} Reading`}
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-zinc-300 mt-0.5 truncate">
+              <p className="text-[11px] sm:text-xs text-white/75 mt-0.5 truncate">
                 {isAr
                   ? 'تتبع وردك القرائي بالصفحات، مؤقت قراءة هادئ، ودفتر لتدوين الفوائد والاقتباسات'
                   : 'Track daily pages, quiet reading focus timer, and book quotes vault'}
@@ -584,30 +584,30 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
             type="button"
             onClick={onClose}
             aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-zinc-200 flex items-center justify-center transition-colors cursor-pointer shrink-0 relative z-10"
+            className="touch-target w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 relative z-10"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* 2. Daily Reading Goal Bar & Built-in Quiet Reading Timer */}
-        <div className="p-3.5 sm:px-5 bg-zinc-50 dark:bg-[#17191e] border-b border-zinc-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div className="p-3.5 sm:px-5 bg-plum-soft/45 dark:bg-plum-deep/40 border-b border-plum-border/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           {/* Left: Daily Pages Progress */}
           <div className="flex-1 space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-[#bce8c2]" />
+                <span className="font-bold text-plum-deep dark:text-white flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" />
                   <span>{isAr ? 'ورد القراءة اليومي:' : 'Daily Reading Goal:'}</span>
                 </span>
-                <span className="font-mono font-bold text-emerald-700 dark:text-[#bce8c2]">
-                  {stats.pagesReadToday} / {stats.dailyGoalPages} {isAr ? 'صفحة' : 'pages'} ({dailyGoalPct}%)
+                <span className="font-mono font-bold tabular-nums text-emerald-jewel dark:text-emerald-mist">
+                  <bdi dir="ltr">{stats.pagesReadToday} / {stats.dailyGoalPages}</bdi> {isAr ? 'صفحة' : 'pages'} (<bdi dir="ltr">{dailyGoalPct}%</bdi>)
                 </span>
               </div>
 
               {/* Goal Selector Pills */}
               <div className="flex items-center gap-1">
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   {isAr ? 'الهدف:' : 'Goal:'}
                 </span>
                 {[10, 20, 30, 50].map((g) => (
@@ -618,10 +618,10 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                       soundSynth.playTactileClick();
                       setStats((prev) => ({ ...prev, dailyGoalPages: g }));
                     }}
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold transition-colors cursor-pointer ${
+                    className={`touch-target-y px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tabular-nums transition-colors cursor-pointer ${
                       stats.dailyGoalPages === g
-                        ? 'bg-[#141517] text-white dark:bg-[#bce8c2] dark:text-zinc-950'
-                        : 'bg-zinc-200/70 dark:bg-white/10 text-zinc-600 dark:text-zinc-300'
+                        ? 'bg-plum-royal text-white dark:bg-emerald-mist dark:text-plum-deep'
+                        : 'bg-white/80 dark:bg-white/10 border border-plum-border/60 dark:border-white/10 text-plum-deep dark:text-zinc-300'
                     }`}
                   >
                     {g}
@@ -630,20 +630,20 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
               </div>
             </div>
 
-            <div className="w-full h-2 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-plum-border/60 dark:bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-[#1eb814] transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-emerald-jewel to-solar-gold transition-all duration-300"
                 style={{ width: `${dailyGoalPct}%` }}
               />
             </div>
           </div>
 
           {/* Right: Quiet Reading Session Timer */}
-          <div className="flex items-center gap-1.5 sm:border-s sm:border-zinc-200 dark:sm:border-white/10 sm:ps-3 shrink-0">
-            <Timer className="w-4 h-4 text-amber-600 dark:text-[#fde6d8] shrink-0" />
+          <div className="flex items-center gap-1.5 sm:border-s sm:border-plum-border/70 dark:sm:border-white/10 sm:ps-3 shrink-0">
+            <Timer className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
             {timerSecondsLeft !== null ? (
-              <div className="flex items-center gap-1.5 bg-[#141517] text-white px-3 py-1.5 rounded-full text-xs font-mono font-bold">
-                <span className="text-[#fde6d8]">{formatTimer(timerSecondsLeft)}</span>
+              <div className="flex items-center gap-1.5 plum-cockpit text-white px-3 py-1.5 rounded-full text-xs font-mono font-bold tabular-nums">
+                <span className="text-solar-gold"><bdi dir="ltr">{formatTimer(timerSecondsLeft)}</bdi></span>
                 <button
                   type="button"
                   onClick={() => setIsTimerRunning((r) => !r)}
@@ -668,7 +668,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
               </div>
             ) : (
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 me-1">
+                <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-300 me-1">
                   {isAr ? 'مؤقت قراءة:' : 'Focus Timer:'}
                 </span>
                 {[15, 25, 45].map((mins) => (
@@ -686,7 +686,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                           : `⏱️ Started ${mins}m reading focus timer`
                       );
                     }}
-                    className="px-2.5 py-1 rounded-full bg-[#fde6d8] hover:brightness-95 text-zinc-950 text-[11px] font-bold cursor-pointer active:scale-95 transition-all"
+                    className="touch-target-y px-2.5 py-1 rounded-full bg-solar-gold-soft hover:bg-solar-gold/25 border border-solar-gold/30 text-plum-deep dark:bg-solar-gold/20 dark:text-solar-gold text-[11px] font-bold tabular-nums cursor-pointer active:scale-95 transition-all"
                   >
                     {mins}{isAr ? 'د' : 'm'}
                   </button>
@@ -697,7 +697,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
         </div>
 
         {/* 3. Navigation Tabs */}
-        <div className="px-3.5 sm:px-5 py-2.5 bg-white dark:bg-[#141517] border-b border-zinc-200/80 dark:border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <div className="px-3.5 sm:px-5 py-2.5 bg-opaline-canvas dark:bg-zinc-950 border-b border-plum-border/70 dark:border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           {[
             {
               id: 'reading',
@@ -726,10 +726,10 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                   haptic.vibrateLight();
                   setActiveTab(tab.id as any);
                 }}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 tabular-nums ${
                   active
-                    ? 'bg-[#141517] text-white dark:bg-[#bce8c2] dark:text-zinc-950 shadow-xs'
-                    : 'bg-zinc-100 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/70'
+                    ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                    : 'bg-plum-soft/65 dark:bg-white/[0.06] text-plum-deep dark:text-zinc-300 hover:bg-plum-soft'
                 }`}
               >
                 {tab.label}
@@ -744,9 +744,9 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
           {activeTab === 'reading' && (
             <div className="space-y-4">
               {readingBooks.length === 0 ? (
-                <div className="p-8 rounded-[26px] surface-card-3d border border-zinc-200 dark:border-white/10 text-center space-y-3">
+                <div className="p-8 rounded-[26px] opaline-glass text-center space-y-3">
                   <div className="text-3xl">📚</div>
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                  <h3 className="text-sm font-bold text-plum-deep dark:text-white">
                     {isAr ? 'لا يوجد كتاب قيد القراءة حالياً' : 'No active books in progress'}
                   </h3>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -757,7 +757,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                   <button
                     type="button"
                     onClick={() => setActiveTab('library')}
-                    className="px-4 py-2 rounded-full bg-habit-green-ink text-white text-xs font-bold cursor-pointer"
+                    className="min-h-[44px] px-5 py-2 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold cursor-pointer"
                   >
                     {isAr ? 'تصفح المكتبة الشاملة ←' : 'Browse Library →'}
                   </button>
@@ -773,20 +773,20 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                     return (
                       <div
                         key={book.id}
-                        className="rounded-[26px] surface-card-3d border border-zinc-200/90 dark:border-white/12 p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-xs"
+                        className="rounded-[26px] opaline-glass p-4 sm:p-5 flex flex-col justify-between gap-4"
                       >
                         <div className="space-y-3">
                           {/* Top Row */}
                           <div className="flex items-start justify-between gap-2.5">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-12 h-12 rounded-2xl bg-[#fde6d8] dark:bg-white/10 text-zinc-950 dark:text-white flex items-center justify-center text-2xl shrink-0 shadow-2xs">
+                              <div className="w-12 h-12 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/25 text-plum-deep dark:text-white flex items-center justify-center text-2xl shrink-0 shadow-2xs">
                                 {book.icon}
                               </div>
                               <div className="min-w-0">
-                                <span className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${catMeta.badgeClass}`}>
+                                <span className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${catMeta.badgeClass}`}>
                                   {isAr ? catMeta.labelAr : catMeta.labelEn}
                                 </span>
-                                <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white mt-1 line-clamp-1">
+                                <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-white mt-1 line-clamp-1">
                                   {book.title}
                                 </h3>
                                 <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 truncate">
@@ -795,8 +795,8 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                               </div>
                             </div>
 
-                            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-[#bce8c2] font-mono text-xs font-bold shrink-0">
-                              {pct}%
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist font-mono text-xs font-bold tabular-nums shrink-0">
+                              <bdi dir="ltr">{pct}%</bdi>
                             </span>
                           </div>
 
@@ -805,14 +805,14 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                           </p>
 
                           {/* Progress Bar & Page Counter */}
-                          <div className="p-3 rounded-2xl bg-zinc-100/80 dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 space-y-2">
+                          <div className="p-3 rounded-2xl bg-plum-soft/45 dark:bg-white/[0.04] border border-plum-border/60 dark:border-white/10 space-y-2">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-zinc-800 dark:text-zinc-200 font-mono">
+                              <span className="font-bold text-plum-deep dark:text-zinc-200 font-mono tabular-nums">
                                 {isAr
                                   ? `صفحة ${book.currentPage} من ${book.totalPages}`
                                   : `Page ${book.currentPage} of ${book.totalPages}`}
                               </span>
-                              <span className="text-[11px] font-bold text-amber-800 dark:text-[#fde6d8]">
+                              <span className="text-[11px] font-bold text-solar-gold-ink dark:text-solar-gold tabular-nums">
                                 {remainingPages === 0
                                   ? isAr
                                     ? 'مكتمل!'
@@ -822,9 +822,9 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                                   : `${remainingPages}p left (~${estDays}d)`}
                               </span>
                             </div>
-                            <div className="w-full h-2.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                            <div className="w-full h-2.5 rounded-full bg-plum-border/60 dark:bg-white/10 overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#1eb814] to-emerald-400 transition-all duration-300"
+                                className="h-full rounded-full bg-emerald-jewel transition-all duration-300"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -842,7 +842,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                                 setQuoteDraftPage(String(book.currentPage || 1));
                                 setActiveTab('quotes');
                               }}
-                              className="text-indigo-600 dark:text-[#e2defc] hover:underline flex items-center gap-1 cursor-pointer"
+                              className="touch-target-y text-plum-royal dark:text-solar-gold hover:underline flex items-center gap-1 cursor-pointer"
                             >
                               <Quote className="w-3 h-3" />
                               <span>{isAr ? 'تدوين اقتباس' : 'Save Quote'}</span>
@@ -860,7 +860,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                                 key={btn.delta}
                                 type="button"
                                 onClick={() => handleLogPages(book.id, btn.delta)}
-                                className="py-2 px-2 rounded-xl bg-[#d4f5dc] hover:bg-[#bce8c2] dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 text-zinc-950 dark:text-[#bce8c2] font-mono text-xs font-bold shadow-2xs active:scale-95 transition-all cursor-pointer"
+                                className="min-h-[44px] py-2 px-2 rounded-xl bg-emerald-mist hover:bg-emerald-jewel hover:text-white dark:bg-emerald-jewel/25 dark:hover:bg-emerald-jewel text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/20 font-mono text-xs font-bold tabular-nums shadow-2xs active:scale-95 transition-all cursor-pointer"
                               >
                                 {btn.label}
                               </button>
@@ -887,7 +887,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={isAr ? 'ابحث باسم الكتاب، المؤلف، أو الموضوع...' : 'Search book title, author, or topic...'}
-                    className="w-full h-10 ps-10 pe-4 rounded-2xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/10 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 ps-10 pe-4 rounded-2xl bg-white dark:bg-white/[0.06] border border-plum-border dark:border-white/10 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:border-plum-royal dark:focus:border-solar-gold"
                   />
                 </div>
 
@@ -905,10 +905,10 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                         key={cat.id}
                         type="button"
                         onClick={() => setCategoryFilter(cat.id as any)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                        className={`touch-target-y px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                           categoryFilter === cat.id
-                            ? 'bg-[#141517] text-white dark:bg-[#fde6d8] dark:text-zinc-950'
-                            : 'bg-zinc-100 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300'
+                            ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep'
+                            : 'bg-plum-soft/65 dark:bg-white/[0.06] text-plum-deep dark:text-zinc-300'
                         }`}
                       >
                         {cat.label}
@@ -928,10 +928,10 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                         key={st.id}
                         type="button"
                         onClick={() => setStatusFilter(st.id as any)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
+                        className={`touch-target-y px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
                           statusFilter === st.id
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-zinc-100 dark:bg-white/5 text-zinc-600 dark:text-zinc-400'
+                            ? 'bg-emerald-jewel text-white'
+                            : 'bg-plum-soft/65 dark:bg-white/5 text-zinc-600 dark:text-zinc-400'
                         }`}
                       >
                         {st.label}
@@ -950,25 +950,25 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                   return (
                     <div
                       key={book.id}
-                      className="p-4 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 flex flex-col justify-between gap-3"
+                      className="p-4 rounded-[24px] opaline-glass flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-10 h-10 rounded-2xl bg-zinc-100 dark:bg-white/10 flex items-center justify-center text-xl shrink-0">
+                            <div className="w-10 h-10 rounded-2xl bg-plum-soft/75 dark:bg-white/10 flex items-center justify-center text-xl shrink-0">
                               {book.icon}
                             </div>
                             <div className="min-w-0">
-                              <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">
+                              <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white truncate">
                                 {book.title}
                               </h4>
-                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate tabular-nums">
                                 {book.author} • {book.totalPages} {isAr ? 'صفحة' : 'p'}
                               </p>
                             </div>
                           </div>
 
-                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${catMeta.badgeClass}`}>
+                          <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${catMeta.badgeClass}`}>
                             {isAr ? catMeta.labelAr : catMeta.labelEn}
                           </span>
                         </div>
@@ -977,13 +977,13 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                           {book.summaryAr}
                         </p>
 
-                        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-950 dark:text-amber-200 font-medium">
-                          💡 <span className="font-bold">{isAr ? 'خلاصة الكتاب:' : 'Key Takeaway:'}</span> {book.keyTakeawayAr}
+                        <div className="p-2.5 rounded-xl bg-solar-gold-soft dark:bg-solar-gold/12 border border-solar-gold/30 text-[11px] text-plum-deep dark:text-solar-gold-soft font-medium">
+                          💡 <span className="font-bold text-solar-gold-ink dark:text-solar-gold">{isAr ? 'خلاصة الكتاب:' : 'Key Takeaway:'}</span> {book.keyTakeawayAr}
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-200/60 dark:border-white/10">
-                        <span className="text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-plum-border/60 dark:border-white/10">
+                        <span className="text-[11px] font-mono font-bold tabular-nums text-zinc-500 dark:text-zinc-400">
                           {book.status === 'completed'
                             ? isAr
                               ? '✅ مكتمل (100%)'
@@ -1002,7 +1002,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                             <button
                               type="button"
                               onClick={() => handleChangeBookStatus(book.id, 'reading')}
-                              className="px-3 py-1.5 rounded-full bg-[#141517] dark:bg-[#bce8c2] text-white dark:text-zinc-950 text-[11px] font-bold cursor-pointer active:scale-95 transition-transform"
+                              className="touch-target-y px-3 py-1.5 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-emerald-mist text-white dark:text-plum-deep text-[11px] font-bold cursor-pointer active:scale-95 transition-transform"
                             >
                               {isAr ? 'ابدأ قراءته 📖' : 'Start Reading 📖'}
                             </button>
@@ -1011,7 +1011,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                             <button
                               type="button"
                               onClick={() => handleChangeBookStatus(book.id, 'completed')}
-                              className="px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold cursor-pointer"
+                              className="touch-target-y px-2.5 py-1.5 rounded-full bg-emerald-mist text-emerald-jewel dark:bg-emerald-jewel/30 dark:text-emerald-mist text-[11px] font-bold cursor-pointer"
                             >
                               {isAr ? 'تم الختم ✓' : 'Mark Done ✓'}
                             </button>
@@ -1031,14 +1031,14 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
               {/* Add Quote Form */}
               <form
                 onSubmit={handleAddQuote}
-                className="p-4 rounded-[24px] bento-3d-lavender border border-indigo-300/60 dark:border-indigo-500/25 space-y-3"
+                className="p-4 rounded-[24px] opaline-glass bg-plum-soft/60 dark:bg-plum-royal/25 border border-plum-border dark:border-plum-royal/45 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-indigo-700 dark:text-indigo-300" />
+                  <h3 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-plum-royal dark:text-solar-gold" />
                     <span>{isAr ? 'تدوين اقتباس أو فائدة جديدة من قراءتك' : 'Save a New Book Quote or Takeaway'}</span>
                   </h3>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#5448e8] text-white">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep tabular-nums">
                     +15 XP
                   </span>
                 </div>
@@ -1047,7 +1047,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                   <select
                     value={quoteDraftBookId}
                     onChange={(e) => setQuoteDraftBookId(e.target.value)}
-                    className="sm:col-span-2 h-10 px-3 rounded-xl bg-white/90 dark:bg-zinc-900 border border-indigo-200 dark:border-white/15 text-xs font-bold text-zinc-900 dark:text-white"
+                    className="sm:col-span-2 h-11 px-3 rounded-xl bg-white/95 dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-xs font-bold text-zinc-900 dark:text-white"
                   >
                     {books.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -1062,7 +1062,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                     placeholder={isAr ? 'رقم الصفحة (مثال: 45)' : 'Page #'}
                     value={quoteDraftPage}
                     onChange={(e) => setQuoteDraftPage(e.target.value)}
-                    className="h-10 px-3 rounded-xl bg-white/90 dark:bg-zinc-900 border border-indigo-200 dark:border-white/15 text-xs font-mono text-zinc-900 dark:text-white"
+                    className="h-11 px-3 rounded-xl bg-white/95 dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-xs font-mono tabular-nums text-zinc-900 dark:text-white"
                   />
                 </div>
 
@@ -1072,7 +1072,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                   placeholder={isAr ? 'اكتب نص الاقتباس أو الفائدة التي استوقفتك في الكتاب...' : 'Enter the quote or key idea...'}
                   value={quoteDraftText}
                   onChange={(e) => setQuoteDraftText(e.target.value)}
-                  className="w-full p-3 rounded-xl bg-white/90 dark:bg-zinc-900 border border-indigo-200 dark:border-white/15 text-xs text-zinc-900 dark:text-white"
+                  className="w-full p-3 rounded-xl bg-white/95 dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-xs text-zinc-900 dark:text-white"
                 />
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -1081,11 +1081,11 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                     placeholder={isAr ? 'تأملك الشخصي أو كيف ستطبقه عملياً (اختياري)...' : 'Your personal reflection / action item...'}
                     value={quoteDraftReflection}
                     onChange={(e) => setQuoteDraftReflection(e.target.value)}
-                    className="flex-1 h-10 px-3 rounded-xl bg-white/90 dark:bg-zinc-900 border border-indigo-200 dark:border-white/15 text-xs text-zinc-900 dark:text-white"
+                    className="flex-1 h-11 px-3 rounded-xl bg-white/95 dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-xs text-zinc-900 dark:text-white"
                   />
                   <button
                     type="submit"
-                    className="h-10 px-5 rounded-xl bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-xs font-bold cursor-pointer active:scale-95 transition-transform shrink-0"
+                    className="h-11 px-5 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold text-white dark:text-plum-deep text-xs font-bold cursor-pointer active:scale-95 transition-transform shrink-0"
                   >
                     {isAr ? 'حفظ الفائدة 💡' : 'Save Quote 💡'}
                   </button>
@@ -1097,12 +1097,12 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                 {quotes.map((q) => (
                   <div
                     key={q.id}
-                    className="p-4 rounded-[22px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-2"
+                    className="p-4 rounded-[22px] opaline-glass space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Bookmark className="w-4 h-4 text-amber-600 dark:text-[#fde6d8] shrink-0" />
-                        <span className="text-xs font-bold text-zinc-900 dark:text-white truncate">
+                        <Bookmark className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
+                        <span className="text-xs font-bold text-plum-deep dark:text-white truncate">
                           {q.bookTitle}
                         </span>
                         <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
@@ -1110,7 +1110,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-900 dark:text-[#fde6d8] font-mono text-[10px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold font-mono text-[11px] font-bold tabular-nums">
                           {isAr ? `ص ${q.pageNumber}` : `p. ${q.pageNumber}`}
                         </span>
                         <button
@@ -1125,12 +1125,12 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                       </div>
                     </div>
 
-                    <p className="text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-100 leading-relaxed bg-zinc-100/80 dark:bg-white/[0.04] p-3 rounded-xl border-s-4 border-amber-500">
+                    <p className="text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-100 leading-relaxed bg-plum-soft/45 dark:bg-white/[0.04] p-3 rounded-xl border-s-4 border-solar-gold">
                       «{q.quoteText}»
                     </p>
 
                     {q.reflectionText && (
-                      <p className="text-[11px] text-emerald-800 dark:text-[#bce8c2] font-bold flex items-center gap-1.5">
+                      <p className="text-[11px] text-emerald-jewel dark:text-emerald-mist font-bold flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5 shrink-0" />
                         <span>{isAr ? 'التطبيق العملي:' : 'Action:'} {q.reflectionText}</span>
                       </p>
@@ -1145,14 +1145,14 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
           {activeTab === 'add' && (
             <form
               onSubmit={handleAddCustomBook}
-              className="max-w-xl mx-auto p-5 rounded-[26px] surface-card-3d border border-zinc-200 dark:border-white/10 space-y-4"
+              className="max-w-xl mx-auto p-5 rounded-[26px] opaline-glass space-y-4"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#bce8c2] text-zinc-950 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-mist text-emerald-jewel flex items-center justify-center font-bold">
                   <Plus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                  <h3 className="text-sm font-bold text-plum-deep dark:text-white">
                     {isAr ? 'إضافة كتاب جديد إلى مكتبتك' : 'Add a New Book to Your Shelf'}
                   </h3>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -1163,7 +1163,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-plum-deep dark:text-zinc-300 mb-1">
                     {isAr ? 'عنوان الكتاب *' : 'Book Title *'}
                   </label>
                   <input
@@ -1172,12 +1172,12 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder={isAr ? 'مثال: علو الهمة' : 'e.g. Deep Work'}
-                    className="w-full h-10 px-3 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs text-zinc-900 dark:text-white"
+                    className="w-full h-11 px-3 rounded-xl bg-opaline-canvas dark:bg-white/5 border border-plum-border dark:border-white/15 text-xs text-zinc-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-plum-deep dark:text-zinc-300 mb-1">
                     {isAr ? 'المؤلف *' : 'Author *'}
                   </label>
                   <input
@@ -1186,14 +1186,14 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                     value={newAuthor}
                     onChange={(e) => setNewAuthor(e.target.value)}
                     placeholder={isAr ? 'مثال: د. محمد إسماعيل المقدم' : 'Author name'}
-                    className="w-full h-10 px-3 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs text-zinc-900 dark:text-white"
+                    className="w-full h-11 px-3 rounded-xl bg-opaline-canvas dark:bg-white/5 border border-plum-border dark:border-white/15 text-xs text-zinc-900 dark:text-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-plum-deep dark:text-zinc-300 mb-1">
                     {isAr ? 'عدد الصفحات' : 'Total Pages'}
                   </label>
                   <input
@@ -1202,18 +1202,18 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                     max={5000}
                     value={newPages}
                     onChange={(e) => setNewPages(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs font-mono text-zinc-900 dark:text-white"
+                    className="w-full h-11 px-3 rounded-xl bg-opaline-canvas dark:bg-white/5 border border-plum-border dark:border-white/15 text-xs font-mono tabular-nums text-zinc-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-plum-deep dark:text-zinc-300 mb-1">
                     {isAr ? 'التصنيف' : 'Category'}
                   </label>
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as BookCategory)}
-                    className="w-full h-10 px-3 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs text-zinc-900 dark:text-white"
+                    className="w-full h-11 px-3 rounded-xl bg-opaline-canvas dark:bg-white/5 border border-plum-border dark:border-white/15 text-xs text-zinc-900 dark:text-white"
                   >
                     <option value="tazkiyah">{isAr ? '🌿 تزكية ورقائق' : 'Tazkiyah'}</option>
                     <option value="productivity">{isAr ? '⚡ إنتاجية وتركيز' : 'Productivity'}</option>
@@ -1223,13 +1223,13 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                 </div>
 
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-plum-deep dark:text-zinc-300 mb-1">
                     {isAr ? 'الحالة' : 'Status'}
                   </label>
                   <select
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as BookStatus)}
-                    className="w-full h-10 px-3 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs text-zinc-900 dark:text-white"
+                    className="w-full h-11 px-3 rounded-xl bg-opaline-canvas dark:bg-white/5 border border-plum-border dark:border-white/15 text-xs text-zinc-900 dark:text-white"
                   >
                     <option value="reading">{isAr ? '📖 قيد القراءة الآن' : 'Reading Now'}</option>
                     <option value="wishlist">{isAr ? '🔖 قائمة القراءة' : 'Wishlist'}</option>
@@ -1239,7 +1239,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-bold text-plum-deep dark:text-zinc-300 mb-1">
                   {isAr ? 'رمز الكتاب:' : 'Book Icon:'}
                 </label>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -1248,10 +1248,10 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                       key={emo}
                       type="button"
                       onClick={() => setNewIcon(emo)}
-                      className={`w-9 h-9 rounded-xl text-base flex items-center justify-center cursor-pointer transition-all ${
+                      className={`w-11 h-11 rounded-xl text-base flex items-center justify-center cursor-pointer transition-all ${
                         newIcon === emo
-                          ? 'bg-[#141517] text-white dark:bg-[#bce8c2] ring-2 ring-emerald-500'
-                          : 'bg-zinc-100 dark:bg-white/5'
+                          ? 'bg-plum-royal text-white dark:bg-solar-gold ring-2 ring-solar-gold'
+                          : 'bg-plum-soft/65 dark:bg-white/5'
                       }`}
                     >
                       {emo}
@@ -1261,7 +1261,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-bold text-plum-deep dark:text-zinc-300 mb-1">
                   {isAr ? 'نبذة أو هدفك من قراءة الكتاب (اختياري)' : 'Summary or Goal (optional)'}
                 </label>
                 <textarea
@@ -1269,13 +1269,13 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
                   value={newSummary}
                   onChange={(e) => setNewSummary(e.target.value)}
                   placeholder={isAr ? 'لماذا تقرأ هذا الكتاب وما الذي تود الاستفادة منه؟' : 'Why are you reading this book?'}
-                  className="w-full p-3 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs text-zinc-900 dark:text-white"
+                  className="w-full p-3 rounded-xl bg-opaline-canvas dark:bg-white/5 border border-plum-border dark:border-white/15 text-xs text-zinc-900 dark:text-white"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs shadow-md cursor-pointer active:scale-95 transition-transform flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] py-3 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs shadow-md cursor-pointer active:scale-95 transition-transform flex items-center justify-center gap-2"
               >
                 <Award className="w-4 h-4" />
                 <span>{isAr ? 'حفظ الكتاب وبدء التتبع 📚' : 'Save Book & Track 📚'}</span>

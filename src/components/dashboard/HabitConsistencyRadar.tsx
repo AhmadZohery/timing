@@ -76,18 +76,18 @@ export const HabitConsistencyRadar: React.FC<HabitConsistencyRadarProps> = ({
   };
 
   return (
-    <div className="p-4 sm:p-5 rounded-[26px] surface-card-3d border border-slate-200/90 dark:border-white/10 space-y-4 transition-all">
-      {/* Header with Obsidian (#141517) Accent */}
+    <div className="p-4 sm:p-5 rounded-[24px] opaline-glass space-y-4 transition-all">
+      {/* Header with Royal Plum & Solar Gold Accent */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-2xl bg-[#141517] dark:bg-[#bce8c2] text-[#bce8c2] dark:text-[#141517] shadow-2xs shrink-0">
+          <div className="p-2 rounded-2xl bg-plum-royal text-solar-gold dark:bg-solar-gold/20 dark:text-solar-gold shadow-2xs shrink-0">
             <Activity className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-xs font-black text-[#141517] dark:text-white tracking-tight">
+            <h3 className="text-xs font-bold text-plum-deep dark:text-white">
               {isAr ? 'مصفوفة الاتساق الأسبوعي (7 أيام)' : '7-Day Consistency Matrix'}
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium">
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
               {isAr ? 'تتبع إنجاز المحطات الست يومياً' : 'Visual multi-station habit grid'}
             </p>
           </div>
@@ -98,7 +98,7 @@ export const HabitConsistencyRadar: React.FC<HabitConsistencyRadarProps> = ({
             <button
               type="button"
               onClick={handleInteractiveTap}
-              className="flex items-center gap-1 text-[10px] font-black text-[#141517] bg-[#e2defc] hover:bg-[#d4f5dc] px-2.5 py-1 rounded-full border border-[#5448e8]/20 transition-all active:scale-95 cursor-pointer shadow-2xs"
+              className="touch-target-y flex items-center gap-1 text-[11px] font-bold text-plum-royal dark:text-plum-soft bg-plum-soft hover:bg-plum-border/75 dark:bg-white/10 dark:hover:bg-white/15 px-2.5 py-1.5 rounded-full border border-plum-border dark:border-white/15 transition-all active:scale-95 cursor-pointer shadow-2xs"
               title={isAr ? 'فتح التقويم والأرشيف' : 'Open Calendar & Archive'}
             >
               <Calendar className="w-3 h-3" />
@@ -109,11 +109,11 @@ export const HabitConsistencyRadar: React.FC<HabitConsistencyRadarProps> = ({
           <button
             type="button"
             onClick={handleInteractiveTap}
-            className="flex items-center gap-1 font-mono text-xs font-black px-2.5 py-1 rounded-full bg-[#bce8c2] text-[#141517] border border-[#1eb814]/30 active:scale-95 transition-transform cursor-pointer shadow-2xs"
+            className="touch-target-y flex items-center gap-1 font-mono text-xs font-bold tabular-nums px-2.5 py-1.5 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/25 dark:border-emerald-mist/25 active:scale-95 transition-transform cursor-pointer shadow-2xs"
             title={isAr ? 'نسبة الاتساق الأسبوعي' : 'Weekly Consistency Score'}
           >
-            <Activity className="w-3.5 h-3.5 text-[#1eb814]" />
-            <span>{weeklyScore}%</span>
+            <Activity className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" />
+            <span><bdi dir="ltr">{weeklyScore}%</bdi></span>
           </button>
         </div>
       </div>
@@ -121,16 +121,16 @@ export const HabitConsistencyRadar: React.FC<HabitConsistencyRadarProps> = ({
       {/* 7-Day Matrix Grid */}
       <div className="space-y-2">
         {/* Days Header */}
-        <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-mono font-bold">
+        <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-mono font-bold tabular-nums">
           {last7Days.map((day) => (
             <button
               key={day.dateStr}
               type="button"
               onClick={handleInteractiveTap}
-              className={`py-1 rounded-xl transition-all cursor-pointer active:scale-95 ${
+              className={`touch-target-y py-1.5 rounded-xl transition-all cursor-pointer active:scale-95 ${
                 day.isToday
-                  ? 'bg-[#141517] text-[#bce8c2] dark:bg-[#bce8c2] dark:text-[#141517] font-black shadow-2xs'
-                  : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/5'
+                  ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep font-bold shadow-2xs ring-1 ring-solar-gold/50'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:bg-plum-soft/60 dark:hover:bg-white/5'
               }`}
               title={day.dateStr}
             >
@@ -140,7 +140,7 @@ export const HabitConsistencyRadar: React.FC<HabitConsistencyRadarProps> = ({
         </div>
 
         {/* Stations Rows */}
-        <div className="space-y-1.5 pt-1.5 border-t border-slate-100 dark:border-white/10">
+        <div className="space-y-1.5 pt-1.5 border-t border-plum-border/60 dark:border-white/10">
           {STATION_KEYS.map((st) => (
             <div key={st.id} className="grid grid-cols-7 gap-1.5 items-center">
               {last7Days.map((day) => {
@@ -150,17 +150,18 @@ export const HabitConsistencyRadar: React.FC<HabitConsistencyRadarProps> = ({
                     key={`${day.dateStr}-${st.id}`}
                     type="button"
                     onClick={handleInteractiveTap}
+                    aria-label={`${day.dateStr}: ${isAr ? st.labelAr : st.labelEn} ${isDone ? (isAr ? 'مكتمل' : 'Done') : (isAr ? 'قادم' : 'Pending')}`}
                     title={`${day.dateStr}: ${isAr ? st.labelAr : st.labelEn} ${isDone ? '✔' : '—'}`}
-                    className={`h-6 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                    className={`touch-target-y h-6 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
                       isDone
-                        ? 'bg-[#bce8c2] text-[#141517] border border-[#1eb814]/40 shadow-2xs hover:bg-[#d4f5dc]'
+                        ? 'bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/30 dark:border-emerald-mist/25 shadow-2xs hover:bg-emerald-mist/80 dark:hover:bg-emerald-jewel/40'
                         : day.isToday
-                        ? 'bg-[#d4f5dc]/35 dark:bg-white/10 border border-[#bce8c2] dark:border-white/15 text-slate-400 dark:text-zinc-400 hover:border-[#1eb814]'
-                        : 'bg-slate-100/70 dark:bg-white/[0.04] text-slate-300 dark:text-zinc-600 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                        ? 'bg-solar-gold-soft/75 dark:bg-solar-gold/15 border border-solar-gold/40 dark:border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold hover:border-emerald-jewel'
+                        : 'bg-plum-soft/55 dark:bg-white/[0.04] text-plum-royal/30 dark:text-zinc-600 hover:bg-plum-soft dark:hover:bg-white/10'
                     }`}
                   >
                     {isDone ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#1eb814] stroke-[2.75]" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist stroke-[2.5]" />
                     ) : (
                       <Circle className="w-1.5 h-1.5" />
                     )}
@@ -172,65 +173,65 @@ export const HabitConsistencyRadar: React.FC<HabitConsistencyRadarProps> = ({
         </div>
 
         {/* Legend */}
-        <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-zinc-400 pt-2 border-t border-slate-100 dark:border-white/10">
+        <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 pt-2 border-t border-plum-border/60 dark:border-white/10">
           <div className="flex items-center gap-1.5 font-bold">
-            <span className="w-2.5 h-2.5 rounded-md bg-[#bce8c2] border border-[#1eb814]/50" />
+            <span className="w-2.5 h-2.5 rounded-md bg-emerald-mist dark:bg-emerald-jewel/40 border border-emerald-jewel/40" />
             <span>{isAr ? 'مكتمل' : 'Fulfilled'}</span>
           </div>
           <div className="flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-md bg-slate-200 dark:bg-white/10" />
+            <span className="w-2.5 h-2.5 rounded-md bg-plum-soft dark:bg-white/10 border border-plum-border/60 dark:border-white/10" />
             <span>{isAr ? 'مستمر / قادم' : 'Pending'}</span>
           </div>
           <button
             type="button"
             onClick={handleInteractiveTap}
-            className="flex items-center gap-1 font-mono text-[#141517] dark:text-[#bce8c2] font-bold hover:underline cursor-pointer"
+            className="touch-target-y flex items-center gap-1 font-mono tabular-nums text-plum-deep dark:text-emerald-mist font-bold hover:underline cursor-pointer"
           >
-            <Calendar className="w-3 h-3 text-[#1eb814]" />
-            <span>{todayDate}</span>
+            <Calendar className="w-3 h-3 text-emerald-jewel dark:text-emerald-mist" />
+            <span><bdi dir="ltr">{todayDate}</bdi></span>
           </button>
         </div>
       </div>
 
-      {/* Streak Protection Stats Banner (100% Interactive Pastel Bento Pills) */}
-      <div className="grid grid-cols-3 gap-2 pt-1 text-center font-mono">
+      {/* Streak Protection Stats Banner (Edition 3 Interactive Pills) */}
+      <div className="grid grid-cols-3 gap-2 pt-1 text-center font-mono tabular-nums">
         <button
           type="button"
           onClick={handleInteractiveTap}
-          className="p-2.5 rounded-2xl bg-[#fde6d8] text-[#141517] border border-[#ff5500]/20 hover:brightness-98 active:scale-95 transition-all cursor-pointer shadow-2xs"
+          className="min-h-[44px] p-2.5 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 text-plum-deep dark:text-solar-gold-soft border border-solar-gold/35 dark:border-solar-gold/30 hover:brightness-98 active:scale-95 transition-all cursor-pointer shadow-2xs"
         >
-          <span className="text-[10px] text-[#141517]/70 font-sans font-bold block">
+          <span className="text-[11px] text-solar-gold-ink dark:text-solar-gold font-sans font-bold block">
             {isAr ? 'الشعلة' : 'Streak'}
           </span>
-          <span className="text-sm font-black text-[#141517] flex items-center justify-center gap-1 mt-0.5">
-            <Flame className="w-3.5 h-3.5 text-[#ff5500] fill-[#ff5500]" />
-            {streakDays}
+          <span className="text-sm font-bold text-plum-deep dark:text-white flex items-center justify-center gap-1 mt-0.5">
+            <Flame className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold fill-solar-gold" />
+            <bdi dir="ltr">{streakDays}</bdi>
           </span>
         </button>
 
         <button
           type="button"
           onClick={handleInteractiveTap}
-          className="p-2.5 rounded-2xl bg-[#e2defc] text-[#141517] border border-[#5448e8]/20 hover:brightness-98 active:scale-95 transition-all cursor-pointer shadow-2xs"
+          className="min-h-[44px] p-2.5 rounded-2xl bg-plum-soft dark:bg-plum-royal/35 text-plum-deep dark:text-plum-soft border border-plum-border dark:border-white/15 hover:brightness-98 active:scale-95 transition-all cursor-pointer shadow-2xs"
         >
-          <span className="text-[10px] text-[#141517]/70 font-sans font-bold block">
+          <span className="text-[11px] text-plum-royal dark:text-plum-soft/90 font-sans font-bold block">
             {isAr ? 'الدروع' : 'Shields'}
           </span>
-          <span className="text-sm font-black text-[#141517] block mt-0.5">
-            {streakShields} 🛡️
+          <span className="text-sm font-bold text-plum-deep dark:text-white block mt-0.5">
+            <bdi dir="ltr">{streakShields}</bdi> 🛡️
           </span>
         </button>
 
         <button
           type="button"
           onClick={handleInteractiveTap}
-          className="p-2.5 rounded-2xl bg-[#d4f5dc] text-[#141517] border border-[#1eb814]/25 hover:brightness-98 active:scale-95 transition-all cursor-pointer shadow-2xs"
+          className="min-h-[44px] p-2.5 rounded-2xl bg-emerald-mist dark:bg-emerald-jewel/25 text-plum-deep dark:text-emerald-mist border border-emerald-jewel/25 dark:border-emerald-mist/20 hover:brightness-98 active:scale-95 transition-all cursor-pointer shadow-2xs"
         >
-          <span className="text-[10px] text-[#141517]/70 font-sans font-bold block">
+          <span className="text-[11px] text-emerald-jewel dark:text-emerald-mist font-sans font-bold block">
             {isAr ? 'النقاط' : 'Points'}
           </span>
-          <span className="text-sm font-black text-[#141517] block mt-0.5">
-            {totalPoints} ✨
+          <span className="text-sm font-bold text-plum-deep dark:text-white block mt-0.5">
+            <bdi dir="ltr">{totalPoints}</bdi> ✨
           </span>
         </button>
       </div>

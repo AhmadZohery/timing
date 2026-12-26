@@ -308,17 +308,20 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-label={isAr ? 'اختبار المفردات التفاعلي' : 'Interactive Vocabulary Quiz'}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-plum-deep/75 backdrop-blur-md animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[92vh] rounded-3xl modal-surface border border-slate-200 dark:border-white/[0.08] overflow-hidden flex flex-col animate-scale-in text-slate-900 dark:text-white cursor-default"
+        className="w-full max-w-lg max-h-[92vh] rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col animate-scale-in text-zinc-900 dark:text-white cursor-default"
         onClick={(e) => e.stopPropagation()}
         dir={isAr ? 'rtl' : 'ltr'}
       >
-        {/* Top Bar: Mode Switcher & Close */}
-        <div className="flex items-center justify-between gap-2 p-4 sm:p-5 border-b border-white/10 celestial-obsidian-stage text-white shrink-0">
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+        {/* Top Bar: Mode Switcher & Close (Edition 3 Plum Cockpit) */}
+        <div className="flex items-center justify-between gap-2 p-4 sm:p-5 border-0 border-b border-solar-gold/25 plum-cockpit text-white shrink-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => {
@@ -327,10 +330,10 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 setSelectedOption(null);
                 setIsAnswerSubmitted(false);
               }}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+              className={`touch-target-y px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
                 activeQuizMode === 'multiple_choice'
-                  ? 'bg-purple-600 text-white shadow-xs ring-1 ring-purple-400/50'
-                  : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                  ? 'bg-solar-gold text-plum-deep shadow-xs'
+                  : 'bg-white/10 text-white/80 hover:bg-white/15'
               }`}
             >
               <Repeat className="w-3 h-3" />
@@ -344,10 +347,10 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 setSelectedOption(null);
                 setIsAnswerSubmitted(false);
               }}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+              className={`touch-target-y px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
                 activeQuizMode === 'reverse_recall'
-                  ? 'bg-purple-600 text-white shadow-xs ring-1 ring-purple-400/50'
-                  : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                  ? 'bg-solar-gold text-plum-deep shadow-xs'
+                  : 'bg-white/10 text-white/80 hover:bg-white/15'
               }`}
             >
               <Sparkles className="w-3 h-3" />
@@ -361,10 +364,10 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 setSelectedOption(null);
                 setIsAnswerSubmitted(false);
               }}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+              className={`touch-target-y px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
                 activeQuizMode === 'cloze_sentence'
-                  ? 'bg-purple-600 text-white shadow-xs ring-1 ring-purple-400/50'
-                  : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                  ? 'bg-solar-gold text-plum-deep shadow-xs'
+                  : 'bg-white/10 text-white/80 hover:bg-white/15'
               }`}
             >
               <FileEdit className="w-3 h-3" />
@@ -378,10 +381,10 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 setSelectedOption(null);
                 setIsAnswerSubmitted(false);
               }}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+              className={`touch-target-y px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
                 activeQuizMode === 'listening'
-                  ? 'bg-purple-600 text-white shadow-xs ring-1 ring-purple-400/50'
-                  : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                  ? 'bg-solar-gold text-plum-deep shadow-xs'
+                  : 'bg-white/10 text-white/80 hover:bg-white/15'
               }`}
             >
               <Headphones className="w-3 h-3" />
@@ -392,7 +395,8 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label={isAr ? 'إغلاق' : 'Close'}
+            className="touch-target w-11 h-11 rounded-full bg-white/10 text-white/85 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -411,14 +415,14 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
               setSelectedOption(null);
               setIsAnswerSubmitted(false);
             }}
-            className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`touch-target-y px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
               selectedLevel === 'ALL'
-                ? 'bg-slate-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                : 'surface-card-3d text-slate-600 dark:text-zinc-300'
+                ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                : 'opaline-glass text-plum-deep dark:text-zinc-300'
             }`}
           >
             <span>{isAr ? 'الكل' : 'All'}</span>
-            <span className="text-[10px] opacity-75 ms-1 font-mono">({levelCounts.ALL || 0})</span>
+            <span className="text-[11px] opacity-80 ms-1 font-mono">({levelCounts.ALL || 0})</span>
           </button>
           {CEFR_LEVELS_INFO.map((lvl) => {
             const count = levelCounts[lvl.level] || 0;
@@ -435,14 +439,14 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                   setSelectedOption(null);
                   setIsAnswerSubmitted(false);
                 }}
-                className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1 border ${
+                className={`touch-target-y px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1 border tabular-nums ${
                   isSelected
-                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
-                    : 'surface-card-3d text-slate-700 dark:text-zinc-300 hover:border-indigo-400'
+                    ? 'bg-plum-royal border-plum-royal text-white dark:bg-solar-gold dark:border-solar-gold dark:text-plum-deep shadow-xs'
+                    : 'opaline-glass text-plum-deep dark:text-zinc-300 hover:border-plum-royal/50'
                 }`}
               >
                 <span className="font-mono font-bold">{lvl.level}</span>
-                <span className="text-[10px] opacity-75 font-mono">({count})</span>
+                <span className="text-[11px] opacity-80 font-mono">({count})</span>
               </button>
             );
           })}
@@ -450,29 +454,29 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
 
         {/* Quiz Progress Bar & Dynamic Streak Multiplier */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
             <span className="flex items-center gap-1.5">
-              <span>{isAr ? 'السؤال' : 'Question'} {currentIndex + 1} / {effectiveWords.length}</span>
-              <span className="px-1.5 py-0.2 rounded bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-mono font-bold text-[10px]">
+              <span>{isAr ? 'السؤال' : 'Question'} <bdi dir="ltr">{currentIndex + 1} / {effectiveWords.length}</bdi></span>
+              <span className="px-1.5 py-0.5 rounded bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft font-mono font-bold text-[11px]">
                 {currentWord.level}
               </span>
             </span>
 
             <div className="flex items-center gap-2">
               {quizStreak >= 2 && (
-                <span className="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[11px] flex items-center gap-1 border border-amber-500/30 animate-pulse">
+                <span className="px-2 py-0.5 rounded-lg bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold font-bold text-[11px] flex items-center gap-1 border border-solar-gold/35 animate-pulse">
                   <Flame className="w-3.5 h-3.5 fill-current" />
                   <span>{quizStreak} {isAr ? 'متتالية!' : 'Streak!'}</span>
                 </span>
               )}
-              <span className="font-bold text-indigo-600 dark:text-indigo-400">
+              <span className="font-bold text-emerald-jewel dark:text-emerald-mist">
                 {score} {isAr ? 'إجابات صحيحة' : 'Correct'}
               </span>
             </div>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-plum-soft dark:bg-zinc-800 overflow-hidden">
             <div
-              className="h-full bg-indigo-600 rounded-full transition-all duration-300"
+              className="h-full bg-gradient-to-r from-plum-royal via-emerald-jewel to-solar-gold rounded-full transition-all duration-300"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
@@ -481,17 +485,17 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
         {!isFinished ? (
           <div className="space-y-4">
             {/* Question Card Display */}
-            <div className="p-4 sm:p-5 rounded-2xl bento-3d-lavender text-center space-y-2">
+            <div className="p-4 sm:p-5 rounded-2xl opaline-glass bg-plum-soft/65 dark:bg-plum-royal/25 border border-plum-border dark:border-plum-royal/45 text-center space-y-2">
               {activeQuizMode === 'listening' ? (
                 <div className="py-3 space-y-2.5">
-                  <div className="w-14 h-14 mx-auto rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-md animate-pulse">
+                  <div className="w-14 h-14 mx-auto rounded-full plum-cockpit text-solar-gold flex items-center justify-center shadow-md animate-pulse">
                     <Headphones className="w-7 h-7" />
                   </div>
                   <div className="flex items-center justify-center gap-2">
                     <button
                       type="button"
                       onClick={handleSpeakWord}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-300 font-bold text-xs border border-indigo-200 dark:border-indigo-800/40 shadow-2xs hover:bg-slate-50 cursor-pointer active:scale-95"
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-plum-royal dark:text-solar-gold font-bold text-xs border border-plum-border dark:border-white/15 shadow-2xs hover:bg-plum-soft/60 cursor-pointer active:scale-95"
                     >
                       <Volume2 className="w-4 h-4" />
                       <span>{isAr ? 'استمع (1.0x)' : 'Play (1.0x)'}</span>
@@ -502,31 +506,31 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                         soundSynth.playTactileClick();
                         speechService.speak(currentWord.word, speechCode, 0.75);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-300 font-mono font-bold text-xs border border-indigo-200 dark:border-indigo-800/40 shadow-2xs hover:bg-slate-50 cursor-pointer active:scale-95"
+                      className="min-h-[44px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-plum-royal dark:text-solar-gold font-mono font-bold text-xs border border-plum-border dark:border-white/15 shadow-2xs hover:bg-plum-soft/60 cursor-pointer active:scale-95"
                       title={isAr ? 'نطق هادئ وبطيء' : 'Slow audio'}
                     >
                       <span>0.75x 🐢</span>
                     </button>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     {isAr ? 'استمع جيداً ثم اختر المعنى العربي المطابق' : 'Listen carefully and select the Arabic meaning'}
                   </p>
                 </div>
               ) : activeQuizMode === 'reverse_recall' ? (
                 <div className="py-2 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  <span className="text-[11px] font-bold text-plum-royal dark:text-solar-gold">
                     {isAr ? 'ما هي الكلمة الأجنبية المطابقة لهذا المعنى؟' : 'What is the foreign word for this?'}
                   </span>
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-lg sm:text-xl font-bold text-plum-deep dark:text-white">
                     {currentWord.translationAr}
                   </h2>
                 </div>
               ) : activeQuizMode === 'cloze_sentence' ? (
                 <div className="py-2 space-y-1.5 text-start sm:text-center">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
+                  <span className="text-[11px] font-bold text-plum-royal dark:text-solar-gold block">
                     {isAr ? 'أكمل الفراغ بالكلمة الصحيحة:' : 'Fill in the blank with the correct word:'}
                   </span>
-                  <p dir="ltr" className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white font-serif">
+                  <p dir="ltr" className="text-sm sm:text-base font-semibold text-plum-deep dark:text-white font-serif">
                     {currentWord.contextSentence
                       ? currentWord.contextSentence.replace(
                           new RegExp(currentWord.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'),
@@ -534,25 +538,26 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                         )
                       : '_______'}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     «{currentWord.contextSentenceAr}»
                   </p>
                 </div>
               ) : (
                 <div className="py-2 space-y-1">
                   <div className="flex items-center justify-center gap-2">
-                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-mono">
+                    <h2 className="text-xl sm:text-2xl font-bold text-plum-deep dark:text-white font-mono">
                       {currentWord.word}
                     </h2>
                     <button
                       type="button"
                       onClick={handleSpeakWord}
-                      className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 cursor-pointer"
+                      aria-label={isAr ? 'استماع للنطق' : 'Pronounce word'}
+                      className="touch-target p-2 rounded-xl text-plum-royal dark:text-solar-gold hover:bg-plum-soft dark:hover:bg-plum-royal/40 cursor-pointer"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
-                  <span className="text-xs text-slate-500 dark:text-zinc-400 font-mono">
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
                     {currentWord.phonetic} • {currentWord.level}
                   </span>
                 </div>
@@ -560,7 +565,7 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
 
               {/* Hint Toggle */}
               {showHint && (
-                <p dir="ltr" className="text-xs text-amber-700 dark:text-amber-300 font-medium bento-3d-amber p-2 rounded-xl animate-fade-in font-serif">
+                <p dir="ltr" className="text-xs text-solar-gold-ink dark:text-solar-gold font-medium bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 p-2.5 rounded-xl animate-fade-in font-serif">
                   💡 “{currentWord.contextSentence}”
                 </p>
               )}
@@ -572,7 +577,7 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowHint(true)}
-                  className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
+                  className="touch-target-y flex items-center gap-1 text-[11px] font-bold text-zinc-500 hover:text-plum-royal dark:hover:text-solar-gold cursor-pointer"
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
                   <span>{isAr ? 'أظهر تلميحاً' : 'Show Hint'}</span>
@@ -586,16 +591,16 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 const isSelected = selectedOption === opt;
                 const isCorrect = opt.trim() === correctAnswer.trim();
 
-                let style = 'surface-card-3d text-slate-800 dark:text-zinc-200 hover:border-indigo-400';
+                let style = 'opaline-glass text-plum-deep dark:text-zinc-200 hover:border-plum-royal/50';
 
                 if (isAnswerSubmitted) {
                   if (isCorrect) {
-                    style = 'bento-3d-mint text-emerald-700 dark:text-emerald-300 font-bold ring-2 ring-emerald-500/30';
+                    style = 'bg-emerald-mist dark:bg-emerald-jewel/30 border border-emerald-jewel text-emerald-jewel dark:text-emerald-mist font-bold ring-2 ring-emerald-jewel/30';
                   } else if (isSelected && !isCorrect) {
-                    style = 'bento-3d-rose text-rose-700 dark:text-rose-300 font-bold ring-2 ring-rose-500/30';
+                    style = 'bg-rose-50 dark:bg-rose-950/40 border border-rose-400 text-rose-700 dark:text-rose-300 font-bold ring-2 ring-rose-500/30';
                   }
                 } else if (isSelected) {
-                  style = 'bento-3d-lavender text-indigo-700 dark:text-indigo-300 font-bold ring-2 ring-indigo-500/40';
+                  style = 'bg-plum-soft dark:bg-plum-royal/35 border border-plum-royal text-plum-deep dark:text-white font-bold ring-2 ring-plum-royal/30';
                 }
 
                 return (
@@ -604,15 +609,15 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                     type="button"
                     disabled={isAnswerSubmitted}
                     onClick={() => handleSelectOption(opt)}
-                    className={`p-3.5 rounded-2xl text-sm text-start font-medium transition-all flex items-center justify-between gap-3 cursor-pointer ${style}`}
+                    className={`min-h-[48px] p-3.5 rounded-2xl text-sm text-start font-medium transition-all flex items-center justify-between gap-3 cursor-pointer ${style}`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-6 h-6 rounded-xl bg-slate-200/70 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-mono font-bold flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-xl bg-plum-soft/80 dark:bg-zinc-800 text-plum-deep dark:text-zinc-300 text-xs font-mono font-bold tabular-nums flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <span className="truncate font-sans font-semibold">{opt}</span>
                     </div>
-                    {isAnswerSubmitted && isCorrect && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+                    {isAnswerSubmitted && isCorrect && <CheckCircle2 className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist shrink-0" />}
                     {isAnswerSubmitted && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-rose-600 shrink-0" />}
                   </button>
                 );
@@ -623,9 +628,9 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
             {isAnswerSubmitted && (
               <div className="space-y-2 pt-1 animate-fade-in text-start">
                 {/* Context Sentence */}
-                <div className="p-3 rounded-2xl surface-card-3d text-xs space-y-1">
+                <div className="p-3 rounded-2xl opaline-glass text-xs space-y-1">
                   <div className="flex items-start justify-between gap-2">
-                    <p dir="ltr" className="font-serif font-semibold text-slate-900 dark:text-zinc-100 leading-relaxed flex-1">
+                    <p dir="ltr" className="font-serif font-semibold text-plum-deep dark:text-zinc-100 leading-relaxed flex-1">
                       “{currentWord.contextSentence}”
                     </p>
                     <button
@@ -634,13 +639,14 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                         soundSynth.playTactileClick();
                         speechService.speak(currentWord.contextSentence, speechCode, 0.9);
                       }}
-                      className="p-1 rounded-lg text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 shrink-0 cursor-pointer"
+                      aria-label={isAr ? 'استمع للجملة كاملة' : 'Listen full sentence'}
+                      className="touch-target p-1.5 rounded-lg text-plum-royal dark:text-solar-gold hover:bg-plum-soft dark:hover:bg-plum-royal/40 shrink-0 cursor-pointer"
                       title={isAr ? 'استمع للجملة كاملة' : 'Listen full sentence'}
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
-                  <p className="text-emerald-700 dark:text-emerald-400 font-sans font-medium">
+                  <p className="text-emerald-jewel dark:text-emerald-mist font-sans font-medium">
                     «{currentWord.contextSentenceAr}»
                   </p>
                 </div>
@@ -648,7 +654,7 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 {/* Collocations */}
                 {currentWord.collocations && currentWord.collocations.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    <span className="text-[10px] font-bold text-slate-400 shrink-0">
+                    <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 shrink-0">
                       {isAr ? '🔗 متلازمات شائعة:' : '🔗 Collocations:'}
                     </span>
                     {currentWord.collocations.map((col, idx) => (
@@ -660,7 +666,7 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                           haptic.vibrateLight();
                           speechService.speak(col, speechCode, 0.95);
                         }}
-                        className="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50 text-[11px] font-medium flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+                        className="touch-target-y px-2.5 py-1 rounded-lg bg-plum-soft hover:bg-plum-border/60 dark:bg-plum-royal/35 dark:hover:bg-plum-royal/55 text-plum-royal dark:text-plum-soft border border-plum-border dark:border-plum-royal/50 text-[11px] font-medium flex items-center gap-1 cursor-pointer transition-all active:scale-95"
                         title={isAr ? 'انقر للاستماع للنطق' : 'Click to hear pronunciation'}
                       >
                         <span>{col}</span>
@@ -672,13 +678,13 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
 
                 {/* Mnemonic Hook */}
                 {currentWord.mnemonicHook && (
-                  <div className="p-2.5 rounded-xl bento-3d-amber flex items-start gap-2 text-xs">
+                  <div className="p-2.5 rounded-xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 flex items-start gap-2 text-xs">
                     <span className="text-base shrink-0">🧠</span>
                     <div>
-                      <span className="font-bold text-amber-900 dark:text-amber-300 block text-[11px]">
+                      <span className="font-bold text-solar-gold-ink dark:text-solar-gold block text-[11px]">
                         {isAr ? 'خطاف الذاكرة الصوري (Mnemonic Hook):' : 'Visual Memory Hook:'}
                       </span>
-                      <p className="text-amber-950/80 dark:text-amber-200/90 text-[11px] leading-relaxed font-sans">
+                      <p className="text-plum-deep/85 dark:text-solar-gold-soft/90 text-[11px] leading-relaxed font-sans">
                         {currentWord.mnemonicHook}
                       </p>
                     </div>
@@ -708,7 +714,7 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                   type="button"
                   disabled={!selectedOption}
                   onClick={handleSubmitAnswer}
-                  className="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md active:scale-95 transition-all cursor-pointer"
+                  className="w-full min-h-[44px] py-3.5 rounded-2xl bg-plum-royal hover:bg-plum-deep disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md active:scale-95 transition-all cursor-pointer"
                 >
                   {isAr ? 'تأكيد الإجابة (Enter ↵)' : 'Check Answer (Enter ↵)'}
                 </button>
@@ -716,14 +722,14 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNextQuestion}
-                  className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+                  className="w-full min-h-[44px] py-3.5 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
                 >
                   <span>{isAr ? 'السؤال التالي (Enter ↵)' : 'Next Question (Enter ↵)'}</span>
                   <ArrowIcon className="w-4 h-4" />
                 </button>
               )}
               <div className="text-center">
-                <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-500">
+                <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
                   {isAr ? '⌨️ [اضغط 1-4 للاختيار السريع • Enter للتأكيد والتقدم]' : '⌨️ [Press 1-4 to select • Enter to submit & next]'}
                 </span>
               </div>
@@ -734,33 +740,33 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
           <div className="py-4 text-center space-y-4 animate-scale-in">
             {/* Royal CEFR Certificate Seal for High Performers */}
             {score / effectiveWords.length >= 0.75 ? (
-              <div className="p-5 rounded-3xl bg-gradient-to-b from-amber-500/15 via-amber-500/5 to-transparent border-2 border-amber-500/40 relative overflow-hidden shadow-lg space-y-3">
-                <div className="flex items-center justify-between text-[10px] font-mono font-bold text-amber-700 dark:text-amber-400">
-                  <span className="bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/30">
+              <div className="p-5 rounded-3xl opaline-glass bg-solar-gold-soft/90 dark:bg-solar-gold/12 border-2 border-solar-gold/50 relative overflow-hidden shadow-lg space-y-3">
+                <div className="flex items-center justify-between text-[11px] font-mono font-bold text-solar-gold-ink dark:text-solar-gold">
+                  <span className="bg-solar-gold/20 px-2.5 py-0.5 rounded-full border border-solar-gold/35">
                     ★ CEFR MASTERY SEAL
                   </span>
                   {maxQuizStreak >= 3 && (
-                    <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
+                    <span className="flex items-center gap-1 text-solar-gold-ink dark:text-solar-gold tabular-nums">
                       <Flame className="w-3.5 h-3.5 fill-current" />
                       <span>{isAr ? `أعلى متتالية: ${maxQuizStreak}` : `Max Streak: ${maxQuizStreak}`}</span>
                     </span>
                   )}
                 </div>
 
-                <div className="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-black flex items-center justify-center text-3xl shadow-md ring-4 ring-amber-500/20 animate-bounce">
+                <div className="w-16 h-16 mx-auto rounded-3xl plum-cockpit text-solar-gold flex items-center justify-center text-3xl shadow-md ring-4 ring-solar-gold/25 animate-bounce">
                   🏅
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest block font-mono">
+                  <span className="text-[11px] font-bold text-solar-gold-ink dark:text-solar-gold block font-mono">
                     {isAr ? 'ختم اعتماد الكفاءة اللغوية' : 'Official CEFR Competency Seal'}
                   </span>
-                  <h4 className="text-xl font-black text-slate-950 dark:text-white font-serif">
+                  <h4 className="text-xl font-bold text-plum-deep dark:text-white font-serif">
                     {selectedLevel === 'ALL'
                       ? (isAr ? 'إتقان بنك المفردات الشامل' : 'Comprehensive Vocabulary Mastery')
                       : `${selectedLevel} • ${CEFR_LEVELS_INFO.find((l) => l.level === selectedLevel)?.titleAr || selectedLevel}`}
                   </h4>
-                  <p className="text-xs text-slate-600 dark:text-zinc-300 max-w-sm mx-auto leading-relaxed">
+                  <p className="text-xs text-zinc-700 dark:text-zinc-300 max-w-sm mx-auto leading-relaxed tabular-nums">
                     {isAr
                       ? `أحرزت دقة إتقان استثنائية بلغت ${Math.round((score / effectiveWords.length) * 100)}% (+${score * 10} XP)، مؤكداً استيعابك العميق للمفردات!`
                       : `Achieved an outstanding ${Math.round((score / effectiveWords.length) * 100)}% accuracy (+${score * 10} XP), validating deep vocabulary retention!`}
@@ -777,7 +783,7 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                     setCopiedCert(true);
                     setTimeout(() => setCopiedCert(false), 2500);
                   }}
-                  className="inline-flex items-center gap-1.5 py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs shadow-sm cursor-pointer transition-transform active:scale-95"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 py-2 px-4 rounded-xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-xs shadow-sm cursor-pointer transition-transform active:scale-95"
                 >
                   {copiedCert ? (
                     <>
@@ -794,14 +800,14 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-xs text-3xl">
+                <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-mist dark:bg-emerald-jewel/25 text-emerald-jewel dark:text-emerald-mist flex items-center justify-center shadow-xs text-3xl">
                   🏆
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white">
+                  <h3 className="text-xl font-bold text-plum-deep dark:text-white">
                     {isAr ? 'اكتمل الاختبار بنجاح!' : 'Quiz Completed!'}
                   </h3>
-                  <p className="text-sm text-slate-500 dark:text-zinc-400">
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400 tabular-nums">
                     {isAr
                       ? `أحرزت ${score} من إجمالي ${effectiveWords.length} كلمات (+${score * 10} XP)`
                       : `You scored ${score} out of ${effectiveWords.length} words (+${score * 10} XP)`}
@@ -824,14 +830,14 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                   setIsFinished(false);
                   setShowHint(false);
                 }}
-                className="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 font-bold text-xs cursor-pointer transition-colors"
+                className="flex-1 min-h-[44px] py-3 rounded-2xl bg-plum-soft hover:bg-plum-border/60 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 font-bold text-xs cursor-pointer transition-colors"
               >
                 {isAr ? 'إعادة الاختبار 🔄' : 'Retake Quiz 🔄'}
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md cursor-pointer transition-all active:scale-95"
+                className="flex-1 min-h-[44px] py-3 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs shadow-md cursor-pointer transition-all active:scale-95"
               >
                 {isAr ? 'تم، متابعة اليوم ✔' : 'Done & Continue ✔'}
               </button>

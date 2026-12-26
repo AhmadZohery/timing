@@ -700,35 +700,38 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-emerald-950/60 dark:bg-black/85 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-plum-deep/70 dark:bg-black/85 backdrop-blur-md animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[#faf7f0] dark:bg-zinc-950 rounded-3xl border-2 border-amber-300/80 dark:border-amber-500/30 shadow-[0_24px_80px_rgba(6,78,59,0.28)] flex flex-col h-[90dvh] sm:h-auto sm:max-h-[92dvh] overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label={isAr ? 'الورد القرآني واستوديو الحفظ والتسميع' : 'Quran Wird & Interactive Hifz Studio'}
+        className="w-full max-w-2xl bg-opaline-canvas dark:bg-plum-deep rounded-[28px] border border-plum-border dark:border-solar-gold/30 shadow-[0_24px_80px_rgba(42,22,51,0.34)] flex flex-col h-[90dvh] sm:h-auto sm:max-h-[92dvh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header Bar — Illuminated Mamluk Emerald-Gold & Ivory Stage */}
-        <div className="p-4 sm:p-5 border-b-2 border-amber-300/70 dark:border-amber-500/25 flex items-center justify-between bg-gradient-to-br from-[#ecfdf5] via-[#fef9c3]/75 to-[#e0e7ff]/75 dark:from-emerald-950/90 dark:via-zinc-900 dark:to-indigo-950/85 relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-amber-400 to-indigo-500" />
+        {/* Header Bar — Edition 3 Royal Plum Cockpit with Solar Gold Trim */}
+        <div className="p-4 sm:p-5 plum-cockpit border-0 border-b border-solar-gold/30 flex items-center justify-between relative overflow-hidden text-white">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-jewel via-solar-gold to-plum-royal" />
           <div className="flex items-center gap-3 relative z-10">
-            <div className="p-2.5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white border border-amber-300 shadow-sm">
+            <div className="p-2.5 rounded-2xl bg-emerald-jewel text-white border border-solar-gold/45 shadow-sm shrink-0">
               <BookOpen className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300/80">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/40">
                   {isAr ? '۞ مِحراب القرآن والحفظ المتقن' : '۞ Quran & Hifz Sanctuary'}
                 </span>
                 {hifzMasteryLog.length > 0 && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 border border-emerald-300">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-jewel/35 text-emerald-mist border border-emerald-jewel/55 tabular-nums">
                     {isAr ? `📜 ${hifzMasteryLog.length} أنصبة محفوظة` : `${hifzMasteryLog.length} Saved Ranges`}
                   </span>
                 )}
               </div>
-              <h2 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-white mt-0.5">
+              <h2 className="text-base sm:text-lg font-bold text-white mt-0.5">
                 {isAr ? 'الورد القرآني واستوديو الحفظ والتسميع' : 'Quran Wird & Interactive Hifz Studio'}
               </h2>
-              <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+              <p className="text-xs font-semibold text-solar-gold-soft/90">
                 {isAr
                   ? 'حفظ تلقائي للموضع • تكرار متسلسل للربط • إخفاء تدريجي للكلمات'
                   : 'Auto-saved position • Sequential audio loop • Progressive word masking'}
@@ -737,11 +740,12 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
           </div>
 
           <button
+            type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               onClose();
             }}
-            className="w-9 h-9 rounded-full bg-white/90 dark:bg-zinc-800 hover:bg-rose-50 text-zinc-700 dark:text-zinc-200 hover:text-rose-700 border border-zinc-300/80 dark:border-zinc-700 flex items-center justify-center transition-colors cursor-pointer relative z-10"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer relative z-10 shrink-0"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -749,17 +753,17 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
         </div>
 
         {/* Tab Navigation (4 Flexible Modes including Interactive Hifz Studio) */}
-        <div className="px-4 sm:px-5 pt-3 border-b border-slate-200/80 dark:border-white/[0.08] flex gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <div className="px-4 sm:px-5 pt-2.5 bg-white/85 dark:bg-plum-deep/90 border-b border-plum-border dark:border-white/10 flex gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
           <button
             type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('hifz');
             }}
-            className={`pb-2.5 px-3 font-bold text-xs sm:text-sm transition-all border-b-2 cursor-pointer flex items-center gap-1.5 ${
+            className={`min-h-[44px] pb-2.5 pt-1.5 px-3 font-bold text-xs sm:text-sm transition-all border-b-2 cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'hifz'
-                ? 'border-amber-500 text-amber-700 dark:text-amber-300'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200'
+                ? 'border-solar-gold text-solar-gold-ink dark:text-solar-gold'
+                : 'border-transparent text-plum-royal/65 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
             }`}
           >
             <span>🧠 {isAr ? 'استوديو الحفظ والتسميع' : 'Hifz & Recall Studio'}</span>
@@ -771,10 +775,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
               soundSynth.playTactileClick();
               setActiveTab('surah_ayah');
             }}
-            className={`pb-2.5 px-3 font-bold text-xs sm:text-sm transition-all border-b-2 cursor-pointer ${
+            className={`min-h-[44px] pb-2.5 pt-1.5 px-3 font-bold text-xs sm:text-sm transition-all border-b-2 cursor-pointer ${
               activeTab === 'surah_ayah'
-                ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400'
-                : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-zinc-300'
+                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300'
+                : 'border-transparent text-plum-royal/65 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
             }`}
           >
             <span>{isAr ? '📖 بالسورة والآيات' : 'By Surah & Ayahs'}</span>
@@ -786,10 +790,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
               soundSynth.playTactileClick();
               setActiveTab('pages');
             }}
-            className={`pb-2.5 px-3 font-bold text-xs sm:text-sm transition-all border-b-2 cursor-pointer ${
+            className={`min-h-[44px] pb-2.5 pt-1.5 px-3 font-bold text-xs sm:text-sm transition-all border-b-2 cursor-pointer ${
               activeTab === 'pages'
-                ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400'
-                : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-zinc-300'
+                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300'
+                : 'border-transparent text-plum-royal/65 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
             }`}
           >
             <span>{isAr ? '📄 بالصفحات وعلامة المصحف' : 'By Pages & Bookmark'}</span>
@@ -801,10 +805,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
               soundSynth.playTactileClick();
               setActiveTab('preset');
             }}
-            className={`pb-2.5 px-3 font-bold text-xs sm:text-sm transition-all border-b-2 cursor-pointer ${
+            className={`min-h-[44px] pb-2.5 pt-1.5 px-3 font-bold text-xs sm:text-sm transition-all border-b-2 cursor-pointer ${
               activeTab === 'preset'
-                ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400'
-                : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-zinc-300'
+                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300'
+                : 'border-transparent text-plum-royal/65 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
             }`}
           >
             <span>{isAr ? '✨ أوراد وختمات جاهزة' : 'Preset Wirds'}</span>
@@ -818,7 +822,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
             <div className="space-y-4">
               {/* Quick Popular Surahs Carousel / Chips */}
               <div>
-                <label className="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1.5">
+                <label className="block text-xs font-bold text-plum-royal/80 dark:text-zinc-300 mb-1.5">
                   {isAr ? 'سور البركة والورد السريع:' : 'Quick Wird Surahs:'}
                 </label>
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 no-scrollbar">
@@ -831,10 +835,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         key={s.number}
                         type="button"
                         onClick={() => handleSelectSurah(s)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
+                        className={`min-h-[40px] touch-target-y px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'surface-card-3d text-slate-700 dark:text-zinc-300 hover:border-emerald-400'
+                            ? 'bg-emerald-jewel text-white shadow-xs'
+                            : 'opaline-glass text-plum-deep dark:text-zinc-200 hover:border-emerald-jewel/50'
                         }`}
                       >
                         <span>{s.nameAr}</span>
@@ -846,7 +850,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
 
               {/* Surah Search & Select Field */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-bold text-plum-royal dark:text-zinc-200 mb-1">
                   {isAr ? 'البحث واختيار سورة من القرآن الكريم (114 سورة):' : 'Select Surah (114 Surahs):'}
                 </label>
                 <div className="relative">
@@ -855,14 +859,14 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={isAr ? 'ابحث باسم السورة أو رقمها (مثلاً: الكهف، 18، يس)...' : 'Search Surah name or number...'}
-                    className="w-full px-3.5 py-2.5 pe-9 rounded-xl surface-card-3d text-xs sm:text-sm text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 pe-9 rounded-xl opaline-glass text-xs sm:text-sm text-plum-deep dark:text-zinc-100 placeholder:text-plum-royal/45 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-jewel"
                   />
-                  <Search className="w-4 h-4 text-slate-400 absolute end-3 top-3 pointer-events-none" />
+                  <Search className="w-4 h-4 text-plum-royal/50 dark:text-zinc-400 absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
                 {/* Dropdown list if searching or displaying current */}
                 {searchQuery.trim().length > 0 && (
-                  <div className="mt-1.5 max-h-40 overflow-y-auto rounded-xl surface-card-3d shadow-lg divide-y divide-slate-100 dark:divide-zinc-700">
+                  <div className="mt-1.5 max-h-44 overflow-y-auto rounded-xl opaline-glass shadow-lg divide-y divide-plum-border/60 dark:divide-white/10">
                     {filteredSurahs.slice(0, 10).map((s) => (
                       <button
                         key={s.number}
@@ -871,18 +875,18 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                           handleSelectSurah(s);
                           setSearchQuery('');
                         }}
-                        className="w-full px-3 py-2 text-start flex items-center justify-between text-xs hover:bg-emerald-50 dark:hover:bg-zinc-700/60 transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] px-3 py-2 text-start flex items-center justify-between text-xs hover:bg-emerald-mist/70 dark:hover:bg-white/10 transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono font-bold flex items-center justify-center">
+                          <span className="w-6 h-6 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-300 text-[11px] font-mono tabular-nums font-bold flex items-center justify-center">
                             {s.number}
                           </span>
-                          <span className="font-bold text-slate-800 dark:text-zinc-200">
+                          <span className="font-bold text-plum-deep dark:text-zinc-100">
                             {s.nameAr}
                           </span>
-                          <span className="text-[10px] text-slate-400">({s.revelation})</span>
+                          <span className="text-[11px] text-plum-royal/65 dark:text-zinc-400">({s.revelation})</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className="text-[11px] text-plum-royal/65 dark:text-zinc-400 font-mono tabular-nums">
                           {s.ayahCount} {isAr ? 'آية' : 'ayahs'} • {isAr ? `ص ${s.startPage}` : `p.${s.startPage}`}
                         </span>
                       </button>
@@ -892,31 +896,31 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
               </div>
 
               {/* Active Surah Card Banner */}
-              <div className="p-3.5 rounded-2xl bento-3d-mint flex items-center justify-between">
+              <div className="p-3.5 rounded-2xl bg-emerald-mist/85 dark:bg-emerald-jewel/15 border border-emerald-jewel/25 flex items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono font-bold">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs px-2 py-0.5 rounded-md bg-emerald-jewel text-white font-mono tabular-nums font-bold">
                       #{currentSurah.number}
                     </span>
-                    <h3 className="font-bold text-sm sm:text-base text-emerald-950 dark:text-emerald-300">
+                    <h3 className="font-bold text-sm sm:text-base text-plum-deep dark:text-emerald-200">
                       {isAr ? `سورة ${currentSurah.nameAr}` : currentSurah.nameEn}
                     </h3>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                    <span className="text-[11px] text-plum-royal/75 dark:text-zinc-300 tabular-nums">
                       ({currentSurah.revelation} • {currentSurah.ayahCount} {isAr ? 'آية' : 'ayahs'})
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-zinc-300 mt-1">
+                  <p className="text-[11px] text-plum-deep/80 dark:text-zinc-300 mt-1 tabular-nums">
                     {isAr
                       ? `الجزء ${currentSurah.juz} • من صفحة ${currentSurah.startPage} إلى ${currentSurah.endPage}`
                       : `Juz ${currentSurah.juz} • Pages ${currentSurah.startPage} - ${currentSurah.endPage}`}
                   </p>
                 </div>
 
-                <div className="text-end">
-                  <span className="text-[10px] text-slate-400 block font-medium">
+                <div className="text-end shrink-0">
+                  <span className="text-[11px] text-plum-royal/70 dark:text-zinc-400 block font-medium">
                     {isAr ? 'إجمالي صفحاتها' : 'Total Pages'}
                   </span>
-                  <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400 font-mono">
+                  <span className="text-sm font-bold text-emerald-jewel dark:text-emerald-300 font-mono tabular-nums">
                     {currentSurah.endPage - currentSurah.startPage + 1} {isAr ? 'صفحة' : 'p'}
                   </span>
                 </div>
@@ -924,8 +928,8 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
 
               {/* Ayah Range Inputs: من آية ... إلى آية ... */}
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                <div className="p-3 rounded-2xl surface-card-3d">
-                  <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 mb-1">
+                <div className="p-3 rounded-2xl opaline-glass">
+                  <label className="block text-[11px] font-bold text-plum-royal/80 dark:text-zinc-300 mb-1">
                     {isAr ? 'من آية رقم:' : 'From Ayah #:'}
                   </label>
                   <input
@@ -938,21 +942,21 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                       setStartAyah(val);
                       if (val > endAyah) setEndAyah(val);
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-sm font-mono font-bold text-slate-900 dark:text-zinc-100 text-center focus:ring-2 focus:ring-emerald-500"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-sm font-mono tabular-nums font-bold text-plum-deep dark:text-zinc-100 text-center focus:ring-2 focus:ring-emerald-jewel"
                   />
                   <div className="flex gap-1 mt-2">
                     <button
                       type="button"
                       onClick={() => setStartAyah(1)}
-                      className="flex-1 py-1 rounded-lg bg-slate-200/70 dark:bg-zinc-700 text-[10px] font-bold text-slate-700 dark:text-zinc-300 hover:bg-emerald-100 cursor-pointer"
+                      className="flex-1 min-h-[36px] touch-target-y py-1.5 rounded-lg bg-plum-soft dark:bg-white/10 text-[11px] font-bold text-plum-royal dark:text-zinc-200 hover:bg-emerald-mist dark:hover:bg-emerald-jewel/25 cursor-pointer transition-colors"
                     >
                       {isAr ? 'البداية (1)' : 'Start (1)'}
                     </button>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-2xl surface-card-3d">
-                  <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 mb-1">
+                <div className="p-3 rounded-2xl opaline-glass">
+                  <label className="block text-[11px] font-bold text-plum-royal/80 dark:text-zinc-300 mb-1">
                     {isAr ? 'إلى آية رقم:' : 'To Ayah #:'}
                   </label>
                   <input
@@ -964,13 +968,13 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                       const val = Math.max(startAyah, Math.min(currentSurah.ayahCount, parseInt(e.target.value) || startAyah));
                       setEndAyah(val);
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-sm font-mono font-bold text-slate-900 dark:text-zinc-100 text-center focus:ring-2 focus:ring-emerald-500"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-sm font-mono tabular-nums font-bold text-plum-deep dark:text-zinc-100 text-center focus:ring-2 focus:ring-emerald-jewel"
                   />
                   <div className="flex gap-1 mt-2">
                     <button
                       type="button"
                       onClick={() => setEndAyah(currentSurah.ayahCount)}
-                      className="flex-1 py-1 rounded-lg bg-slate-200/70 dark:bg-zinc-700 text-[10px] font-bold text-slate-700 dark:text-zinc-300 hover:bg-emerald-100 cursor-pointer"
+                      className="flex-1 min-h-[36px] touch-target-y py-1.5 rounded-lg bg-plum-soft dark:bg-white/10 text-[11px] font-bold text-plum-royal dark:text-zinc-200 hover:bg-emerald-mist dark:hover:bg-emerald-jewel/25 cursor-pointer transition-colors"
                     >
                       {isAr ? `نهاية السورة (${currentSurah.ayahCount})` : `End (${currentSurah.ayahCount})`}
                     </button>
@@ -979,20 +983,20 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
               </div>
 
               {/* Dynamic Calculation Card */}
-              <div className="p-3 rounded-2xl bento-3d-amber flex items-center justify-between">
+              <div className="p-3.5 rounded-2xl bg-solar-gold-soft/85 dark:bg-solar-gold/12 border border-solar-gold/30 flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-[11px] text-amber-900 dark:text-amber-300 font-bold block">
+                  <span className="text-[11px] text-solar-gold-ink dark:text-solar-gold font-bold block tabular-nums">
                     {isAr
                       ? `القراءة المحددة: ${calculatedAyahsCount} آية من سورة ${currentSurah.nameAr}`
                       : `Selected: ${calculatedAyahsCount} ayahs of ${currentSurah.nameEn}`}
                   </span>
-                  <span className="text-[10px] text-slate-600 dark:text-zinc-400">
+                  <span className="text-[11px] text-plum-deep/80 dark:text-zinc-300 tabular-nums">
                     {isAr
                       ? `تعادل تقريباً ${estimatedPagesForAyahs} صفحة • +${calculateEstimatedHasanat(estimatedPagesForAyahs).toLocaleString()} حسنة مضاعفة 🤍`
                       : `Approx ${estimatedPagesForAyahs} pages • +${calculateEstimatedHasanat(estimatedPagesForAyahs).toLocaleString()} Hasanat 🤍`}
                   </span>
                 </div>
-                <span className="text-xl">🌿</span>
+                <span className="text-xl shrink-0">🌿</span>
               </div>
             </div>
           )}
@@ -1000,11 +1004,11 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
           {/* TAB 2: BY PAGES & BOOKMARK */}
           {activeTab === 'pages' && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-2xl surface-card-3d">
-                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 block mb-1">
+              <div className="p-3.5 rounded-2xl opaline-glass">
+                <span className="text-xs font-bold text-plum-deep dark:text-zinc-100 block mb-1">
                   {isAr ? 'تحديد نطاق القراءة بالصفحات (مصحف المدينة 604 صفحة):' : 'Reading Range by Pages (Medina Mushaf 604p):'}
                 </span>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mb-3">
+                <p className="text-[11px] text-plum-royal/75 dark:text-zinc-400 mb-3">
                   {isAr
                     ? 'حدد الصفحة التي بدأت منها والصفحة التي وصلت إليها اليوم لتسجيل التقدم فوراً.'
                     : 'Specify start page and end page to log your progress.'}
@@ -1012,7 +1016,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-[11px] font-bold text-plum-royal/80 dark:text-zinc-300 mb-1">
                       {isAr ? 'من صفحة:' : 'From Page:'}
                     </label>
                     <input
@@ -1025,17 +1029,17 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         setStartPage(val);
                         if (val > endPage) setEndPage(val);
                       }}
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-sm font-mono font-bold text-slate-900 dark:text-zinc-100 text-center"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-sm font-mono tabular-nums font-bold text-plum-deep dark:text-zinc-100 text-center focus:ring-2 focus:ring-emerald-jewel"
                     />
                     {surahAtStartPage && (
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-1 text-center font-bold">
+                      <span className="text-[11px] text-emerald-jewel dark:text-emerald-300 block mt-1 text-center font-bold">
                         سورة {surahAtStartPage.nameAr}
                       </span>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-[11px] font-bold text-plum-royal/80 dark:text-zinc-300 mb-1">
                       {isAr ? 'إلى صفحة:' : 'To Page:'}
                     </label>
                     <input
@@ -1047,10 +1051,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         const val = Math.max(startPage, Math.min(604, parseInt(e.target.value) || startPage));
                         setEndPage(val);
                       }}
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-sm font-mono font-bold text-slate-900 dark:text-zinc-100 text-center"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-sm font-mono tabular-nums font-bold text-plum-deep dark:text-zinc-100 text-center focus:ring-2 focus:ring-emerald-jewel"
                     />
                     {surahAtEndPage && (
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-1 text-center font-bold">
+                      <span className="text-[11px] text-emerald-jewel dark:text-emerald-300 block mt-1 text-center font-bold">
                         سورة {surahAtEndPage.nameAr}
                       </span>
                     )}
@@ -1060,7 +1064,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
 
               {/* Quick Jump Increments */}
               <div>
-                <label className="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1.5">
+                <label className="block text-xs font-bold text-plum-royal/80 dark:text-zinc-300 mb-1.5">
                   {isAr ? 'أو إضافة سريعة لصفحات اليوم:' : 'Or Quick Add Pages for Today:'}
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -1077,7 +1081,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         soundSynth.playTactileClick();
                         setEndPage(Math.min(604, endPage + btn.count));
                       }}
-                      className="py-2 rounded-xl surface-card-3d hover:border-emerald-400 text-slate-800 dark:text-zinc-200 hover:text-emerald-700 text-xs font-bold transition-colors cursor-pointer text-center"
+                      className="min-h-[44px] py-2 rounded-xl opaline-glass hover:border-emerald-jewel/50 text-plum-deep dark:text-zinc-200 hover:text-emerald-jewel dark:hover:text-emerald-300 text-xs font-bold transition-colors cursor-pointer text-center"
                     >
                       {btn.label}
                     </button>
@@ -1086,20 +1090,20 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
               </div>
 
               {/* Summary Card */}
-              <div className="p-3.5 rounded-2xl bento-3d-mint flex items-center justify-between">
+              <div className="p-3.5 rounded-2xl bg-emerald-mist/85 dark:bg-emerald-jewel/15 border border-emerald-jewel/25 flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300 block">
+                  <span className="text-xs font-bold text-emerald-jewel dark:text-emerald-300 block tabular-nums">
                     {isAr
                       ? `الإجمالي: ${calculatedPagesCount} صفحة مقروءة اليوم`
                       : `Total: ${calculatedPagesCount} pages read today`}
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                  <span className="text-[11px] text-plum-royal/75 dark:text-zinc-300 tabular-nums">
                     {isAr
                       ? `من ص ${startPage} (${surahAtStartPage?.nameAr || ''}) إلى ص ${endPage} (${surahAtEndPage?.nameAr || ''})`
                       : `From p.${startPage} to p.${endPage}`}
                   </span>
                 </div>
-                <span className="text-sm font-bold font-mono text-emerald-700 dark:text-emerald-400">
+                <span className="text-sm font-bold font-mono tabular-nums text-emerald-jewel dark:text-emerald-300 shrink-0">
                   +{(calculatedPagesCount * 5500).toLocaleString()} {isAr ? 'حسنة' : 'XP'}
                 </span>
               </div>
@@ -1109,7 +1113,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
           {/* TAB 3: PRESETS */}
           {activeTab === 'preset' && (
             <div className="space-y-3">
-              <label className="block text-xs font-bold text-slate-600 dark:text-zinc-400">
+              <label className="block text-xs font-bold text-plum-royal/80 dark:text-zinc-300">
                 {isAr ? 'اختر باقة الورد اليومية المعتمدة:' : 'Select Core Wird Routine:'}
               </label>
 
@@ -1124,22 +1128,22 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         soundSynth.playTactileClick();
                         setSelectedPresetKey(preset.id);
                       }}
-                      className={`p-3.5 rounded-2xl text-start transition-all cursor-pointer ${
+                      className={`p-3.5 rounded-2xl text-start transition-all cursor-pointer border ${
                         isSelected
-                          ? 'bento-3d-mint text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/30'
-                          : 'surface-card-3d text-slate-800 dark:text-zinc-200 hover:border-emerald-300'
+                          ? 'bg-emerald-mist/90 dark:bg-emerald-jewel/20 border-emerald-jewel text-plum-deep dark:text-emerald-100 ring-2 ring-emerald-jewel/30'
+                          : 'opaline-glass text-plum-deep dark:text-zinc-200 hover:border-emerald-jewel/40'
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center justify-between gap-2 mb-1">
                         <span className="text-xs font-bold">{preset.titleAr}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold font-mono">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/25 font-bold font-mono tabular-nums shrink-0">
                           {preset.pages} {isAr ? 'صفحة' : 'p'}
                         </span>
                       </div>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold block mb-1">
+                      <span className="text-[11px] text-solar-gold-ink dark:text-solar-gold font-bold block mb-1">
                         {preset.badge}
                       </span>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 line-clamp-2">
+                      <p className="text-[11px] text-plum-royal/75 dark:text-zinc-300 line-clamp-2">
                         {preset.descAr}
                       </p>
                     </button>
@@ -1153,20 +1157,20 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
           {activeTab === 'hifz' && (
             <div className="space-y-4">
               {/* 1. Surah & Ayah Range Picker for Hifz */}
-              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/70 dark:from-emerald-950/40 dark:via-zinc-900 dark:to-amber-950/30 border-2 border-emerald-300/80 dark:border-emerald-500/30 space-y-3 shadow-xs">
+              <div className="p-3.5 rounded-2xl opaline-glass border border-emerald-jewel/25 dark:border-emerald-jewel/30 space-y-3 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="text-xs font-bold text-zinc-950 dark:text-zinc-100 block">
+                    <span className="text-xs font-bold text-plum-deep dark:text-zinc-100 block">
                       🧠 {isAr ? '١. اختر السورة ونصاب الآيات للحفظ والتثبيت اليوم:' : '1. Select Surah & Ayah Window for Hifz:'}
                     </span>
-                    <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+                    <span className="text-[11px] font-medium text-plum-royal/75 dark:text-zinc-400">
                       {isAr
                         ? 'يُحفظ موضعك تلقائياً • ينصح الحفّاظ بـ 5 آيات متقنة مع ربطها وتكرارها'
                         : 'Position auto-saved • Memorize 3-5 Ayahs with audio looping & progressive masking'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border border-amber-300 text-[10px] font-bold">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="px-2.5 py-1 rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 text-[11px] font-bold tabular-nums">
                       سورة {hifzSurahMeta.nameAr} ({hifzStartAyah} - {hifzEndAyah})
                     </span>
                     {hifzEndAyah < hifzSurahMeta.ayahCount && (
@@ -1181,7 +1185,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                           setHifzEndAyah(nextEnd);
                           setRevealedWordKeys({});
                         }}
-                        className="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer shadow-2xs"
+                        className="min-h-[36px] touch-target-y px-2.5 py-1 rounded-full bg-emerald-jewel hover:brightness-110 text-white text-[11px] font-bold cursor-pointer shadow-2xs"
                         title={isAr ? 'الانتقال للنصاب التالي (+5 آيات)' : 'Next 5 Ayahs'}
                       >
                         {isAr ? '⏭️ النصاب التالي (+5)' : 'Next +5 ⏭️'}
@@ -1207,10 +1211,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                           setHifzEndAyah(Math.min(s.ayahCount, 5));
                           setRevealedWordKeys({});
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer transition-all border ${
+                        className={`min-h-[40px] touch-target-y px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer transition-all border ${
                           isSel
-                            ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white border-amber-300 shadow-sm'
-                            : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-300 border-emerald-200 dark:border-zinc-700 hover:border-emerald-400'
+                            ? 'bg-plum-royal dark:bg-emerald-jewel text-white border-solar-gold/50 shadow-sm'
+                            : 'bg-white dark:bg-plum-deep/75 text-plum-deep dark:text-zinc-200 border-plum-border dark:border-white/15 hover:border-emerald-jewel/50'
                         }`}
                       >
                         سورة {s.nameAr}
@@ -1222,7 +1226,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                 {/* Full 114 Surah Dropdown + Start/End Ayah */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-[11px] font-bold text-plum-royal/80 dark:text-zinc-300 mb-1">
                       {isAr ? 'اختر من 114 سورة:' : 'Surah (1-114):'}
                     </label>
                     <select
@@ -1235,7 +1239,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         setHifzEndAyah(Math.min(s?.ayahCount || 5, 5));
                         setRevealedWordKeys({});
                       }}
-                      className="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300/80 dark:border-zinc-700 text-xs font-bold text-zinc-950 dark:text-zinc-100"
+                      className="w-full min-h-[44px] px-2.5 py-2 rounded-xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-xs font-bold text-plum-deep dark:text-zinc-100"
                     >
                       {QURAN_SURAHS.map((s) => (
                         <option key={s.number} value={s.number}>
@@ -1246,7 +1250,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-[11px] font-bold text-plum-royal/80 dark:text-zinc-300 mb-1">
                       {isAr ? 'من آية:' : 'From Ayah:'}
                     </label>
                     <input
@@ -1260,12 +1264,12 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         if (v > hifzEndAyah) setHifzEndAyah(Math.min(hifzSurahMeta.ayahCount, v + 4));
                         setRevealedWordKeys({});
                       }}
-                      className="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300/80 dark:border-zinc-700 text-xs font-mono font-bold text-center text-zinc-950 dark:text-zinc-100"
+                      className="w-full min-h-[44px] px-2.5 py-2 rounded-xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-xs font-mono tabular-nums font-bold text-center text-plum-deep dark:text-zinc-100"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-[11px] font-bold text-plum-royal/80 dark:text-zinc-300 mb-1">
                       {isAr ? 'إلى آية (ننصح بـ 5 آيات):' : 'To Ayah:'}
                     </label>
                     <input
@@ -1278,17 +1282,17 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         setHifzEndAyah(v);
                         setRevealedWordKeys({});
                       }}
-                      className="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300/80 dark:border-zinc-700 text-xs font-mono font-bold text-center text-zinc-950 dark:text-zinc-100"
+                      className="w-full min-h-[44px] px-2.5 py-2 rounded-xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-xs font-mono tabular-nums font-bold text-center text-plum-deep dark:text-zinc-100"
                     />
                   </div>
                 </div>
               </div>
 
               {/* 2. Progressive Word Masking Level Bar + Sheikh Audio Repeater */}
-              <div className="p-3.5 rounded-2xl bento-3d-amber space-y-3">
+              <div className="p-3.5 rounded-2xl bg-solar-gold-soft/80 dark:bg-solar-gold/10 border border-solar-gold/30 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
-                    <EyeOff className="w-4 h-4 text-amber-600" />
+                  <span className="text-xs font-bold text-plum-deep dark:text-solar-gold flex items-center gap-1.5">
+                    <EyeOff className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
                     <span>{isAr ? '٢. مستوى الإخفاء التدريجي للتسميع الذاتي:' : '2. Progressive Word Masking Level:'}</span>
                   </span>
 
@@ -1298,7 +1302,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                       soundSynth.playTactileClick();
                       setRevealedWordKeys({});
                     }}
-                    className="px-2.5 py-1 rounded-full bg-white/95 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer border border-amber-400/80 shadow-2xs"
+                    className="min-h-[36px] touch-target-y px-3 py-1 rounded-full bg-white/95 dark:bg-plum-deep/85 text-plum-deep dark:text-zinc-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer border border-solar-gold/40 shadow-2xs"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>{isAr ? 'إعادة إخفاء الكلمات' : 'Reset Hidden Words'}</span>
@@ -1327,10 +1331,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                           setHifzStepsDone((prev) => ({ ...prev, blindTest: true }));
                         }
                       }}
-                      className={`py-2 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-center border ${
+                      className={`min-h-[44px] py-2 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-center border ${
                         hifzMaskLevel === lvl.id
-                          ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white border-amber-300 shadow-xs'
-                          : 'bg-white/90 dark:bg-zinc-900/80 text-zinc-800 dark:text-zinc-300 border-amber-400/40'
+                          ? 'bg-plum-royal dark:bg-emerald-jewel text-white border-solar-gold/50 shadow-xs'
+                          : 'bg-white/95 dark:bg-plum-deep/80 text-plum-deep dark:text-zinc-200 border-solar-gold/30'
                       }`}
                     >
                       {isAr ? lvl.labelAr : lvl.labelEn}
@@ -1339,10 +1343,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                 </div>
 
                 {/* Audio Reciter & Loop Count Selector */}
-                <div className="pt-2 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2">
+                <div className="pt-2 border-t border-solar-gold/25 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <Volume2 className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
-                    <span className="text-[11px] font-bold text-amber-950 dark:text-amber-200">
+                    <Volume2 className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
+                    <span className="text-[11px] font-bold text-plum-deep dark:text-solar-gold-soft">
                       {isAr ? 'المُقرئ المُعلّم:' : 'Reciter:'}
                     </span>
                     {(
@@ -1357,10 +1361,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         key={rec.id}
                         type="button"
                         onClick={() => setHifzReciter(rec.id)}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer border ${
+                        className={`min-h-[36px] touch-target-y px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${
                           hifzReciter === rec.id
-                            ? 'bg-emerald-600 text-white border-amber-300'
-                            : 'bg-white/90 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-300 border-amber-300/60'
+                            ? 'bg-emerald-jewel text-white border-solar-gold/40'
+                            : 'bg-white/95 dark:bg-plum-deep/80 text-plum-deep dark:text-zinc-200 border-plum-border dark:border-white/15'
                         }`}
                       >
                         {rec.label}
@@ -1369,8 +1373,8 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <Repeat className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
-                    <span className="text-[10px] font-bold text-amber-950 dark:text-amber-200">
+                    <Repeat className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
+                    <span className="text-[11px] font-bold text-plum-deep dark:text-solar-gold-soft">
                       {isAr ? 'تكرار:' : 'Loop:'}
                     </span>
                     {[1, 3, 5, 7].map((cnt) => (
@@ -1378,10 +1382,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                         key={cnt}
                         type="button"
                         onClick={() => setHifzLoopTarget(cnt)}
-                        className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold cursor-pointer border ${
+                        className={`min-h-[36px] min-w-[36px] touch-target-y px-2 py-0.5 rounded-md font-mono tabular-nums text-[11px] font-bold cursor-pointer border ${
                           hifzLoopTarget === cnt
-                            ? 'bg-emerald-700 text-white border-amber-300'
-                            : 'bg-white/90 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-300 border-amber-300/50'
+                            ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep border-solar-gold/50'
+                            : 'bg-white/95 dark:bg-plum-deep/80 text-plum-deep dark:text-zinc-200 border-plum-border dark:border-white/15'
                         }`}
                       >
                         {cnt}x
@@ -1392,18 +1396,18 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
               </div>
 
               {/* 3. Illuminated Mushaf Al-Madinah Parchment Hifz Stage (Tap any masked word to reveal!) */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#fffdf7] via-[#fef9e7] to-[#ecfdf5]/80 dark:from-zinc-900 dark:via-emerald-950/40 dark:to-zinc-900 border-2 border-amber-400/90 dark:border-amber-500/40 shadow-[0_14px_34px_-10px_rgba(180,83,9,0.2)] space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-300/70 dark:border-amber-500/25 pb-2.5">
+              <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-white via-solar-gold-soft/55 to-emerald-mist/45 dark:from-plum-deep dark:via-plum-royal/30 dark:to-plum-deep border-2 border-solar-gold/55 dark:border-solar-gold/35 shadow-[0_14px_34px_-10px_rgba(42,22,51,0.16)] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-solar-gold/30 dark:border-solar-gold/25 pb-2.5">
                   <div>
-                    <span className="text-xs font-bold text-emerald-950 dark:text-amber-300 flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-amber-600" />
+                    <span className="text-xs font-bold text-plum-deep dark:text-solar-gold-soft flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-solar-gold" />
                       <span>
                         {isAr
                           ? `لوح المصحف التفاعلي — سورة ${hifzSurahMeta.nameAr} (الآيات ${hifzStartAyah} إلى ${hifzEndAyah})`
                           : `Interactive Mushaf Hifz Slate — Surah ${hifzSurahMeta.nameEn}`}
                       </span>
                     </span>
-                    <span className="text-[10px] text-emerald-800 dark:text-emerald-300 font-bold block mt-0.5">
+                    <span className="text-[11px] text-emerald-jewel dark:text-emerald-300 font-semibold block mt-0.5">
                       {isAr ? '💡 اضغط على أي كلمة مخفية (•••) لكشفها والتحقق من حفظك' : '💡 Tap any hidden word to reveal'}
                     </span>
                   </div>
@@ -1412,16 +1416,16 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                   <button
                     type="button"
                     onClick={() => handleTogglePlayRangeLoop(activeHifzAyahSlice)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-sm border ${
+                    className={`min-h-[44px] px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-sm border ${
                       isRangeLooping
-                        ? 'bg-rose-600 text-white border-amber-200 animate-pulse'
-                        : 'bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white border-amber-300'
+                        ? 'bg-rose-600 text-white border-solar-gold-soft animate-pulse'
+                        : 'bg-emerald-jewel hover:brightness-110 text-white border-solar-gold/40'
                     }`}
                   >
                     {isRangeLooping ? (
                       <>
                         <Pause className="w-3.5 h-3.5 fill-current" />
-                        <span>
+                        <span className="tabular-nums">
                           {isAr
                             ? `إيقاف ربط النصاب (دورة ${hifzCurrentLoop}/${hifzLoopTarget})`
                             : `Stop Range Loop (${hifzCurrentLoop}/${hifzLoopTarget})`}
@@ -1430,7 +1434,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                     ) : (
                       <>
                         <Repeat className="w-3.5 h-3.5" />
-                        <span>
+                        <span className="tabular-nums">
                           {isAr
                             ? `🔁 تلاوة وربط النصاب كاملاً (${hifzLoopTarget}x)`
                             : `Loop Entire Range (${hifzLoopTarget}x)`}
@@ -1441,11 +1445,11 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                 </div>
 
                 {isLoadingHifz ? (
-                  <div className="py-8 text-center text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                  <div className="py-8 text-center text-xs font-bold text-emerald-jewel dark:text-emerald-300">
                     {isAr ? 'جاري تحميل الرسم العثماني للآيات...' : 'Loading Uthmani Ayahs...'}
                   </div>
                 ) : activeHifzAyahSlice.length === 0 ? (
-                  <div className="py-6 text-center text-xs font-bold text-zinc-600 dark:text-zinc-300">
+                  <div className="py-6 text-center text-xs font-bold text-plum-royal/75 dark:text-zinc-300">
                     {isAr ? 'لا توجد آيات في هذا النطاق، يرجى ضبط رقم البداية والنهاية.' : 'No Ayahs in selected range.'}
                   </div>
                 ) : (
@@ -1459,12 +1463,12 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                           key={ayah.numberInSurah}
                           className={`p-3.5 rounded-2xl border-2 transition-all ${
                             isPlayingThisAyah
-                              ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 shadow-md ring-2 ring-amber-300/60'
-                              : 'bg-white/95 dark:bg-zinc-900/90 border-amber-200/90 dark:border-zinc-800'
+                              ? 'bg-emerald-mist/90 dark:bg-emerald-jewel/25 border-emerald-jewel shadow-md ring-2 ring-solar-gold/50'
+                              : 'bg-white/95 dark:bg-plum-deep/85 border-plum-border dark:border-white/10'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2 mb-2">
-                            <span className="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border border-amber-300 text-[10px] font-mono font-bold">
+                            <span className="px-2.5 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 text-[11px] font-mono tabular-nums font-bold">
                               آية ﴿{ayah.numberInSurah}﴾
                             </span>
 
@@ -1472,16 +1476,16 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                               <button
                                 type="button"
                                 onClick={() => handlePlayHifzAyah(ayah, 1)}
-                                className={`px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-all border ${
+                                className={`min-h-[36px] touch-target-y px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-all border ${
                                   isPlayingThisAyah && !isRangeLooping
-                                    ? 'bg-emerald-600 text-white border-amber-300'
-                                    : 'bg-emerald-50 hover:bg-emerald-100 dark:bg-zinc-800 text-emerald-900 dark:text-emerald-200 border-emerald-300/80'
+                                    ? 'bg-emerald-jewel text-white border-solar-gold/50'
+                                    : 'bg-emerald-mist hover:brightness-95 dark:bg-white/10 text-emerald-jewel dark:text-emerald-300 border-emerald-jewel/30'
                                 }`}
                               >
                                 {isPlayingThisAyah && !isRangeLooping ? (
                                   <>
                                     <Pause className="w-3 h-3 fill-current" />
-                                    <span>
+                                    <span className="tabular-nums">
                                       {isAr
                                         ? `جاري التكرار (${hifzCurrentLoop}/${hifzLoopTarget})`
                                         : `Loop ${hifzCurrentLoop}/${hifzLoopTarget}`}
@@ -1490,7 +1494,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                                 ) : (
                                   <>
                                     <Play className="w-3 h-3 fill-current" />
-                                    <span>{isAr ? `تكرار الآية (${hifzLoopTarget}x)` : `Play (${hifzLoopTarget}x)`}</span>
+                                    <span className="tabular-nums">{isAr ? `تكرار الآية (${hifzLoopTarget}x)` : `Play (${hifzLoopTarget}x)`}</span>
                                   </>
                                 )}
                               </button>
@@ -1501,7 +1505,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                           <div
                             dir="rtl"
                             lang="ar"
-                            className="flex flex-wrap items-center gap-1.5 leading-[2.35] text-base sm:text-lg font-bold tashkeel-text"
+                            className="flex flex-wrap items-center gap-1.5 leading-[2.35] text-base sm:text-lg font-bold tashkeel-text font-quran"
                           >
                             {words.map((word, wIdx) => {
                               const wordKey = `${ayah.numberInSurah}-${wIdx}`;
@@ -1526,7 +1530,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                                     haptic.vibrateLight();
                                     setRevealedWordKeys((prev) => ({ ...prev, [wordKey]: true }));
                                   }}
-                                  className="px-3 py-0.5 rounded-xl bg-amber-100/90 hover:bg-amber-200 dark:bg-amber-500/20 border border-dashed border-amber-500 text-amber-900 dark:text-amber-300 text-xs font-mono font-bold cursor-pointer transition-all active:scale-95"
+                                  className="min-h-[36px] touch-target-y px-3 py-0.5 rounded-xl bg-solar-gold-soft hover:bg-solar-gold/30 dark:bg-solar-gold/20 border border-dashed border-solar-gold text-solar-gold-ink dark:text-solar-gold text-xs font-mono font-bold cursor-pointer transition-all active:scale-95"
                                   title={isAr ? 'اضغط لكشف الكلمة' : 'Tap to reveal word'}
                                 >
                                   •••
@@ -1541,8 +1545,8 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                                   }}
                                   className={`px-1 rounded transition-colors ${
                                     isManuallyRevealed
-                                      ? 'text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-500/20 border border-emerald-300 cursor-pointer'
-                                      : 'text-zinc-950 dark:text-amber-50'
+                                      ? 'text-emerald-jewel dark:text-emerald-300 bg-emerald-mist dark:bg-emerald-jewel/25 border border-emerald-jewel/35 cursor-pointer'
+                                      : 'text-plum-deep dark:text-solar-gold-soft'
                                   }`}
                                 >
                                   {word}
@@ -1558,8 +1562,8 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
               </div>
 
               {/* 4. 5-Step Hifz Mastery Method Checklist (خماسية الحفظ المتقن) */}
-              <div className="p-3.5 rounded-2xl bento-3d-mint space-y-2">
-                <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200 block">
+              <div className="p-3.5 rounded-2xl bg-emerald-mist/80 dark:bg-emerald-jewel/15 border border-emerald-jewel/25 space-y-2">
+                <span className="text-xs font-bold text-emerald-jewel dark:text-emerald-300 block">
                   ✅ {isAr ? 'خماسية الحفظ المتقن والربط (منهج الحفاظ لتثبيت المحفوظ):' : '5-Step Hifz Mastery Checklist:'}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -1572,7 +1576,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                   ].map((st) => (
                     <label
                       key={st.key}
-                      className="flex items-center gap-2 p-2 rounded-xl bg-white/90 dark:bg-zinc-900/85 border border-emerald-500/25 text-[11px] font-bold text-zinc-900 dark:text-zinc-200 cursor-pointer"
+                      className="min-h-[44px] flex items-center gap-2 p-2.5 rounded-xl bg-white/95 dark:bg-plum-deep/80 border border-emerald-jewel/20 text-[11px] font-semibold text-plum-deep dark:text-zinc-200 cursor-pointer"
                     >
                       <input
                         type="checkbox"
@@ -1581,7 +1585,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                           soundSynth.playTactileClick();
                           setHifzStepsDone((prev) => ({ ...prev, [st.key]: e.target.checked }));
                         }}
-                        className="w-4 h-4 accent-emerald-600 rounded"
+                        className="w-4 h-4 accent-emerald-jewel rounded shrink-0"
                       />
                       <span>{st.labelAr}</span>
                     </label>
@@ -1591,12 +1595,12 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
 
               {/* 5. Saved Hifz Mastery Log (سجل المحفوظات المتقنة والمراجعة السريعة) */}
               {hifzMasteryLog.length > 0 && (
-                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-emerald-50/80 dark:from-zinc-900 dark:to-emerald-950/30 border-2 border-amber-300/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-zinc-950 dark:text-amber-200">
+                <div className="p-3.5 rounded-2xl bg-solar-gold-soft/75 dark:bg-plum-royal/25 border border-solar-gold/35 space-y-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-plum-deep dark:text-solar-gold-soft">
                       📜 {isAr ? `سجل المحفوظات المتقنة (${hifzMasteryLog.length} نصاب محفوظ)` : 'Saved Hifz Mastery Log'}
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+                    <span className="text-[11px] font-semibold text-emerald-jewel dark:text-emerald-300">
                       {isAr ? 'اضغط على أي نصاب لمراجعته وتسميعه فوراً' : 'Tap any entry to review'}
                     </span>
                   </div>
@@ -1614,12 +1618,12 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
                           setHifzMaskLevel('blind_recall');
                           setRevealedWordKeys({});
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-emerald-50 border border-amber-300 text-start shrink-0 cursor-pointer shadow-2xs transition-all active:scale-95"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-white dark:bg-plum-deep/85 hover:bg-emerald-mist dark:hover:bg-emerald-jewel/25 border border-solar-gold/35 text-start shrink-0 cursor-pointer shadow-2xs transition-all active:scale-95"
                       >
-                        <div className="text-xs font-bold text-emerald-950 dark:text-white">
+                        <div className="text-xs font-bold text-plum-deep dark:text-white tabular-nums">
                           سورة {entry.surahNameAr} ({entry.startAyah}-{entry.endAyah})
                         </div>
-                        <div className="text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                        <div className="text-[11px] font-semibold text-solar-gold-ink dark:text-solar-gold tabular-nums">
                           ✅ تم التثبيت ({entry.reviewCount}x) • {entry.dateFormatted}
                         </div>
                       </button>
@@ -1632,11 +1636,11 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
         </div>
 
         {/* Modal Footer / Actions */}
-        <div className="p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/70 flex flex-col sm:flex-row items-center gap-2.5">
+        <div className="p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-plum-border dark:border-white/10 bg-white/90 dark:bg-plum-deep/95 flex flex-col sm:flex-row items-center gap-2.5">
           <button
             type="button"
             onClick={() => handleSaveProgress(false)}
-            className="w-full sm:flex-1 min-h-[44px] py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all active:scale-98 cursor-pointer"
+            className="w-full sm:flex-1 min-h-[48px] py-3 px-4 rounded-2xl bg-emerald-jewel hover:brightness-110 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>
@@ -1653,10 +1657,10 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
           <button
             type="button"
             onClick={() => handleSaveProgress(true)}
-            className="w-full sm:w-auto min-h-[44px] py-3 px-4 rounded-xl bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            className="w-full sm:w-auto min-h-[48px] py-3 px-4 rounded-2xl bg-plum-soft dark:bg-white/10 hover:bg-plum-border/60 dark:hover:bg-white/15 text-plum-royal dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             title={isAr ? 'حفظ موضع التوقف دون إضافة نقاط لليوم' : 'Save current bookmark position'}
           >
-            <Bookmark className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <Bookmark className="w-4 h-4 text-emerald-jewel dark:text-solar-gold" />
             <span>{isAr ? 'تثبيت كعلامة مصحف 📌' : 'Set as Bookmark 📌'}</span>
           </button>
         </div>

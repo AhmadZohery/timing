@@ -93,8 +93,8 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
       startHour: 5,
       endHour: workStartH,
       icon: Sunrise,
-      accentColor: 'text-[#fef3c7] bg-[#141517] border-[#141517]',
-      cardSurface: 'bg-[#fef3c7] text-[#141517] border-amber-300/70',
+      accentColor: 'text-solar-gold bg-plum-royal border-solar-gold/30',
+      cardSurface: 'bg-solar-gold-soft/85 dark:bg-solar-gold/12 text-plum-deep dark:text-solar-gold-soft border-solar-gold/35',
       actionStation: 'COMMUTE_MORNING',
     },
     {
@@ -125,8 +125,8 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
       startHour: workStartH,
       endHour: workEndH,
       icon: rhythm.isRestDay ? Coffee : Briefcase,
-      accentColor: 'text-[#e0f2fe] bg-[#141517] border-[#141517]',
-      cardSurface: 'bg-[#e0f2fe] text-[#141517] border-sky-300/70',
+      accentColor: 'text-emerald-mist bg-emerald-jewel border-emerald-jewel/30',
+      cardSurface: 'bg-emerald-mist/75 dark:bg-emerald-jewel/15 text-plum-deep dark:text-emerald-100 border-emerald-jewel/25',
       actionStation: rhythm.isRestDay ? undefined : 'WORK_MICRO_SPRINT',
       isSleepAction: rhythm.isRestDay,
     },
@@ -138,8 +138,8 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
       startHour: 12.5,
       endHour: 13.5,
       icon: Coffee,
-      accentColor: 'text-[#bce8c2] bg-[#141517] border-[#141517]',
-      cardSurface: 'bg-[#bce8c2] text-[#141517] border-[#1eb814]/30',
+      accentColor: 'text-emerald-mist bg-emerald-jewel border-emerald-jewel/30',
+      cardSurface: 'bg-emerald-mist/90 dark:bg-emerald-jewel/20 text-plum-deep dark:text-emerald-100 border-emerald-jewel/30',
       isSleepAction: true,
     },
     {
@@ -162,8 +162,8 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
       startHour: workoutStartH,
       endHour: Math.min(22, workoutStartH + 1.5),
       icon: Zap,
-      accentColor: 'text-[#fde6d8] bg-[#141517] border-[#141517]',
-      cardSurface: 'bg-[#fde6d8] text-[#141517] border-[#ff5500]/25',
+      accentColor: 'text-solar-gold-soft bg-plum-royal border-solar-gold/30',
+      cardSurface: 'bg-solar-gold-soft/75 dark:bg-solar-gold/15 text-plum-deep dark:text-solar-gold-soft border-solar-gold/30',
       actionStation: 'GYM_ANCHOR',
     },
     {
@@ -174,8 +174,8 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
       startHour: 19.5,
       endHour: 21.0,
       icon: Sunset,
-      accentColor: 'text-[#fce2e6] bg-[#141517] border-[#141517]',
-      cardSurface: 'bg-[#fce2e6] text-[#141517] border-rose-300/70',
+      accentColor: 'text-solar-gold bg-plum-royal border-solar-gold/30',
+      cardSurface: 'bg-plum-soft/85 dark:bg-plum-royal/30 text-plum-deep dark:text-plum-soft border-plum-border dark:border-solar-gold/25',
       actionStation: 'RETROSPECTIVE_CHECKIN',
     },
     {
@@ -186,8 +186,8 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
       startHour: 20.5,
       endHour: 24,
       icon: Moon,
-      accentColor: 'text-[#e2defc] bg-[#141517] border-[#141517]',
-      cardSurface: 'bg-[#e2defc] text-[#141517] border-[#5448e8]/25',
+      accentColor: 'text-plum-soft bg-plum-royal border-plum-border/30',
+      cardSurface: 'bg-plum-soft/95 dark:bg-plum-royal/35 text-plum-deep dark:text-plum-soft border-plum-border dark:border-white/15',
       isSleepAction: true,
     },
     {
@@ -198,8 +198,8 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
       startHour: 1.5,
       endHour: 5.0,
       icon: Star,
-      accentColor: 'text-[#141517] bg-[#bce8c2] border-[#1eb814]/40',
-      cardSurface: 'bg-[#141517] text-white border-[#bce8c2]/40',
+      accentColor: 'text-plum-deep bg-solar-gold border-solar-gold/50',
+      cardSurface: 'plum-cockpit text-white border-solar-gold/40',
       isSleepAction: false,
     },
   ];
@@ -353,7 +353,7 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
 
   return (
     <div
-      className={`rounded-[26px] surface-card-3d border border-slate-200/90 dark:border-white/10 p-4 sm:p-5 space-y-3.5 transition-all ${className}`}
+      className={`rounded-[26px] opaline-glass p-4 sm:p-5 space-y-3.5 transition-all ${className}`}
       dir="rtl"
     >
       {/* Top Banner: Next Best Action & Current Time Dial */}
@@ -377,22 +377,22 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
           }}
           className="flex items-center gap-3 cursor-pointer select-none flex-1 min-w-0"
         >
-          <div className="w-11 h-11 rounded-2xl bg-[#141517] dark:bg-[#bce8c2] text-[#bce8c2] dark:text-[#141517] flex items-center justify-center shadow-xs shrink-0">
+          <div className="w-11 h-11 rounded-2xl plum-cockpit text-solar-gold flex items-center justify-center shadow-xs shrink-0">
             <Clock className="w-5 h-5 animate-pulse" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400">
+              <span className="text-[11px] font-bold text-plum-royal/75 dark:text-zinc-400">
                 المسار الزمني وإيقاع اليوم الحي
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#bce8c2] text-[#141517] text-[10px] font-black border border-[#1eb814]/30">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-jewel/25 text-emerald-jewel dark:text-emerald-300 text-[11px] font-bold border border-emerald-jewel/25">
                 {activePhase.title}
               </span>
             </div>
-            <h4 className="text-xs sm:text-sm font-black text-[#141517] dark:text-white flex items-center gap-1.5 mt-0.5 truncate">
+            <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white flex items-center gap-1.5 mt-0.5 truncate">
               <span>{nextAction.title}</span>
             </h4>
-            <p className="text-[11px] text-slate-600 dark:text-zinc-400 line-clamp-1 font-medium">
+            <p className="text-[11px] text-plum-royal/75 dark:text-zinc-300 line-clamp-1 font-medium">
               {nextAction.detail}
             </p>
           </div>
@@ -402,9 +402,9 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
           <button
             type="button"
             onClick={handleActionClick}
-            className="px-4 py-2 rounded-full bg-[#141517] hover:bg-zinc-800 dark:bg-[#bce8c2] dark:hover:bg-[#d4f5dc] text-[#bce8c2] dark:text-[#141517] text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+            className="min-h-[44px] px-4 py-2 rounded-full plum-cockpit hover:brightness-110 text-solar-gold-soft text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
           >
-            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-solar-gold shrink-0" />
             <span>{nextAction.cta}</span>
           </button>
 
@@ -414,8 +414,9 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
               soundSynth.playTactileClick();
               setIsExpanded(!isExpanded);
             }}
-            className="p-2 rounded-full bg-[#e2defc] hover:brightness-95 text-[#141517] border border-[#5448e8]/20 transition-all active:scale-95 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-plum-soft dark:bg-white/10 hover:brightness-95 text-plum-royal dark:text-solar-gold border border-plum-border dark:border-white/15 transition-all active:scale-95 cursor-pointer"
             title={isExpanded ? 'طي الخط الزمني' : 'عرض محطات اليوم كاملة'}
+            aria-label={isExpanded ? 'طي الخط الزمني' : 'عرض محطات اليوم كاملة'}
           >
             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -431,32 +432,32 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
             soundSynth.playTactileClick();
             setIsExpanded(!isExpanded);
           }}
-          className="w-full h-4 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden relative shadow-inner border border-slate-200/80 dark:border-white/10 block cursor-pointer"
+          className="w-full h-4 rounded-full bg-plum-soft/80 dark:bg-white/10 overflow-hidden relative shadow-inner border border-plum-border dark:border-white/10 block cursor-pointer"
           title="اضغط لعرض بطاقات المسار الزمني"
         >
           {/* Progress fill up to current time (Continuous 24h cycle from Fajr) */}
           <div
-            className="h-full bg-gradient-to-r from-[#fef3c7] via-[#bce8c2] to-[#e2defc] rounded-full transition-all duration-700 shadow-xs relative border-r-2 border-[#1eb814]"
+            className="h-full bg-gradient-to-r from-solar-gold via-emerald-jewel to-plum-royal rounded-full transition-all duration-700 shadow-xs relative border-e-2 border-solar-gold"
             style={{
               width: `${Math.min(100, Math.max(0, (((currentTimeDec >= 5 ? currentTimeDec - 5 : currentTimeDec + 19) / 24) * 100)))}%`,
             }}
           >
             {/* Pulsing beacon on the leading edge */}
-            <div className="absolute right-0 top-0 bottom-0 w-2.5 bg-[#141517] dark:bg-white rounded-full animate-pulse" />
+            <div className="absolute right-0 top-0 bottom-0 w-2.5 bg-solar-gold-soft dark:bg-solar-gold rounded-full animate-pulse" />
           </div>
         </button>
 
         {/* Interactive Phase Indicators aligned with progression bar */}
-        <div className="flex justify-between items-center text-[10px] sm:text-xs font-mono font-bold pt-2 px-0.5 gap-1" dir="ltr">
+        <div className="flex justify-between items-center text-[11px] sm:text-xs font-mono tabular-nums font-bold pt-2 px-0.5 gap-1 overflow-x-auto no-scrollbar" dir="ltr">
           <button
             type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               onSelectStation('COMMUTE_MORNING');
             }}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#141517] hover:brightness-95 transition-transform active:scale-95 cursor-pointer"
+            className="min-h-[36px] touch-target-y flex items-center gap-1 px-2.5 py-1 rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 text-plum-deep dark:text-solar-gold border border-solar-gold/25 hover:brightness-95 transition-transform active:scale-95 cursor-pointer shrink-0"
           >
-            <span>🌅 الفجر</span> <bdi className="font-sans text-[10px]">05:00</bdi>
+            <span>🌅 الفجر</span> <bdi className="font-mono tabular-nums text-[11px]">05:00</bdi>
           </button>
           <button
             type="button"
@@ -464,9 +465,9 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
               soundSynth.playTactileClick();
               onOpenSleepRest();
             }}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#bce8c2] text-[#141517] hover:brightness-95 transition-transform active:scale-95 cursor-pointer"
+            className="min-h-[36px] touch-target-y flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-mist dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/20 hover:brightness-95 transition-transform active:scale-95 cursor-pointer shrink-0"
           >
-            <span>☀️ الظهر</span> <bdi className="font-sans text-[10px]">12:30</bdi>
+            <span>☀️ الظهر</span> <bdi className="font-mono tabular-nums text-[11px]">12:30</bdi>
           </button>
           <button
             type="button"
@@ -474,9 +475,9 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
               soundSynth.playTactileClick();
               onSelectStation('GYM_ANCHOR');
             }}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fde6d8] text-[#141517] hover:brightness-95 transition-transform active:scale-95 cursor-pointer"
+            className="min-h-[36px] touch-target-y flex items-center gap-1 px-2.5 py-1 rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/25 hover:brightness-95 transition-transform active:scale-95 cursor-pointer shrink-0"
           >
-            <span>⚡ العصر</span> <bdi className="font-sans text-[10px]">15:30</bdi>
+            <span>⚡ العصر</span> <bdi className="font-mono tabular-nums text-[11px]">15:30</bdi>
           </button>
           <button
             type="button"
@@ -484,9 +485,9 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
               soundSynth.playTactileClick();
               onSelectStation('RETROSPECTIVE_CHECKIN');
             }}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fce2e6] text-[#141517] hover:brightness-95 transition-transform active:scale-95 cursor-pointer"
+            className="min-h-[36px] touch-target-y flex items-center gap-1 px-2.5 py-1 rounded-full bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft border border-plum-border dark:border-white/15 hover:brightness-95 transition-transform active:scale-95 cursor-pointer shrink-0"
           >
-            <span>🌆 المغرب</span> <bdi className="font-sans text-[10px]">18:30</bdi>
+            <span>🌆 المغرب</span> <bdi className="font-mono tabular-nums text-[11px]">18:30</bdi>
           </button>
           <button
             type="button"
@@ -494,16 +495,16 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
               soundSynth.playTactileClick();
               onOpenSleepRest();
             }}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e2defc] text-[#141517] hover:brightness-95 transition-transform active:scale-95 cursor-pointer"
+            className="min-h-[36px] touch-target-y flex items-center gap-1 px-2.5 py-1 rounded-full bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-solar-gold border border-plum-border dark:border-solar-gold/25 hover:brightness-95 transition-transform active:scale-95 cursor-pointer shrink-0"
           >
-            <span>🌌 السَّحَر</span> <bdi className="font-sans text-[10px]">24:00</bdi>
+            <span>🌌 السَّحَر</span> <bdi className="font-mono tabular-nums text-[11px]">24:00</bdi>
           </button>
         </div>
       </div>
 
-      {/* Expanded Details: Circadian Pastel Bento Cards (rounded-[26px]) */}
+      {/* Expanded Details: Circadian Opaline Bento Cards (rounded-[26px]) */}
       {isExpanded && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-slate-100 dark:border-white/10 animate-fade-in">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-plum-border/70 dark:border-white/10 animate-fade-in">
           {phases.map((phase) => {
             const Icon = phase.icon;
             const isCurrent = phase.id === activePhase.id;
@@ -543,12 +544,12 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
                   phase.cardSurface
                 } ${
                   isCurrent
-                    ? 'ring-2 ring-[#1eb814] shadow-md'
+                    ? 'ring-2 ring-emerald-jewel dark:ring-solar-gold shadow-md'
                     : 'shadow-2xs hover:brightness-98'
                 }`}
               >
                 {isCurrent && (
-                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-[#141517] text-[#bce8c2] animate-pulse">
+                  <span className="absolute top-3 end-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-plum-royal text-solar-gold-soft dark:bg-solar-gold dark:text-plum-deep animate-pulse">
                     الآن 📍
                   </span>
                 )}
@@ -557,15 +558,15 @@ export const DailyCircadianTimeline: React.FC<DailyCircadianTimelineProps> = ({
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className={`text-xs font-black truncate ${isDarkCard ? 'text-white' : 'text-[#141517]'}`}>
+                    <div className={`text-xs font-bold truncate ${isDarkCard ? 'text-white' : 'text-plum-deep dark:text-white'}`}>
                       {phase.title}
                     </div>
-                    <span className={`text-[11px] font-mono font-black ${isDarkCard ? 'text-[#bce8c2]' : 'text-[#141517]/70'}`}>
+                    <span className={`text-[11px] font-mono tabular-nums font-bold ${isDarkCard ? 'text-solar-gold' : 'text-plum-royal/75 dark:text-zinc-300'}`}>
                       <bdi dir="ltr">{phase.timeRange}</bdi>
                     </span>
                   </div>
                 </div>
-                <p className={`text-xs mt-2.5 leading-relaxed line-clamp-2 font-bold ${isDarkCard ? 'text-zinc-300' : 'text-[#141517]/80'}`}>
+                <p className={`text-xs mt-2.5 leading-relaxed line-clamp-2 font-medium ${isDarkCard ? 'text-plum-soft/90' : 'text-plum-deep/80 dark:text-zinc-300'}`}>
                   {phase.subtitle}
                 </p>
               </div>

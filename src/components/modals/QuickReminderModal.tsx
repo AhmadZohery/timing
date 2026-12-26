@@ -62,56 +62,56 @@ const PRESET_SUGGESTIONS = [
     icon: Droplets,
     category: 'health' as ReminderCategory,
     defaultMins: 30,
-    bgClass: 'bg-[#e0f2fe] dark:bg-sky-950/50 border-sky-300/70 dark:border-sky-700/40 text-sky-950 dark:text-sky-200',
+    bgClass: 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel/25 dark:border-emerald-jewel/45 text-emerald-jewel dark:text-emerald-mist',
   },
   {
     title: 'أخذ الفيتامينات / الدواء',
     icon: Pill,
     category: 'health' as ReminderCategory,
     defaultMins: 60,
-    bgClass: 'bg-[#fce2e6] dark:bg-rose-950/50 border-rose-300/70 dark:border-rose-700/40 text-rose-950 dark:text-rose-200',
+    bgClass: 'bg-plum-soft dark:bg-plum-royal/30 border-plum-border dark:border-plum-royal/50 text-plum-deep dark:text-plum-soft',
   },
   {
     title: 'مكالمة هامة / متابعة سريعة',
     icon: Phone,
     category: 'work' as ReminderCategory,
     defaultMins: 15,
-    bgClass: 'bg-[#fde6d8] dark:bg-amber-950/50 border-amber-300/70 dark:border-amber-700/40 text-amber-950 dark:text-amber-200',
+    bgClass: 'bg-solar-gold-soft dark:bg-solar-gold/15 border-solar-gold/30 dark:border-solar-gold/40 text-solar-gold-ink dark:text-solar-gold',
   },
   {
     title: 'استراحة مشي وحركة 10 دقائق',
     icon: Footprints,
     category: 'fitness' as ReminderCategory,
     defaultMins: 45,
-    bgClass: 'bg-[#d4f5dc] dark:bg-emerald-950/50 border-emerald-300/70 dark:border-emerald-700/40 text-emerald-950 dark:text-emerald-200',
+    bgClass: 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel/25 dark:border-emerald-jewel/45 text-emerald-jewel dark:text-emerald-mist',
   },
   {
     title: 'إراحة العينين وإطالة العضلات',
     icon: Eye,
     category: 'health' as ReminderCategory,
     defaultMins: 20,
-    bgClass: 'bg-[#e2defc] dark:bg-indigo-950/50 border-indigo-300/70 dark:border-indigo-700/40 text-indigo-950 dark:text-indigo-200',
+    bgClass: 'bg-plum-soft dark:bg-plum-royal/30 border-plum-border dark:border-plum-royal/50 text-plum-deep dark:text-plum-soft',
   },
   {
     title: 'جلسة قراءة وورد تطويري',
     icon: BookOpen,
     category: 'learning' as ReminderCategory,
     defaultMins: 60,
-    bgClass: 'bg-[#d4f5dc] dark:bg-emerald-950/50 border-emerald-300/70 dark:border-emerald-700/40 text-emerald-950 dark:text-emerald-200',
+    bgClass: 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel/25 dark:border-emerald-jewel/45 text-emerald-jewel dark:text-emerald-mist',
   },
   {
     title: 'استراحة قهوة وصفاء ذهني',
     icon: Coffee,
     category: 'custom' as ReminderCategory,
     defaultMins: 30,
-    bgClass: 'bg-[#fde6d8] dark:bg-amber-950/50 border-amber-300/70 dark:border-amber-700/40 text-amber-950 dark:text-amber-200',
+    bgClass: 'bg-solar-gold-soft dark:bg-solar-gold/15 border-solar-gold/30 dark:border-solar-gold/40 text-solar-gold-ink dark:text-solar-gold',
   },
   {
     title: 'استراحة تنفس وسكينة',
     icon: HeartPulse,
     category: 'spiritual' as ReminderCategory,
     defaultMins: 15,
-    bgClass: 'bg-[#e2defc] dark:bg-indigo-950/50 border-indigo-300/70 dark:border-indigo-700/40 text-indigo-950 dark:text-indigo-200',
+    bgClass: 'bg-plum-soft dark:bg-plum-royal/30 border-plum-border dark:border-plum-royal/50 text-plum-deep dark:text-plum-soft',
   },
 ];
 
@@ -198,7 +198,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
           x: e.clientX / window.innerWidth,
           y: e.clientY / window.innerHeight,
         },
-        colors: ['#1eb814', '#ff5500', '#7c3aed', '#f59e0b'],
+        colors: ['#126e55', '#d49b35', '#3f234b', '#e9f5f0'],
         disableForReducedMotion: true,
       });
     } catch {}
@@ -416,12 +416,12 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
           : `in ${h > 0 ? `${h}h ` : ''}${m}m`,
         pastelClass:
           p.id === 'fajr'
-            ? 'bg-[#e0f2fe] dark:bg-sky-950/45 border-sky-300/60'
+            ? 'bg-plum-soft/80 dark:bg-plum-royal/30 border-plum-border dark:border-plum-royal/45'
             : p.id === 'maghrib'
-            ? 'bg-[#fce2e6] dark:bg-rose-950/45 border-rose-300/60'
+            ? 'bg-solar-gold-soft dark:bg-solar-gold/15 border-solar-gold/30 dark:border-solar-gold/35'
             : p.id === 'isha'
-            ? 'bg-[#e2defc] dark:bg-indigo-950/45 border-indigo-300/60'
-            : 'bg-[#fde6d8] dark:bg-amber-950/45 border-amber-300/60',
+            ? 'bg-plum-soft dark:bg-plum-deep/60 border-plum-border dark:border-plum-royal/50'
+            : 'bg-solar-gold-soft/75 dark:bg-solar-gold/12 border-solar-gold/25 dark:border-solar-gold/30',
         sortMs: targetTime.getTime(),
       });
     }
@@ -447,7 +447,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
             : 'Active custom alarm',
         timeFormatted: rem.time,
         badge: isAr ? 'منبهك 🔔' : 'Custom 🔔',
-        pastelClass: 'bg-[#d4f5dc] dark:bg-emerald-950/45 border-emerald-300/60',
+        pastelClass: 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel/25 dark:border-emerald-jewel/45',
         sortMs: remDate.getTime(),
       });
     }
@@ -487,7 +487,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
         particleCount: 26,
         spread: 60,
         origin: { x: 0.5, y: 0.6 },
-        colors: ['#1eb814', '#22c55e', '#ff5500', '#7c3aed'],
+        colors: ['#126e55', '#d49b35', '#3f234b', '#e9f5f0'],
         disableForReducedMotion: true,
       });
     } catch {}
@@ -607,7 +607,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-sm cursor-pointer"
+        className="fixed inset-0 bg-plum-deep/65 backdrop-blur-sm cursor-pointer"
         onClick={() => {
           soundSynth.playTactileClick();
           haptic.vibrateLight();
@@ -620,15 +620,15 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 20, scale: 0.97 }}
         transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-xl max-h-[90dvh] flex flex-col rounded-[32px] bg-[#f7f7f7] dark:bg-zinc-950 border border-zinc-200/80 dark:border-white/10 shadow-2xl overflow-hidden"
+        className="relative z-10 w-full max-w-xl max-h-[90dvh] flex flex-col rounded-[32px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 shadow-2xl overflow-hidden"
       >
         {/* ============================================================ */}
-        {/* 1. HABITLINE OBSIDIAN COMMAND HEADER                         */}
+        {/* 1. EDITION 3 PLUM COCKPIT COMMAND HEADER                     */}
         {/* ============================================================ */}
-        <div className="bg-[#141517] text-white p-4 sm:p-5 border-b border-white/10 space-y-3.5 shrink-0">
+        <div className="plum-cockpit text-white p-4 sm:p-5 border-0 border-b border-solar-gold/25 space-y-3.5 shrink-0">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-habit-flame-ink to-habit-flame-ink-deep text-white flex items-center justify-center shadow-md shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-solar-gold/20 border border-solar-gold/35 text-solar-gold flex items-center justify-center shadow-inner shrink-0">
                 <Bell className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -637,10 +637,10 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                     {isAr ? 'مركز الإشعارات والمنبهات الذكي' : 'Smart Notifications & Alarms Hub'}
                   </h3>
                   <span
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                       notifPerm === 'granted'
-                        ? 'bg-[#bce8c2] text-zinc-950'
-                        : 'bg-habit-flame-ink text-white'
+                        ? 'bg-emerald-mist text-emerald-jewel'
+                        : 'bg-solar-gold text-plum-deep'
                     }`}
                   >
                     {notifPerm === 'granted'
@@ -652,7 +652,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                       : 'Needs Permission'}
                   </span>
                 </div>
-                <p className="text-[11px] text-zinc-400 truncate mt-0.5">
+                <p className="text-[11px] text-white/75 truncate mt-0.5">
                   {isAr
                     ? 'منبهات الصلاة، الأذان، التذكيرات الصوتية، ورنين قفل الشاشة'
                     : 'Prayer Adhan, voice alarms, and lockscreen notifications'}
@@ -668,14 +668,14 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                 onClose();
               }}
               aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-95"
+              className="touch-target w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-95"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* 3-Tab Pill Switcher inside Obsidian Header */}
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-white/10 border border-white/10">
+          {/* 3-Tab Pill Switcher inside Plum Cockpit Header */}
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-white/10 border border-white/12">
             {[
               {
                 id: 'alarms' as NotificationHubTab,
@@ -703,10 +703,10 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                     haptic.vibrateLight();
                     setActiveTab(tItem.id);
                   }}
-                  className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate ${
+                  className={`min-h-[44px] py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate tabular-nums ${
                     isActive
-                      ? 'bg-white text-zinc-950 shadow-sm'
-                      : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                      ? 'bg-white text-plum-deep shadow-sm'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   {isAr ? tItem.labelAr : tItem.labelEn}
@@ -725,14 +725,14 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
           {/* ========================================================== */}
           {activeTab === 'alarms' && (
             <div className="space-y-4 animate-fade-in">
-              {/* Smart Voice & Natural Input (Soft Lavender #e2defc Bento) */}
-              <div className="bento-3d-lavender p-4 rounded-[26px] border border-indigo-300/70 dark:border-indigo-500/30 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
-                    <Zap className="w-4 h-4 text-[#5448e8] dark:text-indigo-400" />
+              {/* Smart Voice & Natural Input (Opaline Plum Soft Bento) */}
+              <div className="opaline-glass bg-plum-soft/65 dark:bg-plum-royal/25 p-4 rounded-[26px] border border-plum-border dark:border-plum-royal/45 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-plum-deep dark:text-white flex items-center gap-1.5">
+                    <Zap className="w-4 h-4 text-plum-royal dark:text-solar-gold" />
                     <span>{isAr ? 'إدخال صوتي أو نصي ذكي وفوري ⚡' : 'Smart Voice or NLP Input ⚡'}</span>
                   </span>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-white/10 text-indigo-950 dark:text-indigo-200">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-white/10 text-plum-royal dark:text-solar-gold border border-plum-border/70 dark:border-white/10">
                     {isAr ? 'يفهم الوقت تلقائياً' : 'Auto Time Parse'}
                   </span>
                 </div>
@@ -755,16 +755,17 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                         setNlpPreview(null);
                       }
                     }}
-                    className="flex-1 py-2.5 px-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-indigo-200/80 dark:border-zinc-800 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-hidden focus:border-[#5448e8] shadow-2xs"
+                    className="flex-1 min-h-[44px] py-2.5 px-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:border-plum-royal dark:focus:border-solar-gold shadow-2xs"
                   />
 
                   <button
                     type="button"
                     onClick={handleToggleVoice}
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                    aria-label={isAr ? (isListening ? 'إيقاف التسجيل' : 'تسجيل صوتي') : 'Voice input'}
+                    className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                       isListening
-                        ? 'bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/30'
-                        : 'bg-[#141517] text-white hover:bg-zinc-800'
+                        ? 'bg-rose-600 text-white animate-pulse shadow-md shadow-rose-600/30'
+                        : 'bg-plum-royal text-white hover:bg-plum-deep'
                     }`}
                     title={isAr ? (isListening ? 'إيقاف التسجيل' : 'تسجيل صوتي') : 'Voice input'}
                   >
@@ -780,12 +781,12 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                 )}
 
                 {nlpPreview && (
-                  <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-indigo-300/60 dark:border-indigo-500/30 text-xs flex items-center justify-between gap-2 animate-fade-in shadow-2xs">
+                  <div className="p-3 rounded-2xl opaline-glass border border-plum-border dark:border-plum-royal/50 text-xs flex items-center justify-between gap-2 animate-fade-in">
                     <div className="min-w-0">
-                      <span className="font-bold text-zinc-900 dark:text-white block truncate">
+                      <span className="font-bold text-plum-deep dark:text-white block truncate">
                         {nlpPreview.title}
                       </span>
-                      <span className="text-[11px] text-indigo-700 dark:text-indigo-300 block truncate">
+                      <span className="text-[11px] text-plum-royal dark:text-solar-gold block truncate">
                         {nlpPreview.explanation}
                       </span>
                     </div>
@@ -799,7 +800,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                         setCategory(nlpPreview.category);
                         setRecurrence(nlpPreview.recurrence);
                       }}
-                      className="px-3 py-1.5 rounded-full bg-habit-green-ink text-white font-bold text-[11px] shrink-0 cursor-pointer active:scale-95 transition-transform"
+                      className="touch-target-y px-3.5 py-2 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-[11px] shrink-0 cursor-pointer active:scale-95 transition-transform"
                     >
                       {isAr ? 'اعتماد ⚡' : 'Apply ⚡'}
                     </button>
@@ -809,8 +810,8 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
 
               {/* 1-Tap Pastel Presets Strip */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 block px-1">
-                  {isAr ? 'قوالب جاهزة بلمسة واحدة:' : '1-Tap Pastel Presets:'}
+                <span className="text-xs font-bold text-plum-deep dark:text-zinc-300 block px-1">
+                  {isAr ? 'قوالب جاهزة بلمسة واحدة:' : '1-Tap Presets:'}
                 </span>
                 <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
                   {PRESET_SUGGESTIONS.map((preset, idx) => {
@@ -820,7 +821,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                         key={idx}
                         type="button"
                         onClick={() => handleSelectPreset(preset)}
-                        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-bold shrink-0 transition-all cursor-pointer active:scale-95 ${preset.bgClass}`}
+                        className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-bold shrink-0 transition-all cursor-pointer active:scale-95 ${preset.bgClass}`}
                       >
                         <Icon className="w-3.5 h-3.5 shrink-0" />
                         <span>{preset.title}</span>
@@ -830,13 +831,13 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                 </div>
               </div>
 
-              {/* Create Reminder Bento Form */}
+              {/* Create Reminder Opaline Form */}
               <form
                 onSubmit={handleCreateReminder}
-                className="p-4 sm:p-5 rounded-[26px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-3.5 shadow-[0_4px_20px_rgba(0,0,0,0.03)]"
+                className="p-4 sm:p-5 rounded-[26px] opaline-glass space-y-3.5"
               >
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                  <label className="text-xs font-bold text-plum-deep dark:text-zinc-200">
                     {isAr ? 'عنوان التذكير أو المنبه:' : 'Reminder Title:'}
                   </label>
                   <input
@@ -845,15 +846,15 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                     placeholder={isAr ? 'مثال: شرب الماء، مكالمة العمل، ورد القراءة...' : 'e.g., Drink water, Standup...'}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-hidden focus:border-[#1eb814]"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-2xl bg-opaline-canvas dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-xs font-medium text-zinc-900 dark:text-white placeholder-zinc-400 focus:border-emerald-jewel"
                   />
                 </div>
 
                 {/* Time Selector & Quick Increments */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-[#ff5500]" />
+                    <label className="text-xs font-bold text-plum-deep dark:text-zinc-200 flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
                       <span>{isAr ? 'موعد الرنين:' : 'Alarm Time:'}</span>
                     </label>
                     <input
@@ -861,13 +862,13 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                       required
                       value={time}
                       onChange={(e) => setTime(e.target.value)}
-                      className="px-3.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono font-bold text-zinc-900 dark:text-white focus:outline-hidden focus:border-[#1eb814]"
+                      className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-opaline-canvas dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-xs font-mono font-bold tabular-nums text-plum-deep dark:text-white focus:border-emerald-jewel"
                     />
                   </div>
 
                   {/* Quick +Mins Chips */}
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] text-zinc-500 font-bold shrink-0">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-bold shrink-0">
                       {isAr ? 'ضبط سريع:' : 'Quick set:'}
                     </span>
                     {[
@@ -880,7 +881,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                         key={chip.mins}
                         type="button"
                         onClick={() => handleAddMinutes(chip.mins)}
-                        className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-[#141517] hover:text-white dark:hover:bg-white dark:hover:text-zinc-950 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer active:scale-95"
+                        className="touch-target-y px-3 py-1.5 rounded-full bg-plum-soft/75 dark:bg-white/10 hover:bg-plum-royal hover:text-white dark:hover:bg-solar-gold dark:hover:text-plum-deep text-[11px] font-bold text-plum-deep dark:text-zinc-200 transition-colors cursor-pointer active:scale-95 tabular-nums"
                       >
                         {isAr ? chip.labelAr : chip.labelEn}
                       </button>
@@ -890,8 +891,8 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
 
                 {/* Recurrence Mode */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#5448e8]" />
+                  <label className="text-xs font-bold text-plum-deep dark:text-zinc-200 flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold" />
                     <span>{isAr ? 'التكرار:' : 'Recurrence:'}</span>
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -907,10 +908,10 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                           soundSynth.playTactileClick();
                           setRecurrence(rec.id);
                         }}
-                        className={`py-2 px-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[44px] py-2 px-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                           recurrence === rec.id
-                            ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                            ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                            : 'bg-plum-soft/65 dark:bg-white/8 text-plum-deep dark:text-zinc-300 hover:bg-plum-soft'
                         }`}
                       >
                         {rec.label}
@@ -923,7 +924,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting || !title.trim()}
-                  className="w-full py-3 px-4 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep disabled:opacity-40 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-[#1eb814]/25 active:scale-98"
+                  className="w-full min-h-[44px] py-3 px-4 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 disabled:opacity-40 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md active:scale-98"
                 >
                   <Plus className="w-4 h-4 stroke-[2.5]" />
                   <span>{isAr ? 'حفظ وتفعيل المنبه الذكي 🔔' : 'Save & Schedule Smart Alarm 🔔'}</span>
@@ -933,17 +934,17 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
               {/* Active Reminders List */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between px-1">
-                  <h4 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-[#ff5500]" />
+                  <h4 className="text-xs font-bold text-plum-deep dark:text-zinc-200 flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
                     <span>{isAr ? 'منبهاتك وتذكيراتك المجدولة' : 'Your Scheduled Alarms'}</span>
                   </h4>
-                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 font-mono font-bold text-zinc-700 dark:text-zinc-300">
+                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-plum-soft dark:bg-white/10 font-mono font-bold tabular-nums text-plum-royal dark:text-zinc-200">
                     {reminders.length}
                   </span>
                 </div>
 
                 {reminders.length === 0 ? (
-                  <div className="p-6 text-center rounded-[24px] bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 text-xs">
+                  <div className="p-6 text-center rounded-[24px] opaline-glass border border-dashed border-plum-border dark:border-white/15 text-zinc-500 dark:text-zinc-400 text-xs">
                     {isAr
                       ? 'لا توجد منبهات مخصصة حالياً.. اختر قالباً جاهزاً من الأعلى أو أضف منبهاً جديداً.'
                       : 'No custom reminders yet. Pick a preset above or add one!'}
@@ -955,18 +956,18 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                         key={rem.id}
                         className={`p-3.5 rounded-[22px] border flex items-center justify-between gap-3 transition-all ${
                           rem.enabled
-                            ? 'bg-[#bce8c2] dark:bg-emerald-950/60 border-[#1eb814]/40 text-zinc-900 dark:text-white shadow-2xs'
-                            : 'bg-white dark:bg-zinc-900 border-zinc-200/70 dark:border-zinc-800 text-zinc-400 opacity-65'
+                            ? 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel/35 text-plum-deep dark:text-white shadow-2xs'
+                            : 'opaline-glass text-zinc-400 opacity-65'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <button
                             type="button"
                             onClick={() => handleToggleEnabled(rem)}
-                            className={`px-2.5 py-1.5 rounded-xl font-mono font-bold text-xs shrink-0 cursor-pointer transition-all ${
+                            className={`min-h-[36px] touch-target-y px-2.5 py-1.5 rounded-xl font-mono font-bold tabular-nums text-xs shrink-0 cursor-pointer transition-all ${
                               rem.enabled
-                                ? 'bg-[#141517] text-white shadow-2xs'
-                                : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
+                                ? 'bg-plum-royal text-white shadow-2xs'
+                                : 'bg-plum-soft dark:bg-zinc-800 text-zinc-500'
                             }`}
                           >
                             <bdi dir="ltr">{rem.time}</bdi>
@@ -975,12 +976,12 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                           <div className="min-w-0">
                             <span
                               className={`text-xs sm:text-sm font-bold block truncate ${
-                                rem.enabled ? 'text-zinc-950 dark:text-white' : 'line-through'
+                                rem.enabled ? 'text-plum-deep dark:text-white' : 'line-through'
                               }`}
                             >
                               {rem.title}
                             </span>
-                            <span className="text-[11px] text-zinc-700 dark:text-emerald-200/80 block">
+                            <span className="text-[11px] text-emerald-jewel/85 dark:text-emerald-mist/80 block">
                               {rem.recurrence === 'daily'
                                 ? isAr
                                   ? 'يتكرر يومياً'
@@ -1000,10 +1001,10 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleToggleEnabled(rem)}
-                            className={`touch-target w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                            className={`touch-target w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                               rem.enabled
-                                ? 'bg-habit-green-ink text-white shadow-2xs'
-                                : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'
+                                ? 'bg-emerald-jewel text-white shadow-2xs'
+                                : 'bg-plum-soft dark:bg-zinc-800 text-zinc-500'
                             }`}
                             title={rem.enabled ? 'تفعيل/تعطيل' : 'تفعيل'}
                             aria-label={rem.enabled ? 'تعطيل المنبه' : 'تفعيل المنبه'}
@@ -1014,7 +1015,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteReminder(rem.id)}
-                            className="touch-target w-9 h-9 rounded-full bg-white/80 dark:bg-zinc-800 text-rose-600 hover:bg-rose-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                            className="touch-target w-10 h-10 rounded-full bg-white/85 dark:bg-zinc-800 text-rose-600 hover:bg-rose-600 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                             title={isAr ? 'حذف' : 'Delete'}
                             aria-label={isAr ? 'حذف' : 'Delete'}
                           >
@@ -1034,18 +1035,18 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
           {/* ========================================================== */}
           {activeTab === 'schedule' && (
             <div className="space-y-4 animate-fade-in">
-              {/* System Permission & Instant Testers Bento */}
-              <div className="p-4 rounded-[26px] bg-[#141517] text-white border border-white/10 space-y-3.5 shadow-md">
+              {/* System Permission & Instant Testers Cockpit */}
+              <div className="p-4 rounded-[26px] plum-cockpit text-white space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#1eb814]/20 text-[#1eb814] flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-jewel/30 border border-emerald-mist/25 text-emerald-mist flex items-center justify-center">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div>
                       <h4 className="text-xs sm:text-sm font-bold text-white">
                         {isAr ? 'فحص وتجربة الإشعارات الحية' : 'Live Notification Diagnostics'}
                       </h4>
-                      <p className="text-[11px] text-zinc-400">
+                      <p className="text-[11px] text-white/75">
                         {isAr
                           ? 'تأكد من وصول الإشعارات الفورية ورنين قفل الشاشة على جهازك'
                           : 'Test instant notification & closed-app lockscreen alarm'}
@@ -1057,7 +1058,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                     <button
                       type="button"
                       onClick={handleRequestBrowserPermission}
-                      className="px-3 py-1.5 rounded-full bg-habit-flame-ink text-white text-xs font-bold cursor-pointer active:scale-95 transition-transform shrink-0"
+                      className="min-h-[44px] px-3.5 py-2 rounded-full bg-solar-gold text-plum-deep text-xs font-bold cursor-pointer active:scale-95 transition-transform shrink-0"
                     >
                       {isAr ? 'تفعيل الإذن 🔔' : 'Allow 🔔'}
                     </button>
@@ -1068,7 +1069,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                   <button
                     type="button"
                     onClick={handleSendInstantNotification}
-                    className="py-2.5 px-3.5 rounded-2xl bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all shadow-sm"
+                    className="min-h-[44px] py-2.5 px-3.5 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all shadow-sm"
                   >
                     <Bell className="w-4 h-4" />
                     <span>{isAr ? 'إرسال إشعار فوري الآن 🔔' : 'Send Instant Alert Now 🔔'}</span>
@@ -1078,7 +1079,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                     type="button"
                     onClick={handleTestLockscreen}
                     disabled={isTestingLockscreen}
-                    className="py-2.5 px-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-amber-300 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all disabled:opacity-50"
+                    className="min-h-[44px] py-2.5 px-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-solar-gold/35 text-solar-gold font-bold text-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all disabled:opacity-50"
                   >
                     <Radio className="w-4 h-4" />
                     <span>
@@ -1097,12 +1098,12 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
               {/* Chronological Upcoming Notifications Feed */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between px-1">
-                  <h4 className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                  <h4 className="text-xs font-bold text-plum-deep dark:text-zinc-200">
                     {isAr
-                      ? 'جدول الإشعارات القادمة تلقائياً (٢٤ ساعة):'
+                      ? 'جدول الإشعارات القادمة تلقائياً (24 ساعة):'
                       : 'Upcoming Automated Notifications (24h):'}
                   </h4>
-                  <span className="text-[11px] font-bold text-[#1eb814]">
+                  <span className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-mist tabular-nums">
                     {isAr ? `${upcomingScheduleFeed.length} تنبيهات نشطة` : `${upcomingScheduleFeed.length} active`}
                   </span>
                 </div>
@@ -1115,10 +1116,10 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">
+                          <span className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white truncate">
                             {item.title}
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-black/30 text-zinc-800 dark:text-zinc-200 shrink-0">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/85 dark:bg-black/30 text-plum-deep dark:text-zinc-200 shrink-0 tabular-nums">
                             {item.badge}
                           </span>
                         </div>
@@ -1127,7 +1128,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                         </span>
                       </div>
 
-                      <span className="px-2.5 py-1 rounded-xl bg-[#141517] text-white font-mono text-xs font-bold tabular-nums shrink-0">
+                      <span className="px-2.5 py-1 rounded-xl bg-plum-royal text-white font-mono text-xs font-bold tabular-nums shrink-0">
                         <bdi dir="ltr">{item.timeFormatted}</bdi>
                       </span>
                     </div>
@@ -1147,17 +1148,17 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleUpdatePrayerAudioSetting({ adhanEnabled: !adhanEnabled })}
-                  className={`p-3.5 rounded-[22px] border text-start flex items-center justify-between gap-2 cursor-pointer transition-all ${
+                  className={`min-h-[44px] p-3.5 rounded-[22px] border text-start flex items-center justify-between gap-2 cursor-pointer transition-all ${
                     adhanEnabled
-                      ? 'bg-[#bce8c2] dark:bg-emerald-950/60 border-[#1eb814]/50 text-zinc-950 dark:text-white'
-                      : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel/40 text-plum-deep dark:text-white'
+                      : 'opaline-glass text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
                   <div>
                     <span className="text-xs font-bold block">
                       {isAr ? '🕋 صوت الأذان الكامل' : '🕋 Full Adhan Audio'}
                     </span>
-                    <span className="text-[10px] opacity-80 block mt-0.5">
+                    <span className="text-[11px] opacity-80 block mt-0.5">
                       {adhanEnabled
                         ? isAr
                           ? 'يرفع الأذان تلقائياً عند دخول الوقت'
@@ -1169,7 +1170,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                   </div>
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                      adhanEnabled ? 'bg-habit-green-ink text-white' : 'bg-zinc-200 dark:bg-zinc-800'
+                      adhanEnabled ? 'bg-emerald-jewel text-white' : 'bg-plum-soft dark:bg-zinc-800'
                     }`}
                   >
                     <Check className="w-4 h-4 stroke-[2.5]" />
@@ -1181,17 +1182,17 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                   onClick={() =>
                     handleUpdatePrayerAudioSetting({ prePrayerAlertEnabled: !prePrayerAlertEnabled })
                   }
-                  className={`p-3.5 rounded-[22px] border text-start flex items-center justify-between gap-2 cursor-pointer transition-all ${
+                  className={`min-h-[44px] p-3.5 rounded-[22px] border text-start flex items-center justify-between gap-2 cursor-pointer transition-all ${
                     prePrayerAlertEnabled
-                      ? 'bg-[#e2defc] dark:bg-indigo-950/60 border-indigo-400/50 text-zinc-950 dark:text-white'
-                      : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
+                      ? 'bg-plum-soft dark:bg-plum-royal/30 border-plum-royal/40 text-plum-deep dark:text-white'
+                      : 'opaline-glass text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
                   <div>
                     <span className="text-xs font-bold block">
                       {isAr ? '⏳ تنبيه قبل الأذان (10د)' : '⏳ Pre-Prayer Alert (10m)'}
                     </span>
-                    <span className="text-[10px] opacity-80 block mt-0.5">
+                    <span className="text-[11px] opacity-80 block mt-0.5">
                       {prePrayerAlertEnabled
                         ? isAr
                           ? 'تذكير لطيف للاستعداد والوضوء'
@@ -1203,7 +1204,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                   </div>
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                      prePrayerAlertEnabled ? 'bg-[#5448e8] text-white' : 'bg-zinc-200 dark:bg-zinc-800'
+                      prePrayerAlertEnabled ? 'bg-plum-royal text-white' : 'bg-plum-soft dark:bg-zinc-800'
                     }`}
                   >
                     <Check className="w-4 h-4 stroke-[2.5]" />
@@ -1212,9 +1213,9 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
               </div>
 
               {/* Muadhin Selector Cards */}
-              <div className="p-4 rounded-[26px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-3">
+              <div className="p-4 rounded-[26px] opaline-glass space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-900 dark:text-white">
+                  <span className="text-xs font-bold text-plum-deep dark:text-white">
                     {isAr ? '🎙️ اختر صوت المؤذن المفضل ومعاينته:' : '🎙️ Choose & Preview Muadhin Voice:'}
                   </span>
                 </div>
@@ -1229,16 +1230,16 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                         onClick={() => handleUpdatePrayerAudioSetting({ muadhin: m.id })}
                         className={`p-3 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer transition-all ${
                           isSelected
-                            ? 'bg-[#fde6d8] dark:bg-amber-950/50 border-[#ff5500]/50 text-zinc-950 dark:text-white font-bold'
-                            : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200/70 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
+                            ? 'bg-solar-gold-soft dark:bg-solar-gold/15 border-solar-gold/50 text-plum-deep dark:text-white font-bold'
+                            : 'bg-opaline-canvas dark:bg-zinc-900 border-plum-border/70 dark:border-white/10 text-zinc-700 dark:text-zinc-300'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div
                             className={`w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 ${
                               isSelected
-                                ? 'bg-habit-flame-ink text-white'
-                                : 'bg-zinc-200 dark:bg-zinc-800 text-transparent'
+                                ? 'bg-solar-gold text-plum-deep'
+                                : 'bg-plum-soft dark:bg-zinc-800 text-transparent'
                             }`}
                           >
                             ✓
@@ -1252,10 +1253,10 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                             e.stopPropagation();
                             handlePreviewMuadhin(m.id, m.audioUrl);
                           }}
-                          className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer shrink-0 ${
+                          className={`min-h-[36px] touch-target-y px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer shrink-0 ${
                             isPlaying
-                              ? 'bg-rose-500 text-white'
-                              : 'bg-[#141517] text-white hover:bg-zinc-800'
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-plum-royal text-white hover:bg-plum-deep'
                           }`}
                         >
                           {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
@@ -1268,8 +1269,8 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
               </div>
 
               {/* Spiritual Chime Selector */}
-              <div className="p-4 rounded-[26px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-2.5">
-                <span className="text-xs font-bold text-zinc-900 dark:text-white block">
+              <div className="p-4 rounded-[26px] opaline-glass space-y-2.5">
+                <span className="text-xs font-bold text-plum-deep dark:text-white block">
                   {isAr ? '🔔 نغمة الرنين الروحي والتنبيهات السريعة:' : '🔔 Spiritual Chime & Quick Alert Tone:'}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1287,14 +1288,14 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
                           soundSynth.playPrayerSpiritualChime(ch.id as any);
                           handleUpdatePrayerAudioSetting({ chimeWhenDisabled: ch.id });
                         }}
-                        className={`p-3 rounded-2xl border text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition-all ${
+                        className={`min-h-[44px] p-3 rounded-2xl border text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition-all ${
                           isSel
-                            ? 'bg-[#d4f5dc] dark:bg-emerald-950/60 border-[#1eb814] text-zinc-950 dark:text-white'
-                            : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
+                            ? 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel text-plum-deep dark:text-white'
+                            : 'bg-opaline-canvas dark:bg-zinc-900 border-plum-border/70 dark:border-white/10 text-zinc-700 dark:text-zinc-300'
                         }`}
                       >
                         <span className="truncate">{isAr ? ch.nameAr : ch.nameEn}</span>
-                        <Volume2 className="w-3.5 h-3.5 shrink-0 text-[#1eb814]" />
+                        <Volume2 className="w-3.5 h-3.5 shrink-0 text-emerald-jewel dark:text-emerald-mist" />
                       </button>
                     );
                   })}

@@ -51,7 +51,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#11161d] via-[#151d26] to-[#0e1318] border border-white/10 flex items-center justify-center select-none ${
+      className={`relative overflow-hidden rounded-2xl plum-cockpit flex items-center justify-center select-none ${
         compact ? 'w-16 h-16 sm:w-20 sm:h-16 shrink-0' : 'w-full h-56 sm:h-64'
       } ${className}`}
     >
@@ -69,14 +69,14 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
           ) : (
             <>
               {/* Split / Animated Real Photo Stage */}
-              <div className="relative w-full h-full overflow-hidden bg-zinc-950">
+              <div className="relative w-full h-full overflow-hidden bg-plum-deep">
                 <img
                   src={photos[activeFrame] || photos[0]}
                   alt={`${exercise?.nameEn || archetype} frame ${activeFrame + 1}`}
                   onError={() => setPhotoError(true)}
                   className="w-full h-full object-cover object-center transition-all duration-300"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-plum-deep/85 via-transparent to-plum-deep/45 pointer-events-none" />
 
                 {/* Top Controls: Frame Indicator + Anatomy Toggle */}
                 <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-2 z-30">
@@ -86,9 +86,9 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
                       e.stopPropagation();
                       setIsAutoPlaying((p) => !p);
                     }}
-                    className="px-2.5 py-1 rounded-full bg-black/70 hover:bg-black/85 border border-white/20 text-[10px] font-bold text-white flex items-center gap-1 cursor-pointer backdrop-blur-xs"
+                    className="touch-target-y px-2.5 py-1 rounded-full bg-plum-deep/80 hover:bg-plum-deep border border-white/20 text-[11px] font-bold text-white flex items-center gap-1 cursor-pointer backdrop-blur-xs"
                   >
-                    {isAutoPlaying ? <Pause className="w-3 h-3 text-emerald-400" /> : <Play className="w-3 h-3 text-amber-400" />}
+                    {isAutoPlaying ? <Pause className="w-3 h-3 text-emerald-mist" /> : <Play className="w-3 h-3 text-solar-gold" />}
                     <span>{isAutoPlaying ? 'حركة حية (1⇄2)' : 'تشغيل الحركة'}</span>
                   </button>
 
@@ -98,7 +98,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
                       e.stopPropagation();
                       setDisplayMode('anatomy');
                     }}
-                    className="px-2.5 py-1 rounded-full bg-black/70 hover:bg-black/85 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 cursor-pointer backdrop-blur-xs"
+                    className="touch-target-y px-2.5 py-1 rounded-full bg-plum-deep/80 hover:bg-plum-deep border border-emerald-mist/40 text-[11px] font-bold text-emerald-mist cursor-pointer backdrop-blur-xs"
                   >
                     🧬 خريطة العضلات
                   </button>
@@ -113,13 +113,13 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
                       setIsAutoPlaying(false);
                       setActiveFrame(0);
                     }}
-                    className={`flex-1 py-1 px-2 rounded-xl border text-[10px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all backdrop-blur-xs ${
+                    className={`touch-target-y flex-1 py-1.5 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all backdrop-blur-xs ${
                       activeFrame === 0
-                        ? 'bg-amber-500 text-zinc-950 border-amber-300 shadow-sm'
-                        : 'bg-black/65 text-zinc-200 border-white/15'
+                        ? 'bg-solar-gold text-plum-deep border-solar-gold-soft shadow-sm'
+                        : 'bg-plum-deep/70 text-zinc-200 border-white/15'
                     }`}
                   >
-                    <span>١. وضع البداية</span>
+                    <span>1. وضع البداية</span>
                   </button>
                   <button
                     type="button"
@@ -128,13 +128,13 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
                       setIsAutoPlaying(false);
                       setActiveFrame(1);
                     }}
-                    className={`flex-1 py-1 px-2 rounded-xl border text-[10px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all backdrop-blur-xs ${
+                    className={`touch-target-y flex-1 py-1.5 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all backdrop-blur-xs ${
                       activeFrame === 1
-                        ? 'bg-emerald-500 text-zinc-950 border-emerald-300 shadow-sm'
-                        : 'bg-black/65 text-zinc-200 border-white/15'
+                        ? 'bg-emerald-jewel text-white border-emerald-mist/50 shadow-sm'
+                        : 'bg-plum-deep/70 text-zinc-200 border-white/15'
                     }`}
                   >
-                    <span>٢. ذروة الأداء ✓</span>
+                    <span>2. ذروة الأداء ✓</span>
                   </button>
                 </div>
               </div>
@@ -151,7 +151,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             e.stopPropagation();
             setDisplayMode('photo');
           }}
-          className="absolute top-2.5 end-2.5 z-30 px-2.5 py-1 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-extrabold shadow-md cursor-pointer"
+          className="touch-target-y absolute top-2.5 end-2.5 z-30 px-2.5 py-1 rounded-full bg-emerald-jewel text-white text-[11px] font-bold shadow-md cursor-pointer"
         >
           📸 عرض الصور الحقيقية للتمرين
         </button>
@@ -161,7 +161,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
       <svg className="absolute inset-0 w-full h-full opacity-15 pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
         <defs>
           <pattern id={`grid-${archetype}`} width="12" height="12" patternUnits="userSpaceOnUse">
-            <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#38bdf8" strokeWidth="0.4" />
+            <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#d49b35" strokeWidth="0.4" />
           </pattern>
         </defs>
         <rect width="100" height="100" fill={`url(#grid-${archetype})`} />
@@ -177,9 +177,9 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
       >
         <defs>
           <radialGradient id="muscleGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ff5500" stopOpacity="0.95" />
-            <stop offset="65%" stopColor="#10b981" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+            <stop offset="0%" stopColor="#d49b35" stopOpacity="0.95" />
+            <stop offset="65%" stopColor="#126e55" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#126e55" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -198,12 +198,12 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             {/* Legs planted */}
             <path d="M94 67 L116 68 L122 94" stroke="#94a3b8" strokeWidth="6" />
             {/* Arms pressing up (Ghost start + Active peak) */}
-            <path d="M58 65 L52 52 L58 32" stroke="#38bdf8" strokeWidth="3.5" strokeDasharray="3 2" opacity="0.55" />
+            <path d="M58 65 L52 52 L58 32" stroke="#dfd6e8" strokeWidth="3.5" strokeDasharray="3 2" opacity="0.55" />
             <path d="M58 65 L58 26" stroke="#22c55e" strokeWidth="5" />
             {/* Barbell + Plates */}
             <line x1="36" y1="24" x2="82" y2="24" stroke="#f8fafc" strokeWidth="3" />
-            <rect x="39" y="16" width="5" height="16" rx="1.5" fill="#ff5500" />
-            <rect x="74" y="16" width="5" height="16" rx="1.5" fill="#ff5500" />
+            <rect x="39" y="16" width="5" height="16" rx="1.5" fill="#d49b35" />
+            <rect x="74" y="16" width="5" height="16" rx="1.5" fill="#d49b35" />
             {/* Upward Force Arrow */}
             <path d="M92 50 L92 24 M87 30 L92 23 L97 30" stroke="#22c55e" strokeWidth="2.5" />
           </g>
@@ -225,7 +225,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             {/* Arms pressing dumbbells vertically */}
             <path d="M58 48 L58 18" stroke="#22c55e" strokeWidth="5" />
             {/* Dumbbell */}
-            <rect x="49" y="14" width="18" height="6" rx="2" fill="#ff5500" />
+            <rect x="49" y="14" width="18" height="6" rx="2" fill="#d49b35" />
             <path d="M78 46 L78 18 M73 24 L78 17 L83 24" stroke="#22c55e" strokeWidth="2.5" />
           </g>
         )}
@@ -240,14 +240,14 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             <ellipse cx="72" cy="46" rx="9" ry="7" fill="url(#muscleGlow)" />
             <ellipse cx="88" cy="46" rx="9" ry="7" fill="url(#muscleGlow)" />
             {/* Wide Open Arms (Start) */}
-            <path d="M64 38 Q36 36 24 48" stroke="#38bdf8" strokeWidth="4" strokeDasharray="3 3" opacity="0.6" />
-            <path d="M96 38 Q124 36 136 48" stroke="#38bdf8" strokeWidth="4" strokeDasharray="3 3" opacity="0.6" />
+            <path d="M64 38 Q36 36 24 48" stroke="#dfd6e8" strokeWidth="4" strokeDasharray="3 3" opacity="0.6" />
+            <path d="M96 38 Q124 36 136 48" stroke="#dfd6e8" strokeWidth="4" strokeDasharray="3 3" opacity="0.6" />
             {/* Converged Arms Hugging Arc (Peak) */}
             <path d="M64 38 Q56 54 76 54" stroke="#22c55e" strokeWidth="5" />
             <path d="M96 38 Q104 54 84 54" stroke="#22c55e" strokeWidth="5" />
             {/* Arc Arrows */}
-            <path d="M32 58 Q52 68 70 60" stroke="#ff5500" strokeWidth="2.2" />
-            <path d="M128 58 Q108 68 90 60" stroke="#ff5500" strokeWidth="2.2" />
+            <path d="M32 58 Q52 68 70 60" stroke="#d49b35" strokeWidth="2.2" />
+            <path d="M128 58 Q108 68 90 60" stroke="#d49b35" strokeWidth="2.2" />
           </g>
         )}
 
@@ -266,8 +266,8 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             <path d="M93 46 L102 34 L98 16" stroke="#22c55e" strokeWidth="4.5" />
             {/* Overhead Barbell */}
             <line x1="36" y1="15" x2="124" y2="15" stroke="#f8fafc" strokeWidth="3" />
-            <rect x="42" y="8" width="5" height="14" rx="1.5" fill="#ff5500" />
-            <rect x="113" y="8" width="5" height="14" rx="1.5" fill="#ff5500" />
+            <rect x="42" y="8" width="5" height="14" rx="1.5" fill="#d49b35" />
+            <rect x="113" y="8" width="5" height="14" rx="1.5" fill="#d49b35" />
           </g>
         )}
 
@@ -286,11 +286,11 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             <path d="M66 40 L28 42" stroke="#22c55e" strokeWidth="5" />
             <path d="M94 40 L132 42" stroke="#22c55e" strokeWidth="5" />
             {/* Dumbbells */}
-            <rect x="20" y="38" width="8" height="8" rx="2" fill="#ff5500" />
-            <rect x="132" y="38" width="8" height="8" rx="2" fill="#ff5500" />
+            <rect x="20" y="38" width="8" height="8" rx="2" fill="#d49b35" />
+            <rect x="132" y="38" width="8" height="8" rx="2" fill="#d49b35" />
             {/* Arc Paths */}
-            <path d="M46 66 Q32 56 32 46" stroke="#38bdf8" strokeWidth="2" />
-            <path d="M114 66 Q128 56 128 46" stroke="#38bdf8" strokeWidth="2" />
+            <path d="M46 66 Q32 56 32 46" stroke="#dfd6e8" strokeWidth="2" />
+            <path d="M114 66 Q128 56 128 46" stroke="#dfd6e8" strokeWidth="2" />
           </g>
         )}
 
@@ -319,8 +319,8 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
           <g>
             {/* High Cable Pulley */}
             <line x1="42" y1="8" x2="42" y2="98" stroke="#475569" strokeWidth="4" />
-            <circle cx="48" cy="14" r="5" fill="#ff5500" />
-            <line x1="48" y1="14" x2="72" y2="56" stroke="#38bdf8" strokeWidth="2" />
+            <circle cx="48" cy="14" r="5" fill="#d49b35" />
+            <line x1="48" y1="14" x2="72" y2="56" stroke="#dfd6e8" strokeWidth="2" />
             {/* Athlete Side Profile */}
             <circle cx="96" cy="24" r="6.5" fill="#e2e8f0" />
             <path d="M94 32 L90 68" stroke="#cbd5e1" strokeWidth="9" />
@@ -332,7 +332,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             <path d="M86 56 L68 46" stroke="#64748b" strokeWidth="4" strokeDasharray="3 2" />
             <path d="M86 56 L74 74" stroke="#22c55e" strokeWidth="5" />
             {/* Motion arc */}
-            <path d="M64 52 Q62 66 70 74" stroke="#ff5500" strokeWidth="2.2" />
+            <path d="M64 52 Q62 66 70 74" stroke="#d49b35" strokeWidth="2.2" />
           </g>
         )}
 
@@ -353,8 +353,8 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             {/* Legs */}
             <path d="M75 76 L73 98 M85 76 L87 98" stroke="#94a3b8" strokeWidth="5" />
             {/* Downward Elbow Drive Arrows */}
-            <path d="M36 26 L42 44 M37 40 L42 45 L46 39" stroke="#ff5500" strokeWidth="2.2" />
-            <path d="M124 26 L118 44 M114 39 L118 45 L123 40" stroke="#ff5500" strokeWidth="2.2" />
+            <path d="M36 26 L42 44 M37 40 L42 45 L46 39" stroke="#d49b35" strokeWidth="2.2" />
+            <path d="M124 26 L118 44 M114 39 L118 45 L123 40" stroke="#d49b35" strokeWidth="2.2" />
           </g>
         )}
 
@@ -372,7 +372,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             <path d="M94 38 L94 74" stroke="#64748b" strokeWidth="3.5" strokeDasharray="3 2" />
             <path d="M94 38 L74 34 L82 56" stroke="#22c55e" strokeWidth="5" />
             {/* Barbell Plate */}
-            <circle cx="82" cy="60" r="9" fill="#ff5500" stroke="#f8fafc" strokeWidth="2" />
+            <circle cx="82" cy="60" r="9" fill="#d49b35" stroke="#f8fafc" strokeWidth="2" />
             <path d="M108 68 L92 52 M92 58 L91 51 L98 52" stroke="#22c55e" strokeWidth="2.2" />
           </g>
         )}
@@ -381,8 +381,8 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
         {archetype === 'face_pull' && (
           <g>
             <line x1="34" y1="10" x2="34" y2="98" stroke="#475569" strokeWidth="4" />
-            <circle cx="40" cy="30" r="5" fill="#ff5500" />
-            <line x1="40" y1="30" x2="84" y2="30" stroke="#38bdf8" strokeWidth="2.5" />
+            <circle cx="40" cy="30" r="5" fill="#d49b35" />
+            <line x1="40" y1="30" x2="84" y2="30" stroke="#dfd6e8" strokeWidth="2.5" />
             {/* Athlete Pulling to Forehead */}
             <circle cx="102" cy="28" r="6.5" fill="#e2e8f0" />
             <path d="M102 36 L104 72 L98 98 M104 72 L112 98" stroke="#cbd5e1" strokeWidth="6" />
@@ -405,8 +405,8 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             <path d="M82 54 L76 76" stroke="#64748b" strokeWidth="4" strokeDasharray="3 2" />
             <path d="M82 54 L62 38" stroke="#22c55e" strokeWidth="5" />
             {/* Dumbbell */}
-            <circle cx="60" cy="36" r="5.5" fill="#ff5500" />
-            <path d="M62 70 Q50 54 56 42" stroke="#38bdf8" strokeWidth="2.2" />
+            <circle cx="60" cy="36" r="5.5" fill="#d49b35" />
+            <path d="M62 70 Q50 54 56 42" stroke="#dfd6e8" strokeWidth="2.2" />
           </g>
         )}
 
@@ -416,7 +416,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             {/* Athlete in Deep Parallel Squat */}
             <circle cx="88" cy="22" r="6.5" fill="#e2e8f0" />
             {/* Barbell on Traps */}
-            <circle cx="78" cy="30" r="8" fill="#ff5500" stroke="#f8fafc" strokeWidth="2" />
+            <circle cx="78" cy="30" r="8" fill="#d49b35" stroke="#f8fafc" strokeWidth="2" />
             {/* Torso */}
             <path d="M80 32 L58 60" stroke="#cbd5e1" strokeWidth="9" />
             {/* Thighs Parallel with Glowing Quads & Glutes */}
@@ -441,9 +441,9 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             <path d="M56 52 L66 74 L64 96" stroke="#22c55e" strokeWidth="6.5" />
             {/* Arms hanging straight with barbell brushing shins */}
             <path d="M92 40 L88 74" stroke="#cbd5e1" strokeWidth="4.5" />
-            <circle cx="88" cy="76" r="9" fill="#ff5500" stroke="#f8fafc" strokeWidth="2" />
+            <circle cx="88" cy="76" r="9" fill="#d49b35" stroke="#f8fafc" strokeWidth="2" />
             {/* Hip Drive Back Arrow */}
-            <path d="M48 52 L28 52 M34 47 L27 52 L34 57" stroke="#38bdf8" strokeWidth="2.5" />
+            <path d="M48 52 L28 52 M34 47 L27 52 L34 57" stroke="#dfd6e8" strokeWidth="2.5" />
           </g>
         )}
 
@@ -459,7 +459,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             {/* Leg Extended (ghost) vs Curled (active) */}
             <path d="M94 62 L132 72" stroke="#64748b" strokeWidth="4" strokeDasharray="3 2" />
             <path d="M94 62 L106 34" stroke="#22c55e" strokeWidth="6" />
-            <circle cx="106" cy="34" r="5" fill="#ff5500" />
+            <circle cx="106" cy="34" r="5" fill="#d49b35" />
           </g>
         )}
 
@@ -475,7 +475,7 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
             {/* Legs hanging (ghost) vs Raised L-Sit (green) */}
             <path d="M80 64 L80 96" stroke="#64748b" strokeWidth="4.5" strokeDasharray="3 2" />
             <path d="M80 64 L122 58" stroke="#22c55e" strokeWidth="6" />
-            <path d="M114 86 Q124 74 122 62" stroke="#ff5500" strokeWidth="2.2" />
+            <path d="M114 86 Q124 74 122 62" stroke="#d49b35" strokeWidth="2.2" />
           </g>
         )}
 
@@ -493,11 +493,11 @@ export const ExerciseMovementDiagram: React.FC<ExerciseMovementDiagramProps> = (
       </svg>
 
       {!compact && (
-        <div className="absolute bottom-2 inset-x-3 flex items-center justify-between text-[10px] font-bold pointer-events-none">
-          <span className="px-2 py-0.5 rounded-full bg-black/60 text-emerald-300 border border-emerald-500/30">
+        <div className="absolute bottom-2 inset-x-3 flex items-center justify-between text-[11px] font-bold pointer-events-none">
+          <span className="px-2 py-0.5 rounded-full bg-plum-deep/75 text-emerald-mist border border-emerald-mist/30">
             ● المسار الأخضر: ذروة الأداء
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-black/60 text-orange-300 border border-orange-500/30">
+          <span className="px-2 py-0.5 rounded-full bg-plum-deep/75 text-solar-gold border border-solar-gold/35">
             ● التوهج: العضلة المستهدفة
           </span>
         </div>
@@ -578,22 +578,25 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label={isAr ? 'الأطلس المصور للحركات والبدائل الذكية' : 'Visual Exercise Atlas & Smart Swapper'}
+      className="fixed inset-0 z-50 bg-plum-deep/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
       onClick={onClose}
     >
       <div
         dir={isAr ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[30px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 shadow-2xl p-4 sm:p-6 space-y-4"
+        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[30px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 shadow-2xl p-4 sm:p-6 space-y-4"
       >
         {/* Header + Male/Female Profile Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200/80 dark:border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-plum-border/70 dark:border-white/10">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-[#141517] dark:bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl plum-cockpit text-solar-gold flex items-center justify-center shrink-0">
               <Dumbbell className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-white truncate">
+              <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-white truncate">
                 {isAr
                   ? 'الأطلس المصور للحركات والبدائل الذكية'
                   : 'Visual Exercise Atlas & Smart Swapper'}
@@ -606,14 +609,14 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
 
           <div className="flex items-center gap-2 ms-auto sm:ms-0">
             {/* Male vs Female Quick Switcher */}
-            <div className="inline-flex items-center p-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-[11px] font-bold">
+            <div className="inline-flex items-center p-1 rounded-full bg-plum-soft/75 dark:bg-zinc-900 border border-plum-border dark:border-white/10 text-[11px] font-bold">
               <button
                 type="button"
                 onClick={() => handleSelectGender('male')}
-                className={`px-2.5 py-1 rounded-full cursor-pointer transition-all ${
+                className={`touch-target-y px-3 py-1 rounded-full cursor-pointer transition-all ${
                   localGender === 'male'
-                    ? 'bg-[#141517] dark:bg-emerald-500 text-white dark:text-zinc-950 shadow-2xs'
-                    : 'text-zinc-600 dark:text-zinc-400'
+                    ? 'bg-plum-royal dark:bg-emerald-jewel text-white shadow-2xs'
+                    : 'text-plum-deep dark:text-zinc-400'
                 }`}
               >
                 🧔 رجل
@@ -621,10 +624,10 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
               <button
                 type="button"
                 onClick={() => handleSelectGender('female')}
-                className={`px-2.5 py-1 rounded-full cursor-pointer transition-all ${
+                className={`touch-target-y px-3 py-1 rounded-full cursor-pointer transition-all ${
                   localGender === 'female'
-                    ? 'bg-rose-500 text-white shadow-2xs'
-                    : 'text-zinc-600 dark:text-zinc-400'
+                    ? 'bg-rose-600 text-white shadow-2xs'
+                    : 'text-plum-deep dark:text-zinc-400'
                 }`}
               >
                 🌸 امرأة
@@ -634,7 +637,8 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center cursor-pointer"
+              aria-label={isAr ? 'إغلاق' : 'Close'}
+              className="touch-target w-11 h-11 rounded-full bg-plum-soft/75 dark:bg-zinc-900 hover:bg-plum-soft dark:hover:bg-zinc-800 text-plum-deep dark:text-zinc-300 flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -642,17 +646,17 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
         </div>
 
         {/* 3 Mode Tabs */}
-        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-white/10">
+        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-plum-soft/75 dark:bg-zinc-900 border border-plum-border/70 dark:border-white/10">
           <button
             type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('guide');
             }}
-            className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+            className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
               activeTab === 'guide'
-                ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                : 'text-zinc-600 dark:text-zinc-400'
+                ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                : 'text-plum-deep dark:text-zinc-400'
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
@@ -665,10 +669,10 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
               soundSynth.playTactileClick();
               setActiveTab('swap');
             }}
-            className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+            className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
               activeTab === 'swap'
-                ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                : 'text-zinc-600 dark:text-zinc-400'
+                ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                : 'text-plum-deep dark:text-zinc-400'
             }`}
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -681,10 +685,10 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
               soundSynth.playTactileClick();
               setActiveTab('library');
             }}
-            className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+            className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
               activeTab === 'library'
-                ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                : 'text-zinc-600 dark:text-zinc-400'
+                ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                : 'text-plum-deep dark:text-zinc-400'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -705,51 +709,51 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
 
               <div className="md:col-span-6 space-y-3">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-xs font-bold border border-emerald-500/30">
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist text-xs font-bold border border-emerald-jewel/25">
                     🎯 الأساسي: {inspectedExercise.muscleLabelAr}
                   </span>
                   {inspectedExercise.secondaryMusclesAr.map((sec) => (
                     <span
                       key={sec}
-                      className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-[11px] font-bold border border-zinc-200 dark:border-zinc-800"
+                      className="px-2.5 py-1 rounded-full bg-plum-soft/75 dark:bg-zinc-900 text-plum-deep dark:text-zinc-300 text-[11px] font-bold border border-plum-border dark:border-white/10"
                     >
                       + {sec}
                     </span>
                   ))}
-                  <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold">
+                  <span className="px-2.5 py-1 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold text-[11px] font-bold border border-solar-gold/30">
                     ⚙️ {inspectedExercise.equipmentAr}
                   </span>
                 </div>
 
                 {/* Gender-aware specialized coaching note */}
                 {localGender === 'female' ? (
-                  <div className="p-2.5 rounded-2xl bg-rose-500/10 border border-rose-400/35 text-xs text-rose-900 dark:text-rose-200 font-bold leading-relaxed">
+                  <div className="p-2.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-300/60 dark:border-rose-400/35 text-xs text-rose-900 dark:text-rose-200 font-bold leading-relaxed">
                     🌸 إرشاد مخصص للمرأة:{' '}
                     {inspectedExercise.femaleCoachNoteAr ||
                       `ينصح بأداء ${inspectedExercise.defaultRepsCutting}–15 عدة بوزن متوسط وتحكم بطيء لشد ونحت العضلة (${inspectedExercise.muscleLabelAr}) وتناسق القوام دون إجهاد المفاصل.`}
                   </div>
                 ) : (
-                  <div className="p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-900 dark:text-emerald-200 font-bold leading-relaxed">
+                  <div className="p-2.5 rounded-2xl bg-emerald-mist/85 dark:bg-emerald-jewel/25 border border-emerald-jewel/25 text-xs text-emerald-jewel dark:text-emerald-mist font-bold leading-relaxed">
                     🧔 إرشاد البناء العضلي للرجل: استهدف {inspectedExercise.defaultRepsBulking}–10 عدات بوزن تدريجي (Progressive Overload) مع ثبات ثانيتين في النزول السلبي.
                   </div>
                 )}
 
-                <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2 text-xs">
+                <div className="p-3 rounded-2xl opaline-glass space-y-2 text-xs">
                   <div>
-                    <strong className="text-zinc-900 dark:text-white block">١. وضع البداية والتجهيز:</strong>
+                    <strong className="text-plum-deep dark:text-white block">1. وضع البداية والتجهيز:</strong>
                     <p className="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">
                       {inspectedExercise.startPostureAr}
                     </p>
                   </div>
-                  <div className="border-t border-zinc-200/70 dark:border-zinc-800 pt-2">
-                    <strong className="text-emerald-700 dark:text-emerald-400 block">٢. مسار الحركة وذروة الانقباض:</strong>
+                  <div className="border-t border-plum-border/60 dark:border-white/10 pt-2">
+                    <strong className="text-emerald-jewel dark:text-emerald-mist block">2. مسار الحركة وذروة الانقباض:</strong>
                     <p className="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">
                       {inspectedExercise.peakPostureAr}
                     </p>
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/25 text-xs text-sky-900 dark:text-sky-200 font-bold">
+                <div className="p-2.5 rounded-xl bg-plum-soft/80 dark:bg-plum-royal/30 border border-plum-border dark:border-plum-royal/45 text-xs text-plum-deep dark:text-plum-soft font-bold">
                   🌬️ إيقاع التنفس: {inspectedExercise.breathingAr}
                 </div>
               </div>
@@ -757,8 +761,8 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
 
             {/* Golden Form Cues & Common Mistake */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
-                <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300 block">
+              <div className="p-3.5 rounded-2xl bg-emerald-mist/80 dark:bg-emerald-jewel/20 border border-emerald-jewel/25 space-y-1.5">
+                <span className="text-xs font-bold text-emerald-jewel dark:text-emerald-mist block">
                   ✅ قواعد الأداء الذهبية (لأقصى استفادة):
                 </span>
                 <ul className="space-y-1 text-xs text-zinc-700 dark:text-zinc-200">
@@ -770,10 +774,10 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                 </ul>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-2 flex flex-col justify-between">
+              <div className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/25 border border-rose-300/60 dark:border-rose-500/30 space-y-2 flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-bold text-rose-900 dark:text-rose-300 flex items-center gap-1.5">
-                    <ShieldAlert className="w-4 h-4 text-rose-500" />
+                    <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                     <span>خطأ شائع يجب تجنبه:</span>
                   </span>
                   <p className="text-xs text-zinc-700 dark:text-zinc-200 mt-1.5 leading-relaxed">
@@ -784,7 +788,7 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                 <button
                   type="button"
                   onClick={() => setActiveTab('swap')}
-                  className="w-full py-2 px-3 rounded-xl bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold text-white dark:text-plum-deep text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>هل الجهاز مشغول أو يزعج مفصلك؟ استبدله ببديل الآن</span>
@@ -797,7 +801,7 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
         {/* TAB 2: 1-TAP SWAP EXERCISE WITH SAME-MUSCLE ALTERNATIVES */}
         {activeTab === 'swap' && (
           <div className="space-y-3.5">
-            <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-zinc-800 dark:text-amber-200 flex items-center justify-between gap-2">
+            <div className="p-3 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 text-xs text-plum-deep dark:text-solar-gold flex items-center justify-between gap-2">
               <span>
                 🔄 اختر أي تمرين بديل يستهدف نفس العضلة (<strong>{inspectedExercise.muscleLabelAr}</strong>) ليحل محل التمرين الحالي فوراً:
               </span>
@@ -807,15 +811,15 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
               {alternatives.map((alt) => (
                 <div
                   key={alt.id}
-                  className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/50 flex flex-col justify-between gap-3 transition-all"
+                  className="p-3.5 rounded-2xl opaline-glass hover:border-emerald-jewel/50 flex flex-col justify-between gap-3 transition-all"
                 >
                   <div className="flex items-start gap-3">
                     <ExerciseMovementDiagram archetype={alt.archetype} exercise={alt} compact />
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white leading-snug">
+                      <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white leading-snug">
                         {alt.nameAr}
                       </h4>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist text-[11px] font-bold">
                         🎯 {alt.muscleLabelAr} • {alt.equipmentAr}
                       </span>
                       <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2">
@@ -835,7 +839,7 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                           onClose();
                         }
                       }}
-                      className="flex-1 py-2 px-3 rounded-xl bg-habit-green-ink hover:bg-habit-green-ink-deep text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+                      className="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>استبدل بهذا التمرين ✓</span>
@@ -847,7 +851,7 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                         setInspectedExercise(alt);
                         setActiveTab('guide');
                       }}
-                      className="py-2 px-3 rounded-xl bg-zinc-200/80 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer"
+                      className="min-h-[44px] py-2 px-3 rounded-xl bg-plum-soft dark:bg-zinc-800 text-plum-deep dark:text-zinc-200 text-xs font-bold cursor-pointer"
                     >
                       صور الحركة
                     </button>
@@ -866,10 +870,10 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
               <button
                 type="button"
                 onClick={() => setSelectedMuscleFilter('all')}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer ${
+                className={`touch-target-y px-3 py-1.5 rounded-full text-xs font-bold tabular-nums shrink-0 cursor-pointer ${
                   selectedMuscleFilter === 'all'
-                    ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950'
-                    : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300'
+                    ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep'
+                    : 'bg-plum-soft/75 dark:bg-zinc-900 text-plum-deep dark:text-zinc-300'
                 }`}
               >
                 الكل ({VISUAL_EXERCISE_ATLAS.length})
@@ -877,9 +881,9 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
               <button
                 type="button"
                 onClick={() => setSelectedMuscleFilter('female_sculpt')}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer ${
+                className={`touch-target-y px-3 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer ${
                   selectedMuscleFilter === 'female_sculpt'
-                    ? 'bg-rose-500 text-white shadow-xs'
+                    ? 'bg-rose-600 text-white shadow-xs'
                     : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-400/30'
                 }`}
               >
@@ -890,10 +894,10 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                   key={mKey}
                   type="button"
                   onClick={() => setSelectedMuscleFilter(mKey)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer ${
+                  className={`touch-target-y px-3 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer ${
                     selectedMuscleFilter === mKey
-                      ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950'
-                      : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300'
+                      ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep'
+                      : 'bg-plum-soft/75 dark:bg-zinc-900 text-plum-deep dark:text-zinc-300'
                   }`}
                 >
                   {MUSCLE_GROUP_LABELS[mKey].labelAr}
@@ -913,8 +917,8 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                     key={item.id}
                     className={`p-3 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
                       isAdded
-                        ? 'bg-emerald-500/10 border-emerald-500/40'
-                        : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800'
+                        ? 'bg-emerald-mist/80 dark:bg-emerald-jewel/25 border-emerald-jewel/40'
+                        : 'opaline-glass'
                     }`}
                   >
                     <div
@@ -935,13 +939,13 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                     >
                       <ExerciseMovementDiagram archetype={item.archetype} exercise={item} compact />
                       <div className="min-w-0">
-                        <h5 className="text-xs font-bold text-zinc-950 dark:text-white truncate">
+                        <h5 className="text-xs font-bold text-plum-deep dark:text-white truncate">
                           {item.nameAr}
                         </h5>
-                        <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block mt-0.5">
+                        <span className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-mist block mt-0.5">
                           🎯 {item.muscleLabelAr} • {item.equipmentAr}
                         </span>
-                        <span className="text-[10px] text-zinc-500 underline">اضغط لعرض صور الحركة</span>
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400 underline">اضغط لعرض صور الحركة</span>
                       </div>
                     </div>
 
@@ -953,10 +957,10 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                           haptic.vibrateLight();
                           onToggleLibraryExercise(item);
                         }}
-                        className={`px-3 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1 cursor-pointer active:scale-95 transition-all ${
+                        className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1 cursor-pointer active:scale-95 transition-all ${
                           isAdded
-                            ? 'bg-habit-green-ink text-white'
-                            : 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950'
+                            ? 'bg-emerald-jewel text-white'
+                            : 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep'
                         }`}
                       >
                         {isAdded ? (

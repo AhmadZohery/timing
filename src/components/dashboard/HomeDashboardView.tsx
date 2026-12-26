@@ -24,6 +24,7 @@ import {
   Pause,
   Headphones,
   SlidersHorizontal,
+  X,
 } from 'lucide-react';
 import type {
   DailyLog,
@@ -647,7 +648,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           cta: isAr ? 'انطلق إلى حلبة النزال 🥊' : 'Enter Combat Arena 🥊',
           icon: Dumbbell,
           badge: badgeLabel,
-          badgeColor: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+          badgeColor: 'bg-solar-gold-soft text-solar-gold-ink dark:bg-solar-gold/20 dark:text-solar-gold border-solar-gold/35',
         };
       }
       if (movementCat === 'football') {
@@ -662,7 +663,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           cta: isAr ? 'انطلق إلى سجل المباراة ⚽' : 'Track Match ⚽',
           icon: Dumbbell,
           badge: badgeLabel,
-          badgeColor: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+          badgeColor: 'bg-emerald-mist text-emerald-jewel dark:bg-emerald-jewel/25 dark:text-emerald-mist border-emerald-jewel/30',
         };
       }
       if (movementCat === 'fitness_class') {
@@ -677,7 +678,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           cta: isAr ? 'انطلق إلى كلاس الفيتنس 🔥' : 'Start Fitness Class 🔥',
           icon: Dumbbell,
           badge: badgeLabel,
-          badgeColor: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+          badgeColor: 'bg-plum-soft text-plum-royal dark:bg-plum-royal/40 dark:text-plum-soft border-plum-border dark:border-white/20',
         };
       }
       return {
@@ -691,7 +692,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         cta: isAr ? 'انطلق إلى الجيم مع السيرة النبوية 🎙️' : 'Start Gym with Faith Stream 🎙️',
         icon: Dumbbell,
         badge: badgeLabel,
-        badgeColor: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+        badgeColor: 'bg-solar-gold-soft text-solar-gold-ink dark:bg-solar-gold/20 dark:text-solar-gold border-solar-gold/35',
       };
     };
 
@@ -710,7 +711,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         : isAr
         ? `ساعات العمل والتركيز (${userWorkStartHour}:00 - ${userWorkEndHour}:00)`
         : `Work & Focus Window (${userWorkStartHour}:00 - ${userWorkEndHour}:00)`,
-      badgeColor: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
+      badgeColor: 'bg-plum-soft text-plum-royal dark:bg-plum-royal/40 dark:text-plum-soft border-plum-border dark:border-white/20',
     });
 
     const buildMorningStation = (isManual = false) => ({
@@ -728,7 +729,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         : isAr
         ? 'المحطة 1 • نافذة الصباح الباكر'
         : 'Station 1 • Early Morning Window',
-      badgeColor: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+      badgeColor: 'bg-emerald-mist text-emerald-jewel dark:bg-emerald-jewel/25 dark:text-emerald-mist border-emerald-jewel/30',
     });
 
     const buildEveningStation = (isManual = false) => ({
@@ -746,7 +747,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         : isAr
         ? 'المحطة 4 • جلسة البناء والتعلم'
         : 'Station 4 • Creative Build Session',
-      badgeColor: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+      badgeColor: 'bg-solar-gold-soft text-solar-gold-ink dark:bg-solar-gold/20 dark:text-solar-gold border-solar-gold/35',
     });
 
     const buildRetrospectiveStation = (isManual = false) => ({
@@ -764,7 +765,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         : isAr
         ? 'المحطة 5 • تفريغ الذهن والاستشفاء'
         : 'Station 5 • Cognitive Download & Recovery',
-      badgeColor: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
+      badgeColor: 'bg-plum-soft text-plum-royal dark:bg-plum-royal/40 dark:text-plum-soft border-plum-border dark:border-white/20',
     });
 
     // 1. Honor 1-Tap Manual Station Override for today if set by the user
@@ -976,7 +977,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         particleCount: 28,
         spread: 65,
         origin: { x: originX, y: originY },
-        colors: ['#1eb814', '#22c55e', '#ff5500', '#7c3aed', '#f59e0b'],
+        colors: ['#3f234b', '#126e55', '#d49b35', '#e9f5f0', '#efeaf4'],
         disableForReducedMotion: true,
       });
     } catch {}
@@ -1324,7 +1325,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               activateRoutine();
             }
           }}
-          className="bento-3d-rose bento-press rounded-[24px] border border-white/50 dark:border-rose-500/25 p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 text-start cursor-pointer"
+          className="opaline-glass bento-press rounded-[24px] p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 text-start cursor-pointer"
         >
           <div
             className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center"
@@ -1335,24 +1336,24 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 r={42}
                 width={9}
                 percent={Math.min(100, (streakDays / 30) * 100)}
-                color="var(--color-habit-flame-ink)"
-                trackClassName="text-rose-700/20 dark:text-white/15"
-                glowClassName="ring-glow-flame"
+                color="var(--color-solar-gold)"
+                trackClassName="text-plum-royal/15 dark:text-white/15"
+                glowClassName=""
                 delay={0.08}
               />
               <GlowRing
                 r={29}
                 width={9}
                 percent={routinePercent}
-                color="var(--color-habit-green-ink)"
-                trackClassName="text-rose-700/20 dark:text-white/15"
-                glowClassName="ring-glow-emerald"
+                color="var(--color-emerald-jewel)"
+                trackClassName="text-plum-royal/15 dark:text-white/15"
+                glowClassName=""
                 delay={0.16}
               />
             </svg>
             <bdi
               dir="ltr"
-              className="absolute inline-flex items-baseline leading-none text-rose-950 dark:text-white tabular-nums"
+              className="absolute inline-flex items-baseline leading-none text-plum-deep dark:text-white tabular-nums"
             >
               <span className="text-xl font-bold">{completedRoutineToday}</span>
               <span className="text-xs font-semibold opacity-60">/5</span>
@@ -1360,10 +1361,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           </div>
           <div className="flex-1 min-w-0 flex flex-col items-start gap-2">
             <div className="space-y-0.5">
-              <span className="block text-sm sm:text-base font-bold text-zinc-900 dark:text-rose-100">
+              <span className="block text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                 {isAr ? 'شعلة الالتزام والروتين' : 'Streak & Routine'}
               </span>
-              <span className="block text-xs font-medium text-zinc-700 dark:text-rose-200/85 tabular-nums">
+              <span className="block text-xs font-medium text-zinc-600 dark:text-zinc-300 tabular-nums">
                 {isAr ? (
                   <>
                     شعلة <AnimatedNumber value={streakDays} />/30 • روتين اليوم{' '}
@@ -1378,15 +1379,15 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </span>
             </div>
             <span className="flex items-center gap-1.5 flex-wrap">
-              <span className="touch-target-y inline-flex items-center gap-1 text-xs font-semibold text-rose-950 dark:text-rose-200 px-2.5 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10 tabular-nums">
+              <span className="touch-target-y inline-flex items-center gap-1 text-xs font-semibold text-solar-gold-ink dark:text-solar-gold px-2.5 min-h-[28px] rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 tabular-nums">
                 <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   <AnimatedNumber value={totalPoints} />
                   {isAr ? '\u00A0نقطة' : ' XP'}
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-950 dark:text-rose-200 px-2.5 min-h-[28px] rounded-full bg-white/60 dark:bg-white/10 tabular-nums">
-                <Shield className="w-3.5 h-3.5 text-habit-teal-ink dark:text-habit-teal-glow" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-plum-royal dark:text-plum-soft px-2.5 min-h-[28px] rounded-full bg-plum-soft dark:bg-plum-royal/40 border border-plum-border dark:border-white/15 tabular-nums">
+                <Shield className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" aria-hidden="true" />
                 <bdi dir="ltr">
                   <AnimatedNumber value={shields} />
                 </bdi>
@@ -1395,8 +1396,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           </div>
         </div>
 
-        {/* 2.3 Celestial Obsidian Stage: Prayer Arc + 7-Day Consistency Snapshot */}
-        <div className="celestial-obsidian-stage celestial-stage-curve relative overflow-hidden text-white p-4 sm:p-6 pb-14 sm:pb-14 border border-white/10 space-y-3">
+        {/* 2.3 Royal Plum Cockpit Stage: Prayer Arc + 7-Day Consistency Snapshot */}
+        <div className="plum-cockpit celestial-stage-curve relative overflow-hidden text-white p-4 sm:p-6 pb-14 sm:pb-14 border border-solar-gold/25 space-y-3">
           {/* Top Row: Live Time + Hijri Date + Monthly Goals Pill */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2 min-w-0">
@@ -1409,12 +1410,12 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   else triggerPrayerModal();
                 }}
                 title={isAr ? 'ضبط الموقع ومواقيت الصلاة' : 'Configure Location & Prayer Times'}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-white tabular-nums cursor-pointer active:scale-[0.97] transition-transform"
+                className="touch-target-y inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white tabular-nums cursor-pointer active:scale-[0.97] transition-transform"
               >
                 {isNight ? (
-                  <Moon className="w-3.5 h-3.5 text-indigo-300" />
+                  <Moon className="w-3.5 h-3.5 text-solar-gold-soft" />
                 ) : (
-                  <Sun className="w-3.5 h-3.5 text-habit-gold" />
+                  <Sun className="w-3.5 h-3.5 text-solar-gold" />
                 )}
                 <bdi dir="ltr">
                   {now.toLocaleTimeString(isAr ? 'ar-EG-u-nu-latn' : 'en-US', {
@@ -1431,7 +1432,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   setIsFastingModalOpen(true);
                 }}
                 title={isAr ? 'التقويم الهجري وصيام التطوع' : 'Hijri Calendar & Voluntary Fasting'}
-                className="px-2.5 py-1 rounded-full hover:bg-white/10 text-xs leading-[1.7] font-medium text-zinc-200 whitespace-nowrap cursor-pointer active:scale-[0.97] transition-transform"
+                className="touch-target-y px-2.5 py-1 rounded-full hover:bg-white/10 text-xs leading-[1.7] font-medium text-plum-soft/90 whitespace-nowrap cursor-pointer active:scale-[0.97] transition-transform"
               >
                 <bdi>{hijriInfo.formattedAr.replace(/\s+هـ$/, '\u00A0هـ')}</bdi>
               </button>
@@ -1446,18 +1447,18 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   setIsQuickScheduleOpen(true);
                 }}
                 title={isAr ? 'ضبط مواعيد العمل والرياضة أو تغيير المحطة الحالية' : 'Customize work & workout hours'}
-                className="touch-target h-9 px-3 rounded-full bg-habit-gold/15 hover:bg-habit-gold/25 border border-habit-gold/35 text-xs font-bold text-amber-200 flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97] shrink-0"
+                className="touch-target h-9 px-3 rounded-full bg-solar-gold/20 hover:bg-solar-gold/30 border border-solar-gold/40 text-xs font-bold text-solar-gold-soft flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97] shrink-0"
               >
-                <Calendar className="w-3.5 h-3.5 text-habit-gold" aria-hidden="true" />
+                <Calendar className="w-3.5 h-3.5 text-solar-gold" aria-hidden="true" />
                 <span>{isAr ? 'مواعيدي' : 'My Schedule'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={onOpenMonthlyEvaluation || onOpenEvaluation}
-                className="touch-target h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97] shrink-0"
+                className="touch-target h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97] shrink-0"
               >
-                <TargetIcon className="w-3.5 h-3.5 text-habit-gold" aria-hidden="true" />
+                <TargetIcon className="w-3.5 h-3.5 text-solar-gold" aria-hidden="true" />
                 <span>{isAr ? 'تحديات الشهر' : 'Monthly Goals'}</span>
               </button>
             </div>
@@ -1466,7 +1467,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           {/* Dignified Greeting & Personalized Status */}
           <div className="space-y-0.5">
             <h1 className="text-lg sm:text-2xl font-bold text-white">{greeting}</h1>
-            <p className="text-xs text-zinc-300/90 leading-relaxed max-w-3xl line-clamp-2 sm:line-clamp-none">
+            <p className="text-xs text-plum-soft/85 leading-relaxed max-w-3xl line-clamp-2 sm:line-clamp-none">
               {motivationalMessage}
             </p>
           </div>
@@ -1508,11 +1509,11 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   <div
                     className={`relative w-full max-w-[2.65rem] h-12 sm:h-13 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs sm:text-sm font-bold tabular-nums transition-transform ${
                       isSelectedDay
-                        ? 'bg-habit-green-ink text-white ring-2 ring-habit-gold scale-105'
+                        ? 'bg-emerald-jewel text-white ring-2 ring-solar-gold scale-105'
                         : day.isToday
-                        ? 'bg-habit-green-ink text-white ring-2 ring-habit-gold/90 ring-offset-1 ring-offset-habit-obsidian scale-105'
+                        ? 'bg-emerald-jewel text-white ring-2 ring-solar-gold/90 ring-offset-1 ring-offset-plum-deep scale-105'
                         : day.hasActivity
-                        ? 'bg-gradient-to-b from-emerald-700/85 to-emerald-950/95 text-white border border-emerald-400/40'
+                        ? 'bg-emerald-jewel/45 text-white border border-emerald-mist/35'
                         : isFutureDay
                         ? 'bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-zinc-300/80'
                         : 'bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-zinc-200'
@@ -1530,8 +1531,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                             className={`w-1 h-1 rounded-full transition-colors ${
                               dotFilled
                                 ? day.isToday || isSelectedDay
-                                  ? 'bg-amber-300'
-                                  : 'bg-emerald-300'
+                                  ? 'bg-solar-gold'
+                                  : 'bg-emerald-mist'
                                 : 'bg-white/20'
                             }`}
                           />
@@ -1541,7 +1542,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
 
                     {/* Emerald Checkmark Seal on Active Past Days */}
                     {day.hasActivity && !day.isToday && !isSelectedDay && (
-                      <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-habit-green-ink text-white ring-1 ring-habit-gold/60 flex items-center justify-center shadow-xs">
+                      <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-emerald-jewel text-white ring-1 ring-solar-gold/60 flex items-center justify-center shadow-xs">
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </span>
                     )}
@@ -1549,7 +1550,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     {/* Active Today Indicator Dot */}
                     {day.isToday && (
                       <span
-                        className="absolute -top-1 w-2 h-2 rounded-full bg-habit-gold ring-2 ring-habit-obsidian"
+                        className="absolute -top-1 w-2 h-2 rounded-full bg-solar-gold ring-2 ring-plum-deep"
                         aria-hidden="true"
                       />
                     )}
@@ -1558,12 +1559,12 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   <span
                     className={`text-xs leading-[1.7] whitespace-nowrap ${
                       isSelectedDay
-                        ? 'text-amber-300 font-bold'
+                        ? 'text-solar-gold font-bold'
                         : day.isToday
                         ? 'text-white font-bold'
                         : day.hasActivity
-                        ? 'text-emerald-200/90 font-semibold'
-                        : 'text-white/50 font-medium'
+                        ? 'text-emerald-mist/90 font-semibold'
+                        : 'text-white/55 font-medium'
                     }`}
                   >
                     {day.dayLabel}
@@ -1584,23 +1585,23 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 className="p-3 rounded-[20px] bg-white/10 border border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs"
               >
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full bg-habit-green-ink text-white font-bold text-xs">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-jewel text-white font-bold text-xs">
                     {inspectedWeekDay.isToday
                       ? isAr
                         ? `اليوم (${inspectedWeekDay.dayLabel})`
                         : `Today (${inspectedWeekDay.dayLabel})`
                       : `${inspectedWeekDay.dayLabel} ${inspectedWeekDay.dayNumber}`}
                   </span>
-                  <span className="text-zinc-200 font-medium tabular-nums">
+                  <span className="text-plum-soft font-medium tabular-nums">
                     <bdi dir="ltr">{inspectedWeekDay.prayersDoneCount}/5</bdi>{' '}
                     {isAr ? 'صلوات' : 'Prayers'}
                   </span>
-                  <span className="text-zinc-400">•</span>
-                  <span className="text-zinc-200 font-medium tabular-nums">
+                  <span className="text-white/40">•</span>
+                  <span className="text-plum-soft font-medium tabular-nums">
                     {inspectedWeekDay.stationsDoneCount} {isAr ? 'محطات' : 'Stations'}
                   </span>
-                  <span className="text-zinc-400">•</span>
-                  <span className="text-amber-300 font-bold tabular-nums">
+                  <span className="text-white/40">•</span>
+                  <span className="text-solar-gold font-bold tabular-nums">
                     <bdi dir="ltr">+{inspectedWeekDay.xpEarned}</bdi> {isAr ? 'نقطة' : 'XP'}
                   </span>
                 </div>
@@ -1608,7 +1609,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenEvaluation}
-                  className="touch-target px-3 py-1.5 rounded-full bg-white text-zinc-950 font-bold text-xs cursor-pointer active:scale-[0.97] transition-transform inline-flex items-center gap-1"
+                  className="touch-target px-3 py-1.5 rounded-full bg-white hover:bg-plum-soft text-plum-deep font-bold text-xs cursor-pointer active:scale-[0.97] transition-transform inline-flex items-center gap-1"
                 >
                   <span>{isAr ? 'تقييم ومراجعة اليوم' : 'Review Day'}</span>
                   <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
@@ -1617,7 +1618,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             )}
           </AnimatePresence>
 
-          {/* Integrated 1-Tap Current Station Launch Pill + Schedule Customizer inside the Dark Stage */}
+          {/* Integrated 1-Tap Current Station Launch Pill + Schedule Customizer inside the Cockpit Stage */}
           <div className="w-full max-w-[96%] mx-auto flex items-center gap-2">
             <button
               type="button"
@@ -1626,14 +1627,14 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 haptic.vibrateLight();
                 onSelectStation(currentSuggestedStation.id);
               }}
-              className="flex-1 min-w-0 p-2 sm:p-2.5 rounded-[24px] bg-habit-green-ink hover:bg-habit-green-ink-deep border border-emerald-300/30 shadow-md flex items-center justify-between gap-2.5 transition-all cursor-pointer active:scale-[0.97] text-start"
+              className="flex-1 min-w-0 min-h-[52px] p-2 sm:p-2.5 rounded-[24px] bg-emerald-jewel hover:bg-emerald-jewel/90 border border-emerald-mist/30 shadow-md flex items-center justify-between gap-2.5 transition-all cursor-pointer active:scale-[0.97] text-start"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center shrink-0 ring-1 ring-white/25">
                   <currentSuggestedStation.icon className="w-[18px] h-[18px]" />
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-xs font-semibold text-emerald-100 leading-[1.6] truncate">
+                  <span className="block text-xs font-semibold text-emerald-mist leading-[1.6] truncate">
                     {currentSuggestedStation.badge}
                   </span>
                   <span className="block text-xs sm:text-sm font-bold text-white leading-snug line-clamp-1">
@@ -1641,7 +1642,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   </span>
                 </div>
               </div>
-              <span className="px-3 py-1.5 rounded-full bg-white text-zinc-950 text-xs font-bold shrink-0 shadow-xs inline-flex items-center gap-1">
+              <span className="px-3 py-1.5 rounded-full bg-white text-plum-deep text-xs font-bold shrink-0 shadow-xs inline-flex items-center gap-1">
                 <span>{isAr ? 'ابدأ الآن' : 'Start'}</span>
                 <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
               </span>
@@ -1660,7 +1661,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   : 'Change current station or adjust schedule'
               }
               title={isAr ? 'تغيير المحطة الحالية أو ضبط مواعيد العمل والرياضة' : 'Change current station or adjust schedule'}
-              className="min-h-[48px] px-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-amber-200 flex flex-col items-center justify-center gap-0.5 leading-tight shrink-0 cursor-pointer active:scale-[0.97] transition-transform"
+              className="min-h-[52px] px-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-solar-gold/30 text-xs font-bold text-solar-gold-soft flex flex-col items-center justify-center gap-0.5 leading-tight shrink-0 cursor-pointer active:scale-[0.97] transition-transform"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isAr ? 'تغيير' : 'Mode'}</span>
@@ -1672,10 +1673,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         <div id="section-routine" className="space-y-2.5">
           <div className="flex items-center justify-between gap-2 px-1 flex-wrap">
             <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-bold text-plum-deep dark:text-white">
                 {isAr ? 'عاداتي' : 'My Habits'}
               </h3>
-              <span className="px-2.5 py-0.5 rounded-full bg-habit-mint-soft dark:bg-habit-green-ink/25 text-habit-green-ink dark:text-habit-mint text-xs font-bold tabular-nums">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist text-xs font-bold tabular-nums">
                 <bdi dir="ltr">
                   {completedVisibleHabitsToday}/{activeVisibleHabits.length}
                 </bdi>
@@ -1689,7 +1690,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 setIsEditHabitsOpen(true);
               }}
               aria-label={isAr ? 'تعديل عادات روتين اليوم' : "Edit today's routine habits"}
-              className="min-h-[44px] px-3 rounded-[14px] surface-card-3d border border-zinc-200/80 dark:border-white/10 text-xs font-semibold text-habit-teal-ink dark:text-habit-teal-glow hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97]"
+              className="min-h-[44px] px-3 rounded-[14px] opaline-glass border border-plum-border dark:border-white/15 text-xs font-semibold text-plum-royal dark:text-solar-gold hover:bg-plum-soft/60 dark:hover:bg-white/10 inline-flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.97]"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isAr ? 'تعديل' : 'Edit'}</span>
@@ -1698,7 +1699,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
 
           {/* px-1 gives clean horizontal clearance so Android predictive-back edge swipes do not collide */}
           <div ref={routineListRef} className="grid grid-cols-1 md:grid-cols-2 gap-2.5 px-1">
-              {/* Habit 1: Daily Quran Wird (Sacred Emerald Manuscript Theme) */}
+              {/* Habit 1: Daily Quran Wird (Jewel Emerald Pillar) */}
               {visibleHabitsSet.has('quran_wird') && (
               <SwipeAction
                 key="quran_wird"
@@ -1711,18 +1712,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 onClick={handleOpenQuranTracker}
                 className={`group relative overflow-hidden rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
                   todayLog?.quranWirdDone
-                    ? 'bento-3d-mint border-[#22c55e]/60 shadow-[0_8px_20px_-6px_rgba(34,197,94,0.25)]'
-                    : 'bg-gradient-to-l from-emerald-500/[0.07] via-teal-500/[0.03] to-white dark:from-emerald-950/40 dark:via-zinc-900/90 dark:to-zinc-900 border-emerald-400/35 dark:border-emerald-500/25 hover:border-emerald-500/50 shadow-2xs'
+                    ? 'opaline-glass bg-emerald-mist/75 dark:bg-emerald-jewel/20 border-emerald-jewel/40 dark:border-emerald-mist/30'
+                    : 'opaline-glass hover:border-emerald-jewel/45 dark:hover:border-emerald-mist/30'
                 }`}
               >
-                <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-emerald-400 to-teal-600 shrink-0" />
+                <span className="w-1.5 self-stretch rounded-full bg-emerald-jewel shrink-0" />
                 <button
                   type="button"
                   onClick={handleCompleteQuranHabit}
-                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
+                  aria-label={isAr ? 'إتمام صفحة من الورد القرآني' : 'Complete Quran Wird'}
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     todayLog?.quranWirdDone
-                      ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
-                      : 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/35 text-emerald-700 dark:text-emerald-300 hover:bg-habit-green-ink hover:text-white'
+                      ? 'bg-emerald-jewel text-white border-emerald-jewel shadow-sm'
+                      : 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist hover:bg-emerald-jewel hover:text-white'
                   }`}
                   title={isAr ? 'إتمام صفحة من الورد القرآني (+25 XP)' : 'Complete Quran Wird (+25 XP)'}
                 >
@@ -1730,7 +1732,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </button>
 
                 <div className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-zinc-900 dark:text-white truncate">
+                  <span className="block text-sm font-bold text-plum-deep dark:text-white truncate">
                     {quranProgress?.surah
                       ? quranProgress.surah.startsWith('سورة')
                         ? `${quranProgress.surah} • استوديو الحفظ 🧠`
@@ -1740,9 +1742,9 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       : 'Daily Quran Wird & Hifz Studio 🧠'}
                   </span>
                   <span
-                    className={`block text-xs truncate mt-0.5 ${
+                    className={`block text-xs truncate mt-0.5 tabular-nums ${
                       todayLog?.quranWirdDone
-                        ? 'text-zinc-700 dark:text-emerald-200/80'
+                        ? 'text-emerald-jewel dark:text-emerald-mist/85'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -1755,8 +1757,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span
                   className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 border ${
                     todayLog?.quranWirdDone
-                      ? 'bg-[#1eb814]/20 text-emerald-950 dark:text-emerald-200 border-emerald-500/30'
-                      : 'bg-emerald-500/15 text-emerald-900 dark:text-emerald-300 border-emerald-500/25'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist border-emerald-jewel/30'
+                      : 'bg-emerald-mist/80 dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-mist border-emerald-jewel/25'
                   }`}
                 >
                   {todayLog?.quranWirdDone
@@ -1771,7 +1773,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </SwipeAction>
               )}
 
-              {/* Habit 2: Morning / Evening Adhkar (Solar Amber / Twilight Theme) */}
+              {/* Habit 2: Morning / Evening Adhkar (Solar Gold Pillar) */}
               {visibleHabitsSet.has('adhkar') && (
               <SwipeAction
                 key="adhkar"
@@ -1784,18 +1786,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 onClick={() => handleOpenAdhkar(isMorningTime ? 'morning' : 'evening')}
                 className={`group relative overflow-hidden rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
                   isAdhkarDoneToday
-                    ? 'bento-3d-mint border-[#22c55e]/60 shadow-[0_8px_20px_-6px_rgba(34,197,94,0.25)]'
-                    : 'bg-gradient-to-l from-amber-500/[0.08] via-orange-500/[0.03] to-white dark:from-amber-950/40 dark:via-zinc-900/90 dark:to-zinc-900 border-amber-400/40 dark:border-amber-500/25 hover:border-amber-500/50 shadow-2xs'
+                    ? 'opaline-glass bg-emerald-mist/75 dark:bg-emerald-jewel/20 border-emerald-jewel/40 dark:border-emerald-mist/30'
+                    : 'opaline-glass hover:border-solar-gold/55 dark:hover:border-solar-gold/40'
                 }`}
               >
-                <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-amber-400 to-orange-500 shrink-0" />
+                <span className="w-1.5 self-stretch rounded-full bg-solar-gold shrink-0" />
                 <button
                   type="button"
                   onClick={handleCompleteAdhkarHabit}
-                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
+                  aria-label={isAr ? 'تسجيل الأذكار فوراً' : 'Complete Adhkar'}
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     isAdhkarDoneToday
-                      ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
-                      : 'bg-amber-500/15 dark:bg-amber-500/20 border-amber-500/35 text-amber-700 dark:text-amber-300 hover:bg-habit-green-ink hover:text-white'
+                      ? 'bg-emerald-jewel text-white border-emerald-jewel shadow-sm'
+                      : 'bg-solar-gold-soft dark:bg-solar-gold/20 border-solar-gold/40 text-solar-gold-ink dark:text-solar-gold hover:bg-emerald-jewel hover:text-white hover:border-emerald-jewel'
                   }`}
                   title={isAr ? 'تسجيل الأذكار فوراً (+20 XP)' : 'Complete Adhkar (+20 XP)'}
                 >
@@ -1803,7 +1806,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </button>
 
                 <div className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-zinc-900 dark:text-white truncate">
+                  <span className="block text-sm font-bold text-plum-deep dark:text-white truncate">
                     {isMorningTime
                       ? isAr
                         ? 'أذكار الصباح وحصن المسلم'
@@ -1815,7 +1818,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   <span
                     className={`block text-xs truncate mt-0.5 ${
                       isAdhkarDoneToday
-                        ? 'text-zinc-700 dark:text-emerald-200/80'
+                        ? 'text-emerald-jewel dark:text-emerald-mist/85'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -1828,8 +1831,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span
                   className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 border ${
                     isAdhkarDoneToday
-                      ? 'bg-[#1eb814]/20 text-emerald-950 dark:text-emerald-200 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-900 dark:text-amber-300 border-amber-500/25'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist border-emerald-jewel/30'
+                      : 'bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border-solar-gold/30'
                   }`}
                 >
                   {isAdhkarDoneToday
@@ -1848,7 +1851,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </SwipeAction>
               )}
 
-              {/* Habit 3: Deep Work Micro-Sprint (20m) (Electric Indigo Focus Theme) */}
+              {/* Habit 3: Deep Work Micro-Sprint (20m) (Royal Plum Pillar) */}
               {visibleHabitsSet.has('work_sprint') && (
               <SwipeAction
                 key="work_sprint"
@@ -1865,18 +1868,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 }}
                 className={`group relative overflow-hidden rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
                   isWorkSprintDone
-                    ? 'bento-3d-mint border-[#22c55e]/60 shadow-[0_8px_20px_-6px_rgba(34,197,94,0.25)]'
-                    : 'bg-gradient-to-l from-sky-500/[0.08] via-indigo-500/[0.03] to-white dark:from-sky-950/40 dark:via-zinc-900/90 dark:to-zinc-900 border-sky-400/40 dark:border-sky-500/25 hover:border-sky-500/50 shadow-2xs'
+                    ? 'opaline-glass bg-emerald-mist/75 dark:bg-emerald-jewel/20 border-emerald-jewel/40 dark:border-emerald-mist/30'
+                    : 'opaline-glass hover:border-plum-royal/45 dark:hover:border-plum-soft/35'
                 }`}
               >
-                <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 shrink-0" />
+                <span className="w-1.5 self-stretch rounded-full bg-plum-royal dark:bg-plum-soft shrink-0" />
                 <button
                   type="button"
                   onClick={handleCompleteWorkSprintHabit}
-                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
+                  aria-label={isAr ? 'تسجيل إتمام شوط التركيز' : 'Log Focus Sprint'}
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     isWorkSprintDone
-                      ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
-                      : 'bg-sky-500/15 dark:bg-sky-500/20 border-sky-500/35 text-sky-700 dark:text-sky-300 hover:bg-habit-green-ink hover:text-white'
+                      ? 'bg-emerald-jewel text-white border-emerald-jewel shadow-sm'
+                      : 'bg-plum-soft dark:bg-plum-royal/40 border-plum-border dark:border-white/20 text-plum-royal dark:text-plum-soft hover:bg-emerald-jewel hover:text-white hover:border-emerald-jewel'
                   }`}
                   title={isAr ? 'تسجيل إتمام شوط التركيز فوراً (+15 XP)' : '1-Tap log Focus Sprint (+15 XP)'}
                 >
@@ -1884,36 +1888,36 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </button>
 
                 <div className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-zinc-900 dark:text-white truncate">
+                  <span className="block text-sm font-bold text-plum-deep dark:text-white truncate">
                     {isAr ? 'شوط التركيز والعمل العميق' : 'Deep Work Micro-Sprint'}
                   </span>
                   <span
-                    className={`block text-xs truncate mt-0.5 ${
+                    className={`block text-xs truncate mt-0.5 tabular-nums ${
                       isWorkSprintDone
-                        ? 'text-zinc-700 dark:text-emerald-200/80'
+                        ? 'text-emerald-jewel dark:text-emerald-mist/85'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
                     {isAr
-                      ? '٢٠ دقيقة تركيز خالص بلا مقاطعة (+١٥ نقطة)'
+                      ? '20 دقيقة تركيز خالص بلا مقاطعة (+15 نقطة)'
                       : '20m zero-distraction focus session (+15 XP)'}
                   </span>
                 </div>
 
                 <span
-                  className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 border ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 border tabular-nums ${
                     isWorkSprintDone
-                      ? 'bg-[#1eb814]/20 text-emerald-950 dark:text-emerald-200 border-emerald-500/30'
-                      : 'bg-sky-500/15 text-sky-900 dark:text-sky-300 border-sky-500/25'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist border-emerald-jewel/30'
+                      : 'bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft border-plum-border dark:border-white/15'
                   }`}
                 >
-                  {isWorkSprintDone ? (isAr ? 'اليوم ✓' : 'Today ✓') : isAr ? '٢٠ د ⚡' : '20m ⚡'}
+                  {isWorkSprintDone ? (isAr ? 'اليوم ✓' : 'Today ✓') : isAr ? '20 د ⚡' : '20m ⚡'}
                 </span>
               </div>
               </SwipeAction>
               )}
 
-              {/* Habit 4: Daily Physical & Sport Anchor (Kinetic Flame Athletic Theme) */}
+              {/* Habit 4: Daily Physical & Sport Anchor (Solar Gold Pillar) */}
               {visibleHabitsSet.has('gym_anchor') && (
               <SwipeAction
                 key="gym_anchor"
@@ -1930,18 +1934,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 }}
                 className={`group relative overflow-hidden rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
                   isGymDone
-                    ? 'bento-3d-mint border-[#22c55e]/60 shadow-[0_8px_20px_-6px_rgba(34,197,94,0.25)]'
-                    : 'bg-gradient-to-l from-orange-500/[0.08] via-amber-500/[0.03] to-white dark:from-orange-950/40 dark:via-zinc-900/90 dark:to-zinc-900 border-orange-400/40 dark:border-orange-500/25 hover:border-orange-500/50 shadow-2xs'
+                    ? 'opaline-glass bg-emerald-mist/75 dark:bg-emerald-jewel/20 border-emerald-jewel/40 dark:border-emerald-mist/30'
+                    : 'opaline-glass hover:border-solar-gold/55 dark:hover:border-solar-gold/40'
                 }`}
               >
-                <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-[#ff5500] to-amber-500 shrink-0" />
+                <span className="w-1.5 self-stretch rounded-full bg-solar-gold shrink-0" />
                 <button
                   type="button"
                   onClick={handleCompleteGymHabit}
-                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
+                  aria-label={isAr ? 'تسجيل إتمام التمرين الرياضي' : 'Log Sport Anchor'}
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     isGymDone
-                      ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
-                      : 'bg-orange-500/15 dark:bg-orange-500/20 border-orange-500/35 text-[#ff5500] dark:text-orange-300 hover:bg-habit-green-ink hover:text-white'
+                      ? 'bg-emerald-jewel text-white border-emerald-jewel shadow-sm'
+                      : 'bg-solar-gold-soft dark:bg-solar-gold/20 border-solar-gold/40 text-solar-gold-ink dark:text-solar-gold hover:bg-emerald-jewel hover:text-white hover:border-emerald-jewel'
                   }`}
                   title={isAr ? 'تسجيل إتمام التمرين الرياضي فوراً (+20 XP)' : '1-Tap log Sport Anchor (+20 XP)'}
                 >
@@ -1949,13 +1954,13 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </button>
 
                 <div className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-zinc-900 dark:text-white truncate">
+                  <span className="block text-sm font-bold text-plum-deep dark:text-white truncate">
                     {isAr ? 'مرساة النشاط البدني والرياضة' : 'Daily Physical & Sport Anchor'}
                   </span>
                   <span
                     className={`block text-xs truncate mt-0.5 ${
                       isGymDone
-                        ? 'text-zinc-700 dark:text-emerald-200/80'
+                        ? 'text-emerald-jewel dark:text-emerald-mist/85'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -1968,8 +1973,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span
                   className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 border ${
                     isGymDone
-                      ? 'bg-[#1eb814]/20 text-emerald-950 dark:text-emerald-200 border-emerald-500/30'
-                      : 'bg-orange-500/15 text-orange-900 dark:text-orange-300 border-orange-500/25'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist border-emerald-jewel/30'
+                      : 'bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border-solar-gold/30'
                   }`}
                 >
                   {isGymDone ? (isAr ? 'اليوم ✓' : 'Today ✓') : isAr ? 'الأطلس المصور 🏋️' : 'Visual Gym 🏋️'}
@@ -1978,7 +1983,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </SwipeAction>
               )}
 
-              {/* Habit 5: Surah Al-Mulk (Night Protection) (Starlit Royal Violet Theme) */}
+              {/* Habit 5: Surah Al-Mulk (Night Protection) (Royal Plum Sanctuary Pillar) */}
               {visibleHabitsSet.has('surah_mulk') && (
               <SwipeAction
                 key="surah_mulk"
@@ -1995,18 +2000,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 }}
                 className={`group relative overflow-hidden rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
                   todayLog?.surahMulkDone
-                    ? 'bento-3d-mint border-[#22c55e]/60 shadow-[0_8px_20px_-6px_rgba(34,197,94,0.25)]'
-                    : 'bg-gradient-to-l from-indigo-500/[0.08] via-purple-500/[0.04] to-white dark:from-indigo-950/45 dark:via-zinc-900/90 dark:to-zinc-900 border-indigo-400/40 dark:border-indigo-500/25 hover:border-indigo-500/50 shadow-2xs'
+                    ? 'opaline-glass bg-emerald-mist/75 dark:bg-emerald-jewel/20 border-emerald-jewel/40 dark:border-emerald-mist/30'
+                    : 'opaline-glass hover:border-plum-royal/45 dark:hover:border-plum-soft/35'
                 }`}
               >
-                <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-indigo-500 to-purple-600 shrink-0" />
+                <span className="w-1.5 self-stretch rounded-full bg-plum-royal dark:bg-plum-soft shrink-0" />
                 <button
                   type="button"
                   onClick={handleCompleteMulkHabit}
-                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
+                  aria-label={isAr ? 'تسجيل قراءة سورة الملك' : 'Log Surah Al-Mulk'}
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     todayLog?.surahMulkDone
-                      ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
-                      : 'bg-indigo-500/15 dark:bg-indigo-500/20 border-indigo-500/35 text-indigo-700 dark:text-indigo-300 hover:bg-habit-green-ink hover:text-white'
+                      ? 'bg-emerald-jewel text-white border-emerald-jewel shadow-sm'
+                      : 'bg-plum-soft dark:bg-plum-royal/40 border-plum-border dark:border-white/20 text-plum-royal dark:text-plum-soft hover:bg-emerald-jewel hover:text-white hover:border-emerald-jewel'
                   }`}
                   title={isAr ? 'تسجيل قراءة سورة الملك فوراً (+30 XP)' : '1-Tap log Surah Mulk (+30 XP)'}
                 >
@@ -2014,25 +2020,25 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </button>
 
                 <div className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-zinc-900 dark:text-white truncate">
+                  <span className="block text-sm font-bold text-plum-deep dark:text-white truncate">
                     {isAr ? 'سورة الملك (المنجية قبل النوم)' : 'Surah Al-Mulk (Night Protection)'}
                   </span>
                   <span
-                    className={`block text-xs truncate mt-0.5 ${
+                    className={`block text-xs truncate mt-0.5 tabular-nums ${
                       todayLog?.surahMulkDone
-                        ? 'text-zinc-700 dark:text-emerald-200/80'
+                        ? 'text-emerald-jewel dark:text-emerald-mist/85'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
-                    {isAr ? '٣٠ آية تشفع لصاحبها وتنير ليلته • اضغط للقراءة' : '30 verses before sleep • Tap to read'}
+                    {isAr ? '30 آية تشفع لصاحبها وتنير ليلته • اضغط للقراءة' : '30 verses before sleep • Tap to read'}
                   </span>
                 </div>
 
                 <span
                   className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 border ${
                     todayLog?.surahMulkDone
-                      ? 'bg-[#1eb814]/20 text-emerald-950 dark:text-emerald-200 border-emerald-500/30'
-                      : 'bg-indigo-500/15 text-indigo-900 dark:text-indigo-300 border-indigo-500/25'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist border-emerald-jewel/30'
+                      : 'bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft border-plum-border dark:border-white/15'
                   }`}
                 >
                   {todayLog?.surahMulkDone
@@ -2047,7 +2053,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </SwipeAction>
               )}
 
-              {/* Habit 6: Sunnah Fasting (Sacred Rose-Gold & Alabaster Theme) */}
+              {/* Habit 6: Sunnah Fasting (Jewel Emerald & Gold Pillar) */}
               {visibleHabitsSet.has('fasting') && (
               <SwipeAction
                 key="fasting"
@@ -2064,18 +2070,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 }}
                 className={`group relative overflow-hidden rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
                   todayLog?.fastingDone
-                    ? 'bento-3d-mint border-[#22c55e]/60 shadow-[0_8px_20px_-6px_rgba(34,197,94,0.25)]'
-                    : 'bg-gradient-to-l from-rose-500/[0.07] via-amber-500/[0.03] to-white dark:from-rose-950/35 dark:via-zinc-900/90 dark:to-zinc-900 border-rose-400/35 dark:border-rose-500/25 hover:border-rose-500/50 shadow-2xs'
+                    ? 'opaline-glass bg-emerald-mist/75 dark:bg-emerald-jewel/20 border-emerald-jewel/40 dark:border-emerald-mist/30'
+                    : 'opaline-glass hover:border-emerald-jewel/45 dark:hover:border-emerald-mist/30'
                 }`}
               >
-                <span className="w-1.5 self-stretch rounded-full bg-gradient-to-b from-rose-400 to-amber-500 shrink-0" />
+                <span className="w-1.5 self-stretch rounded-full bg-emerald-jewel shrink-0" />
                 <button
                   type="button"
                   onClick={handleCompleteFastingHabit}
-                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
+                  aria-label={isAr ? 'تسجيل صيام اليوم' : 'Log Sunnah Fasting'}
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 border ${
                     todayLog?.fastingDone
-                      ? 'bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white border-amber-300/60 shadow-sm'
-                      : 'bg-rose-500/15 dark:bg-rose-500/20 border-rose-500/35 text-rose-700 dark:text-rose-300 hover:bg-habit-green-ink hover:text-white'
+                      ? 'bg-emerald-jewel text-white border-emerald-jewel shadow-sm'
+                      : 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist hover:bg-emerald-jewel hover:text-white'
                   }`}
                   title={isAr ? 'تسجيل صيام اليوم فوراً (+25 XP)' : '1-Tap log Fasting (+25 XP)'}
                 >
@@ -2083,13 +2090,13 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 </button>
 
                 <div className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-zinc-900 dark:text-white truncate">
+                  <span className="block text-sm font-bold text-plum-deep dark:text-white truncate">
                     {isAr ? 'صيام التطوع والأيام البيض' : 'Sunnah Voluntary Fasting'}
                   </span>
                   <span
                     className={`block text-xs truncate mt-0.5 ${
                       todayLog?.fastingDone
-                        ? 'text-zinc-700 dark:text-emerald-200/80'
+                        ? 'text-emerald-jewel dark:text-emerald-mist/85'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -2106,8 +2113,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <span
                   className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 border ${
                     todayLog?.fastingDone
-                      ? 'bg-[#1eb814]/20 text-emerald-950 dark:text-emerald-200 border-emerald-500/30'
-                      : 'bg-rose-500/15 text-rose-900 dark:text-rose-300 border-rose-500/25'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist border-emerald-jewel/30'
+                      : 'bg-emerald-mist/80 dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-mist border-emerald-jewel/25'
                   }`}
                 >
                   {todayLog?.fastingDone
@@ -2143,28 +2150,28 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   }}
                   className={`rounded-[22px] p-4 border flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] ${
                     todayLog?.surahKahfDone
-                      ? 'bento-3d-mint border-[#22c55e]/50'
-                      : 'bento-3d-amber border-amber-300/60 dark:border-amber-700/50'
+                      ? 'opaline-glass bg-emerald-mist/75 dark:bg-emerald-jewel/20 border-emerald-jewel/40'
+                      : 'opaline-glass bg-solar-gold-soft/80 dark:bg-solar-gold/12 border-solar-gold/40 dark:border-solar-gold/30'
                   }`}
                 >
                   <div
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                    className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                       todayLog?.surahKahfDone
-                        ? 'bg-habit-green-ink text-white'
-                        : 'bg-amber-500 text-white'
+                        ? 'bg-emerald-jewel text-white'
+                        : 'bg-solar-gold-ink text-white'
                     }`}
                   >
                     <Check className="w-4 h-4 stroke-[2.8]" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-zinc-900 dark:text-white truncate">
+                    <span className="block text-sm font-bold text-plum-deep dark:text-white truncate">
                       {fridayWindow.titleAr}
                     </span>
                     <span className="block text-xs text-zinc-600 dark:text-zinc-300 truncate mt-0.5">
                       {fridayWindow.descriptionAr}
                     </span>
                   </div>
-                  <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                  <span className="text-xs font-bold text-solar-gold-ink dark:text-solar-gold shrink-0">
                     {isAr ? 'الجمعة ✨' : 'Friday ✨'}
                   </span>
                 </div>
@@ -2181,7 +2188,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   haptic.vibrateLight();
                   setIsSmartAppointmentsOpen(true);
                 }}
-                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 to-rose-600 text-white text-xs font-bold shrink-0 cursor-pointer shadow-xs active:scale-95 transition-transform flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-full bg-plum-royal hover:bg-plum-deep text-white border border-solar-gold/35 text-xs font-bold shrink-0 cursor-pointer shadow-xs active:scale-95 transition-transform flex items-center gap-1.5"
               >
                 <span>📅</span>
                 <span>{isAr ? 'مفكرة المواعيد والمناسبات والهدايا 🎁' : 'Appointments & Occasions 🎁'}</span>
@@ -2193,7 +2200,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   haptic.vibrateLight();
                   setIsBookSanctuaryOpen(true);
                 }}
-                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-habit-green-ink to-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer shadow-xs active:scale-95 transition-transform flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold shrink-0 cursor-pointer shadow-xs active:scale-95 transition-transform flex items-center gap-1.5"
               >
                 <span>📚</span>
                 <span>{isAr ? 'مكتبة القراءة والكتب' : 'Book Reading Shelf'}</span>
@@ -2205,7 +2212,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   haptic.vibrateLight();
                   setIsChessLabOpen(true);
                 }}
-                className="px-3.5 py-2 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-xs font-bold shrink-0 cursor-pointer shadow-xs active:scale-95 transition-transform flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-full opaline-glass bg-solar-gold-soft/85 dark:bg-solar-gold/20 border border-solar-gold/40 text-plum-deep dark:text-solar-gold text-xs font-bold shrink-0 cursor-pointer shadow-xs active:scale-95 transition-transform flex items-center gap-1.5"
               >
                 <span>♟️</span>
                 <span>{isAr ? 'مختبر الشطرنج والخطط' : 'Chess Lab & Plans'}</span>
@@ -2213,16 +2220,16 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenSmartTasbih('khitam_salah')}
-                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-emerald-500/15 to-teal-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-950 dark:text-emerald-200 shrink-0 cursor-pointer shadow-2xs active:scale-95 transition-transform flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-full opaline-glass bg-emerald-mist/80 dark:bg-emerald-jewel/20 border border-emerald-jewel/30 text-xs font-bold text-emerald-jewel dark:text-emerald-mist shrink-0 cursor-pointer shadow-2xs active:scale-95 transition-transform flex items-center gap-1.5"
               >
                 <span>📿</span>
                 <span>{isAr ? 'المسبحة الذكية' : 'Smart Tasbih'}</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-[10px] font-mono">33×3</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-white/80 dark:bg-emerald-jewel/40 text-[11px] font-mono tabular-nums">33×3</span>
               </button>
               <button
                 type="button"
                 onClick={() => setIsWeeklyReportOpen(true)}
-                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-indigo-500/15 to-purple-500/10 border border-indigo-500/30 text-xs font-bold text-indigo-950 dark:text-indigo-200 shrink-0 cursor-pointer shadow-2xs active:scale-95 transition-transform flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-full opaline-glass bg-plum-soft/85 dark:bg-plum-royal/35 border border-plum-border dark:border-white/15 text-xs font-bold text-plum-royal dark:text-plum-soft shrink-0 cursor-pointer shadow-2xs active:scale-95 transition-transform flex items-center gap-1.5"
               >
                 <span>📊</span>
                 <span>{isAr ? 'حصاد الأسبوع' : 'Weekly Report'}</span>
@@ -2231,7 +2238,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenPanic}
-                  className="px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-500/35 text-xs font-bold text-amber-950 dark:text-amber-200 shrink-0 cursor-pointer shadow-2xs active:scale-95 transition-transform flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 py-2 rounded-full opaline-glass bg-solar-gold-soft/80 dark:bg-solar-gold/15 border border-solar-gold/35 text-xs font-bold text-solar-gold-ink dark:text-solar-gold shrink-0 cursor-pointer shadow-2xs active:scale-95 transition-transform flex items-center gap-1.5"
                 >
                   <span>⚡</span>
                   <span>{isAr ? 'قاعدة الدقيقتين' : '2-Min Rule'}</span>
@@ -2240,9 +2247,9 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAnomalyModalOpen(true)}
-                className="px-3.5 py-2 rounded-full bg-gradient-to-r from-rose-500/15 to-pink-500/10 border border-rose-500/30 text-xs font-bold text-rose-950 dark:text-rose-200 shrink-0 cursor-pointer shadow-2xs active:scale-[0.97] transition-transform flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-full opaline-glass border border-plum-border dark:border-white/15 text-xs font-bold text-plum-deep dark:text-zinc-200 shrink-0 cursor-pointer shadow-2xs active:scale-[0.97] transition-transform flex items-center gap-1.5"
               >
-                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" aria-hidden="true" />
                 <span>{isAr ? 'توثيق ظرف طارئ' : 'Streak Shield'}</span>
               </button>
             </div>
@@ -2280,8 +2287,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             />
           </div>
 
-          {/* Amber 20m Focus Sprint Dial + Atheer Audio Quick-Resume Studio Deck */}
-          <div className="bento-3d-amber lg:col-span-6 rounded-[24px] border border-white/50 dark:border-amber-500/25 p-3.5 sm:p-4 flex items-center gap-3.5">
+          {/* Solar Gold 20m Focus Sprint Dial + Masma‘ Audio Quick-Resume Studio Deck */}
+          <div className="opaline-glass bg-solar-gold-soft/55 dark:bg-plum-deep/65 lg:col-span-6 rounded-[24px] border border-solar-gold/35 dark:border-solar-gold/20 p-3.5 sm:p-4 flex items-center gap-3.5">
             <button
               type="button"
               onClick={() => {
@@ -2289,7 +2296,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 haptic.vibrateLight();
                 onSelectStation('WORK_MICRO_SPRINT');
               }}
-              className="bento-press relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-white/75 dark:bg-white/10 flex items-center justify-center cursor-pointer shadow-2xs"
+              className="bento-press relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-full bg-white/90 dark:bg-plum-royal/50 flex items-center justify-center cursor-pointer shadow-2xs"
               aria-label={isAr ? 'ابدأ شوط التركيز 20 دقيقة' : 'Start the 20-minute focus sprint'}
             >
               <svg className="absolute inset-0 w-full h-full -rotate-90 overflow-visible" viewBox="0 0 100 100" aria-hidden="true">
@@ -2297,13 +2304,13 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   r={44}
                   width={6}
                   percent={isWorkSprintDone ? 100 : 25}
-                  color="var(--color-habit-flame-ink-deep)"
-                  trackClassName="text-amber-900/15 dark:text-amber-200/20"
+                  color="var(--color-solar-gold-ink)"
+                  trackClassName="text-solar-gold/25 dark:text-white/15"
                   glowClassName=""
                   minDot={false}
                 />
               </svg>
-              <span className="relative flex flex-col items-center text-amber-950 dark:text-amber-100">
+              <span className="relative flex flex-col items-center text-plum-deep dark:text-solar-gold-soft">
                 <bdi dir="ltr" className="text-2xl sm:text-3xl font-bold tabular-nums leading-none">
                   20
                 </bdi>
@@ -2313,7 +2320,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               </span>
             </button>
 
-            <div className="flex-1 min-w-0 rounded-[24px] bg-gradient-to-br from-emerald-950 via-habit-obsidian to-indigo-950 text-white p-3 border border-habit-gold/50 shadow-sm flex flex-col justify-between gap-2 relative overflow-hidden">
+            <div className="flex-1 min-w-0 rounded-[24px] plum-cockpit text-white p-3 border border-solar-gold/40 shadow-sm flex flex-col justify-between gap-2 relative overflow-hidden">
               <div className="flex items-center justify-between gap-2.5 relative z-10">
                 <button
                   type="button"
@@ -2334,8 +2341,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   }
                   className={`relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.97] transition-transform shadow-sm border ${
                     faithPlaying
-                      ? 'bg-habit-green-ink text-white border-white/50 ring-2 ring-habit-emerald/50'
-                      : 'bg-white text-habit-obsidian hover:bg-zinc-100 border-white/80'
+                      ? 'bg-emerald-jewel text-white border-emerald-mist/50 ring-2 ring-emerald-mist/35'
+                      : 'bg-white text-plum-deep hover:bg-plum-soft border-white/80'
                   }`}
                 >
                   {faithPlaying ? (
@@ -2366,10 +2373,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   className="min-w-0 flex-1 cursor-pointer text-start"
                 >
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-habit-gold/20 text-amber-200 border border-habit-gold/40">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/40">
                       {faithPlaying ? (isAr ? 'يصدح الآن' : 'Live') : isAr ? 'مَسمَع' : 'Masma‘'}
                     </span>
-                    <span className="text-xs font-semibold text-emerald-200 truncate">
+                    <span className="text-xs font-semibold text-emerald-mist truncate">
                       {faithAudioState.currentSheikhAr ||
                         (isAr ? 'إذاعات القرآن والسيرة' : 'Quran & Seerah Streams')}
                     </span>
@@ -2390,7 +2397,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   {WAVE_BARS.slice(12, 21).map((h, i) => (
                     <span
                       key={i}
-                      className={`wave-bar w-0.5 shrink-0 rounded-full bg-gradient-to-t from-emerald-300 to-amber-300 ${
+                      className={`wave-bar w-0.5 shrink-0 rounded-full bg-gradient-to-t from-emerald-mist to-solar-gold ${
                         faithPlaying ? 'wave-bar-play' : 'opacity-50'
                       }`}
                       style={
@@ -2427,8 +2434,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                         }}
                         className={`touch-target-y px-2.5 py-0.5 rounded-full text-xs font-bold transition-colors cursor-pointer border ${
                           activeSt
-                            ? 'bg-habit-green-ink text-white border-white/40 shadow-xs'
-                            : 'bg-white/10 hover:bg-white/20 text-emerald-100 border-white/15'
+                            ? 'bg-emerald-jewel text-white border-emerald-mist/40 shadow-xs'
+                            : 'bg-white/10 hover:bg-white/20 text-plum-soft border-white/15'
                         }`}
                       >
                         {st.label}
@@ -2445,7 +2452,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     if (onOpenFaithAudio) onOpenFaithAudio();
                     else onSelectStation('GYM_ANCHOR');
                   }}
-                  className="touch-target-y px-2.5 py-1 rounded-full bg-white hover:bg-zinc-100 text-habit-obsidian text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer shadow-xs"
+                  className="touch-target-y px-2.5 py-1 rounded-full bg-white hover:bg-plum-soft text-plum-deep text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer shadow-xs"
                 >
                   <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{isAr ? 'مَسمَع' : 'Masma‘'}</span>
@@ -2460,7 +2467,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         {/* 3.2 Motivating 4-Card Daily Highlights Bento */}
         <div className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
+              <h2 className="text-base sm:text-lg font-bold text-plum-deep dark:text-white">
                 {isAr ? 'ومضات وإلهام اليوم' : 'Daily Highlights'}
               </h2>
               <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
@@ -2469,18 +2476,18 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {/* Highlight 1: Word of the Day with 1-Tap Audio & Quiz Modal (Soft Lavender #e2defc) */}
+              {/* Highlight 1: Word of the Day with 1-Tap Audio & Quiz Modal (Opaline Plum Soft) */}
               <div
                 onClick={() => {
                   soundSynth.playTactileClick();
                   haptic.vibrateLight();
                   setIsHomeQuizOpen(true);
                 }}
-                className="bento-3d-lavender p-4 rounded-[24px] border border-white/50 dark:border-indigo-500/25 text-start flex flex-col justify-between gap-2.5 cursor-pointer active:scale-[0.98] transition-all"
+                className="opaline-glass bg-plum-soft/65 dark:bg-plum-royal/25 p-4 rounded-[24px] border border-plum-border dark:border-white/15 text-start flex flex-col justify-between gap-2.5 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-habit-obsidian text-white text-xs font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-plum-royal text-white text-xs font-bold">
                       {currentLangObj.flag} {isAr ? 'كلمة اليوم' : 'Word of Day'}
                     </span>
                     <button
@@ -2495,22 +2502,23 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                           1.0
                         );
                       }}
-                      className="w-9 h-9 rounded-full bg-white/85 dark:bg-white/15 text-indigo-900 dark:text-white flex items-center justify-center cursor-pointer active:scale-90 transition-transform shadow-2xs"
+                      aria-label={isAr ? 'نطق صوتي للكلمة' : 'Pronounce Word'}
+                      className="min-w-[44px] min-h-[44px] rounded-full bg-white/90 dark:bg-white/15 text-plum-royal dark:text-solar-gold flex items-center justify-center cursor-pointer active:scale-90 transition-transform shadow-2xs"
                       title={isAr ? 'نطق صوتي للكلمة' : 'Pronounce Word'}
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-bold text-zinc-900 dark:text-white truncate" dir="ltr">
+                    <span className="text-sm font-bold text-plum-deep dark:text-white truncate" dir="ltr">
                       {featuredWord?.word || 'Resilience'}
                     </span>
-                    <span className="text-xs font-bold text-indigo-950 dark:text-indigo-200 truncate">
+                    <span className="text-xs font-bold text-plum-royal dark:text-plum-soft truncate">
                       {featuredWord?.translationAr || 'المرونة والصمود'}
                     </span>
                   </div>
                 </div>
-                <span className="text-[11px] font-bold text-indigo-900 dark:text-indigo-300 flex items-center justify-between">
+                <span className="text-[11px] font-bold text-plum-royal dark:text-solar-gold flex items-center justify-between">
                   <span>
                     {homeLangWords.length > 0
                       ? isAr
@@ -2520,11 +2528,11 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       ? 'اختبار المفردات اليومي'
                       : 'Practice Vocab'}
                   </span>
-                  <span>{isAr ? '←' : '→'}</span>
+                  <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
                 </span>
               </div>
 
-              {/* Highlight 2: Mental Model & Daily Wisdom (Soft Amber #fde6d8) */}
+              {/* Highlight 2: Mental Model & Daily Wisdom (Solar Gold Soft) */}
               <button
                 type="button"
                 onClick={() => {
@@ -2532,31 +2540,31 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   haptic.vibrateLight();
                   setIsReadMoreWisdomOpen(true);
                 }}
-                className="bento-3d-amber p-4 rounded-[24px] border border-white/50 dark:border-amber-500/25 text-start flex flex-col justify-between gap-2.5 cursor-pointer active:scale-[0.98] transition-all"
+                className="opaline-glass bg-solar-gold-soft/75 dark:bg-solar-gold/10 p-4 rounded-[24px] border border-solar-gold/35 dark:border-solar-gold/25 text-start flex flex-col justify-between gap-2.5 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-habit-flame-ink text-white text-[10px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-solar-gold-ink text-white text-[11px] font-bold">
                       💡 {isAr ? 'نموذج التفكير' : 'Mental Model'}
                     </span>
-                    <span className="text-[10px] font-bold text-amber-950 dark:text-amber-200">
+                    <span className="text-[11px] font-bold text-solar-gold-ink dark:text-solar-gold">
                       {dailyWisdom.categoryLabelAr}
                     </span>
                   </div>
-                  <p className="text-xs font-bold text-zinc-900 dark:text-white truncate">
+                  <p className="text-xs font-bold text-plum-deep dark:text-white truncate">
                     {dailyWisdom.titleAr}
                   </p>
-                  <p className="text-[11px] text-zinc-700 dark:text-amber-100/80 line-clamp-1">
+                  <p className="text-[11px] text-zinc-700 dark:text-zinc-300 line-clamp-1">
                     {dailyWisdom.summaryAr}
                   </p>
                 </div>
-                <span className="text-[11px] font-bold text-amber-900 dark:text-amber-300 flex items-center justify-between">
+                <span className="text-[11px] font-bold text-solar-gold-ink dark:text-solar-gold flex items-center justify-between">
                   <span>{isAr ? 'الشرح والتطبيق العملي' : 'Deep Dive'}</span>
-                  <span>{isAr ? '←' : '→'}</span>
+                  <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
                 </span>
               </button>
 
-              {/* Highlight 3: Chess Tactical Lab & Opening Plans (Soft Mint #d4f5dc) */}
+              {/* Highlight 3: Chess Tactical Lab & Opening Plans (Emerald Mist) */}
               <button
                 type="button"
                 onClick={() => {
@@ -2564,33 +2572,33 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   haptic.vibrateLight();
                   setIsChessLabOpen(true);
                 }}
-                className="bento-3d-mint p-4 rounded-[24px] border border-white/50 dark:border-emerald-500/25 text-start flex flex-col justify-between gap-2.5 cursor-pointer active:scale-[0.98] transition-all"
+                className="opaline-glass bg-emerald-mist/75 dark:bg-emerald-jewel/20 p-4 rounded-[24px] border border-emerald-jewel/30 dark:border-emerald-mist/25 text-start flex flex-col justify-between gap-2.5 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-habit-green-ink text-white text-[10px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-jewel text-white text-[11px] font-bold">
                       ♟️ {isAr ? 'شطرنج وتركيز' : 'Chess Lab'}
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-950 dark:text-emerald-200">
+                    <span className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-mist tabular-nums">
                       {isAr ? '+20 XP للغز' : '+20 XP'}
                     </span>
                   </div>
-                  <p className="text-xs font-bold text-zinc-900 dark:text-white truncate">
+                  <p className="text-xs font-bold text-plum-deep dark:text-white truncate">
                     {isAr ? 'ملف خطط الشطرنج وهنتات التركيز' : 'Opening Repertoire & Tactical Puzzles'}
                   </p>
-                  <p className="text-[11px] text-zinc-700 dark:text-emerald-100/80 line-clamp-1">
+                  <p className="text-[11px] text-zinc-700 dark:text-emerald-mist/80 line-clamp-1">
                     {isAr
                       ? 'ألغاز تكتيكية سريعة بهنتات ذكية + خطط الأبيض والأسود ورقعة حرة'
                       : 'Quick focus puzzles with hints + opening plans & free board'}
                   </p>
                 </div>
-                <span className="text-[11px] font-bold text-emerald-900 dark:text-emerald-300 flex items-center justify-between">
+                <span className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-mist flex items-center justify-between">
                   <span>{isAr ? 'افتح الرقعة التفاعلية والخطط' : 'Open Board & Plans'}</span>
-                  <span>{isAr ? '←' : '→'}</span>
+                  <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
                 </span>
               </button>
 
-              {/* Highlight 4: Book Reading Sanctuary & Daily Page Logger (Soft Rose/Gold) */}
+              {/* Highlight 4: Book Reading Sanctuary & Daily Page Logger (Opaline Glass + Gold Trim) */}
               <button
                 type="button"
                 onClick={() => {
@@ -2598,27 +2606,27 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   haptic.vibrateLight();
                   setIsBookSanctuaryOpen(true);
                 }}
-                className="bento-3d-rose p-4 rounded-[24px] border border-white/50 dark:border-rose-500/25 text-start flex flex-col justify-between gap-2.5 cursor-pointer active:scale-[0.98] transition-all"
+                className="opaline-glass bg-white/90 dark:bg-plum-deep/80 p-4 rounded-[24px] border border-plum-border dark:border-solar-gold/25 text-start flex flex-col justify-between gap-2.5 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-habit-obsidian text-white text-xs font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-plum-royal text-solar-gold-soft text-xs font-bold">
                       {isAr ? 'محراب القراءة' : 'Reading Shelf'}
                     </span>
-                    <span className="text-xs font-bold text-rose-950 dark:text-rose-200 tabular-nums">
+                    <span className="text-xs font-bold text-solar-gold-ink dark:text-solar-gold tabular-nums">
                       <bdi dir="ltr">+15 XP</bdi>
                     </span>
                   </div>
-                  <p className="text-xs font-bold text-zinc-900 dark:text-white truncate">
+                  <p className="text-xs font-bold text-plum-deep dark:text-white truncate">
                     {isAr ? 'رف الكتب والورد القرائي اليومي' : 'Bookshelf & Daily Pages Tracker'}
                   </p>
-                  <p className="text-xs text-zinc-700 dark:text-rose-100/80 line-clamp-1">
+                  <p className="text-xs text-zinc-700 dark:text-zinc-300 line-clamp-1">
                     {isAr
                       ? 'تتبع الصفحات (+5/+10 ص)، مؤقت قراءة هادئ، ودفتر الفوائد والاقتباسات'
                       : 'Log pages read, focus timer, and book quotes vault'}
                   </p>
                 </div>
-                <span className="text-xs font-bold text-rose-900 dark:text-rose-300 flex items-center justify-between">
+                <span className="text-xs font-bold text-plum-royal dark:text-solar-gold flex items-center justify-between">
                   <span>{isAr ? 'افتح رف الكتب وسجّل صفحاتك' : 'Open Bookshelf'}</span>
                   <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
                 </span>
@@ -2638,16 +2646,16 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {/* ================================================================= */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
+          <h2 className="text-base sm:text-lg font-bold text-plum-deep dark:text-white">
             {isAr ? 'مجموعات الروتين' : 'Routine Stacks'}
           </h2>
           {onOpenLifestyleModal && (
             <button
               type="button"
               onClick={onOpenLifestyleModal}
-              className="touch-target-y px-3 py-1.5 rounded-full surface-card-3d border border-zinc-200/80 dark:border-white/10 text-xs font-bold text-zinc-700 dark:text-zinc-300 cursor-pointer shadow-2xs inline-flex items-center gap-1.5"
+              className="touch-target-y min-h-[44px] px-3 py-1.5 rounded-full opaline-glass border border-plum-border dark:border-white/15 text-xs font-bold text-plum-deep dark:text-zinc-200 cursor-pointer shadow-2xs inline-flex items-center gap-1.5"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold" aria-hidden="true" />
               <span>{isAr ? 'تخصيص النمط' : 'Persona'}</span>
             </button>
           )}
@@ -2658,8 +2666,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             {
               id: 'today',
               badge: isAr ? 'الميقات والسنن' : 'Meeqat & Sunnah',
-              badgeBg: 'bg-habit-green-ink text-white',
-              cardBg: 'bento-3d-mint border-white/50 dark:border-emerald-500/25',
+              badgeBg: 'bg-emerald-jewel text-white',
+              cardBg: 'opaline-glass bg-emerald-mist/75 dark:bg-emerald-jewel/20 border-emerald-jewel/30 dark:border-emerald-mist/25',
               title: isAr ? 'ميقات الصلوات والرواتب' : 'Prayer Sanctuary',
               sub: isAr ? 'السنن، القضاء، والتسبيح' : 'Sunnah, Qadaa & Tasbih',
             },
@@ -2668,24 +2676,24 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               badge: isAr
                 ? `${completedStations.length}/${allStationIds.length} محطات`
                 : `${completedStations.length}/${allStationIds.length} Stations`,
-              badgeBg: 'bg-habit-teal-ink text-white',
-              cardBg: 'bento-3d-lavender border-white/50 dark:border-indigo-500/25',
+              badgeBg: 'bg-plum-royal text-white',
+              cardBg: 'opaline-glass bg-plum-soft/75 dark:bg-plum-royal/25 border-plum-border dark:border-white/15',
               title: isAr ? 'خريطة المحطات' : 'Lifestyle Stations',
               sub: isAr ? 'التركيز، العمل، والرياضة' : 'Focus, Work & Gym',
             },
             {
               id: 'spiritual',
               badge: isAr ? '4 أبواب' : '4 Portals',
-              badgeBg: 'bg-habit-obsidian text-white',
-              cardBg: 'bento-3d-rose border-white/50 dark:border-rose-500/25',
+              badgeBg: 'bg-plum-deep text-solar-gold-soft border border-solar-gold/35',
+              cardBg: 'opaline-glass bg-white/90 dark:bg-plum-deep/80 border-plum-border dark:border-solar-gold/25',
               title: isAr ? 'المحراب والتدبر' : 'Sacred Sanctuary',
               sub: isAr ? 'القرآن، الأذكار، ومَسمَع' : 'Quran, Adhkar & Masma‘',
             },
             {
               id: 'growth',
               badge: isAr ? 'اللغات والحكمة' : 'Growth',
-              badgeBg: 'bg-habit-flame-ink text-white',
-              cardBg: 'bento-3d-amber border-white/50 dark:border-amber-500/25',
+              badgeBg: 'bg-solar-gold-ink text-white',
+              cardBg: 'opaline-glass bg-solar-gold-soft/80 dark:bg-solar-gold/12 border-solar-gold/35 dark:border-solar-gold/25',
               title: isAr ? 'اللغات والشعر' : 'Languages & Wisdom',
               sub: isAr ? 'المفردات، الشعر، والنماذج' : 'Vocab, Poetry & Models',
             },
@@ -2722,7 +2730,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   <motion.span
                     layoutId="habitline-stack-active-ring"
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    className="absolute inset-0 rounded-[24px] ring-2 ring-habit-obsidian dark:ring-white pointer-events-none"
+                    className="absolute inset-0 rounded-[24px] ring-2 ring-plum-royal dark:ring-solar-gold pointer-events-none"
                   />
                 )}
                 <span
@@ -2730,7 +2738,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 >
                   {stack.badge}
                 </span>
-                <span className="block text-xs sm:text-sm font-bold text-zinc-900 dark:text-white mt-2 truncate">
+                <span className="block text-xs sm:text-sm font-bold text-plum-deep dark:text-white mt-2 truncate">
                   {stack.title}
                 </span>
                 <span className="block text-xs text-zinc-600 dark:text-zinc-300 mt-0.5 truncate">
@@ -2762,8 +2770,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           <Suspense
             fallback={
               <div className="space-y-4">
-                <div className="h-56 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
-                <div className="h-44 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+                <div className="h-56 rounded-[24px] opaline-glass motion-safe:animate-pulse" />
+                <div className="h-44 rounded-[24px] opaline-glass motion-safe:animate-pulse" />
               </div>
             }
           >
@@ -2806,7 +2814,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           {/* Tadabbur & Hadith Engine */}
           <Suspense
             fallback={
-              <div className="h-56 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+              <div className="h-56 rounded-[24px] opaline-glass motion-safe:animate-pulse" />
             }
           >
             <DailyTadabburCard
@@ -2818,7 +2826,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           {/* Faith & Knowledge Audio Sanctuary */}
           <Suspense
             fallback={
-              <div className="h-64 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+              <div className="h-64 rounded-[24px] opaline-glass motion-safe:animate-pulse" />
             }
           >
             <GymFaithAudioPlayer
@@ -2827,15 +2835,15 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             />
           </Suspense>
 
-          {/* Spiritual Devotions & Sunnah 4-Card Habitline Bento */}
-          <div className="rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 p-4 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.03)] space-y-4">
+          {/* Spiritual Devotions & Sunnah 4-Card Edition 3 Bento */}
+          <div className="rounded-[24px] opaline-glass p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2.5">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#141517] dark:bg-emerald-500/20 text-[#bce8c2] dark:text-emerald-300 flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
+                <div className="w-11 h-11 rounded-2xl bg-plum-royal text-solar-gold flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
                   🕊️
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
+                  <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                     {isAr ? 'روضة الأذكار والسنن النبوية' : 'Spiritual Devotions & Sunnah Sanctuary'}
                   </h3>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -2845,20 +2853,20 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   </p>
                 </div>
               </div>
-              <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#d4f5dc] dark:bg-emerald-950/60 text-zinc-900 dark:text-emerald-300">
+              <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/25">
                 ✨ {isAr ? 'زاد الروح اليومي' : 'Daily Sanctuary'}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {/* Card 1: Adhkar (Habitline Amber Pastel) */}
-              <div className="bento-3d-amber p-4 rounded-[24px] border border-amber-300/50 dark:border-amber-800/40 flex flex-col justify-between space-y-3">
+              {/* Card 1: Adhkar (Solar Gold Soft) */}
+              <div className="bg-solar-gold-soft/75 dark:bg-solar-gold/12 p-4 rounded-[22px] border border-solar-gold/35 dark:border-solar-gold/25 flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-full bg-white/80 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shadow-2xs">
+                    <div className="w-9 h-9 rounded-full bg-white/90 dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold flex items-center justify-center shadow-2xs">
                       {isMorningTime ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                     </div>
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-amber-900/60 text-amber-950 dark:text-amber-200">
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-plum-deep/75 text-solar-gold-ink dark:text-solar-gold">
                       {(isMorningTime ? todayLog?.adhkarMorningDone : todayLog?.adhkarEveningDone)
                         ? isAr
                           ? 'مكتملة ✓'
@@ -2872,7 +2880,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                         : 'Evening'}
                     </span>
                   </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
+                  <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white">
                     {isMorningTime
                       ? isAr
                         ? 'أذكار الصباح وحصن المسلم'
@@ -2885,72 +2893,72 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenAdhkar(isMorningTime ? 'morning' : 'evening')}
-                  className="min-h-[42px] w-full py-2 px-3 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-900 font-bold text-xs cursor-pointer shadow-xs active:scale-95 transition-transform"
+                  className="min-h-[44px] w-full py-2 px-3 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold text-white dark:text-plum-deep font-bold text-xs cursor-pointer shadow-xs active:scale-95 transition-transform"
                 >
                   {isAr ? 'قراءة الأذكار ☀️' : 'Read Adhkar'}
                 </button>
               </div>
 
-              {/* Card 2: Surah Al-Mulk (Habitline Lavender Pastel) */}
-              <div className="bento-3d-lavender p-4 rounded-[24px] border border-indigo-300/50 dark:border-indigo-800/40 flex flex-col justify-between space-y-3">
+              {/* Card 2: Surah Al-Mulk (Plum Soft) */}
+              <div className="bg-plum-soft/75 dark:bg-plum-royal/30 p-4 rounded-[22px] border border-plum-border dark:border-white/15 flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-full bg-white/80 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shadow-2xs">
+                    <div className="w-9 h-9 rounded-full bg-white/90 dark:bg-plum-royal/60 text-plum-royal dark:text-plum-soft flex items-center justify-center shadow-2xs">
                       <BookOpen className="w-4 h-4" />
                     </div>
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-indigo-900/60 text-indigo-950 dark:text-indigo-200">
-                      {todayLog?.surahMulkDone ? (isAr ? 'تمت ✓' : 'Done ✓') : (isAr ? '٣٠ آية' : '30 Verses')}
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-plum-deep/75 text-plum-royal dark:text-plum-soft tabular-nums">
+                      {todayLog?.surahMulkDone ? (isAr ? 'تمت ✓' : 'Done ✓') : (isAr ? '30 آية' : '30 Verses')}
                     </span>
                   </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
+                  <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white">
                     {isAr ? 'سورة الملك (المنجية)' : 'Surah Al-Mulk'}
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsHomeSurahMulkOpen(true)}
-                  className="min-h-[42px] w-full py-2 px-3 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-900 font-bold text-xs cursor-pointer shadow-xs active:scale-95 transition-transform"
+                  className="min-h-[44px] w-full py-2 px-3 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-plum-soft text-white dark:text-plum-deep font-bold text-xs cursor-pointer shadow-xs active:scale-95 transition-transform"
                 >
                   {isAr ? 'تلاوة سورة الملك 🌙' : 'Recite Mulk'}
                 </button>
               </div>
 
-              {/* Card 3: Sunnah Fasting (Habitline Mint Pastel) */}
-              <div className="bento-3d-mint p-4 rounded-[24px] border border-emerald-300/50 dark:border-emerald-800/40 flex flex-col justify-between space-y-3">
+              {/* Card 3: Sunnah Fasting (Emerald Mist) */}
+              <div className="bg-emerald-mist/75 dark:bg-emerald-jewel/20 p-4 rounded-[22px] border border-emerald-jewel/30 dark:border-emerald-mist/25 flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-full bg-white/80 dark:bg-emerald-500/20 text-[#1eb814] dark:text-emerald-300 flex items-center justify-center shadow-2xs">
+                    <div className="w-9 h-9 rounded-full bg-white/90 dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist flex items-center justify-center shadow-2xs">
                       <Calendar className="w-4 h-4" />
                     </div>
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-emerald-900/60 text-emerald-950 dark:text-emerald-200">
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-emerald-jewel/40 text-emerald-jewel dark:text-emerald-mist">
                       {todayLog?.fastingDone ? (isAr ? 'صائم 🤍' : 'Fasting') : (isAr ? 'سنة نبوية' : 'Sunnah')}
                     </span>
                   </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
+                  <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white">
                     {isAr ? 'سُنن الصيام والأيام البيض' : 'Sunnah Fasting'}
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsFastingModalOpen(true)}
-                  className="min-h-[42px] w-full py-2 px-3 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-900 font-bold text-xs cursor-pointer shadow-xs active:scale-95 transition-transform"
+                  className="min-h-[44px] w-full py-2 px-3 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs cursor-pointer shadow-xs active:scale-95 transition-transform"
                 >
                   {isAr ? 'جدول وتوثيق الصيام 🤍' : 'Fasting Schedule'}
                 </button>
               </div>
 
-              {/* Card 4: Qiyam & Nawafil (Habitline Rose Pastel) */}
-              <div className="bento-3d-rose p-4 rounded-[24px] border border-rose-300/50 dark:border-rose-800/40 flex flex-col justify-between space-y-3">
+              {/* Card 4: Qiyam & Nawafil (Opaline Canvas + Solar Gold Trim) */}
+              <div className="bg-opaline-canvas dark:bg-white/[0.04] p-4 rounded-[22px] border border-plum-border dark:border-solar-gold/25 flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-full bg-white/80 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 flex items-center justify-center shadow-2xs">
+                    <div className="w-9 h-9 rounded-full bg-plum-soft dark:bg-solar-gold/20 text-plum-royal dark:text-solar-gold flex items-center justify-center shadow-2xs">
                       <Moon className="w-4 h-4" />
                     </div>
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-rose-900/60 text-rose-950 dark:text-rose-200">
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold">
                       {todayLog?.qiyamNightDone ? (isAr ? 'مسجل 🌟' : 'Logged') : (isAr ? 'قيام الليل' : 'Qiyam')}
                     </span>
                   </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
+                  <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white">
                     {isAr ? 'قيام الليل والسنن الرواتب' : 'Qiyam & Nawafil Guide'}
                   </h4>
                 </div>
@@ -2960,7 +2968,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     setNawafilModalTab('qiyam');
                     setIsNawafilModalOpen(true);
                   }}
-                  className="min-h-[42px] w-full py-2 px-3 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-900 font-bold text-xs cursor-pointer shadow-xs active:scale-95 transition-transform"
+                  className="min-h-[44px] w-full py-2 px-3 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold text-white dark:text-plum-deep font-bold text-xs cursor-pointer shadow-xs active:scale-95 transition-transform"
                 >
                   {isAr ? 'دليل القيام والسنن 🌌' : 'Open Nawafil Guide'}
                 </button>
@@ -2968,16 +2976,16 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             </div>
           </div>
 
-          {/* Calendar Prayer Shield Integration (Habitline Obsidian Banner) */}
+          {/* Calendar Prayer Shield Integration (Royal Plum Cockpit Banner) */}
           {onOpenCalendarShield && (
-            <div className="flex items-center justify-between p-4 rounded-[24px] bg-[#141517] text-white border border-white/10 text-xs shadow-md">
+            <div className="flex items-center justify-between p-4 rounded-[24px] plum-cockpit text-white text-xs">
               <div className="flex items-center gap-3 font-medium">
-                <span className="w-9 h-9 rounded-2xl bg-white/10 flex items-center justify-center text-lg shrink-0">🛡️</span>
+                <span className="w-9 h-9 rounded-2xl bg-white/10 border border-solar-gold/30 flex items-center justify-center text-lg shrink-0">🛡️</span>
                 <div>
                   <span className="font-bold block text-xs sm:text-sm text-white">
                     {isAr ? 'درع الصلوات ومزامنة التقويم' : 'Calendar Prayer Shield'}
                   </span>
-                  <span className="text-[11px] text-zinc-400">
+                  <span className="text-[11px] text-plum-soft/80">
                     {isAr ? 'فحص ملفات .ics لمنع تعارض الاجتماعات مع أوقات الصلاة' : 'Import .ics calendar to guard prayer buffers'}
                   </span>
                 </div>
@@ -2985,7 +2993,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenCalendarShield}
-                className="min-h-[40px] px-4 py-1.5 rounded-full bg-[#bce8c2] hover:bg-[#a7dfb0] text-zinc-950 font-bold text-xs shrink-0 cursor-pointer active:scale-95 transition-all"
+                className="min-h-[44px] px-4 py-2 rounded-full bg-emerald-mist hover:bg-white text-plum-deep font-bold text-xs shrink-0 cursor-pointer active:scale-95 transition-all"
               >
                 {isAr ? 'فحص 📅' : 'Scan 📅'}
               </button>
@@ -3000,31 +3008,31 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {activeQuickSection === 'growth' && (
         <div id="section-wisdom" className="space-y-4 animate-fade-in">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-        {/* Arabic Classical Poetry Card (Habitline Amber Bento) */}
-        <div className="bento-3d-amber rounded-[28px] border border-amber-300/60 dark:border-amber-800/40 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        {/* Arabic Classical Poetry Card (Solar Gold Soft Opaline Card) */}
+        <div className="opaline-glass bg-solar-gold-soft/65 dark:bg-solar-gold/10 rounded-[24px] border border-solar-gold/35 dark:border-solar-gold/25 p-5 sm:p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#141517] text-[#fde6d8] flex items-center justify-center font-bold shadow-xs">
+                <div className="w-10 h-10 rounded-2xl bg-plum-royal text-solar-gold flex items-center justify-center font-bold shadow-xs shrink-0">
                   <Feather className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100 font-serif">
+                  <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100 font-serif">
                     {isAr ? 'ديوان الحكمة والشعر العربي' : 'Classical Arabic Poetry Diwan'}
                   </h3>
-                  <span className="text-[11px] font-bold text-amber-900/80 dark:text-amber-300">
+                  <span className="text-[11px] font-bold text-solar-gold-ink dark:text-solar-gold">
                     {isAr ? 'عيون الشعر التليد وتفكيك المفردات' : 'Odes, Vocabulary & Life Wisdom'}
                   </span>
                 </div>
               </div>
 
-              <span className="text-xs px-3 py-1 rounded-full bg-white/85 dark:bg-amber-900/60 text-amber-950 dark:text-amber-200 font-bold">
+              <span className="text-xs px-3 py-1 rounded-full bg-white/90 dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold font-bold">
                 📜 {isAr ? 'أصالة وبيان' : 'Classics'}
               </span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-zinc-900/70 border border-amber-300/40 dark:border-white/10">
-              <p dir="rtl" lang="ar" className="text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 leading-[2.2] font-quran tashkeel-text">
+            <div className="p-3.5 rounded-2xl bg-white/85 dark:bg-plum-deep/75 border border-solar-gold/30 dark:border-white/10">
+              <p dir="rtl" lang="ar" className="text-xs sm:text-sm text-plum-deep dark:text-zinc-100 leading-[2.2] font-quran tashkeel-text">
                 «عَلى قَدْرِ أَهْلِ العَزْمِ تَأْتِي العَزائِمُ ... وَتَأْتِي عَلَى قَدْرِ الكِرامِ المَكارِمُ»
               </p>
             </div>
@@ -3037,44 +3045,44 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               haptic.vibrateLight();
               onOpenArabicPoetry?.();
             }}
-            className="min-h-[44px] w-full py-2.5 px-4 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-95 cursor-pointer"
+            className="min-h-[44px] w-full py-2.5 px-4 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold text-white dark:text-plum-deep font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-95 cursor-pointer"
           >
             <span>📜</span>
             <span>{isAr ? 'تصفح ديوان الشعر والشرح اللغوي' : 'Open Poetry Diwan'}</span>
-            <span>{isAr ? '←' : '→'}</span>
+            <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Dynamic Daily Wisdom & Mental Models Card (Habitline Sky/Lavender Bento) */}
-        <div className="bento-3d-sky rounded-[28px] border border-sky-300/60 dark:border-sky-800/40 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        {/* Dynamic Daily Wisdom & Mental Models Card (Plum Soft Opaline Card) */}
+        <div className="opaline-glass bg-plum-soft/65 dark:bg-plum-royal/25 rounded-[24px] border border-plum-border dark:border-white/15 p-5 sm:p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#141517] text-sky-200 flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
+                <div className="w-10 h-10 rounded-2xl bg-plum-royal text-solar-gold-soft flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
                   <span>{dailyWisdom.icon}</span>
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
+                    <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                       {isAr ? 'حكمة ونموذج اليوم' : 'Daily Mental Model'}
                     </h3>
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-sky-900/70 text-sky-950 dark:text-sky-200">
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-plum-deep/75 text-plum-royal dark:text-solar-gold">
                       {dailyWisdom.categoryLabelAr}
                     </span>
                   </div>
-                  <span className="text-[11px] font-bold text-sky-900/80 dark:text-sky-300">
+                  <span className="text-[11px] font-bold text-plum-royal/85 dark:text-plum-soft">
                     {dailyWisdom.titleAr} ({dailyWisdom.titleEn})
                   </span>
                 </div>
               </div>
 
-              <span className="text-xs px-3 py-1 rounded-full bg-white/85 dark:bg-sky-900/60 text-sky-950 dark:text-sky-200 font-bold">
+              <span className="text-xs px-3 py-1 rounded-full bg-white/90 dark:bg-plum-deep/75 text-plum-royal dark:text-solar-gold font-bold">
                 💡 {isAr ? 'متجدد يومياً' : 'Daily Fresh'}
               </span>
             </div>
 
             {/* Category Filter Pills on Dashboard */}
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
               {[
                 { id: 'all', label: isAr ? 'الكل' : 'All' },
                 { id: 'mental_models', label: isAr ? 'تفكير' : 'Models' },
@@ -3090,10 +3098,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     haptic.vibrateLight();
                     setWisdomCategory(c.id);
                   }}
-                  className={`text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`touch-target-y text-[11px] font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                     wisdomCategory === c.id
-                      ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950'
-                      : 'bg-white/80 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300'
+                      ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep'
+                      : 'bg-white/85 dark:bg-white/10 text-plum-deep dark:text-zinc-200 border border-plum-border/60 dark:border-white/10'
                   }`}
                 >
                   {c.label}
@@ -3101,7 +3109,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               ))}
             </div>
 
-            <p className="text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed font-medium bg-white/85 dark:bg-zinc-900/70 p-3 rounded-2xl border border-sky-200/60 dark:border-white/10">
+            <p className="text-xs text-plum-deep dark:text-zinc-200 leading-relaxed font-medium bg-white/90 dark:bg-plum-deep/75 p-3 rounded-2xl border border-plum-border/70 dark:border-white/10">
               «{dailyWisdom.summaryAr}»
             </p>
           </div>
@@ -3114,7 +3122,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 haptic.vibrateLight();
                 setIsReadMoreWisdomOpen(true);
               }}
-              className="flex-1 min-h-[42px] py-2 px-3 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-transform active:scale-95 cursor-pointer"
+              className="flex-1 min-h-[44px] py-2 px-3 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold text-white dark:text-plum-deep font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-transform active:scale-95 cursor-pointer"
             >
               <span>📖</span>
               <span>{isAr ? 'اقرأ أكثر والشرح العملي' : 'Read Deep Dive'}</span>
@@ -3127,10 +3135,11 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 haptic.vibrateLight();
                 onOpenLifeWisdom?.();
               }}
-              className="min-h-[42px] py-2 px-3.5 rounded-full bg-white/90 dark:bg-zinc-900 hover:bg-white text-zinc-800 dark:text-zinc-200 font-bold text-xs border border-sky-300/60 dark:border-zinc-700 transition-colors cursor-pointer shrink-0"
+              className="min-h-[44px] py-2 px-3.5 rounded-full bg-white/90 dark:bg-plum-deep/80 hover:bg-white text-plum-deep dark:text-zinc-200 font-bold text-xs border border-plum-border dark:border-white/15 transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
               title={isAr ? 'فتح الخزانة الكاملة' : 'Open Vault'}
             >
-              <span>{isAr ? 'الخزانة الكاملة ←' : 'All Vault →'}</span>
+              <span>{isAr ? 'الخزانة الكاملة' : 'All Vault'}</span>
+              <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -3143,18 +3152,18 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {/* ============================================================ */}
       {activeQuickSection === 'growth' && (
         <div id="section-sports" className="scroll-mt-20">
-      <div className="rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 p-4 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.03)] space-y-4">
+      <div className="rounded-[24px] opaline-glass p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#141517] text-[#ff5500] flex items-center justify-center font-bold text-base shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-plum-royal text-solar-gold flex items-center justify-center font-bold text-base shrink-0">
               <Activity className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                   {isAr ? 'برنامج اليوم الرياضي وتعلم العادات' : 'Adaptive Sports & Habit Learning'}
                 </h3>
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#fde6d8] dark:bg-amber-950/60 text-zinc-900 dark:text-amber-300">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/30">
                   {isAr ? 'مرونة مطلقة' : '100% Flexible'}
                 </span>
               </div>
@@ -3173,32 +3182,32 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               haptic.vibrateLight();
               setIsAnomalyModalOpen(true);
             }}
-            className="px-3.5 py-2 rounded-full bg-[#d4f5dc] dark:bg-emerald-950/50 hover:bg-[#bce8c2] text-zinc-900 dark:text-emerald-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+            className="min-h-[44px] px-3.5 py-2 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 hover:bg-emerald-mist/80 text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/25 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
             title={isAr ? 'توثيق ظرف طارئ وحماية الشعلة' : 'Log Anomaly & Protect Streak'}
           >
-            <ShieldCheck className="w-4 h-4 text-[#1eb814]" />
+            <ShieldCheck className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist" />
             <span>{isAr ? 'ظرف طارئ / حماية الشعلة 🛡️' : 'Log Anomaly / Shield 🛡️'}</span>
           </button>
         </div>
 
         {/* AI Habit Pattern Explanation Banner */}
         {learnedPattern && (
-          <div className="p-3 rounded-2xl bg-[#fde6d8]/60 dark:bg-amber-950/30 border border-amber-300/40 text-xs text-amber-950 dark:text-amber-200 flex items-center justify-between gap-3">
+          <div className="p-3 rounded-2xl bg-solar-gold-soft/75 dark:bg-solar-gold/12 border border-solar-gold/35 text-xs text-plum-deep dark:text-solar-gold-soft flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-base">💡</span>
               <p className="font-medium text-[11px] sm:text-xs">
                 {learnedPattern.explanationAr}
               </p>
             </div>
-            <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-100 shrink-0">
-              دقة {learnedPattern.confidence}%
+            <span className="text-[11px] font-mono font-bold tabular-nums px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-plum-deep/75 text-solar-gold-ink dark:text-solar-gold shrink-0">
+              دقة <bdi dir="ltr">{learnedPattern.confidence}%</bdi>
             </span>
           </div>
         )}
 
         {/* 1-Tap Sport Selector for Today */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 block">
+          <label className="text-xs font-bold text-plum-deep dark:text-zinc-300 block">
             {isAr ? 'حدد نشاطك اليوم حسب رغبتك ومزاجك:' : 'Choose today\'s activity freely:'}
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -3215,10 +3224,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   key={sp.id}
                   type="button"
                   onClick={() => handleSelectSportForToday(sp.id, sp.cat)}
-                  className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer active:scale-95 ${
+                  className={`min-h-[44px] p-2.5 rounded-2xl border text-center transition-all cursor-pointer active:scale-95 ${
                     isSelected
-                      ? 'bg-[#141517] dark:bg-white border-[#141517] dark:border-white text-white dark:text-zinc-950 font-bold shadow-sm'
-                      : 'bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-[#fde6d8]/50'
+                      ? 'bg-plum-royal dark:bg-solar-gold border-plum-royal dark:border-solar-gold text-white dark:text-plum-deep font-bold shadow-sm'
+                      : 'bg-opaline-canvas dark:bg-white/5 border-plum-border/80 dark:border-white/10 text-plum-deep dark:text-zinc-200 hover:bg-solar-gold-soft/60 dark:hover:bg-white/10'
                   }`}
                 >
                   <span className="text-xs block truncate">{isAr ? sp.labelAr : sp.labelEn}</span>
@@ -3236,16 +3245,16 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {/* ============================================================ */}
       {activeQuickSection === 'growth' && (
         <div id="section-languages" className="scroll-mt-20">
-      <div className="rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 p-4 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.03)] space-y-4">
+      <div className="rounded-[24px] opaline-glass p-4 sm:p-6 space-y-4">
         {/* Header: Title, Language Switcher & Stats */}
         <div className="flex items-center justify-between flex-wrap gap-2.5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#141517] text-[#e2defc] flex items-center justify-center font-bold text-lg shadow-xs shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-plum-royal text-plum-soft flex items-center justify-center font-bold text-lg shadow-xs shrink-0">
               <Globe className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100 font-serif">
+                <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100 font-serif">
                   {isAr ? 'الحصيلة اللغوية اليومية' : 'Daily Language Mastery'}
                 </h3>
 
@@ -3257,7 +3266,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       soundSynth.playTactileClick();
                       setIsLangDropdownOpen((prev) => !prev);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#e2defc] dark:bg-indigo-950/60 text-zinc-900 dark:text-indigo-200 hover:opacity-90 transition-opacity cursor-pointer"
+                    className="touch-target-y inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft border border-plum-border dark:border-white/15 hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     <span>{currentLangObj.flag}</span>
                     <span>{isAr ? currentLangObj.nameAr : currentLangObj.nameEn}</span>
@@ -3269,23 +3278,25 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     <div
                       role="dialog"
                       aria-modal="true"
+                      aria-label={isAr ? 'اختر لغة التعلم' : 'Select Target Language'}
                       className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
                       onClick={() => setIsLangDropdownOpen(false)}
                     >
                       <div
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-xs rounded-[26px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl p-3.5 space-y-1.5 animate-scale-up"
+                        className="w-full max-w-xs rounded-[24px] modal-surface border border-plum-border dark:border-white/15 shadow-2xl p-3.5 space-y-1.5 animate-scale-up"
                       >
-                        <div className="flex items-center justify-between px-2 pb-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                          <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                        <div className="flex items-center justify-between px-2 pb-1.5 border-b border-plum-border/60 dark:border-white/10">
+                          <span className="text-xs font-bold text-plum-deep dark:text-zinc-100">
                             {isAr ? '🌍 اختر لغة التعلم' : '🌍 Select Target Language'}
                           </span>
                           <button
                             type="button"
                             onClick={() => setIsLangDropdownOpen(false)}
-                            className="text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-white px-2 py-0.5 rounded-full cursor-pointer"
+                            aria-label={isAr ? 'إغلاق' : 'Close'}
+                            className="min-w-[44px] min-h-[44px] text-zinc-500 hover:text-plum-deep dark:hover:text-white flex items-center justify-center rounded-full cursor-pointer"
                           >
-                            ✕
+                            <X className="w-4 h-4" />
                           </button>
                         </div>
                         {TARGET_LANGUAGES.map((tl) => (
@@ -3298,10 +3309,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                               setActiveLangCode(tl.code);
                               setIsLangDropdownOpen(false);
                             }}
-                            className={`w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition-colors cursor-pointer ${
+                            className={`min-h-[44px] w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition-colors cursor-pointer ${
                               activeLangCode === tl.code
-                                ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                                : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                                ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                                : 'text-plum-deep dark:text-zinc-300 hover:bg-plum-soft/70 dark:hover:bg-white/10'
                             }`}
                           >
                             <span className="flex items-center gap-2.5">
@@ -3317,7 +3328,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   )}
                 </div>
               </div>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium mt-0.5">
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium mt-0.5 tabular-nums">
                 {isAr
                   ? `الورد اليومي: ${homeLangWords.length} كلمات • نسبة الاستبقاء: ${fluencyProfile.retentionRate}% • متقن: ${fluencyProfile.totalMastered} كلمة`
                   : `Daily Quota: ${homeLangWords.length} words • Retention: ${fluencyProfile.retentionRate}% • Mastered: ${fluencyProfile.totalMastered} words`}
@@ -3326,7 +3337,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs px-3 py-1 rounded-full bg-[#e2defc]/80 dark:bg-indigo-950/60 text-zinc-900 dark:text-indigo-300 font-bold">
+            <span className="text-xs px-3 py-1 rounded-full bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft border border-plum-border dark:border-white/15 font-bold">
               {featuredWord?.level ? `${featuredWord.level} • ${featuredWord.partOfSpeech}` : 'A1 • المفردات'}
             </span>
           </div>
@@ -3341,14 +3352,14 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               haptic.vibrateLight();
               setSelectedBentoLevel('ALL');
             }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`touch-target-y px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               selectedBentoLevel === 'ALL'
-                ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
+                ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                : 'bg-plum-soft/65 hover:bg-plum-soft dark:bg-white/5 dark:hover:bg-white/10 text-plum-deep dark:text-zinc-300'
             }`}
           >
             <span>{isAr ? 'الكل' : 'All'}</span>
-            <span className="text-[10px] opacity-75 ms-1.5 font-mono">({bentoLevelCounts.ALL || 0})</span>
+            <span className="text-[11px] opacity-75 ms-1.5 font-mono tabular-nums">({bentoLevelCounts.ALL || 0})</span>
           </button>
           {CEFR_LEVELS_INFO.map((lvl) => {
             const count = bentoLevelCounts[lvl.level] || 0;
@@ -3362,23 +3373,23 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   haptic.vibrateLight();
                   setSelectedBentoLevel(lvl.level);
                 }}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 border ${
+                className={`touch-target-y px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 border ${
                   isSelected
-                    ? 'bg-[#141517] border-[#141517] text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                    : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400'
+                    ? 'bg-plum-royal border-plum-royal text-white dark:bg-solar-gold dark:border-solar-gold dark:text-plum-deep shadow-xs'
+                    : 'bg-white/85 dark:bg-white/5 border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-300 hover:border-plum-royal/40'
                 }`}
               >
                 <span className="font-mono font-bold">{lvl.level}</span>
-                <span className="text-[10px] font-medium">{isAr ? lvl.nameAr : lvl.nameEn}</span>
-                <span className="text-[10px] opacity-75 font-mono">({count})</span>
+                <span className="text-[11px] font-medium">{isAr ? lvl.nameAr : lvl.nameEn}</span>
+                <span className="text-[11px] opacity-75 font-mono tabular-nums">({count})</span>
               </button>
             );
           })}
         </div>
 
-        {/* Featured Word Hero Glance (Habitline Lavender Card) */}
+        {/* Featured Word Hero Glance (Edition 3 Opaline Plum Soft Card) */}
         {featuredWord && (
-          <div className="bento-3d-lavender p-4 sm:p-5 rounded-[24px] border border-indigo-300/50 dark:border-indigo-900/40 flex flex-col gap-3">
+          <div className="bg-plum-soft/70 dark:bg-plum-royal/25 p-4 sm:p-5 rounded-[22px] border border-plum-border dark:border-white/15 flex flex-col gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="flex flex-col gap-1 shrink-0">
@@ -3391,7 +3402,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       speechService.speak(featuredWord.word, currentLangObj.speechCode, 1.0);
                       setTimeout(() => setSpeechPlaying(false), 1200);
                     }}
-                    className="w-11 h-11 rounded-2xl bg-[#141517] hover:bg-zinc-800 text-white flex items-center justify-center shadow-md transition-transform active:scale-95 cursor-pointer"
+                    aria-label={isAr ? 'استمع للنطق الأصلي' : 'Listen Native Pronunciation'}
+                    className="w-11 h-11 rounded-2xl bg-plum-royal hover:bg-plum-deep text-white flex items-center justify-center shadow-md transition-transform active:scale-95 cursor-pointer"
                     title={isAr ? 'استمع للنطق الأصلي (1.0x)' : 'Listen Native Pronunciation (1.0x)'}
                   >
                     <Volume2 className={`w-5 h-5 ${speechPlaying ? 'animate-bounce' : ''}`} />
@@ -3405,36 +3417,36 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       speechService.speak(featuredWord.word, currentLangObj.speechCode, 0.75);
                       setTimeout(() => setSpeechPlaying(false), 1600);
                     }}
-                    className="px-2 py-0.5 rounded-full bg-white/85 dark:bg-zinc-800 text-[10px] font-mono font-bold text-zinc-900 dark:text-indigo-300 hover:bg-white cursor-pointer text-center"
+                    className="touch-target-y px-2 py-0.5 rounded-full bg-white/90 dark:bg-plum-deep/80 border border-plum-border/70 dark:border-white/10 text-[11px] font-mono font-bold text-plum-royal dark:text-solar-gold hover:bg-white cursor-pointer text-center tabular-nums"
                     title={isAr ? 'نطق هادئ وبطيء' : 'Slow audio'}
                   >
                     0.75x 🐢
                   </button>
                 </div>
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white font-serif tracking-tight">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span dir="ltr" className="text-xl sm:text-2xl font-bold text-plum-deep dark:text-white font-serif">
                       {featuredWord.word}
                     </span>
                     <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
                       {featuredWord.phonetic}
                     </span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#bce8c2] text-zinc-950">
+                    <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist">
                       {featuredWord.level}
                     </span>
                   </div>
-                  <p className="text-sm font-bold text-[#1eb814] dark:text-emerald-400 font-sans">
+                  <p className="text-sm font-bold text-emerald-jewel dark:text-emerald-mist font-sans">
                     {featuredWord.translationAr}
                   </p>
                 </div>
               </div>
 
               {/* Context Sentence Preview */}
-              <div className="max-w-md bg-white/90 dark:bg-zinc-900/80 p-3 rounded-2xl border border-indigo-200/60 dark:border-zinc-700/60 text-xs space-y-1">
-                <p dir="ltr" className="font-serif font-semibold text-zinc-900 dark:text-zinc-100 text-start leading-relaxed">
+              <div className="max-w-md bg-white/90 dark:bg-plum-deep/80 p-3 rounded-2xl border border-plum-border/80 dark:border-white/15 text-xs space-y-1">
+                <p dir="ltr" className="font-serif font-semibold text-plum-deep dark:text-zinc-100 text-start leading-relaxed">
                   “{featuredWord.contextSentence}”
                 </p>
-                <p className="text-[#1eb814] dark:text-emerald-400 font-sans text-start leading-relaxed font-medium">
+                <p className="text-emerald-jewel dark:text-emerald-mist font-sans text-start leading-relaxed font-medium">
                   «{featuredWord.contextSentenceAr}»
                 </p>
               </div>
@@ -3442,8 +3454,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
 
             {/* Clickable Collocations Chips */}
             {featuredWord.collocations && featuredWord.collocations.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-indigo-200/50 dark:border-zinc-800/60">
-                <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-400 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-plum-border/60 dark:border-white/10">
+                <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 shrink-0">
                   {isAr ? '🔗 متلازمات شائعة:' : '🔗 Collocations:'}
                 </span>
                 {featuredWord.collocations.map((col, idx) => (
@@ -3454,7 +3466,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       soundSynth.playTactileClick();
                       speechService.speak(col, currentLangObj.speechCode, 0.95);
                     }}
-                    className="px-2.5 py-0.5 rounded-full bg-white/85 hover:bg-white dark:bg-indigo-950/60 text-zinc-900 dark:text-indigo-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+                    className="touch-target-y px-2.5 py-1 rounded-full bg-white/90 hover:bg-white dark:bg-plum-deep/75 text-plum-deep dark:text-plum-soft border border-plum-border/60 dark:border-white/10 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-all active:scale-95"
                     title={isAr ? 'انقر للاستماع للنطق' : 'Click to listen'}
                   >
                     <span>{col}</span>
@@ -3466,10 +3478,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
 
             {/* Memory Hook */}
             {featuredWord.mnemonicHook && (
-              <div className="text-[11px] text-amber-950 dark:text-amber-200 bg-[#fde6d8]/85 dark:bg-amber-500/15 px-3 py-2 rounded-2xl border border-amber-300/60 flex items-start gap-2">
+              <div className="text-[11px] text-plum-deep dark:text-solar-gold-soft bg-solar-gold-soft/85 dark:bg-solar-gold/15 px-3 py-2 rounded-2xl border border-solar-gold/35 flex items-start gap-2">
                 <span className="text-sm shrink-0">🧠</span>
                 <div>
-                  <span className="font-bold block text-[10px] text-amber-900 dark:text-amber-300">
+                  <span className="font-bold block text-[11px] text-solar-gold-ink dark:text-solar-gold">
                     {isAr ? 'خطاف الذاكرة الصوري للربط الذهني:' : 'Visual Mnemonic Hook:'}
                   </span>
                   <span>{featuredWord.mnemonicHook}</span>
@@ -3489,7 +3501,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               haptic.vibrateLight();
               setIsHomeQuizOpen(true);
             }}
-            className="w-full py-3.5 px-4 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
+            className="min-h-[48px] w-full py-3.5 px-4 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
           >
             <span className="text-base">🎯</span>
             <span>{isAr ? 'اختبار الكلمات اليومي' : 'Daily Vocab Quiz'}</span>
@@ -3503,10 +3515,11 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               haptic.vibrateLight();
               setIsLanguageMovesOpen(true);
             }}
-            className="w-full py-3.5 px-4 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+            className="min-h-[48px] w-full py-3.5 px-4 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold text-white dark:text-plum-deep font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
           >
             <span className="text-base">🎴</span>
-            <span>{isAr ? 'عرض البطاقات والتدريب ←' : 'Flashcards & Moves Lab →'}</span>
+            <span>{isAr ? 'عرض البطاقات والتدريب' : 'Flashcards & Moves Lab'}</span>
+            <ChevronRight className="w-4 h-4 rtl:-scale-x-100" aria-hidden="true" />
           </button>
         </div>
 
@@ -3520,7 +3533,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 haptic.vibrateLight();
                 onOpenCustomDeck();
               }}
-              className="w-full py-2.5 px-3 rounded-full bg-[#e2defc]/70 dark:bg-indigo-950/40 hover:bg-[#e2defc] text-zinc-900 dark:text-indigo-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="min-h-[44px] w-full py-2.5 px-3 rounded-full bg-plum-soft/80 dark:bg-plum-royal/35 hover:bg-plum-soft dark:hover:bg-plum-royal/50 text-plum-royal dark:text-plum-soft border border-plum-border dark:border-white/15 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <span>📥</span>
               <span>{isAr ? 'استيراد حزم وبطاقات مخصصة (CSV / Anki / JSON) ✨' : 'Import Custom Decks & Cards (CSV / Anki / JSON) ✨'}</span>
@@ -3536,13 +3549,13 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
       {/* ============================================================ */}
       {activeQuickSection === 'stations' && (
         <div id="section-circadian" className="scroll-mt-20">
-      <div className="rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 p-4 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.03)] space-y-4">
+      <div className="rounded-[24px] opaline-glass p-4 sm:p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#141517] text-[#fde6d8] flex items-center justify-center font-bold text-base shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-plum-royal text-solar-gold flex items-center justify-center font-bold text-base shrink-0">
             ☀️
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
               {isAr ? 'الإيقاع الحيوي ومسار اليوم' : 'Circadian Timeline & Guidance'}
             </h3>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -3554,7 +3567,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         <div className="space-y-4 pt-1">
           <Suspense
             fallback={
-              <div className="h-52 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+              <div className="h-52 rounded-[24px] opaline-glass motion-safe:animate-pulse" />
             }
           >
             <DailyCircadianTimeline
@@ -3604,26 +3617,27 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <div
                 role="dialog"
                 aria-modal="true"
+                aria-label={dailyWisdom.titleAr}
                 className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
                 onClick={() => setIsReadMoreWisdomOpen(false)}
               >
                 <div
-                  className="w-full max-w-lg modal-surface border border-white/15 rounded-[28px] overflow-hidden max-h-[90dvh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200"
+                  className="w-full max-w-lg modal-surface border border-plum-border dark:border-white/15 rounded-[28px] overflow-hidden max-h-[90dvh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="celestial-obsidian-stage text-white p-5 border-b border-white/10 flex items-center justify-between gap-3">
+                  <div className="plum-cockpit text-white p-5 border-b border-white/10 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-2xl shrink-0">
+                      <div className="w-11 h-11 rounded-2xl bg-white/10 border border-solar-gold/30 flex items-center justify-center text-2xl shrink-0">
                         {dailyWisdom.icon}
                       </div>
                       <div>
-                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[10px] font-bold mb-0.5">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35 text-[11px] font-bold mb-0.5">
                           {dailyWisdom.categoryLabelAr}
                         </span>
                         <h3 className="text-base font-bold text-white">
                           {dailyWisdom.titleAr}
                         </h3>
-                        <span className="text-xs font-mono text-zinc-300">
+                        <span className="text-xs font-mono text-plum-soft/80">
                           {dailyWisdom.titleEn}
                         </span>
                       </div>
@@ -3631,19 +3645,20 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsReadMoreWisdomOpen(false)}
-                      className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      aria-label={isAr ? 'إغلاق' : 'Close'}
+                      className="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                     >
-                      ✕
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
 
                   <div className="p-5 sm:p-6 space-y-3.5 text-xs leading-relaxed overflow-y-auto overscroll-contain">
-                    <div className="p-3.5 rounded-[22px] bento-3d-sky border border-sky-300/60 dark:border-sky-800/40 text-sky-950 dark:text-sky-100 font-bold text-xs sm:text-sm">
+                    <div className="p-3.5 rounded-[20px] bg-plum-soft/80 dark:bg-plum-royal/30 border border-plum-border dark:border-white/15 text-plum-deep dark:text-plum-soft font-bold text-xs sm:text-sm">
                       «{dailyWisdom.summaryAr}»
                     </div>
 
-                    <div className="space-y-1.5 p-4 rounded-[22px] surface-card-3d border border-zinc-200/80 dark:border-white/10">
-                      <h4 className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 text-xs sm:text-sm">
+                    <div className="space-y-1.5 p-4 rounded-[20px] opaline-glass">
+                      <h4 className="font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-1.5 text-xs sm:text-sm">
                         <span>🧠</span>
                         <span>{isAr ? 'الخلفية العلمية والشرح' : 'Scientific Explanation'}</span>
                       </h4>
@@ -3652,23 +3667,23 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       </p>
                     </div>
 
-                    <div className="space-y-1.5 p-4 rounded-[22px] bento-3d-mint border border-emerald-300/60 dark:border-emerald-800/40">
-                      <h4 className="font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5 text-xs sm:text-sm">
+                    <div className="space-y-1.5 p-4 rounded-[20px] bg-emerald-mist/80 dark:bg-emerald-jewel/20 border border-emerald-jewel/30 dark:border-emerald-mist/25">
+                      <h4 className="font-bold text-emerald-jewel dark:text-emerald-mist flex items-center gap-1.5 text-xs sm:text-sm">
                         <span>📌</span>
                         <span>{isAr ? 'الخطوة العملية المباشرة' : 'Practical Action'}</span>
                       </h4>
-                      <p className="text-emerald-900 dark:text-emerald-100 font-medium leading-relaxed">
+                      <p className="text-plum-deep dark:text-emerald-mist/90 font-medium leading-relaxed">
                         {dailyWisdom.practicalActionAr}
                       </p>
                     </div>
 
                     {dailyWisdom.realLifeExampleAr && (
-                      <div className="space-y-1.5 p-4 rounded-[22px] bento-3d-amber border border-amber-300/60 dark:border-amber-800/40">
-                        <h4 className="font-bold text-amber-950 dark:text-amber-200 flex items-center gap-1.5 text-xs sm:text-sm">
+                      <div className="space-y-1.5 p-4 rounded-[20px] bg-solar-gold-soft/80 dark:bg-solar-gold/15 border border-solar-gold/35 dark:border-solar-gold/25">
+                        <h4 className="font-bold text-solar-gold-ink dark:text-solar-gold flex items-center gap-1.5 text-xs sm:text-sm">
                           <span>💡</span>
                           <span>{isAr ? 'مثال واقعي تطبيقي' : 'Real-Life Example'}</span>
                         </h4>
-                        <p className="text-amber-900 dark:text-amber-100 leading-relaxed">
+                        <p className="text-plum-deep dark:text-solar-gold-soft/90 leading-relaxed">
                           {dailyWisdom.realLifeExampleAr}
                         </p>
                       </div>
@@ -3684,7 +3699,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                           navigator.clipboard.writeText(txt);
                           onRewardToast(isAr ? '📋 تم نسخ النموذج بنجاح!' : 'Copied to clipboard!');
                         }}
-                        className="flex-1 py-3 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition-transform active:scale-95 cursor-pointer"
+                        className="min-h-[44px] flex-1 py-3 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition-transform active:scale-95 cursor-pointer"
                       >
                         <span>📋</span>
                         <span>{isAr ? 'نسخ الحكمة' : 'Copy Wisdom'}</span>
@@ -3692,7 +3707,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsReadMoreWisdomOpen(false)}
-                        className="py-3 px-5 rounded-full surface-card-3d border border-zinc-200/80 dark:border-white/10 text-zinc-800 dark:text-zinc-200 font-bold text-xs transition-colors cursor-pointer"
+                        className="min-h-[44px] py-3 px-5 rounded-full opaline-glass border border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-200 font-bold text-xs transition-colors cursor-pointer"
                       >
                         {isAr ? 'إغلاق' : 'Close'}
                       </button>
@@ -3707,24 +3722,25 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <div
                 role="dialog"
                 aria-modal="true"
+                aria-label={isAr ? 'مواعيدي والجدول اليومي' : 'My Schedule & Active Mode'}
                 className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
                 onClick={() => setIsQuickScheduleOpen(false)}
               >
                 <div
-                  className="w-full max-w-lg modal-surface border border-white/15 rounded-[28px] overflow-hidden max-h-[90dvh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200"
+                  className="w-full max-w-lg modal-surface border border-plum-border dark:border-white/15 rounded-[28px] overflow-hidden max-h-[90dvh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Header */}
-                  <div className="celestial-obsidian-stage text-white p-5 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+                  <div className="plum-cockpit text-white p-5 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/35 flex items-center justify-center text-2xl shrink-0">
+                      <div className="w-11 h-11 rounded-2xl bg-solar-gold/20 border border-solar-gold/35 flex items-center justify-center text-2xl shrink-0">
                         ⏰
                       </div>
                       <div>
                         <h3 className="text-base font-bold text-white">
                           {isAr ? 'مواعيدي والجدول اليومي والوضع الحالي' : 'My Schedule, Appointments & Active Mode'}
                         </h3>
-                        <p className="text-[11px] text-zinc-300">
+                        <p className="text-[11px] text-plum-soft/80">
                           {isAr
                             ? 'افتح مفكرة مواعيدك ومناسباتك أو خصّص ساعات عملك ورياضتك بضغطة واحدة'
                             : 'Open your appointments journal or customize your work & workout hours'}
@@ -3734,17 +3750,18 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsQuickScheduleOpen(false)}
-                      className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      aria-label={isAr ? 'إغلاق' : 'Close'}
+                      className="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                     >
-                      ✕
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
 
                   <div className="p-4 sm:p-5 space-y-4 overflow-y-auto overscroll-contain text-xs">
                     {/* 0. Direct 1-Tap Gateway to Daily Appointments, Occasions & Gift Prep */}
-                    <div className="p-3.5 rounded-[22px] bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-emerald-500/15 border-2 border-amber-400/60 dark:border-amber-500/35 flex items-center justify-between gap-3">
+                    <div className="p-3.5 rounded-[20px] bg-solar-gold-soft/80 dark:bg-solar-gold/15 border border-solar-gold/45 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <span className="font-bold text-zinc-950 dark:text-white block text-xs sm:text-sm">
+                        <span className="font-bold text-plum-deep dark:text-white block text-xs sm:text-sm">
                           {isAr ? '📅 مفكرة المواعيد والمناسبات والهدايا' : '📅 Appointments, Occasions & Gift Prep'}
                         </span>
                         <span className="text-[11px] text-zinc-600 dark:text-zinc-300 block mt-0.5">
@@ -3761,16 +3778,17 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                           setIsQuickScheduleOpen(false);
                           setIsSmartAppointmentsOpen(true);
                         }}
-                        className="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0 cursor-pointer shadow-sm active:scale-95 transition-transform"
+                        className="min-h-[44px] px-3.5 py-2 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs shrink-0 cursor-pointer shadow-sm active:scale-95 transition-transform inline-flex items-center gap-1"
                       >
-                        {isAr ? 'فتح المفكرة ←' : 'Open ←'}
+                        <span>{isAr ? 'فتح المفكرة' : 'Open'}</span>
+                        <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
                       </button>
                     </div>
 
                     {/* 1. Instant Manual Station Mode Switcher */}
-                    <div className="p-4 rounded-[22px] bento-3d-mint border border-emerald-300/60 dark:border-emerald-800/40 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-zinc-900 dark:text-white text-xs sm:text-sm">
+                    <div className="p-4 rounded-[20px] bg-emerald-mist/75 dark:bg-emerald-jewel/20 border border-emerald-jewel/30 dark:border-emerald-mist/25 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-plum-deep dark:text-white text-xs sm:text-sm">
                           {isAr ? '⚡ ما هو وضعك الحالي الآن؟ (تبديل فوري)' : '⚡ What is your mode right now?'}
                         </span>
                         {activeManualOverride && (
@@ -3781,7 +3799,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                                 manualStationOverride: undefined,
                               })
                             }
-                            className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/90 text-emerald-900 cursor-pointer"
+                            className="touch-target-y text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-plum-deep/80 text-emerald-jewel dark:text-emerald-mist cursor-pointer"
                           >
                             {isAr ? 'إعادة للوضع التلقائي 🔄' : 'Auto Mode 🔄'}
                           </button>
@@ -3821,10 +3839,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                                 });
                                 setIsQuickScheduleOpen(false);
                               }}
-                              className={`p-2.5 rounded-2xl border text-start font-bold transition-all cursor-pointer active:scale-95 ${
+                              className={`min-h-[44px] p-2.5 rounded-2xl border text-start font-bold transition-all cursor-pointer active:scale-95 ${
                                 isCurrent
-                                  ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950 border-transparent shadow-sm'
-                                  : 'bg-white/85 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-emerald-200/70 dark:border-zinc-700'
+                                  ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep border-transparent shadow-sm'
+                                  : 'bg-white/90 dark:bg-plum-deep/75 text-plum-deep dark:text-zinc-200 border-emerald-jewel/25 dark:border-white/15'
                               }`}
                             >
                               {mode.label}
@@ -3835,13 +3853,13 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     </div>
 
                     {/* 2. Work Start & End Hours */}
-                    <div className="p-4 rounded-[22px] bento-3d-sky border border-sky-300/60 dark:border-sky-800/40 space-y-3">
-                      <span className="font-bold text-zinc-900 dark:text-white block text-xs sm:text-sm">
+                    <div className="p-4 rounded-[20px] bg-plum-soft/75 dark:bg-plum-royal/25 border border-plum-border dark:border-white/15 space-y-3">
+                      <span className="font-bold text-plum-deep dark:text-white block text-xs sm:text-sm">
                         {isAr ? '💼 مواعيد ساعات العمل أو الدراسة الرسمية:' : '💼 Official Work / Study Hours:'}
                       </span>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                        <label className="block text-[11px] font-bold text-plum-royal dark:text-zinc-300 mb-1.5">
                           {isAr ? 'بداية العمل:' : 'Work Starts:'}
                         </label>
                         <div className="grid grid-cols-5 gap-1.5">
@@ -3856,10 +3874,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                               key={opt.h}
                               type="button"
                               onClick={() => handleSaveScheduleConfig({ workStartHour: opt.h })}
-                              className={`py-2 rounded-xl font-bold transition-all cursor-pointer ${
+                              className={`min-h-[44px] py-2 rounded-xl font-bold tabular-nums transition-all cursor-pointer ${
                                 userWorkStartHour === opt.h
-                                  ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                                  : 'bg-white/85 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-sky-200/70 dark:border-zinc-700'
+                                  ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                                  : 'bg-white/90 dark:bg-plum-deep/75 text-plum-deep dark:text-zinc-300 border border-plum-border dark:border-white/15'
                               }`}
                             >
                               {opt.l}
@@ -3869,7 +3887,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                        <label className="block text-[11px] font-bold text-plum-royal dark:text-zinc-300 mb-1.5">
                           {isAr ? 'نهاية العمل (لن يزعجك التطبيق بالرياضة قبل هذا الوقت):' : 'Work Ends:'}
                         </label>
                         <div className="grid grid-cols-6 gap-1.5">
@@ -3894,10 +3912,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                                   workoutStartHour: nextWorkout,
                                 });
                               }}
-                              className={`py-2 rounded-xl font-bold transition-all cursor-pointer ${
+                              className={`min-h-[44px] py-2 rounded-xl font-bold tabular-nums transition-all cursor-pointer ${
                                 userWorkEndHour === opt.h
-                                  ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                                  : 'bg-white/85 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-sky-200/70 dark:border-zinc-700'
+                                  ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                                  : 'bg-white/90 dark:bg-plum-deep/75 text-plum-deep dark:text-zinc-300 border border-plum-border dark:border-white/15'
                               }`}
                             >
                               {opt.l}
@@ -3908,8 +3926,8 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                     </div>
 
                     {/* 3. Preferred Workout Hour */}
-                    <div className="p-4 rounded-[22px] bento-3d-amber border border-amber-300/60 dark:border-amber-800/40 space-y-2.5">
-                      <span className="font-bold text-zinc-900 dark:text-white block text-xs sm:text-sm">
+                    <div className="p-4 rounded-[20px] bg-solar-gold-soft/75 dark:bg-solar-gold/12 border border-solar-gold/35 dark:border-solar-gold/25 space-y-2.5">
+                      <span className="font-bold text-plum-deep dark:text-white block text-xs sm:text-sm">
                         {isAr ? '🏋️ الموعد اليومي المفضل للرياضة:' : '🏋️ Preferred Daily Workout Time:'}
                       </span>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -3930,10 +3948,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                                 workoutPreference: opt.h === -1 ? 'none_rest' : (routineAns?.workoutPreference === 'none_rest' ? 'gym_iron' : (routineAns?.workoutPreference || 'gym_iron')),
                               })
                             }
-                            className={`py-2 px-2.5 rounded-xl font-bold transition-all cursor-pointer ${
+                            className={`min-h-[44px] py-2 px-2.5 rounded-xl font-bold tabular-nums transition-all cursor-pointer ${
                               userWorkoutStartHour === opt.h
-                                ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                                : 'bg-white/85 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-amber-200/70 dark:border-zinc-700'
+                                ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                                : 'bg-white/90 dark:bg-plum-deep/75 text-plum-deep dark:text-zinc-300 border border-solar-gold/30 dark:border-white/15'
                             }`}
                           >
                             {opt.l}
@@ -3951,7 +3969,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                             setIsQuickScheduleOpen(false);
                             onOpenLifestyleModal();
                           }}
-                          className="px-4 py-2.5 rounded-full surface-card-3d border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 font-bold text-xs cursor-pointer"
+                          className="min-h-[44px] px-4 py-2.5 rounded-full opaline-glass border border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-200 font-bold text-xs cursor-pointer"
                         >
                           {isAr ? 'تخصيص المحطات المتقدم ⚙️' : 'Advanced Stations ⚙️'}
                         </button>
@@ -3959,7 +3977,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsQuickScheduleOpen(false)}
-                        className="ms-auto px-6 py-2.5 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs shadow-md cursor-pointer active:scale-95 transition-transform"
+                        className="min-h-[44px] ms-auto px-6 py-2.5 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs shadow-md cursor-pointer active:scale-95 transition-transform"
                       >
                         {isAr ? 'تم الحفظ ✓' : 'Done ✓'}
                       </button>

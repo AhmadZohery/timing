@@ -34,7 +34,7 @@ interface DailyStationsRoadmapProps {
   className?: string;
 }
 
-// Compact themes for the 6 daily milestones
+// Edition 3 compact themes for the daily milestones (Opaline Plum, Jewel Emerald & Solar Gold)
 const MILESTONE_THEMES: Record<
   StationId,
   {
@@ -48,84 +48,84 @@ const MILESTONE_THEMES: Record<
   }
 > = {
   COMMUTE_MORNING: {
-    gradient: 'from-amber-500/20 via-orange-500/10 to-transparent',
-    activeBorder: 'border-amber-400 dark:border-amber-500',
-    activeRing: 'ring-amber-400/30',
-    activeBadge: 'bg-amber-500 text-slate-950 font-black',
-    textAccent: 'text-amber-700 dark:text-amber-300',
-    dotColor: 'bg-amber-500',
+    gradient: 'from-solar-gold-soft/80 via-opaline-canvas to-transparent dark:from-solar-gold/15 dark:via-plum-deep/40 dark:to-transparent',
+    activeBorder: 'border-solar-gold/55 dark:border-solar-gold/45',
+    activeRing: 'ring-solar-gold/35',
+    activeBadge: 'bg-solar-gold-soft text-solar-gold-ink font-bold',
+    textAccent: 'text-solar-gold-ink dark:text-solar-gold',
+    dotColor: 'bg-solar-gold',
     emoji: '🌅',
   },
   WORK_MICRO_SPRINT: {
-    gradient: 'from-indigo-500/20 via-sky-500/10 to-transparent',
-    activeBorder: 'border-indigo-400 dark:border-indigo-500',
-    activeRing: 'ring-indigo-400/30',
-    activeBadge: 'bg-indigo-600 text-white font-black',
-    textAccent: 'text-indigo-700 dark:text-indigo-300',
-    dotColor: 'bg-indigo-500',
+    gradient: 'from-plum-soft/85 via-opaline-canvas to-transparent dark:from-plum-royal/35 dark:via-plum-deep/40 dark:to-transparent',
+    activeBorder: 'border-plum-royal/45 dark:border-plum-soft/35',
+    activeRing: 'ring-plum-royal/30',
+    activeBadge: 'bg-plum-royal text-white font-bold',
+    textAccent: 'text-plum-royal dark:text-plum-soft',
+    dotColor: 'bg-plum-royal',
     emoji: '⚡',
   },
   GYM_ANCHOR: {
-    gradient: 'from-rose-500/20 via-purple-500/10 to-transparent',
-    activeBorder: 'border-rose-400 dark:border-rose-500',
-    activeRing: 'ring-rose-400/30',
-    activeBadge: 'bg-rose-600 text-white font-black',
-    textAccent: 'text-rose-700 dark:text-rose-300',
-    dotColor: 'bg-rose-500',
+    gradient: 'from-solar-gold-soft/75 via-plum-soft/35 to-transparent dark:from-solar-gold/15 dark:via-plum-royal/25 dark:to-transparent',
+    activeBorder: 'border-solar-gold/55 dark:border-solar-gold/45',
+    activeRing: 'ring-solar-gold/35',
+    activeBadge: 'bg-plum-royal text-solar-gold font-bold',
+    textAccent: 'text-solar-gold-ink dark:text-solar-gold',
+    dotColor: 'bg-solar-gold',
     emoji: '🏋️',
   },
   EVENING_SPRINT: {
-    gradient: 'from-violet-500/20 via-fuchsia-500/10 to-transparent',
-    activeBorder: 'border-violet-400 dark:border-violet-500',
-    activeRing: 'ring-violet-400/30',
-    activeBadge: 'bg-violet-600 text-white font-black',
-    textAccent: 'text-violet-700 dark:text-violet-300',
-    dotColor: 'bg-violet-500',
+    gradient: 'from-plum-soft/80 via-solar-gold-soft/30 to-transparent dark:from-plum-royal/35 dark:via-plum-deep/40 dark:to-transparent',
+    activeBorder: 'border-plum-royal/45 dark:border-solar-gold/35',
+    activeRing: 'ring-plum-royal/30',
+    activeBadge: 'bg-plum-royal text-white font-bold',
+    textAccent: 'text-plum-royal dark:text-plum-soft',
+    dotColor: 'bg-plum-royal',
     emoji: '💻',
   },
   RETROSPECTIVE_CHECKIN: {
-    gradient: 'from-teal-500/20 via-emerald-500/10 to-transparent',
-    activeBorder: 'border-teal-400 dark:border-teal-500',
-    activeRing: 'ring-teal-400/30',
-    activeBadge: 'bg-teal-600 text-white font-black',
-    textAccent: 'text-teal-700 dark:text-teal-300',
-    dotColor: 'bg-teal-500',
+    gradient: 'from-emerald-mist/85 via-opaline-canvas to-transparent dark:from-emerald-jewel/25 dark:via-plum-deep/40 dark:to-transparent',
+    activeBorder: 'border-emerald-jewel/45 dark:border-emerald-mist/35',
+    activeRing: 'ring-emerald-jewel/30',
+    activeBadge: 'bg-emerald-jewel text-white font-bold',
+    textAccent: 'text-emerald-jewel dark:text-emerald-mist',
+    dotColor: 'bg-emerald-jewel',
     emoji: '📊',
   },
   GRAND_REWARD_STATE: {
-    gradient: 'from-emerald-500/20 via-teal-500/10 to-transparent',
-    activeBorder: 'border-emerald-400 dark:border-emerald-500',
-    activeRing: 'ring-emerald-400/30',
-    activeBadge: 'bg-emerald-600 text-white font-black',
-    textAccent: 'text-emerald-700 dark:text-emerald-300',
-    dotColor: 'bg-emerald-500',
+    gradient: 'from-emerald-mist/80 via-solar-gold-soft/40 to-transparent dark:from-emerald-jewel/25 dark:via-solar-gold/15 dark:to-transparent',
+    activeBorder: 'border-emerald-jewel/50 dark:border-solar-gold/40',
+    activeRing: 'ring-emerald-jewel/30',
+    activeBadge: 'bg-emerald-jewel text-white font-bold',
+    textAccent: 'text-emerald-jewel dark:text-emerald-mist',
+    dotColor: 'bg-emerald-jewel',
     emoji: '🏆',
   },
   ONE_SEC_FRICTION: {
-    gradient: 'from-yellow-500/20 to-transparent',
-    activeBorder: 'border-yellow-400',
-    activeRing: 'ring-yellow-400/30',
-    activeBadge: 'bg-yellow-600 text-white font-black',
-    textAccent: 'text-yellow-700',
-    dotColor: 'bg-yellow-500',
+    gradient: 'from-solar-gold-soft/80 to-transparent dark:from-solar-gold/15 dark:to-transparent',
+    activeBorder: 'border-solar-gold/50',
+    activeRing: 'ring-solar-gold/30',
+    activeBadge: 'bg-solar-gold-ink text-white font-bold',
+    textAccent: 'text-solar-gold-ink dark:text-solar-gold',
+    dotColor: 'bg-solar-gold',
     emoji: '⏱️',
   },
   SOCIAL_MEDIA_BREAK: {
-    gradient: 'from-purple-500/20 to-transparent',
-    activeBorder: 'border-purple-400',
-    activeRing: 'ring-purple-400/30',
-    activeBadge: 'bg-purple-600 text-white font-black',
-    textAccent: 'text-purple-700',
-    dotColor: 'bg-purple-500',
+    gradient: 'from-plum-soft/80 to-transparent dark:from-plum-royal/30 dark:to-transparent',
+    activeBorder: 'border-plum-royal/40',
+    activeRing: 'ring-plum-royal/30',
+    activeBadge: 'bg-plum-royal text-white font-bold',
+    textAccent: 'text-plum-royal dark:text-plum-soft',
+    dotColor: 'bg-plum-royal',
     emoji: '🛡️',
   },
   HOME: {
-    gradient: 'from-slate-500/15 to-transparent',
-    activeBorder: 'border-slate-400',
-    activeRing: 'ring-slate-400/30',
-    activeBadge: 'bg-slate-700 text-white',
-    textAccent: 'text-slate-700',
-    dotColor: 'bg-slate-500',
+    gradient: 'from-plum-soft/60 to-transparent dark:from-white/5 dark:to-transparent',
+    activeBorder: 'border-plum-border',
+    activeRing: 'ring-plum-border/40',
+    activeBadge: 'bg-plum-deep text-white font-bold',
+    textAccent: 'text-plum-deep dark:text-zinc-200',
+    dotColor: 'bg-plum-royal',
     emoji: '🏠',
   },
 };
@@ -214,21 +214,21 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
 
   return (
     <div
-      className={`rounded-[30px] surface-card-3d border border-zinc-200/80 dark:border-white/10 p-4 sm:p-5 space-y-4 relative overflow-hidden transition-all ${className}`}
+      className={`rounded-[24px] opaline-glass p-4 sm:p-5 space-y-4 relative overflow-hidden transition-all ${className}`}
     >
       {/* 1. Header Bar: Title, Persona Badge, and Velocity Progress */}
       <div className="flex items-center justify-between gap-2 flex-wrap relative z-10">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-[#1eb814]/15 text-[#1eb814] flex items-center justify-center text-sm font-bold shrink-0">
+          <div className="w-9 h-9 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist flex items-center justify-center text-sm font-bold shrink-0">
             🧭
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-sm font-bold text-plum-deep dark:text-zinc-100">
               {isAr ? 'خريطة محطات اليوم' : 'Daily Stations Roadmap'}
             </h3>
 
             {/* Persona Badge */}
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/10 inline-flex items-center gap-1">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-plum-soft dark:bg-white/10 text-plum-royal dark:text-zinc-200 border border-plum-border dark:border-white/10 inline-flex items-center gap-1">
               <span>{personaConfig.avatarEmoji}</span>
               <span>{isAr ? personaConfig.titleAr : personaConfig.titleEn}</span>
               {onOpenLifestyleModal && (
@@ -239,7 +239,7 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
                     soundSynth.playTactileClick();
                     onOpenLifestyleModal();
                   }}
-                  className="ms-1 text-[#1eb814] hover:underline cursor-pointer font-bold"
+                  className="touch-target-y ms-1 text-emerald-jewel dark:text-emerald-mist hover:underline cursor-pointer font-bold"
                 >
                   {isAr ? 'تخصيص' : 'Edit'}
                 </button>
@@ -250,19 +250,19 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
 
         {/* Compact Progress Gauge */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="w-16 sm:w-24 h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+          <div className="w-16 sm:w-24 h-2 rounded-full bg-plum-soft dark:bg-zinc-800 overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#1eb814] transition-all duration-500 ease-out"
+              className="h-full rounded-full bg-emerald-jewel dark:bg-emerald-mist transition-all duration-500 ease-out"
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <span className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 tabular-nums">
-            {completedCount}/{totalCount}
+          <span className="text-xs font-mono font-bold text-plum-deep dark:text-zinc-300 tabular-nums">
+            <bdi dir="ltr">{completedCount}/{totalCount}</bdi>
           </span>
         </div>
       </div>
 
-      {/* 2. Clean 2-Column / 3-Column Habitline Station Cards (Mobile-Friendly 56px+ Touch Targets) */}
+      {/* 2. Clean 2-Column / 3-Column Edition 3 Station Cards (Mobile-Friendly 58px+ Touch Targets) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 relative z-10 select-none">
         {allStationIds.map((stId, idx) => {
           const meta = resolveStationMetadata(stId, personaId, overrides, isAr);
@@ -282,31 +282,31 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
                 setSelectedStationId(stId);
                 handleLaunchStation(stId);
               }}
-              className={`relative min-h-[58px] p-2.5 rounded-[22px] border text-start flex items-center justify-between gap-2 transition-all cursor-pointer ${
+              className={`relative min-h-[58px] p-2.5 rounded-[20px] border text-start flex items-center justify-between gap-2 transition-all cursor-pointer ${
                 isCompleted
-                  ? 'bento-3d-mint border-[#1eb814]/50 text-zinc-900 dark:text-emerald-100'
+                  ? 'bg-emerald-mist/85 dark:bg-emerald-jewel/25 border-emerald-jewel/35 text-plum-deep dark:text-emerald-mist'
                   : isSelected
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 border-[#141517] dark:border-white shadow-md'
+                  ? 'bg-plum-royal text-white border-solar-gold/50 shadow-md'
                   : isSuggestedNow
-                  ? 'bento-3d-lavender border-indigo-400/40'
-                  : 'surface-card-3d hover:bg-zinc-100 dark:hover:bg-zinc-800 border-zinc-200/70 dark:border-white/10'
+                  ? 'bg-solar-gold-soft/85 dark:bg-solar-gold/15 border-solar-gold/45 text-plum-deep dark:text-zinc-100'
+                  : 'bg-white/80 dark:bg-white/[0.04] hover:bg-plum-soft/60 dark:hover:bg-white/[0.08] border-plum-border/80 dark:border-white/10'
               }`}
             >
               {isSelected && (
                 <motion.span
                   layoutId="roadmap-active-station-ring"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-[22px] ring-2 ring-[#ff5500] pointer-events-none"
+                  className="absolute inset-0 rounded-[20px] ring-2 ring-solar-gold pointer-events-none"
                 />
               )}
               <div className="flex items-center gap-2 min-w-0">
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 relative ${
                     isCompleted
-                      ? 'bg-habit-green-ink text-white shadow-2xs'
+                      ? 'bg-emerald-jewel text-white shadow-2xs'
                       : isSelected
-                      ? 'bg-white/15 dark:bg-zinc-900/15 text-white dark:text-zinc-900'
-                      : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/10'
+                      ? 'bg-white/15 text-solar-gold'
+                      : 'bg-plum-soft/75 dark:bg-white/10 text-plum-royal dark:text-zinc-200 border border-plum-border/70 dark:border-white/10'
                   }`}
                 >
                   {isCompleted ? (
@@ -315,23 +315,23 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
                     <Icon className="w-4 h-4" />
                   )}
                   {isSuggestedNow && !isCompleted && (
-                    <span className="absolute -top-0.5 -end-0.5 w-2.5 h-2.5 rounded-full bg-[#ff5500] ring-2 ring-white dark:ring-zinc-900 animate-pulse" />
+                    <span className="absolute -top-0.5 -end-0.5 w-2.5 h-2.5 rounded-full bg-solar-gold ring-2 ring-white dark:ring-plum-deep animate-pulse" />
                   )}
                 </div>
                 <div className="min-w-0">
                   <span
                     className={`block text-xs font-bold truncate leading-tight ${
                       isSelected && !isCompleted
-                        ? 'text-white dark:text-zinc-900'
-                        : 'text-zinc-900 dark:text-zinc-100'
+                        ? 'text-white'
+                        : 'text-plum-deep dark:text-zinc-100'
                     }`}
                   >
                     {isAr ? meta.shortLabelAr : meta.shortLabelEn}
                   </span>
                   <span
-                    className={`block text-[10px] font-mono truncate tabular-nums mt-0.5 ${
+                    className={`block text-[11px] font-mono truncate tabular-nums mt-0.5 ${
                       isSelected && !isCompleted
-                        ? 'text-zinc-300 dark:text-zinc-600'
+                        ? 'text-plum-soft/85'
                         : 'text-zinc-500 dark:text-zinc-400'
                     }`}
                   >
@@ -352,16 +352,16 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative z-10 p-3.5 rounded-[24px] bg-gradient-to-r ${currentTheme.gradient} dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3`}
+          className={`relative z-10 p-3.5 rounded-[22px] bg-gradient-to-r ${currentTheme.gradient} border border-plum-border/80 dark:border-white/10 flex items-center justify-between gap-3`}
         >
           <div className="flex items-center gap-3 min-w-0">
             <div
               className={`w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 shadow-2xs ${
                 isSelectedCompleted
-                  ? 'bg-habit-green-ink'
+                  ? 'bg-emerald-jewel'
                   : isSelectedSuggested
-                  ? 'bg-habit-flame-ink'
-                  : 'bg-[#141517] dark:bg-zinc-700'
+                  ? 'bg-solar-gold-ink'
+                  : 'bg-plum-royal'
               }`}
             >
               {isSelectedCompleted ? (
@@ -373,16 +373,16 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
 
             <div className="min-w-0 space-y-0.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">
+                <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white truncate">
                   {isAr ? selectedMeta.titleAr : selectedMeta.titleEn}
                 </h4>
                 {isSelectedCompleted ? (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#bce8c2] text-emerald-950 dark:bg-emerald-950 dark:text-emerald-200">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-mist text-emerald-jewel dark:bg-emerald-jewel/35 dark:text-emerald-mist border border-emerald-jewel/25">
                     {isAr ? 'مكتملة ✔' : 'Done ✔'}
                   </span>
                 ) : isSelectedSuggested ? (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ff5500]/15 text-[#ff5500] flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff5500] animate-pulse" />
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-solar-gold animate-pulse" />
                     <span>{isAr ? 'مقترحة الآن' : 'Suggested'}</span>
                   </span>
                 ) : null}
@@ -400,8 +400,8 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
             onClick={() => handleLaunchStation(activeStationId)}
             className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 active:scale-95 ${
               isSelectedCompleted
-                ? 'bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                : 'bg-[#141517] hover:bg-zinc-800 dark:bg-habit-green-ink dark:hover:bg-emerald-500 text-white shadow-sm'
+                ? 'bg-white dark:bg-plum-deep text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/35'
+                : 'bg-plum-royal hover:bg-plum-deep dark:bg-emerald-jewel dark:hover:bg-emerald-jewel/90 text-white shadow-sm'
             }`}
           >
             <span>
@@ -420,19 +420,19 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
 
       {/* 3.1 Dedicated Gym Rest Timer between sets */}
       {activeStationId === 'GYM_ANCHOR' && (
-        <div className="relative z-10 p-3 rounded-2xl bg-rose-500/10 dark:bg-rose-950/30 border border-rose-500/25 flex items-center justify-between gap-2 flex-wrap text-xs animate-fade-in">
+        <div className="relative z-10 p-3 rounded-2xl bg-solar-gold-soft/75 dark:bg-solar-gold/10 border border-solar-gold/35 dark:border-solar-gold/25 flex items-center justify-between gap-2 flex-wrap text-xs animate-fade-in">
           <div className="flex items-center gap-2">
             <span className="text-base">⏱️</span>
             <div>
-              <span className="font-bold text-rose-950 dark:text-rose-200 block text-[11px]">
+              <span className="font-bold text-plum-deep dark:text-solar-gold-soft block text-[11px]">
                 {isAr ? 'مؤقت الراحة السريع بين الجولات:' : 'Quick Rest Timer:'}
               </span>
               {restSeconds > 0 ? (
-                <span className="font-mono font-bold text-rose-700 dark:text-rose-300 text-xs tabular-nums">
-                  {Math.floor(restSeconds / 60)}:{(restSeconds % 60).toString().padStart(2, '0')} {isRestRunning ? '⏳' : '⏸️'}
+                <span className="font-mono font-bold text-solar-gold-ink dark:text-solar-gold text-xs tabular-nums">
+                  <bdi dir="ltr">{Math.floor(restSeconds / 60)}:{(restSeconds % 60).toString().padStart(2, '0')}</bdi> {isRestRunning ? '⏳' : '⏸️'}
                 </span>
               ) : (
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   {isAr ? 'اختر المدة للبدء' : 'Select interval'}
                 </span>
               )}
@@ -445,13 +445,13 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
                 key={sec}
                 type="button"
                 onClick={() => handleStartRestTimer(sec)}
-                className={`min-h-[36px] px-2.5 py-1 rounded-xl font-mono text-[11px] font-bold cursor-pointer transition-colors ${
+                className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-xl font-mono text-xs font-bold tabular-nums cursor-pointer transition-colors ${
                   restSeconds === sec && isRestRunning
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-zinc-800 text-rose-800 dark:text-rose-300 border border-rose-300/40 dark:border-rose-700/40'
+                    ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                    : 'bg-white dark:bg-plum-deep/75 text-plum-royal dark:text-solar-gold border border-solar-gold/35'
                 }`}
               >
-                {sec}s
+                <bdi dir="ltr">{sec}s</bdi>
               </button>
             ))}
 
@@ -460,16 +460,18 @@ export const DailyStationsRoadmap: React.FC<DailyStationsRoadmapProps> = ({
                 <button
                   type="button"
                   onClick={handleToggleRestRunning}
-                  className="p-1.5 rounded-lg bg-rose-200/70 dark:bg-zinc-800 text-rose-900 dark:text-rose-200 cursor-pointer"
+                  aria-label={isRestRunning ? (isAr ? 'إيقاف مؤقت' : 'Pause timer') : (isAr ? 'استئناف المؤقت' : 'Resume timer')}
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-plum-soft dark:bg-white/10 text-plum-royal dark:text-solar-gold cursor-pointer"
                 >
-                  {isRestRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  {isRestRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 </button>
                 <button
                   type="button"
                   onClick={handleResetRestTimer}
-                  className="p-1.5 rounded-lg bg-rose-200/70 dark:bg-zinc-800 text-rose-900 dark:text-rose-200 cursor-pointer"
+                  aria-label={isAr ? 'إعادة ضبط المؤقت' : 'Reset timer'}
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-plum-soft dark:bg-white/10 text-plum-royal dark:text-solar-gold cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-4 h-4" />
                 </button>
               </div>
             )}

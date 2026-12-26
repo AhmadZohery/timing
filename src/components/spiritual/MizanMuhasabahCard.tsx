@@ -208,46 +208,45 @@ export const MizanMuhasabahCard: React.FC<{
   const getPastelUncheckedSurface = (color: string) => {
     switch (color) {
       case 'rose':
-        return 'bg-[#fce2e6]/45 dark:bg-white/[0.04] border-[#fce2e6] dark:border-white/10 hover:bg-[#fce2e6]/80';
+      case 'amber':
+        return 'bg-solar-gold-soft/55 dark:bg-white/[0.04] border-solar-gold/25 dark:border-white/10 hover:bg-solar-gold-soft/85 dark:hover:bg-white/[0.07]';
       case 'indigo':
       case 'purple':
-        return 'bg-[#e2defc]/45 dark:bg-white/[0.04] border-[#e2defc] dark:border-white/10 hover:bg-[#e2defc]/80';
-      case 'amber':
-        return 'bg-[#fde6d8]/45 dark:bg-white/[0.04] border-[#fde6d8] dark:border-white/10 hover:bg-[#fde6d8]/80';
+        return 'bg-plum-soft/65 dark:bg-white/[0.04] border-plum-border dark:border-white/10 hover:bg-plum-soft/95 dark:hover:bg-white/[0.07]';
       default:
-        return 'bg-[#d4f5dc]/40 dark:bg-white/[0.04] border-[#bce8c2] dark:border-white/10 hover:bg-[#d4f5dc]/75';
+        return 'bg-emerald-mist/55 dark:bg-white/[0.04] border-emerald-jewel/20 dark:border-white/10 hover:bg-emerald-mist/85 dark:hover:bg-white/[0.07]';
     }
   };
 
   return (
-    <div className="p-4 sm:p-6 rounded-[26px] surface-card-3d border border-slate-200/90 dark:border-white/10 space-y-4 transition-all">
+    <div className="p-4 sm:p-6 rounded-[26px] opaline-glass space-y-4 transition-all">
       {/* Header Bar */}
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-white/10 pb-3.5">
+      <div className="flex items-center justify-between gap-3 border-b border-plum-border/70 dark:border-white/10 pb-3.5">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-[#141517] dark:bg-[#fde6d8] text-[#fde6d8] dark:text-[#141517] shadow-2xs shrink-0">
+          <div className="p-2.5 rounded-2xl plum-cockpit text-solar-gold shadow-2xs shrink-0">
             <Scale className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-mono font-black uppercase tracking-wider text-slate-500 dark:text-[#fde6d8]">
+              <span className="text-[11px] font-bold text-plum-royal/75 dark:text-solar-gold">
                 {isAr ? 'ميزان المحاسبة والمساءلة اليومية' : 'Daily Mizan & Self-Audit'}
               </span>
               <span
-                className={`text-[10px] px-2.5 py-0.5 rounded-full font-mono font-black border ${
+                className={`text-[11px] px-2.5 py-0.5 rounded-full font-mono tabular-nums font-bold border ${
                   score === 100
-                    ? 'bg-[#bce8c2] text-[#141517] border-[#1eb814]/40'
+                    ? 'bg-emerald-mist dark:bg-emerald-jewel/25 text-emerald-jewel dark:text-emerald-300 border-emerald-jewel/35'
                     : score >= 70
-                    ? 'bg-[#fde6d8] text-[#141517] border-[#ff5500]/25'
-                    : 'bg-[#e2defc] text-[#141517] border-[#5448e8]/20'
+                    ? 'bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold border-solar-gold/35'
+                    : 'bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft border-plum-border dark:border-white/15'
                 }`}
               >
-                {checkedIds.length} / {MUHASABAH_CHECKPOINTS.length} ({score}%)
+                <bdi dir="ltr">{checkedIds.length} / {MUHASABAH_CHECKPOINTS.length} ({score}%)</bdi>
               </span>
             </div>
             <h3
               dir="rtl"
               lang="ar"
-              className="tashkeel-text leading-[2.2] text-sm sm:text-base font-bold text-[#141517] dark:text-white"
+              className="tashkeel-text leading-[2.2] text-sm sm:text-base font-bold text-plum-deep dark:text-white"
             >
               {isAr ? '«حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا»' : 'Account for yourselves before you are judged'}
             </h3>
@@ -260,7 +259,8 @@ export const MizanMuhasabahCard: React.FC<{
             soundSynth.playTactileClick();
             setIsExpanded(!isExpanded);
           }}
-          className="p-2 rounded-full bg-[#e2defc] hover:brightness-95 text-[#141517] transition-all active:scale-95 cursor-pointer"
+          aria-label={isExpanded ? (isAr ? 'طي ميزان المحاسبة' : 'Collapse') : (isAr ? 'توسيع ميزان المحاسبة' : 'Expand')}
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-plum-soft dark:bg-white/10 hover:brightness-95 text-plum-royal dark:text-solar-gold border border-plum-border dark:border-white/15 transition-all active:scale-95 cursor-pointer shrink-0"
         >
           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>
@@ -269,18 +269,18 @@ export const MizanMuhasabahCard: React.FC<{
       {isExpanded && (
         <div className="space-y-4 animate-fade-in">
           {/* Classical Quote Banner */}
-          <div className="p-4 rounded-[26px] bg-[#fde6d8]/65 dark:bg-white/5 border border-[#fde6d8] dark:border-[#fde6d8]/20 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="p-4 rounded-[26px] bg-solar-gold-soft/75 dark:bg-solar-gold/10 border border-solar-gold/30 flex flex-wrap items-center justify-between gap-3 text-xs">
             <p
               dir="rtl"
               lang="ar"
-              className="tashkeel-text leading-[2.2] font-quran text-sm sm:text-base text-[#141517] dark:text-[#fde6d8] font-normal flex-1 min-w-[220px]"
+              className="tashkeel-text leading-[2.2] font-quran text-sm sm:text-base text-plum-deep dark:text-solar-gold-soft font-normal flex-1 min-w-[220px]"
             >
               «حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا، وَزِنُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُوزَنُوا، فَإِنَّهُ أَهْوَنُ عَلَيْكُمْ فِي الْحِسَابِ غَدًا أَنْ تُحَاسَبُوا الْيَوْمَ»
-              <span className="block text-[10px] text-[#141517]/75 dark:text-[#fde6d8]/80 font-sans font-bold mt-1">
+              <span className="block text-[11px] text-solar-gold-ink dark:text-solar-gold font-sans font-bold mt-1">
                 — أمير المؤمنين عمر بن الخطاب رضي الله عنه
               </span>
             </p>
-            <div className="px-3 py-1.5 rounded-full bg-[#141517] text-[#bce8c2] font-black text-[11px] shrink-0">
+            <div className="px-3 py-1.5 rounded-full plum-cockpit text-solar-gold-soft font-bold text-[11px] shrink-0">
               {score === 100
                 ? isAr ? '🌟 صحيفة بيضاء مشرقة' : '🌟 Pure Ledger'
                 : score >= 70
@@ -290,14 +290,14 @@ export const MizanMuhasabahCard: React.FC<{
           </div>
 
           {/* Interactive Mizan Balance Slider */}
-          <div className="p-3.5 rounded-[22px] bg-[#141517] text-white border border-white/10 space-y-2">
+          <div className="p-3.5 rounded-[22px] plum-cockpit text-white space-y-2">
             <div className="flex items-center justify-between text-[11px] font-bold">
-              <span className="text-[#bce8c2] flex items-center gap-1.5">
-                <Scale className="w-3.5 h-3.5 text-[#1eb814]" />
+              <span className="text-solar-gold-soft flex items-center gap-1.5">
+                <Scale className="w-3.5 h-3.5 text-solar-gold" />
                 <span>{isAr ? 'مؤشر كفة الميزان اليومي التفاعلي' : 'Interactive Daily Mizan Scale'}</span>
               </span>
-              <span className="font-mono font-black px-2 py-0.5 rounded-full bg-[#bce8c2] text-[#141517]">
-                {checkedIds.length} / {MUHASABAH_CHECKPOINTS.length}
+              <span className="font-mono tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-solar-gold text-plum-deep">
+                <bdi dir="ltr">{checkedIds.length} / {MUHASABAH_CHECKPOINTS.length}</bdi>
               </span>
             </div>
             <input
@@ -307,11 +307,11 @@ export const MizanMuhasabahCard: React.FC<{
               step={1}
               value={checkedIds.length}
               onChange={(e) => handleSliderChange(Number(e.target.value))}
-              className="w-full accent-[#bce8c2] h-2 bg-white/15 rounded-full cursor-pointer"
+              className="w-full accent-solar-gold h-2 bg-white/20 rounded-full cursor-pointer"
             />
           </div>
 
-          {/* 7 Checkpoints Grid (Habitline Pastel & Obsidian Bento Cards) */}
+          {/* 7 Checkpoints Grid (Opaline Plum & Jewel Emerald Cards) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {MUHASABAH_CHECKPOINTS.map((item) => {
               const isChecked = checkedIds.includes(item.id);
@@ -329,17 +329,17 @@ export const MizanMuhasabahCard: React.FC<{
                       toggleCheck(item.id);
                     }
                   }}
-                  className={`p-3.5 rounded-[26px] border transition-all cursor-pointer flex items-start gap-3 select-none active:scale-[0.98] ${
+                  className={`min-h-[64px] p-3.5 rounded-[24px] border transition-all cursor-pointer flex items-start gap-3 select-none active:scale-[0.98] ${
                     isChecked
-                      ? 'bg-[#bce8c2] text-[#141517] border-[#1eb814]/40 shadow-xs'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/25 text-plum-deep dark:text-emerald-100 border-emerald-jewel/40 shadow-xs'
                       : getPastelUncheckedSurface(item.color)
                   }`}
                 >
                   <div
                     className={`w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 text-xs transition-colors ${
                       isChecked
-                        ? 'bg-[#141517] text-[#bce8c2] font-black shadow-2xs'
-                        : 'border border-[#141517]/25 dark:border-white/25 bg-white/80 dark:bg-zinc-900 text-transparent'
+                        ? 'bg-emerald-jewel text-white font-bold shadow-2xs'
+                        : 'border border-plum-royal/30 dark:border-white/25 bg-white/85 dark:bg-plum-deep/65 text-transparent'
                     }`}
                   >
                     <Check className="w-3.5 h-3.5 stroke-[2.75]" />
@@ -349,24 +349,24 @@ export const MizanMuhasabahCard: React.FC<{
                     <div className="flex items-center gap-1.5">
                       <Icon
                         className={`w-3.5 h-3.5 shrink-0 ${
-                          isChecked ? 'text-[#1eb814]' : 'text-[#141517] dark:text-[#bce8c2]'
+                          isChecked ? 'text-emerald-jewel dark:text-emerald-300' : 'text-plum-royal dark:text-solar-gold'
                         }`}
                       />
                       <h4
-                        className={`text-xs font-black truncate ${
+                        className={`text-xs font-bold truncate ${
                           isChecked
-                            ? 'text-[#141517]'
-                            : 'text-[#141517] dark:text-white'
+                            ? 'text-plum-deep dark:text-emerald-100'
+                            : 'text-plum-deep dark:text-white'
                         }`}
                       >
                         {isAr ? item.titleAr : item.titleEn}
                       </h4>
                     </div>
                     <p
-                      className={`text-[10px] leading-snug line-clamp-2 font-bold ${
+                      className={`text-[11px] leading-snug line-clamp-2 font-medium ${
                         isChecked
-                          ? 'text-[#141517]/80'
-                          : 'text-slate-600 dark:text-zinc-400'
+                          ? 'text-plum-deep/80 dark:text-emerald-100/85'
+                          : 'text-plum-royal/75 dark:text-zinc-300'
                       }`}
                     >
                       {isAr ? item.descAr : item.descEn}
@@ -378,13 +378,13 @@ export const MizanMuhasabahCard: React.FC<{
           </div>
 
           {/* Sadaqah Channels 1-Tap Bar */}
-          <div className="p-4 rounded-[26px] bg-[#e2defc]/55 dark:bg-white/[0.04] border border-[#e2defc] dark:border-[#e2defc]/25 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black text-[#141517] dark:text-[#e2defc] flex items-center gap-1.5">
-                <HeartHandshake className="w-4 h-4 text-[#5448e8] dark:text-[#bce8c2]" />
+          <div className="p-4 rounded-[26px] bg-plum-soft/65 dark:bg-white/[0.04] border border-plum-border dark:border-white/10 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-plum-deep dark:text-plum-soft flex items-center gap-1.5">
+                <HeartHandshake className="w-4 h-4 text-plum-royal dark:text-solar-gold shrink-0" />
                 <span>{isAr ? 'مصارف الصدقة اليومية (سجّل ما تصدقت به بنقرة)' : 'Daily Sadaqah Channels'}</span>
               </span>
-              <span className="text-[10px] font-mono font-black px-2.5 py-0.5 rounded-full bg-[#141517] text-[#bce8c2]">
+              <span className="text-[11px] font-mono tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-plum-royal text-solar-gold-soft dark:bg-solar-gold dark:text-plum-deep shrink-0">
                 {selectedSadaqah.length} {isAr ? 'مصارف موثقة' : 'logged'}
               </span>
             </div>
@@ -397,13 +397,13 @@ export const MizanMuhasabahCard: React.FC<{
                     key={ch.id}
                     type="button"
                     onClick={() => toggleSadaqah(ch.id, ch.labelAr)}
-                    className={`py-1.5 px-3 rounded-full text-[11px] font-black transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                    className={`min-h-[44px] py-2 px-3.5 rounded-full text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 ${
                       isSelected
-                        ? 'bg-[#141517] text-[#bce8c2] dark:bg-[#bce8c2] dark:text-[#141517] shadow-xs'
-                        : 'bg-white dark:bg-[#141517] text-[#141517] dark:text-zinc-200 border border-[#5448e8]/20 dark:border-white/15 hover:bg-[#d4f5dc]'
+                        ? 'bg-emerald-jewel text-white shadow-xs'
+                        : 'bg-white dark:bg-plum-deep/70 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15 hover:bg-emerald-mist dark:hover:bg-emerald-jewel/20'
                     }`}
                   >
-                    {isSelected && <Check className="w-3 h-3 text-[#1eb814] dark:text-[#141517]" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-white" />}
                     <span>{isAr ? ch.labelAr : ch.labelEn}</span>
                   </button>
                 );
