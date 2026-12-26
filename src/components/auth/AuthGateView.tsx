@@ -14,15 +14,20 @@ import {
   Users,
   CheckCircle2,
   Plus,
+  RotateCcw,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   authService,
   isMasterOwnerIdentity,
   type LocalAccountSummary,
 } from '../../services/authService';
+import { db } from '../../db/db';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { AdaptiveSheetModal } from '../../ui/AdaptiveSheetModal';
+import { notify } from '../../ui/toast';
 
 interface AuthGateViewProps {
   onAuthenticated: () => void;
@@ -59,6 +64,11 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Safe local account reset dialog state (2-step explicit confirmation)
+  const [showResetDialog, setShowResetDialog] = useState(false);
+  const [resetConfirmStep, setResetConfirmStep] = useState<1 | 2>(1);
+  const [isResettingAccount, setIsResettingAccount] = useState(false);
 
   // Initialize and load accounts on this device
   useEffect(() => {
@@ -228,6 +238,68 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
       }
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleCloseResetDialog = () => {
+    if (isResettingAccount) return;
+    setShowResetDialog(false);
+    setResetConfirmStep(1);
+  };
+
+  const handleConfirmLocalAccountReset = async () => {
+    if (isResettingAccount) return;
+    soundSynth.playTactileClick();
+    haptic.vibrateWarning();
+    setIsResettingAccount(true);
+
+    try {
+      // Clear ONLY local auth credentials & session keys (never silently wipe personal logs/prayers)
+      await db.auth_accounts.clear();
+      authService.logout();
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.removeItem('midmar_auth_session');
+          localStorage.removeItem('midmar_auth_persistent_session');
+          localStorage.removeItem('midmar_last_active_account_id');
+          localStorage.removeItem('midmar_last_activity_ts');
+          localStorage.removeItem('midmar_pin_attempts_map');
+          localStorage.removeItem('midmar_explicit_locked');
+        }
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem('midmar_auth_session');
+          sessionStorage.removeItem('midmar_explicit_locked');
+        }
+      } catch {
+        // Ignore restricted storage environments
+      }
+
+      setLocalAccounts([]);
+      setSelectedAccountId('');
+      setShowAccountPicker(false);
+      setLoginUsername('');
+      setLoginPassword('');
+      setLoginPin('');
+      setIsPinMode(false);
+      setLockoutCooldown(0);
+      setErrorMsg(null);
+      setShowResetDialog(false);
+      setResetConfirmStep(1);
+      setAuthMode('register');
+
+      notify.info(
+        isAr
+          ? 'تمت إعادة ضبط الحساب المحلي بأمان — يمكنك الآن إنشاء حساب جديد'
+          : 'Local account reset safely — you can now create a new account'
+      );
+    } catch {
+      notify.error(
+        isAr
+          ? 'تعذّرت إعادة ضبط الحساب المحلي، يرجى المحاولة مرة أخرى'
+          : 'Could not reset local account, please try again'
+      );
+    } finally {
+      setIsResettingAccount(false);
     }
   };
 
@@ -761,7 +833,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
                   <ArrowIcon className="w-4 h-4" />
                 </button>
 
-                <div className="text-center pt-1">
+                <div className="text-center pt-1 flex flex-col items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -773,6 +845,24 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
                     className="min-h-[44px] px-2 text-xs text-plum-royal dark:text-solar-gold hover:underline font-bold cursor-pointer"
                   >
                     {isAr ? 'ليس لديك حساب؟ أنشئ حساباً جديداً الآن بضغطة زر' : "Don't have an account? Sign up now"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundSynth.playTactileClick();
+                      haptic.vibrateLight();
+                      setResetConfirmStep(1);
+                      setShowResetDialog(true);
+                    }}
+                    className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-solar-gold transition-colors cursor-pointer rounded-xl"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {isAr
+                        ? 'نسيت كلمة المرور / إعادة ضبط الحساب المحلي؟'
+                        : 'Forgot password / Reset local account?'}
+                    </span>
                   </button>
                 </div>
               </form>
@@ -792,6 +882,115 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
           </div>
         </div>
       </main>
+
+      {/* Safe Local Account Reset Confirmation Dialog (2-step explicit confirmation) */}
+      <AdaptiveSheetModal
+        isOpen={showResetDialog}
+        onClose={handleCloseResetDialog}
+        title={isAr ? 'إعادة ضبط الحساب المحلي' : 'Reset Local Account'}
+        subtitle={
+          isAr
+            ? 'إزالة قفل الحساب المحلي والعودة لإنشاء حساب جديد'
+            : 'Clear local account lock and return to Sign Up'
+        }
+        maxWidthClassName="max-w-md"
+        backHandlerId="auth-local-reset-dialog"
+      >
+        <div dir={isRTL ? 'rtl' : 'ltr'} className="space-y-4 text-sm leading-relaxed">
+          {resetConfirmStep === 1 ? (
+            <>
+              <div className="p-3.5 rounded-2xl bg-solar-gold-soft/85 dark:bg-solar-gold/15 border border-solar-gold/35 text-plum-deep dark:text-zinc-100 flex items-start gap-3">
+                <AlertTriangle
+                  className="w-5 h-5 text-solar-gold-ink dark:text-solar-gold shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1.5 text-xs leading-relaxed">
+                  <p className="font-bold text-plum-deep dark:text-solar-gold">
+                    {isAr
+                      ? 'لا يمكن استرجاع كلمة المرور لأن التشفير محلي بالكامل'
+                      : 'Passwords cannot be recovered because encryption is strictly local'}
+                  </p>
+                  <p className="text-zinc-700 dark:text-zinc-300">
+                    {isAr
+                      ? 'إعادة الضبط تزيل بيانات قفل الحساب المحلي والجلسة على هذا الجهاز وتعيدك مباشرة إلى شاشة إنشاء حساب جديد. يرجى الانتباه أن مسح البيانات المحلية يزيل السجلات المحلية غير المنسوخة احتياطياً عند البدء من جديد.'
+                      : 'Resetting clears your local account credentials and session on this device and returns you straight to the Sign Up screen. Please note that clearing local data removes unbacked-up local records.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleCloseResetDialog}
+                  className="min-h-[44px] px-4 py-2.5 rounded-full bg-plum-soft/80 dark:bg-white/10 hover:bg-plum-soft dark:hover:bg-white/15 text-plum-deep dark:text-zinc-100 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  {isAr ? 'إلغاء' : 'Cancel'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundSynth.playTactileClick();
+                    haptic.vibrateLight();
+                    setResetConfirmStep(2);
+                  }}
+                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-plum-royal hover:bg-plum-deep text-white dark:bg-solar-gold dark:hover:bg-solar-gold/90 dark:text-plum-deep text-xs font-bold transition-colors cursor-pointer"
+                >
+                  {isAr ? 'متابعة إعادة الضبط' : 'Continue to Reset'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-500/35 text-rose-950 dark:text-rose-100 flex items-start gap-3">
+                <AlertTriangle
+                  className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1.5 text-xs leading-relaxed">
+                  <p className="font-bold">
+                    {isAr ? 'تأكيد نهائي قبل المتابعة' : 'Final confirmation before proceeding'}
+                  </p>
+                  <p className="text-rose-800 dark:text-rose-200">
+                    {isAr
+                      ? 'سيتم مسح الحساب المحلي والجلسة الحالية على هذا الجهاز فقط، والانتقال فوراً إلى شاشة إنشاء حساب جديد.'
+                      : 'Only local account credentials and the current session on this device will be cleared, returning you immediately to Sign Up.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isResettingAccount}
+                  onClick={() => {
+                    soundSynth.playTactileClick();
+                    setResetConfirmStep(1);
+                  }}
+                  className="min-h-[44px] px-4 py-2.5 rounded-full bg-plum-soft/80 dark:bg-white/10 hover:bg-plum-soft dark:hover:bg-white/15 text-plum-deep dark:text-zinc-100 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isAr ? 'تراجع' : 'Go Back'}
+                </button>
+                <button
+                  type="button"
+                  disabled={isResettingAccount}
+                  onClick={() => {
+                    void handleConfirmLocalAccountReset();
+                  }}
+                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isResettingAccount
+                    ? isAr
+                      ? 'جاري إعادة الضبط...'
+                      : 'Resetting...'
+                    : isAr
+                    ? 'تأكيد إعادة ضبط الحساب المحلي'
+                    : 'Confirm Local Account Reset'}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </AdaptiveSheetModal>
 
       {/* Footer */}
       <footer className="relative z-10 w-full text-center py-3 text-[11px] text-zinc-600 dark:text-zinc-400 space-y-1">

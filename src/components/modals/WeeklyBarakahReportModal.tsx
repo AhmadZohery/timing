@@ -191,18 +191,21 @@ ${worshipTxt}
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-plum-deep/70 backdrop-blur-xs animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[92vh] rounded-3xl modal-surface border border-slate-200 dark:border-white/[0.12] flex flex-col overflow-hidden animate-scale-in"
+        role="dialog"
+        aria-modal="true"
+        aria-label={isAr ? 'تقرير حصاد البركة والسرعة الأسبوعي' : 'Weekly Barakah & Velocity Harvest Report'}
+        className="w-full max-w-2xl max-h-[92dvh] rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 flex flex-col overflow-hidden shadow-2xl animate-scale-in"
         onClick={(e) => e.stopPropagation()}
         dir={isAr ? 'rtl' : 'ltr'}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-white/10 celestial-obsidian-stage text-white flex items-center justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-5 plum-cockpit border-0 border-b border-solar-gold/25 text-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-xl shadow-md font-bold shrink-0 border border-purple-400/30">
+            <div className="w-11 h-11 rounded-2xl bg-solar-gold/20 text-solar-gold flex items-center justify-center text-xl shadow-inner font-bold shrink-0 border border-solar-gold/35">
               📊
             </div>
             <div>
@@ -210,11 +213,11 @@ ${worshipTxt}
                 <h3 className="text-base sm:text-lg font-bold text-white">
                   {isAr ? 'تقرير حصاد البركة والسرعة الأسبوعي' : 'Weekly Barakah & Velocity Harvest Report'}
                 </h3>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
+                <span className="text-[11px] font-mono tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35">
                   {isAr ? 'آخر 7 أيام' : 'Last 7 Days'}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-0.5">
+              <p className="text-xs text-white/75 mt-0.5">
                 {isAr
                   ? 'رؤية شمولية تزن الإيمان والعمل العميق والجسد دون لوم أو إجهاد'
                   : 'Holistic evaluation synthesizing Deen, Deep Work, and Physical Vitality'}
@@ -226,7 +229,7 @@ ${worshipTxt}
             type="button"
             onClick={onClose}
             aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target p-2 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="touch-target w-11 h-11 rounded-full bg-white/10 text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -235,14 +238,14 @@ ${worshipTxt}
         {/* Scrollable Content Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 scrollbar-thin">
           {/* Top Hero: Weekly Barakah Index Score */}
-          <div className="p-5 rounded-3xl celestial-obsidian-stage border border-purple-500/30 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md relative overflow-hidden">
+          <div className="p-5 rounded-3xl plum-cockpit border border-solar-gold/30 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md relative overflow-hidden">
             <div className="space-y-1.5 z-10">
-              <span className="text-[11px] font-mono text-purple-300 font-bold uppercase tracking-wider block">
+              <span className="text-[11px] font-mono text-solar-gold font-bold uppercase block">
                 {isAr ? 'مؤشر التزكية وبركة الأسبوع' : 'Weekly Barakah Velocity Score'}
               </span>
-              <h4 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
-                <span>{weeklyData.barakahIndex}%</span>
-                <span className="text-sm font-bold text-emerald-400">
+              <h4 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2 flex-wrap tabular-nums">
+                <span><bdi dir="ltr">{weeklyData.barakahIndex}%</bdi></span>
+                <span className="text-sm font-bold text-emerald-mist">
                   {weeklyData.barakahIndex >= 85
                     ? (isAr ? '🌟 بركة وإتقان استثنائي' : 'Exceptional Flow')
                     : weeklyData.barakahIndex >= 65
@@ -250,7 +253,7 @@ ${worshipTxt}
                     : (isAr ? '🛡️ ثبات مع الحفاظ على الأصول' : 'Resilient Baseline')}
                 </span>
               </h4>
-              <p className="text-xs text-slate-300/90 leading-relaxed max-w-md">
+              <p className="text-xs text-white/80 leading-relaxed max-w-md">
                 {isAr
                   ? 'يجمع المؤشر التزامك بالصلوات وتلاوة القرآن، وساعات التركيز الصافية، والنشاط البدني ونقاء الاستشفاء.'
                   : 'Weighted composite tracking on-time prayers, Quran wird, deep work hours, and physical vitality.'}
@@ -259,12 +262,12 @@ ${worshipTxt}
 
             {/* Streak & Shields Mini Pills */}
             <div className="flex sm:flex-col items-center sm:items-end gap-2 shrink-0 z-10">
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold text-xs font-mono">
-                <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400 animate-pulse" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-solar-gold/20 text-solar-gold border border-solar-gold/35 font-bold text-xs font-mono tabular-nums">
+                <Flame className="w-3.5 h-3.5 fill-solar-gold text-solar-gold animate-pulse" />
                 <span>{streakDays} {isAr ? 'أيام شعلة' : 'Days Streak'}</span>
               </div>
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold text-xs font-mono">
-                <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-jewel/35 text-emerald-mist border border-emerald-mist/30 font-bold text-xs font-mono tabular-nums">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-mist" />
                 <span>{shields} {isAr ? 'دروع حماية' : 'Shields'}</span>
               </div>
             </div>
@@ -273,80 +276,80 @@ ${worshipTxt}
           {/* 4 Pillars Stat Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {/* Pillar 1: Quran & Hasanat */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bento-3d-mint space-y-1.5">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-emerald-mist dark:bg-emerald-jewel/20 border border-emerald-jewel/25 dark:border-emerald-jewel/40 space-y-1.5">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm font-bold">
+                <div className="w-7 h-7 rounded-lg bg-emerald-jewel/15 dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist flex items-center justify-center text-sm font-bold">
                   📖
                 </div>
-                <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-200">
+                <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-200">
                   {isAr ? 'الورد القرآني' : 'Quran Wird'}
                 </span>
               </div>
-              <div className="pt-1">
-                <span className="text-lg sm:text-xl font-bold text-slate-950 dark:text-white font-mono block">
-                  {weeklyData.totalQuranPages} <span className="text-xs font-sans font-bold text-slate-500">{isAr ? 'صفحة' : 'pages'}</span>
+              <div className="pt-1 tabular-nums">
+                <span className="text-lg sm:text-xl font-bold text-plum-deep dark:text-white font-mono block">
+                  {weeklyData.totalQuranPages} <span className="text-xs font-sans font-bold text-zinc-600 dark:text-zinc-400">{isAr ? 'صفحة' : 'pages'}</span>
                 </span>
-                <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-mono font-bold block truncate">
+                <span className="text-[11px] text-emerald-jewel dark:text-emerald-mist font-mono font-bold block truncate">
                   +{(weeklyData.totalHasanat).toLocaleString()} {isAr ? 'حسنة مقدرة' : 'Hasanat'}
                 </span>
               </div>
             </div>
 
             {/* Pillar 2: Prayers On-Time & Group */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bento-3d-amber space-y-1.5">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 dark:border-solar-gold/40 space-y-1.5">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm font-bold">
+                <div className="w-7 h-7 rounded-lg bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold flex items-center justify-center text-sm font-bold">
                   🕌
                 </div>
-                <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-200">
+                <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-200">
                   {isAr ? 'الصلوات والسنن' : 'Prayers & Sunnah'}
                 </span>
               </div>
-              <div className="pt-1">
-                <span className="text-lg sm:text-xl font-bold text-slate-950 dark:text-white font-mono block">
-                  {weeklyData.totalPrayersOnTime} <span className="text-xs font-sans font-bold text-slate-500">/ {weeklyData.daysCount * 5}</span>
+              <div className="pt-1 tabular-nums">
+                <span className="text-lg sm:text-xl font-bold text-plum-deep dark:text-white font-mono block">
+                  {weeklyData.totalPrayersOnTime} <span className="text-xs font-sans font-bold text-zinc-600 dark:text-zinc-400">/ {weeklyData.daysCount * 5}</span>
                 </span>
-                <span className="text-[10px] text-amber-700 dark:text-amber-300 font-mono font-bold block truncate">
+                <span className="text-[11px] text-solar-gold-ink dark:text-solar-gold font-mono font-bold block truncate">
                   {weeklyData.totalPrayersInGroup} {isAr ? 'في جماعة' : 'group'} • {weeklyData.totalSunnahRakats} {isAr ? 'ركعة سنة' : 'rakats'}
                 </span>
               </div>
             </div>
 
             {/* Pillar 3: Deep Work Hours */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bento-3d-sky space-y-1.5">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-plum-soft dark:bg-plum-royal/30 border border-plum-border dark:border-plum-royal/50 space-y-1.5">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-sm font-bold">
+                <div className="w-7 h-7 rounded-lg bg-plum-royal/15 dark:bg-plum-royal/45 text-plum-royal dark:text-plum-soft flex items-center justify-center text-sm font-bold">
                   ⚡
                 </div>
-                <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-200">
+                <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-200">
                   {isAr ? 'العمل والتركيز' : 'Deep Work'}
                 </span>
               </div>
-              <div className="pt-1">
-                <span className="text-lg sm:text-xl font-bold text-slate-950 dark:text-white font-mono block">
-                  {weeklyData.focusHours} <span className="text-xs font-sans font-bold text-slate-500">{isAr ? 'ساعة' : 'hours'}</span>
+              <div className="pt-1 tabular-nums">
+                <span className="text-lg sm:text-xl font-bold text-plum-deep dark:text-white font-mono block">
+                  {weeklyData.focusHours} <span className="text-xs font-sans font-bold text-zinc-600 dark:text-zinc-400">{isAr ? 'ساعة' : 'hours'}</span>
                 </span>
-                <span className="text-[10px] text-sky-700 dark:text-sky-300 font-mono font-bold block truncate">
+                <span className="text-[11px] text-plum-royal dark:text-plum-soft font-mono font-bold block truncate">
                   {weeklyData.totalFocusSessions} {isAr ? 'شوط تركيز عميق' : 'sprints'}
                 </span>
               </div>
             </div>
 
             {/* Pillar 4: Physical Strength & Workouts */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bento-3d-rose space-y-1.5">
+            <div className="p-3.5 sm:p-4 rounded-2xl opaline-glass space-y-1.5">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm font-bold">
+                <div className="w-7 h-7 rounded-lg bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-solar-gold flex items-center justify-center text-sm font-bold">
                   🏋️
                 </div>
-                <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-200">
+                <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-200">
                   {isAr ? 'القوة واللياقة' : 'Physical Health'}
                 </span>
               </div>
-              <div className="pt-1">
-                <span className="text-lg sm:text-xl font-bold text-slate-950 dark:text-white font-mono block">
-                  {weeklyData.totalWorkouts} <span className="text-xs font-sans font-bold text-slate-500">{isAr ? 'جلسات' : 'sessions'}</span>
+              <div className="pt-1 tabular-nums">
+                <span className="text-lg sm:text-xl font-bold text-plum-deep dark:text-white font-mono block">
+                  {weeklyData.totalWorkouts} <span className="text-xs font-sans font-bold text-zinc-600 dark:text-zinc-400">{isAr ? 'جلسات' : 'sessions'}</span>
                 </span>
-                <span className="text-[10px] text-rose-700 dark:text-rose-300 font-mono font-bold block truncate">
+                <span className="text-[11px] text-emerald-jewel dark:text-emerald-mist font-mono font-bold block truncate">
                   {isAr ? `متوسط النوم ${weeklyData.avgSleep}س` : `${weeklyData.avgSleep}h avg sleep`}
                 </span>
               </div>
@@ -358,16 +361,16 @@ ${worshipTxt}
             const bufferUsed = userState?.weeklyBufferCount || 0;
             const isBufferClear = bufferUsed === 0;
             return (
-              <div className="p-4 rounded-2xl bento-3d-amber flex items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 dark:border-solar-gold/40 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center justify-center text-base font-bold shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold flex items-center justify-center text-base font-bold shrink-0">
                     🛡️
                   </div>
                   <div>
-                    <h5 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                    <h5 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white">
                       {isAr ? 'صمام أمان بافر السبت (The 3-Hour Valve)' : 'Saturday Buffer Safety Valve'}
                     </h5>
-                    <p className="text-[11px] text-slate-600 dark:text-zinc-400">
+                    <p className="text-[11px] text-plum-deep/80 dark:text-zinc-300 leading-relaxed">
                       {isBufferClear
                         ? isAr
                           ? 'طابور المهام المؤجلة للبافر فارغ بنجاح! السبت القادم هو أرباح ترفيه حر واستجمام 100% دون ذنب.'
@@ -380,10 +383,10 @@ ${worshipTxt}
                 </div>
 
                 <span
-                  className={`text-[10px] font-bold px-2.5 py-1 rounded-full border shrink-0 ${
+                  className={`text-[11px] font-bold px-2.5 py-1 rounded-full border shrink-0 tabular-nums ${
                     isBufferClear
-                      ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist border-emerald-jewel/30'
+                      : 'bg-white/80 dark:bg-plum-deep/70 text-solar-gold-ink dark:text-solar-gold border-solar-gold/40'
                   }`}
                 >
                   {isBufferClear
@@ -399,14 +402,14 @@ ${worshipTxt}
           })()}
 
           {/* Privacy & Tazkiyah Shield Toggle before Sharing */}
-          <div className="p-3.5 rounded-2xl surface-card-3d flex items-center justify-between gap-3 text-xs">
+          <div className="p-3.5 rounded-2xl opaline-glass flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
               <span className="text-base">🤍</span>
               <div>
-                <span className="font-bold text-slate-800 dark:text-zinc-200 block text-xs">
+                <span className="font-bold text-plum-deep dark:text-zinc-200 block text-xs">
                   {isAr ? 'درع سرائر العبادة (Tazkiyah Privacy Shield):' : 'Tazkiyah Privacy Shield:'}
                 </span>
-                <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
                   {isAr ? 'إخفاء تفاصيل الصلوات والصفحات عند نسخ البطاقة للمشاركة لمنع الرياء' : 'Mask prayer & Quran numbers when sharing to safeguard sincerity'}
                 </span>
               </div>
@@ -418,10 +421,10 @@ ${worshipTxt}
                 soundSynth.playTactileClick();
                 setHideWorshipDetails(!hideWorshipDetails);
               }}
-              className={`px-3 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0 ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0 ${
                 hideWorshipDetails
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300'
+                  ? 'bg-plum-royal text-white shadow-xs'
+                  : 'bg-plum-soft dark:bg-zinc-800 text-plum-deep dark:text-zinc-300'
               }`}
             >
               {hideWorshipDetails ? (isAr ? 'مُفعّل 🔒' : 'Active 🔒') : (isAr ? 'عرض الكل' : 'Show All')}
@@ -430,11 +433,11 @@ ${worshipTxt}
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between gap-3 bg-slate-50/50 dark:bg-black/20 shrink-0">
+        <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-plum-border dark:border-white/10 flex items-center justify-between gap-3 bg-white/90 dark:bg-zinc-900/90 shrink-0">
           <button
             type="button"
             onClick={copyWeeklyTicket}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-black shadow-md cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-2"
+            className="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-plum-royal hover:bg-plum-deep text-white text-xs font-bold shadow-md cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-2"
           >
             <Copy className="w-4 h-4" />
             <span>{isAr ? 'نسخ بطاقة حصاد الأسبوع 📋' : 'Copy Weekly Pride Ticket 📋'}</span>
@@ -443,7 +446,7 @@ ${worshipTxt}
           <button
             type="button"
             onClick={onClose}
-            className="py-2.5 px-5 rounded-xl bg-slate-200/80 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/[0.1] text-slate-700 dark:text-zinc-300 text-xs font-bold transition-colors cursor-pointer"
+            className="min-h-[44px] py-2.5 px-5 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer"
           >
             {isAr ? 'إغلاق' : 'Close'}
           </button>

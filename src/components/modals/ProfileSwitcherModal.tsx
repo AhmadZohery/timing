@@ -152,49 +152,55 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('profile_switcher_title')}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in"
+    >
       {/* Backdrop - Click outside to close */}
       <div
-        className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm cursor-pointer"
+        className="fixed inset-0 bg-plum-deep/65 backdrop-blur-xs cursor-pointer"
         onClick={() => {
           soundSynth.playTactileClick();
           haptic.vibrateLight();
           onClose();
         }}
       />
-      <div className="relative z-10 w-full max-w-2xl max-h-[92vh] rounded-3xl modal-surface border border-slate-200 dark:border-zinc-800 flex flex-col overflow-hidden">
+      <div className="relative z-10 w-full max-w-2xl max-h-[92dvh] rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 flex flex-col overflow-hidden shadow-2xl animate-scale-in">
         {/* Header */}
-        <div className="p-4 sm:p-5 celestial-obsidian-stage border-b border-white/10 flex items-center justify-between text-white shrink-0">
+        <div className="p-4 sm:p-5 plum-cockpit border-0 border-b border-solar-gold/25 flex items-center justify-between text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-600 text-white shadow-md shadow-indigo-500/20 border border-indigo-400/30">
+            <div className="p-2.5 rounded-xl bg-solar-gold/20 text-solar-gold shadow-inner border border-solar-gold/35 shrink-0">
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap">
                 {t('profile_switcher_title')}
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/40">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35 tabular-nums">
                   {profiles.length} {isAr ? 'حسابات' : 'Profiles'}
                 </span>
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-white/75">
                 {t('profile_switcher_sub')}
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
             aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            className="touch-target w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {onOpenPinModal && (
-          <div className="p-3 px-4 sm:px-6 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-amber-800 dark:text-amber-300">
-              <KeyRound className="w-4 h-4 text-amber-500 shrink-0" />
+          <div className="p-3 px-4 sm:px-6 bg-solar-gold-soft dark:bg-solar-gold/15 border-b border-solar-gold/30 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+            <div className="flex items-center gap-2 text-xs text-solar-gold-ink dark:text-solar-gold">
+              <KeyRound className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
               <span className="font-bold">{isAr ? 'تغيير رمز PIN السريع أو تعديل اسم المستخدم واللقب:' : 'Change Quick PIN or account identity:'}</span>
             </div>
             <button
@@ -203,7 +209,7 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
                 onClose();
                 onOpenPinModal();
               }}
-              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black transition-all cursor-pointer shadow-xs shrink-0"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep text-xs font-bold transition-all cursor-pointer shadow-xs shrink-0"
             >
               {isAr ? 'تعديل الـ PIN والاسم 🔑' : 'Change PIN & Name 🔑'}
             </button>
@@ -214,15 +220,16 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
           {/* Active Profiles Grid */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-bold uppercase text-plum-deep dark:text-zinc-300">
                 {t('current_active_profile')}
               </h4>
 
               {!showAddForm && (
                 <button
+                  type="button"
                   onClick={() => setShowAddForm(true)}
-                  className="py-1.5 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer border border-indigo-200 dark:border-indigo-800/50 shadow-2xs"
+                  className="touch-target-y min-h-[40px] py-1.5 px-3.5 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-plum-royal/40 dark:hover:bg-plum-royal/60 text-plum-royal dark:text-plum-soft text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer border border-plum-border dark:border-plum-royal/60 shadow-2xs"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{t('create_profile_btn')}</span>
@@ -242,55 +249,56 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
                     onClick={() => handleSelectProfile(prof.id)}
                     className={`p-4 rounded-2xl text-start flex flex-col justify-between transition-all cursor-pointer relative ${
                       isActive
-                        ? 'bento-3d-lavender ring-2 ring-indigo-500/30'
-                        : 'surface-card-3d hover:border-indigo-300'
+                        ? 'bg-plum-soft dark:bg-plum-royal/35 border border-plum-royal/45 dark:border-solar-gold/45 ring-2 ring-plum-royal/20 dark:ring-solar-gold/25'
+                        : 'opaline-glass hover:border-plum-royal/40 dark:hover:border-solar-gold/35'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-2xl p-1 rounded-lg bg-slate-100 dark:bg-zinc-800">
+                        <span className="text-2xl p-1.5 rounded-xl bg-white/90 dark:bg-zinc-800 border border-plum-border/60 dark:border-white/10">
                           {prof.avatarEmoji || '⚡'}
                         </span>
                         <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                               {prof.name}
                             </span>
                             {prof.isDefault && (
-                              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-sm bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/85 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-plum-border/60 dark:border-white/10">
                                 {isAr ? 'الأساسي' : 'Default'}
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center gap-1 mt-0.5">
-                            <TmplIcon className="w-3 h-3 text-indigo-500" />
+                          <span className="text-[11px] text-zinc-600 dark:text-zinc-400 flex items-center gap-1 mt-0.5">
+                            <TmplIcon className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold" />
                             {tmpl.title}
                           </span>
                         </div>
                       </div>
 
                       {isActive ? (
-                        <div className="p-1 rounded-full bg-indigo-600 text-white">
+                        <div className="p-1.5 rounded-full bg-emerald-jewel text-white shrink-0">
                           <UserCheck className="w-3.5 h-3.5" />
                         </div>
                       ) : (
                         !prof.isDefault && (
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleDeleteProfile(prof.id);
                             }}
-                            className="touch-target p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                            className="touch-target w-10 h-10 rounded-xl text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center transition-colors shrink-0"
                             title={isAr ? 'حذف الملف' : 'Delete Profile'}
                             aria-label={isAr ? 'حذف الملف' : 'Delete Profile'}
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         )
                       )}
                     </div>
 
-                    <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-3 line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-3 line-clamp-2 leading-relaxed">
                       {tmpl.desc}
                     </p>
                   </div>
@@ -301,16 +309,16 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
 
           {/* Add Profile Form */}
           {showAddForm && (
-            <form onSubmit={handleCreateProfile} className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-indigo-200 dark:border-indigo-900/50 space-y-4 shadow-sm animate-fade-in">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-zinc-800">
-                <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5">
-                  <Plus className="w-4 h-4 text-indigo-600" />
+            <form onSubmit={handleCreateProfile} className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/15 space-y-4 shadow-sm animate-fade-in">
+              <div className="flex items-center justify-between pb-2 border-b border-plum-border/80 dark:border-white/10">
+                <span className="text-xs font-bold text-plum-royal dark:text-solar-gold flex items-center gap-1.5">
+                  <Plus className="w-4 h-4 text-plum-royal dark:text-solar-gold" />
                   {t('create_profile_btn')}
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowAddForm(false)}
-                  className="text-xs text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 cursor-pointer"
+                  className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200 cursor-pointer"
                 >
                   {isAr ? 'إلغاء' : 'Cancel'}
                 </button>
@@ -319,7 +327,7 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
               {/* Profile Name & Emoji */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 <div className="sm:col-span-8 space-y-1">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                  <label className="text-xs font-semibold text-plum-deep dark:text-zinc-300">
                     {t('profile_name_label')}
                   </label>
                   <input
@@ -328,24 +336,24 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
                     placeholder={t('profile_name_placeholder')}
                     value={newProfileName}
                     onChange={(e) => setNewProfileName(e.target.value)}
-                    className="w-full py-2 px-3 rounded-xl bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs text-slate-900 dark:text-zinc-100 focus:outline-hidden focus:border-indigo-500 font-medium"
+                    className="w-full py-2.5 px-3 rounded-xl bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-plum-royal dark:focus:border-solar-gold font-medium"
                   />
                 </div>
 
                 <div className="sm:col-span-4 space-y-1">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block">
+                  <label className="text-xs font-semibold text-plum-deep dark:text-zinc-300 block">
                     {isAr ? 'الأيقونة التعبيرية:' : 'Avatar Emoji:'}
                   </label>
-                  <div className="flex items-center gap-1 overflow-x-auto pb-1">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                     {emojiOptions.slice(0, 5).map((em) => (
                       <button
                         key={em}
                         type="button"
                         onClick={() => setSelectedEmoji(em)}
-                        className={`w-8 h-8 rounded-lg text-sm flex items-center justify-center cursor-pointer transition-all ${
+                        className={`w-10 h-10 rounded-xl text-sm flex items-center justify-center cursor-pointer transition-all shrink-0 ${
                           selectedEmoji === em
-                            ? 'bg-indigo-600 text-white shadow-xs'
-                            : 'bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700'
+                            ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                            : 'bg-opaline-canvas dark:bg-zinc-800 border border-plum-border dark:border-white/15'
                         }`}
                       >
                         {em}
@@ -357,7 +365,7 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
 
               {/* Life Template Selection */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block">
+                <label className="text-xs font-semibold text-plum-deep dark:text-zinc-300 block">
                   {t('profile_role_label')}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -371,20 +379,20 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
                         key={key}
                         type="button"
                         onClick={() => setSelectedTemplate(key)}
-                        className={`p-2.5 rounded-xl border text-start transition-all cursor-pointer flex items-start gap-2.5 ${
+                        className={`p-3 rounded-xl border text-start transition-all cursor-pointer flex items-start gap-2.5 ${
                           isSel
-                            ? 'bg-white dark:bg-zinc-800 border-indigo-500 shadow-xs'
-                            : 'bg-slate-100/60 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 hover:border-slate-300'
+                            ? 'bg-plum-soft/80 dark:bg-plum-royal/30 border-plum-royal dark:border-solar-gold shadow-xs'
+                            : 'bg-opaline-canvas dark:bg-zinc-950 border-plum-border dark:border-white/10 hover:border-plum-royal/40'
                         }`}
                       >
-                        <div className={`p-1.5 rounded-lg ${isSel ? 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400' : 'bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'}`}>
+                        <div className={`p-1.5 rounded-lg ${isSel ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep' : 'bg-plum-soft dark:bg-zinc-800 text-plum-royal dark:text-zinc-400'}`}>
                           <Icon className="w-4 h-4" />
                         </div>
                         <div>
-                          <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 block">
+                          <span className="text-xs font-bold text-plum-deep dark:text-zinc-100 block">
                             {item.title}
                           </span>
-                          <span className="text-[10px] text-slate-500 dark:text-zinc-400 leading-tight block mt-0.5">
+                          <span className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed block mt-0.5">
                             {item.desc}
                           </span>
                         </div>
@@ -397,7 +405,7 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="submit"
-                  className="py-2 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer"
+                  className="min-h-[44px] py-2.5 px-5 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs shadow-md active:scale-95 transition-all cursor-pointer"
                 >
                   {t('save_profile_btn')}
                 </button>
@@ -406,29 +414,30 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
           )}
 
           {/* Share with Friends Card */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-teal-50 via-emerald-50/50 to-white dark:from-teal-950/30 dark:via-emerald-950/20 dark:to-zinc-900 border border-teal-200 dark:border-teal-800/40 space-y-3">
+          <div className="p-4 sm:p-5 rounded-2xl bg-emerald-mist dark:bg-emerald-jewel/20 border border-emerald-jewel/25 dark:border-emerald-jewel/40 space-y-3">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300">
+              <div className="p-1.5 rounded-lg bg-emerald-jewel/15 dark:bg-emerald-jewel/35 text-emerald-jewel dark:text-emerald-mist">
                 <Share2 className="w-4 h-4" />
               </div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+              <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                 {t('share_with_friends_title')}
               </h4>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-xs text-plum-deep/80 dark:text-zinc-300 leading-relaxed">
               {t('share_with_friends_desc')}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-              <div className="flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-300">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center gap-2 text-xs text-emerald-jewel dark:text-emerald-mist">
+                <ShieldCheck className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist shrink-0" />
                 <span className="font-semibold">{isAr ? 'خصوصية تامة: لا تُرسل أي بيانات إلى السحابة أو طرف ثالث.' : '100% Private & Local Storage.'}</span>
               </div>
 
               <button
+                type="button"
                 onClick={handleCopyShareLink}
-                className="w-full sm:w-auto py-2 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] py-2 px-4 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
               >
                 <Copy className="w-4 h-4" />
                 <span>{t('copy_share_link')}</span>
@@ -438,15 +447,16 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
         </div>
 
         {/* Modal Bottom Footer */}
-        <div className="p-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between bg-slate-50/80 dark:bg-zinc-900/60">
-          <span className="text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-indigo-500" />
+        <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-plum-border dark:border-white/10 flex items-center justify-between gap-3 bg-white/90 dark:bg-zinc-900/90">
+          <span className="text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4 text-plum-royal dark:text-solar-gold shrink-0" />
             {isAr ? 'التبديل بين الحسابات فوري وبدون أي إعادة تحميل للصفحة' : 'Instant 0ms local switching'}
           </span>
 
           <button
+            type="button"
             onClick={onClose}
-            className="py-2 px-5 rounded-xl bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 text-xs font-bold transition-all cursor-pointer"
+            className="min-h-[44px] py-2 px-5 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 text-xs font-bold transition-all cursor-pointer shrink-0"
           >
             {t('close')}
           </button>

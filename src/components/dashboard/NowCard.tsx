@@ -65,17 +65,28 @@ const SURFACE: Record<NowTone, string> = {
 };
 
 const AMBIENT_SHEEN: Record<NowTone, string> = {
-  obsidian: 'bg-[radial-gradient(68%_60%_at_100%_0%,rgba(212,155,53,0.22)_0%,transparent_72%)]',
-  night: 'bg-[radial-gradient(68%_60%_at_100%_0%,rgba(212,155,53,0.15)_0%,transparent_72%)]',
-  gold: 'bg-[radial-gradient(72%_64%_at_100%_0%,rgba(212,155,53,0.30)_0%,transparent_72%)]',
-  mint: 'bg-[radial-gradient(72%_64%_at_100%_0%,rgba(18,110,85,0.36)_0%,rgba(212,155,53,0.12)_48%,transparent_76%)]',
+  obsidian:
+    'bg-[radial-gradient(64%_58%_at_100%_0%,rgba(212,155,53,0.24)_0%,rgba(212,155,53,0.06)_44%,transparent_72%),radial-gradient(48%_42%_at_0%_100%,rgba(255,255,255,0.05)_0%,transparent_70%)]',
+  night:
+    'bg-[radial-gradient(64%_58%_at_100%_0%,rgba(212,155,53,0.16)_0%,rgba(212,155,53,0.04)_44%,transparent_72%),radial-gradient(48%_42%_at_0%_100%,rgba(255,255,255,0.04)_0%,transparent_70%)]',
+  gold:
+    'bg-[radial-gradient(68%_62%_at_100%_0%,rgba(212,155,53,0.30)_0%,rgba(212,155,53,0.08)_46%,transparent_74%),radial-gradient(48%_42%_at_0%_100%,rgba(251,243,226,0.06)_0%,transparent_70%)]',
+  mint:
+    'bg-[radial-gradient(68%_62%_at_100%_0%,rgba(212,155,53,0.20)_0%,rgba(18,110,85,0.26)_46%,transparent_76%),radial-gradient(48%_42%_at_0%_100%,rgba(233,245,240,0.05)_0%,transparent_70%)]',
+};
+
+const SPECULAR_EDGE: Record<NowTone, string> = {
+  obsidian: 'via-white/50',
+  night: 'via-white/40',
+  gold: 'via-solar-gold-soft/75',
+  mint: 'via-emerald-mist/60',
 };
 
 const EYEBROW: Record<NowTone, string> = {
-  obsidian: 'text-solar-gold border-solar-gold/25 bg-white/10',
-  night: 'text-solar-gold border-white/15 bg-white/10',
-  gold: 'text-solar-gold border-solar-gold/40 bg-solar-gold/15',
-  mint: 'text-emerald-mist border-emerald-mist/30 bg-emerald-jewel/35',
+  obsidian: 'text-solar-gold-soft border-solar-gold/30 bg-plum-deep/70',
+  night: 'text-solar-gold-soft border-white/20 bg-plum-deep/70',
+  gold: 'text-solar-gold-soft border-solar-gold/45 bg-plum-deep/70',
+  mint: 'text-emerald-mist border-emerald-mist/35 bg-emerald-jewel/45',
 };
 
 export const NowCard: React.FC<NowCardProps> = ({
@@ -207,8 +218,8 @@ export const NowCard: React.FC<NowCardProps> = ({
   const isSpiritualCompletion =
     ctx.primaryAction.action.type === 'log_prayer' || ctx.tone === 'mint';
   const primaryClass = isSpiritualCompletion
-    ? 'bg-emerald-jewel text-white hover:bg-[#168265] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
-    : 'bg-solar-gold text-plum-deep hover:bg-[#dfa944] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]';
+    ? 'bg-emerald-jewel text-white hover:brightness-110 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+    : 'bg-solar-gold text-plum-deep hover:brightness-105 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]';
   const secondaryClass =
     'bg-white/12 hover:bg-white/18 text-white border border-white/15';
 
@@ -237,6 +248,15 @@ export const NowCard: React.FC<NowCardProps> = ({
         aria-live="polite"
         aria-atomic="true"
       >
+        {/* Sculpted Liquid-Glass top-edge specular light sheen + gentle solar-gold corner highlight (GPU-cheap CSS gradients) */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent ${SPECULAR_EDGE[ctx.tone]} to-transparent`}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white/[0.08] via-white/[0.02] to-transparent"
+        />
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 ${AMBIENT_SHEEN[ctx.tone]}`}

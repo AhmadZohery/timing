@@ -123,23 +123,23 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
 
   return (
-    <div className="rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 p-4 sm:p-6 shadow-sm space-y-4">
+    <div className="rounded-[28px] opaline-glass p-4 sm:p-6 space-y-4">
       {/* Widget Header */}
       <div className="flex items-center justify-between flex-wrap gap-2.5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#141517] text-[#e2defc] flex items-center justify-center font-bold text-lg shadow-xs shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-plum-royal text-solar-gold flex items-center justify-center font-bold text-lg shadow-xs shrink-0 border border-solar-gold/25">
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100 font-serif">
+              <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100 font-serif">
                 {isAr ? 'محراب المذاكرة ومسار الكورسات الذكي' : 'Smart Course Study & Roadmap Hub'}
               </h3>
-              <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#e2defc] dark:bg-indigo-950/70 text-indigo-950 dark:text-indigo-200">
+              <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-mono tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft border border-plum-border dark:border-plum-royal/50">
                 <span>⚡ 0 Tokens</span>
               </span>
             </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium mt-0.5">
+            <p className="text-[11px] text-zinc-600 dark:text-zinc-400 font-medium mt-0.5">
               {isAr
                 ? 'متابعة حصتك اليومية، راصد السرعة الحقيقي، والتوزيع الذاتي للمتراكم'
                 : 'Daily study quota, velocity forecaster, and auto-rebalancing radar'}
@@ -150,7 +150,7 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
         <button
           type="button"
           onClick={handleOpenCourseHub}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs shadow-xs transition-all cursor-pointer active:scale-95 shrink-0"
+          className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:hover:bg-solar-gold/90 text-white dark:text-plum-deep font-bold text-xs shadow-xs transition-all cursor-pointer active:scale-95 shrink-0"
         >
           <span>{isAr ? 'فتح المحراب الكامل' : 'Open Course Hub'}</span>
           <ArrowIcon className="w-3.5 h-3.5" />
@@ -171,10 +171,10 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
                     soundSynth.playTactileClick();
                     setSelectedCourseId(c.id);
                   }}
-                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                  className={`touch-target-y px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
                     currentCourse.id === c.id
-                      ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                      : 'surface-card-3d border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300'
+                      ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                      : 'opaline-glass text-plum-deep/80 dark:text-zinc-300 hover:bg-plum-soft dark:hover:bg-plum-royal/30'
                   }`}
                 >
                   <span>{c.title}</span>
@@ -184,18 +184,18 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
           )}
 
           {/* Active Course Card */}
-          <div className="p-4 sm:p-5 rounded-[24px] bento-3d-lavender border border-indigo-300/50 dark:border-indigo-800/40 space-y-3.5">
+          <div className="p-4 sm:p-5 rounded-[24px] bg-plum-soft/80 dark:bg-plum-royal/25 border border-plum-border dark:border-plum-royal/45 space-y-3.5">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-indigo-900/60 text-indigo-950 dark:text-indigo-200">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-plum-deep/70 text-plum-deep dark:text-plum-soft border border-plum-border/70 dark:border-white/10">
                     {getCourseCategoryLabel(currentCourse.category, isAr)}
                   </span>
-                  <span className="text-[10px] text-indigo-900/70 dark:text-indigo-300 font-mono font-bold">
+                  <span className="text-[11px] text-plum-royal dark:text-plum-soft/85 font-mono tabular-nums font-bold">
                     {isAr ? `متبقي ${metrics.studyDaysRemaining} يوماً` : `${metrics.studyDaysRemaining} days left`}
                   </span>
                 </div>
-                <h4 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white truncate">
+                <h4 className="text-sm sm:text-base font-bold text-plum-deep dark:text-white truncate">
                   {currentCourse.title}
                 </h4>
               </div>
@@ -203,8 +203,8 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
               {/* Pace Radar Badge */}
               <div className="shrink-0">
                 {metrics.currentPaceStatus === 'ahead' ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#bce8c2] text-emerald-950 text-xs font-bold shadow-2xs">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-mist dark:bg-emerald-jewel/30 text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/25 text-xs font-bold tabular-nums shadow-2xs">
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" />
                     <span>
                       {isAr
                         ? `متقدم بفائض (+${metrics.surplusUnits} ${getCourseUnitLabel(currentCourse.unitType, metrics.surplusUnits, true)}) 🚀`
@@ -212,8 +212,8 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
                     </span>
                   </span>
                 ) : metrics.currentPaceStatus === 'behind' ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fde6d8] text-amber-950 text-xs font-bold shadow-2xs animate-pulse">
-                    <TrendingUp className="w-3.5 h-3.5 text-amber-700" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 text-xs font-bold tabular-nums shadow-2xs animate-pulse">
+                    <TrendingUp className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                     <span>
                       {isAr
                         ? `متأخر (-${metrics.backlogUnits} ${getCourseUnitLabel(currentCourse.unitType, metrics.backlogUnits, true)}) ⚠️`
@@ -221,8 +221,8 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
                     </span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 dark:bg-indigo-900/60 text-indigo-950 dark:text-indigo-200 text-xs font-bold shadow-2xs">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-300" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 dark:bg-plum-deep/70 text-plum-deep dark:text-plum-soft border border-plum-border dark:border-white/10 text-xs font-bold shadow-2xs">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" />
                     <span>
                       {isAr
                         ? `على المسار المنشود تماماً 🎯`
@@ -235,33 +235,33 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
 
             {/* Progress Bar & Numeric Stats */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-zinc-800 dark:text-zinc-200">
+              <div className="flex items-center justify-between text-xs font-bold tabular-nums">
+                <span className="text-plum-deep dark:text-zinc-200">
                   <bdi dir="ltr">{currentCourse.completedUnits} / {currentCourse.totalUnits}</bdi>{' '}
                   {getCourseUnitLabel(currentCourse.unitType, currentCourse.totalUnits, isAr)}
                 </span>
-                <span className="font-mono text-indigo-900 dark:text-indigo-200">
+                <span className="font-mono text-plum-royal dark:text-solar-gold">
                   <bdi dir="ltr">{metrics.completionPercentage}%</bdi>
                 </span>
               </div>
 
-              <div className="w-full h-3 rounded-full bg-white/70 dark:bg-zinc-900/70 overflow-hidden p-0.5 border border-indigo-200/60 dark:border-zinc-700/50">
+              <div className="w-full h-3 rounded-full bg-white/80 dark:bg-zinc-900/70 overflow-hidden p-0.5 border border-plum-border dark:border-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#5448e8] via-sky-500 to-[#1eb814] transition-all duration-500 shadow-sm"
+                  className="h-full rounded-full bg-gradient-to-r from-plum-royal via-emerald-jewel to-solar-gold transition-all duration-500 shadow-sm"
                   style={{ width: `${Math.min(100, Math.max(0, metrics.completionPercentage))}%` }}
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-zinc-700 dark:text-zinc-300 pt-0.5">
+              <div className="flex items-center justify-between text-[11px] text-plum-deep/80 dark:text-zinc-300 pt-0.5 flex-wrap gap-1 tabular-nums">
                 <span>
                   {isAr ? 'حصة اليوم الموصى بها:' : 'Today recommended quota:'}{' '}
-                  <strong className="text-zinc-950 dark:text-white font-mono">
+                  <strong className="text-plum-deep dark:text-white font-mono">
                     {metrics.recommendedDailyUnits} {getCourseUnitLabel(currentCourse.unitType, metrics.recommendedDailyUnits, isAr)}
                   </strong>
                 </span>
                 <span>
                   {isAr ? 'الموعد المستهدف:' : 'Target:'}{' '}
-                  <strong className="text-zinc-900 dark:text-zinc-200 font-mono">
+                  <strong className="text-plum-deep dark:text-zinc-200 font-mono">
                     <bdi dir="ltr">{currentCourse.targetEndDate}</bdi>
                   </strong>
                 </span>
@@ -269,11 +269,11 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
             </div>
 
             {/* Quick Action Button */}
-            <div className="flex items-center gap-2 pt-1 border-t border-indigo-200/60 dark:border-indigo-800/40">
+            <div className="flex items-center gap-2 pt-2 border-t border-plum-border/80 dark:border-plum-royal/45">
               <button
                 type="button"
                 onClick={handleQuickIncrement}
-                className="flex-1 py-2.5 px-3.5 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md active:scale-98"
+                className="flex-1 min-h-[44px] py-2.5 px-3.5 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md active:scale-98"
               >
                 <Plus className="w-4 h-4" />
                 <span>
@@ -286,7 +286,7 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
               <button
                 type="button"
                 onClick={handleOpenCourseHub}
-                className="py-2.5 px-3.5 rounded-full bg-white/85 hover:bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 font-bold text-xs transition-colors cursor-pointer shrink-0 shadow-2xs"
+                className="min-h-[44px] py-2.5 px-3.5 rounded-full bg-white hover:bg-plum-soft/60 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/10 font-bold text-xs transition-colors cursor-pointer shrink-0 shadow-2xs"
               >
                 <span>{isAr ? 'التفاصيل والدروس 📚' : 'Details 📚'}</span>
               </button>
@@ -297,17 +297,17 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
         /* Empty State Invitation Card */
         <div
           onClick={handleOpenCourseHub}
-          className="p-5 rounded-[24px] bento-3d-lavender border border-indigo-300/60 dark:border-indigo-800/50 text-start flex flex-col sm:flex-row items-center justify-between gap-4 cursor-pointer transition-all group select-none"
+          className="p-5 rounded-[24px] bg-plum-soft/80 dark:bg-plum-royal/25 border border-plum-border dark:border-plum-royal/45 text-start flex flex-col sm:flex-row items-center justify-between gap-4 cursor-pointer transition-all group select-none"
         >
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-white/85 dark:bg-indigo-500/20 text-[#5448e8] dark:text-indigo-300 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 shadow-2xs">
+            <div className="w-12 h-12 rounded-2xl bg-white dark:bg-plum-deep/80 text-plum-royal dark:text-solar-gold border border-plum-border dark:border-solar-gold/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 shadow-2xs">
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+              <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                 {isAr ? 'هل تذاكر كورس أو كتاباً حالياً؟ خطط له في ثوانٍ!' : 'Studying a course or reading a book? Plan it in seconds!'}
               </h4>
-              <p className="text-xs text-zinc-700 dark:text-indigo-200/80 mt-0.5 leading-relaxed">
+              <p className="text-xs text-plum-deep/80 dark:text-zinc-300 mt-0.5 leading-relaxed">
                 {isAr
                   ? 'اكتب أو تحدث باسم الكورس وعدد فيديوهاته، ليقوم المحرك بجدولة حصتك اليومية ومتابعة وتيرتك ذاتياً (0 توكن ⚡)'
                   : 'Speak or type your course details for an automated, zero-token daily study plan'}
@@ -317,7 +317,7 @@ export const ActiveStudyCourseWidget: React.FC<ActiveStudyCourseWidgetProps> = (
 
           <button
             type="button"
-            className="px-4 py-2.5 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs shrink-0 shadow-xs transition-transform group-hover:scale-105 cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:hover:bg-solar-gold/90 text-white dark:text-plum-deep font-bold text-xs shrink-0 shadow-xs transition-transform group-hover:scale-105 cursor-pointer"
           >
             {isAr ? '✨ إنشاء خطة كورس ذكية' : '✨ Start AI Study Plan'}
           </button>

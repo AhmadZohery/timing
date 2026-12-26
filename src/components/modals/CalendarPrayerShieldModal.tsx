@@ -243,10 +243,15 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in transition-colors">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={isAr ? 'درع الصلوات ومزامنة التقويم' : 'Calendar Prayer Shield'}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in transition-colors"
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm cursor-pointer"
+        className="fixed inset-0 bg-plum-deep/65 backdrop-blur-xs cursor-pointer"
         onClick={() => {
           soundSynth.playTactileClick();
           haptic.vibrateLight();
@@ -255,21 +260,21 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
       />
 
       {/* Modal Dialog */}
-      <div className="relative z-10 w-full max-w-3xl rounded-3xl modal-surface border border-slate-200 dark:border-zinc-800 max-h-[92vh] overflow-hidden flex flex-col">
+      <div className="relative z-10 w-full max-w-3xl rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 max-h-[92dvh] overflow-hidden flex flex-col shadow-2xl animate-scale-in">
         {/* Header */}
-        <div className="p-5 sm:p-6 celestial-obsidian-stage border-b border-white/10 flex items-center justify-between text-white shrink-0">
+        <div className="p-5 sm:p-6 plum-cockpit border-0 border-b border-solar-gold/25 flex items-center justify-between text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0 shadow-inner">
+            <div className="p-3 rounded-xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 shrink-0 shadow-inner">
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap">
                 <span>{isAr ? 'درع الصلوات ومزامنة التقويم' : 'Calendar Prayer Shield'}</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/30 font-medium">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35 font-mono font-bold">
                   OPP-0104
                 </span>
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-white/75 mt-0.5">
                 {isAr
                   ? 'حماية أوقات الصلوات والسنن من تعارضات اجتماعات العمل عبر استيراد ملفات التقويم .ics محلياً 100%'
                   : 'Zero-cloud RFC 5545 iCalendar parser guarding sacred prayer buffers against meeting clashes'}
@@ -278,8 +283,9 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="touch-target w-11 h-11 rounded-full bg-white/10 text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label={isAr ? 'إغلاق' : 'Close'}
           >
             <X className="w-5 h-5" />
@@ -288,35 +294,38 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
 
         <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
           {/* Tab Navigation */}
-          <div className="flex items-center gap-2 border-b border-slate-200 dark:border-zinc-800 pb-2">
+          <div className="flex items-center gap-2 border-b border-plum-border dark:border-white/10 pb-2.5 flex-wrap">
             <button
+              type="button"
               onClick={() => setActiveTab('upload')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'upload'
-                  ? 'bg-amber-500 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft dark:hover:bg-zinc-800'
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
               <span>{isAr ? 'رفع ملف .ics' : 'Upload .ics'}</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('paste')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'paste'
-                  ? 'bg-amber-500 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft dark:hover:bg-zinc-800'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
               <span>{isAr ? 'لصق نص التقويم' : 'Paste Raw iCal'}</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('schedule')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 tabular-nums ${
                 activeTab === 'schedule'
-                  ? 'bg-amber-500 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft dark:hover:bg-zinc-800'
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -327,12 +336,12 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
           {/* Tab 1: Upload */}
           {activeTab === 'upload' && (
             <div className="space-y-4">
-              <label className="border-2 border-dashed border-amber-400/50 hover:border-amber-500 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-colors bento-3d-amber">
-                <Upload className="w-10 h-10 text-amber-500 mb-2" />
-                <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">
+              <label className="border-2 border-dashed border-solar-gold/50 hover:border-solar-gold rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-colors bg-solar-gold-soft/80 dark:bg-solar-gold/15">
+                <Upload className="w-10 h-10 text-solar-gold-ink dark:text-solar-gold mb-2" />
+                <span className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                   {fileName ? fileName : (isAr ? 'اضغط لاختيار ملف .ics أو اسحبه هنا' : 'Click to select .ics file or drag & drop')}
                 </span>
-                <span className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                <span className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                   {isAr ? 'متوافق مع تقويم جوجل، Outlook، و Apple Calendar' : 'Compatible with Google Calendar, Outlook, Apple Calendar'}
                 </span>
                 <input
@@ -357,12 +366,13 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
                     : 'Paste RFC 5545 iCalendar string here (starts with BEGIN:VCALENDAR...)'
                 }
                 rows={6}
-                className="w-full text-xs font-mono p-3 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full text-xs font-mono p-3.5 rounded-2xl border border-plum-border dark:border-white/15 bg-white dark:bg-zinc-900 text-plum-deep dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-plum-royal dark:focus:ring-solar-gold"
               />
               <button
+                type="button"
                 onClick={handleParsePastedText}
                 disabled={!rawIcsText.trim() || isProcessing}
-                className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:hover:bg-solar-gold/90 disabled:opacity-50 text-white dark:text-plum-deep font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs transition-all"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{isProcessing ? (isAr ? 'جارٍ التحليل...' : 'Parsing...') : (isAr ? 'تحليل النص واستخراج المواعيد' : 'Parse iCal Text')}</span>
@@ -371,18 +381,18 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
           )}
 
           {/* Buffer Zone Settings */}
-          <div className="p-3.5 rounded-xl surface-card-3d flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-slate-700 dark:text-zinc-300 font-medium">
-              <Clock className="w-4 h-4 text-amber-500" />
+          <div className="p-3.5 rounded-2xl opaline-glass flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-plum-deep dark:text-zinc-200 font-bold">
+              <Clock className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
               <span>{isAr ? 'حرم الصلاة الوقائي:' : 'Prayer Buffer Protection:'}</span>
             </div>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
+            <div className="flex items-center gap-3 flex-wrap">
+              <label className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
                 <span>{isAr ? 'قبل الأذان (وضوء/استعداد):' : 'Before (Wudu):'}</span>
                 <select
                   value={bufferBefore}
                   onChange={(e) => setBufferBefore(Number(e.target.value))}
-                  className="bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md px-1.5 py-0.5 font-bold"
+                  className="bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-100 rounded-lg px-2 py-1 font-bold tabular-nums"
                 >
                   <option value={10}>10 د</option>
                   <option value={15}>15 د</option>
@@ -390,12 +400,12 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
                   <option value={30}>30 د</option>
                 </select>
               </label>
-              <label className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
+              <label className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
                 <span>{isAr ? 'بعد الأذان (صلاة/سنن/أذكار):' : 'After (Prayer/Sunnah):'}</span>
                 <select
                   value={bufferAfter}
                   onChange={(e) => setBufferAfter(Number(e.target.value))}
-                  className="bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md px-1.5 py-0.5 font-bold"
+                  className="bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-100 rounded-lg px-2 py-1 font-bold tabular-nums"
                 >
                   <option value={15}>15 د</option>
                   <option value={25}>25 د</option>
@@ -410,24 +420,24 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
           {activeTab === 'schedule' && (
             <div className="space-y-4">
               {/* Status Summary Banner */}
-              <div className={`p-4 rounded-xl flex items-center justify-between gap-3 ${
+              <div className={`p-4 rounded-2xl border flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap ${
                 totalConflicts > 0
-                  ? 'bento-3d-rose text-rose-800 dark:text-rose-200'
-                  : 'bento-3d-mint text-emerald-800 dark:text-emerald-200'
+                  ? 'bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/50 text-rose-900 dark:text-rose-200'
+                  : 'bg-emerald-mist dark:bg-emerald-jewel/20 border-emerald-jewel/25 dark:border-emerald-jewel/40 text-emerald-jewel dark:text-emerald-mist'
               }`}>
                 <div className="flex items-center gap-3">
                   {totalConflicts > 0 ? (
                     <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
                   ) : (
-                    <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <ShieldCheck className="w-5 h-5 text-emerald-jewel dark:text-emerald-mist shrink-0" />
                   )}
-                  <div className="text-xs">
+                  <div className="text-xs tabular-nums">
                     <div className="font-bold">
                       {totalConflicts > 0
                         ? (isAr ? `تنبيه: تم رصد ${totalConflicts} تعارض مع أوقات الصلاة!` : `Warning: ${totalConflicts} meeting conflicts detected with prayer buffers!`)
                         : (isAr ? 'ما شاء الله! جميع مواعيدك اليوم خارج حرم الصلوات الخمس.' : 'All meetings today are clear of sacred prayer buffers.')}
                     </div>
-                    <div className="text-[11px] opacity-80">
+                    <div className="text-[11px] opacity-85">
                       {isAr
                         ? `تم فحص ${buffers.length} صلوات، وإجمالي وقت الحرم المحمي: ${totalProtectedMinutes} دقيقة`
                         : `Protected ${buffers.length} prayers with ${totalProtectedMinutes} total buffer minutes.`}
@@ -438,16 +448,18 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
                 {parsedEvents.length > 0 && (
                   <div className="flex items-center gap-2 shrink-0">
                     <button
+                      type="button"
                       onClick={handleSaveToIndexedDb}
                       disabled={isProcessing}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer shadow-xs"
+                      className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>{isAr ? 'حفظ محلياً' : 'Save'}</span>
                     </button>
                     <button
+                      type="button"
                       onClick={handleClearCalendar}
-                      className="touch-target p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 cursor-pointer"
+                      className="touch-target w-11 h-11 rounded-xl hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 flex items-center justify-center cursor-pointer"
                       title={isAr ? 'مسح مواعيد التقويم' : 'Clear events'}
                       aria-label={isAr ? 'مسح مواعيد التقويم' : 'Clear events'}
                     >
@@ -459,43 +471,43 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
 
               {/* Prayer Shield Buffer Cards */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-plum-deep dark:text-zinc-300 uppercase">
                   {isAr ? 'أوقات الصلوات والحرم الوقائي اليوم:' : "Today's Sacred Prayer Buffers:"}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {buffers.map((buf) => (
                     <div
                       key={buf.prayerName}
-                      className={`p-3 rounded-xl text-xs transition-all ${
+                      className={`p-3.5 rounded-2xl text-xs transition-all ${
                         buf.isConflict
-                          ? 'bento-3d-rose'
-                          : 'surface-card-3d'
+                          ? 'bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/50'
+                          : 'opaline-glass'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="font-bold text-slate-900 dark:text-zinc-100">
+                        <span className="font-bold text-plum-deep dark:text-zinc-100">
                           {buf.prayerNameAr}
                         </span>
-                        <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold">
-                          {formatTime(buf.prayerTime)}
+                        <span className="font-mono tabular-nums text-emerald-jewel dark:text-emerald-mist font-bold">
+                          <bdi dir="ltr">{formatTime(buf.prayerTime)}</bdi>
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+                      <div className="text-[11px] text-zinc-600 dark:text-zinc-400 flex items-center justify-between gap-2">
                         <span>{isAr ? 'حرم الصلاة الوقائي:' : 'Buffer zone:'}</span>
-                        <span className="font-mono">
-                          {formatTime(buf.bufferStart)} - {formatTime(buf.bufferEnd)}
+                        <span className="font-mono tabular-nums">
+                          <bdi dir="ltr">{formatTime(buf.bufferStart)} - {formatTime(buf.bufferEnd)}</bdi>
                         </span>
                       </div>
 
                       {buf.isConflict && (
                         <div className="mt-2 pt-2 border-t border-rose-200 dark:border-rose-800/60 space-y-1">
-                          <div className="font-bold text-rose-600 dark:text-rose-400 text-[11px] flex items-center gap-1">
+                          <div className="font-bold text-rose-700 dark:text-rose-300 text-[11px] flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3" />
                             <span>{isAr ? 'تعارض مع:' : 'Clash with:'}</span>
                           </div>
                           {buf.conflictingEvents.map((evt) => (
-                            <div key={evt.id} className="text-[11px] text-rose-700 dark:text-rose-300 truncate">
-                              • {evt.summary} ({formatTime(evt.startTime)} - {formatTime(evt.endTime)})
+                            <div key={evt.id} className="text-[11px] text-rose-800 dark:text-rose-200 truncate tabular-nums">
+                              • {evt.summary} (<bdi dir="ltr">{formatTime(evt.startTime)} - {formatTime(evt.endTime)}</bdi>)
                             </div>
                           ))}
                         </div>
@@ -508,23 +520,23 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
               {/* Optimal Focus Slots */}
               {focusSlots.length > 0 && (
                 <div className="space-y-2 pt-2">
-                  <h4 className="text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <h4 className="text-xs font-bold text-plum-deep dark:text-zinc-300 uppercase flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                     <span>{isAr ? 'فترات التركيز الذهبي المقترحة (خالية من الاجتماعات والصلوات):' : 'Golden Deep-Work Focus Slots:'}</span>
                   </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {focusSlots.slice(0, 4).map((slot, idx) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-xl bento-3d-amber text-xs flex items-center justify-between"
+                        className="p-3 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 dark:border-solar-gold/40 text-xs flex items-center justify-between gap-2"
                       >
                         <div className="flex items-center gap-2">
-                          <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                          <span className="font-mono font-bold text-slate-800 dark:text-zinc-200">
-                            {formatTime(slot.start)} - {formatTime(slot.end)}
+                          <Clock className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />
+                          <span className="font-mono tabular-nums font-bold text-plum-deep dark:text-zinc-100">
+                            <bdi dir="ltr">{formatTime(slot.start)} - {formatTime(slot.end)}</bdi>
                           </span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 font-bold text-[10px]">
+                        <span className="px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-plum-deep/70 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 font-bold text-[11px] tabular-nums shrink-0">
                           {slot.durationMinutes} {isAr ? 'دقيقة تركيز' : 'min focus'}
                         </span>
                       </div>

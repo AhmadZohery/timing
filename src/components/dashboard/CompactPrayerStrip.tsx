@@ -256,7 +256,7 @@ export const CompactPrayerStrip: React.FC<CompactPrayerStripProps> = ({
               {isAr ? nextPrayer.arabicName : nextPrayer.englishName}
             </span>
             <span aria-hidden="true">·</span>
-            <bdi dir="ltr" className="font-semibold text-plum-deep dark:text-zinc-100">
+            <bdi dir={isAr ? 'rtl' : 'ltr'} className="font-semibold text-plum-deep dark:text-zinc-100">
               {formatCompactCountdown(nextPrayer.minutesRemaining, isAr)}
             </bdi>
           </span>

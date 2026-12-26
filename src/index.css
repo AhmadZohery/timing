@@ -57,7 +57,7 @@
   --color-emerald-jewel: #126e55;
   --color-emerald-mist: #e9f5f0;
   --color-solar-gold: #d49b35;
-  --color-solar-gold-ink: #9c6f18;
+  --color-solar-gold-ink: #80580f;
   --color-solar-gold-soft: #fbf3e2;
 
   /* Motion signature */
@@ -502,7 +502,8 @@ html[lang="ar"] :is(.text-\[7px\], .text-\[8px\], .text-\[8\.5px\], .text-\[9px\
   html.dark,
   .celestial-obsidian-stage,
   .chronograph-3d-ring,
-  .plum-cockpit { --focus-ring: #fcd34d; --focus-halo: rgba(20, 21, 23, 0.95); }
+  .plum-cockpit,
+  .plum-dock { --focus-ring: #fcd34d; --focus-halo: rgba(20, 21, 23, 0.95); }
   html:not(.dark) .mihrab-emerald-arch { --focus-ring: #141517; --focus-halo: #fde68a; }
 
   :where(button, [role="button"], [role="tab"], a, summary, [tabindex="0"]):focus-visible {

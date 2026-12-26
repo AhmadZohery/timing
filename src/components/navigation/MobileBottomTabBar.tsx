@@ -273,7 +273,7 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
         aria-label={isAr ? 'التنقل الرئيسي' : 'Primary Navigation'}
         className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-8 max-w-md mx-auto z-40"
       >
-        <div className="relative rounded-[28px] bg-[#321b3d]/92 backdrop-blur-lg border border-solar-gold/20 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_36px_-8px_rgba(42,22,51,0.5)] grid grid-cols-4 gap-1 select-none">
+        <div className="plum-dock relative rounded-[28px] bg-plum-deep/92 backdrop-blur-lg border border-solar-gold/20 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_14px_36px_-8px_rgba(42,22,51,0.5)] grid grid-cols-4 gap-1 select-none">
           {/* TAB 1: اليوم / Today */}
           <button
             type="button"

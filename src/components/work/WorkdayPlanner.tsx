@@ -605,9 +605,9 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
     <div className="space-y-5 transition-colors duration-200">
       {/* Survival Mode MVD Banner */}
       {isSurvival && (
-        <div className="bento-3d-amber p-4 sm:p-5 rounded-[26px] border border-amber-300/80 dark:border-amber-700/50 text-[#141517] dark:text-amber-100 flex items-start justify-between gap-3 animate-fade-in">
+        <div className="bg-solar-gold-soft dark:bg-solar-gold/15 p-4 sm:p-5 rounded-[26px] border border-solar-gold/35 dark:border-solar-gold/45 text-plum-deep dark:text-solar-gold-soft flex items-start justify-between gap-3 animate-fade-in">
           <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#141517] text-[#fde6d8] shrink-0 shadow-sm">
+            <div className="p-2.5 rounded-2xl bg-plum-royal text-solar-gold shrink-0 shadow-sm">
               <Shield className="w-5 h-5" />
             </div>
             <div className="space-y-1">
@@ -615,11 +615,11 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                 <h4 className="font-bold text-sm">
                   {isAr ? 'وضع البقاء والحد الأدنى الفعال (MVD Survival Mode) 🛡️' : 'MVD Survival Mode Active 🛡️'}
                 </h4>
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#141517] text-[#fde6d8] font-mono">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-plum-royal text-solar-gold-soft font-mono tabular-nums">
                   1 Task = 100% Flame Protection
                 </span>
               </div>
-              <p className="text-xs text-[#141517]/80 dark:text-amber-200/80 leading-relaxed">
+              <p className="text-xs text-plum-deep/80 dark:text-zinc-300 leading-relaxed">
                 {isAr
                   ? 'أنت اليوم في وضع الطاقة المنخفضة أو الظرف الطارئ. إنجاز مهمة أساسية واحدة فقط (Anchor Task) كافٍ تماماً لحماية شعلتك ونجاح يومك دون أي ضغط أو تأنيب ضمير.'
                   : 'You are in emergency/low-energy mode today. Completing just ONE anchor task protects 100% of your streak with zero guilt.'}
@@ -630,49 +630,49 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
       )}
 
       {/* Rhythm & Profile Status Header */}
-      <div className="p-4 sm:p-5 rounded-[26px] bg-white dark:bg-[#141517] border border-slate-200/80 dark:border-zinc-800/90 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 rounded-[26px] opaline-glass flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#141517] dark:bg-zinc-800 text-[#bce8c2] flex items-center justify-center text-xl shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-plum-royal text-solar-gold flex items-center justify-center text-xl shadow-xs border border-solar-gold/25">
             {activeProfile?.avatarEmoji || '⚡'}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-[#141517] dark:text-white">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-bold text-sm text-plum-deep dark:text-white">
                 {activeProfile?.name || (isAr ? 'الملف الشخصي' : 'Profile')}
               </span>
               {activeProfile?.customRoleTitle && (
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#e2defc] dark:bg-indigo-950/60 text-[#141517] dark:text-indigo-200 font-bold">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft border border-plum-border dark:border-plum-royal/50 font-bold">
                   {activeProfile.customRoleTitle}
                 </span>
               )}
             </div>
-            <div className="text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mt-0.5">
+            <div className="text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5 mt-0.5 tabular-nums">
               <span>{isAr ? rhythm.titleAr : rhythm.titleEn}</span>
               <span>•</span>
-              <span className="font-mono">{todayDate}</span>
+              <span className="font-mono"><bdi dir="ltr">{todayDate}</bdi></span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span
-            className={`px-3 py-1 rounded-full text-xs font-bold ${
+            className={`px-3 py-1 rounded-full text-xs font-bold border ${
               rhythm.isRestDay
-                ? 'bg-[#d4f5dc] text-[#141517] dark:bg-emerald-950/60 dark:text-emerald-300 border border-[#bce8c2] dark:border-emerald-800'
+                ? 'bg-emerald-mist text-emerald-jewel dark:bg-emerald-jewel/25 dark:text-emerald-mist border-emerald-jewel/25 dark:border-emerald-jewel/40'
                 : rhythm.isHalfDay
-                ? 'bg-[#fde6d8] text-[#141517] dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800'
-                : 'bg-[#e0f2fe] text-[#141517] dark:bg-sky-950/60 dark:text-cyan-300 border border-sky-200 dark:border-sky-800'
+                ? 'bg-solar-gold-soft text-solar-gold-ink dark:bg-solar-gold/20 dark:text-solar-gold border-solar-gold/35 dark:border-solar-gold/40'
+                : 'bg-plum-soft text-plum-royal dark:bg-plum-royal/35 dark:text-plum-soft border-plum-border dark:border-plum-royal/50'
             }`}
           >
             {isAr ? rhythm.badgeAr : rhythm.rhythm}
           </span>
           {rhythm.targetSessions > 0 ? (
-            <span className="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-900 text-[#141517] dark:text-zinc-300 font-mono font-bold">
-              🎯 {completedSessionsCount} / {rhythm.targetSessions} {isAr ? 'جلسات' : 'sessions'}
+            <span className="text-xs px-2.5 py-1 rounded-full bg-plum-soft/80 dark:bg-zinc-900 text-plum-deep dark:text-zinc-200 border border-plum-border/70 dark:border-white/10 font-mono tabular-nums font-bold">
+              🎯 <bdi dir="ltr">{completedSessionsCount} / {rhythm.targetSessions}</bdi> {isAr ? 'جلسات' : 'sessions'}
             </span>
           ) : (
-            <span className="text-xs px-2.5 py-1 rounded-full bg-[#d4f5dc] dark:bg-emerald-950/60 text-[#141517] dark:text-emerald-300 font-bold flex items-center gap-1">
-              <Coffee className="w-3.5 h-3.5 text-[#1eb814]" />
+            <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-mist dark:bg-emerald-jewel/25 text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/25 font-bold flex items-center gap-1">
+              <Coffee className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" />
               <span>{isAr ? 'راحة تامة' : 'Rest Mode'}</span>
             </span>
           )}
@@ -681,24 +681,25 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
 
       {/* Sunday Rest Oasis Card */}
       {rhythm.isRestDay && (
-        <div className="bento-3d-mint p-5 rounded-[26px] border border-[#bce8c2] dark:border-emerald-800/60 space-y-3">
-          <div className="flex items-start justify-between gap-3">
+        <div className="bg-emerald-mist dark:bg-emerald-jewel/20 p-5 rounded-[26px] border border-emerald-jewel/25 dark:border-emerald-jewel/40 space-y-3">
+          <div className="flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-2xl bg-[#141517] text-[#bce8c2] shrink-0 mt-0.5 shadow-sm">
+              <div className="p-2.5 rounded-2xl bg-plum-royal text-emerald-mist shrink-0 mt-0.5 shadow-sm">
                 <Coffee className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-bold text-sm text-[#141517] dark:text-emerald-100">
+                <h4 className="font-bold text-sm text-plum-deep dark:text-emerald-mist">
                   {isAr ? rhythm.titleAr : rhythm.titleEn}
                 </h4>
-                <p className="text-xs text-[#141517]/80 dark:text-emerald-200/80 mt-1 leading-relaxed">
+                <p className="text-xs text-plum-deep/80 dark:text-zinc-300 mt-1 leading-relaxed">
                   {isAr ? rhythm.descAr : `${rhythm.dayNameEn} is your day off! No forced tasks, streak is 100% protected.`}
                 </p>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setShowRestDayWorkArea(!showRestDayWorkArea)}
-              className="px-3.5 py-1.5 rounded-full bg-[#141517] text-[#bce8c2] text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shrink-0 shadow-xs"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-plum-royal hover:bg-plum-deep text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shrink-0 shadow-xs"
             >
               <span>{showRestDayWorkArea ? (isAr ? 'إخفاء مساحة العمل' : 'Hide Work') : (isAr ? 'فتح جلسة خفيفة اختيارية' : 'Open Optional Work')}</span>
               {showRestDayWorkArea ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -707,15 +708,15 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
 
           {/* Sunday Rest Ideas */}
           {domainPreset.restDayIdeas.length > 0 && (
-            <div className="pt-2 border-t border-[#141517]/10 dark:border-emerald-800/40 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold text-[#141517] dark:text-emerald-200 flex items-center gap-1">
+            <div className="pt-2 border-t border-emerald-jewel/15 dark:border-emerald-jewel/35 flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold text-plum-deep dark:text-emerald-mist flex items-center gap-1">
                 <Heart className="w-3.5 h-3.5 text-rose-500" />
                 <span>{isAr ? 'أفكار لتجديد طاقتك:' : 'Recharge Ideas:'}</span>
               </span>
               {domainPreset.restDayIdeas.map((idea, idx) => (
                 <span
                   key={idx}
-                  className="px-3 py-1 bg-white/90 dark:bg-zinc-900/90 text-[#141517] dark:text-emerald-300 text-xs font-medium rounded-full border border-[#bce8c2] dark:border-emerald-800/50 shadow-2xs"
+                  className="px-3 py-1 bg-white/90 dark:bg-zinc-900/90 text-plum-deep dark:text-emerald-mist text-xs font-medium rounded-full border border-emerald-jewel/25 dark:border-emerald-jewel/40 shadow-2xs"
                 >
                   🌿 {idea}
                 </span>
@@ -727,21 +728,21 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
 
       {/* Saturday Half-Day Sprint Card */}
       {rhythm.isHalfDay && (
-        <div className="bento-3d-amber p-4 sm:p-5 rounded-[26px] border border-amber-300/70 dark:border-amber-800/60 flex items-center justify-between gap-3">
+        <div className="bg-solar-gold-soft dark:bg-solar-gold/15 p-4 sm:p-5 rounded-[26px] border border-solar-gold/35 dark:border-solar-gold/45 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#141517] text-[#fde6d8] shrink-0 shadow-sm">
+            <div className="p-2.5 rounded-2xl bg-plum-royal text-solar-gold shrink-0 shadow-sm">
               <Sun className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h4 className="font-bold text-sm text-[#141517] dark:text-amber-100">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h4 className="font-bold text-sm text-plum-deep dark:text-solar-gold-soft">
                   {isAr ? rhythm.titleAr : rhythm.titleEn}
                 </h4>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-[#141517] text-[#fde6d8] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] bg-plum-royal text-solar-gold-soft font-bold tabular-nums">
                   {isAr ? '2 إلى 3 جلسات فقط' : '2-3 Sessions Max'}
                 </span>
               </div>
-              <p className="text-xs text-[#141517]/80 dark:text-amber-200/80 mt-0.5 leading-relaxed">
+              <p className="text-xs text-plum-deep/80 dark:text-zinc-300 mt-0.5 leading-relaxed">
                 {isAr ? rhythm.descAr : 'Saturday is half-day: wrap up weekly items early and enjoy the rest of your day!'}
               </p>
             </div>
@@ -749,7 +750,7 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
         </div>
       )}
 
-      {/* Productivity Stats Bar — Habitline Pastel Bento Tiles */}
+      {/* Productivity Stats Bar — Edition 3 Opaline Plum / Emerald / Gold Tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <button
           type="button"
@@ -757,16 +758,16 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             soundSynth.playTactileClick();
             haptic.vibrateLight();
           }}
-          className="p-4 rounded-[24px] bg-[#e0f2fe]/70 dark:bg-[#141517] border border-sky-200/80 dark:border-zinc-800 shadow-xs flex items-center gap-3 text-start transition-transform active:scale-[0.98] cursor-pointer"
+          className="p-4 rounded-[24px] bg-plum-soft/85 dark:bg-plum-royal/25 border border-plum-border dark:border-plum-royal/45 shadow-xs flex items-center gap-3 text-start transition-transform active:scale-[0.98] cursor-pointer"
         >
-          <div className="p-2.5 rounded-2xl bg-[#141517] dark:bg-sky-500/20 text-[#e0f2fe] dark:text-sky-300 shrink-0">
+          <div className="p-2.5 rounded-2xl bg-plum-royal text-solar-gold shrink-0">
             <Zap className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-[10px] text-[#141517]/70 dark:text-zinc-400 font-bold uppercase block">
+            <span className="text-[11px] text-plum-deep/75 dark:text-zinc-400 font-bold uppercase block">
               {isAr ? 'جلسات اليوم' : 'Sessions Today'}
             </span>
-            <span className="text-base font-black font-mono text-[#141517] dark:text-zinc-100">
+            <span className="text-base font-bold font-mono tabular-nums text-plum-deep dark:text-zinc-100">
               {completedSessionsCount}
             </span>
           </div>
@@ -778,16 +779,16 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             soundSynth.playTactileClick();
             haptic.vibrateLight();
           }}
-          className="p-4 rounded-[24px] bg-[#d4f5dc]/80 dark:bg-[#141517] border border-[#bce8c2] dark:border-zinc-800 shadow-xs flex items-center gap-3 text-start transition-transform active:scale-[0.98] cursor-pointer"
+          className="p-4 rounded-[24px] bg-emerald-mist dark:bg-emerald-jewel/20 border border-emerald-jewel/25 dark:border-emerald-jewel/40 shadow-xs flex items-center gap-3 text-start transition-transform active:scale-[0.98] cursor-pointer"
         >
-          <div className="p-2.5 rounded-2xl bg-[#141517] dark:bg-emerald-500/20 text-[#bce8c2] dark:text-emerald-300 shrink-0">
+          <div className="p-2.5 rounded-2xl bg-emerald-jewel text-white shrink-0">
             <Clock className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-[10px] text-[#141517]/70 dark:text-zinc-400 font-bold uppercase block">
+            <span className="text-[11px] text-plum-deep/75 dark:text-zinc-400 font-bold uppercase block">
               {isAr ? 'التركيز الصافي' : 'Net Focus Time'}
             </span>
-            <span className="text-base font-black font-mono text-[#141517] dark:text-zinc-100">
+            <span className="text-base font-bold font-mono tabular-nums text-plum-deep dark:text-zinc-100">
               {totalFocusMinutes} {isAr ? 'دقيقة' : 'min'}
             </span>
           </div>
@@ -800,17 +801,17 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             haptic.vibrateLight();
             setShowAddTask((prev) => !prev);
           }}
-          className="p-4 rounded-[24px] bg-[#e2defc]/80 dark:bg-[#141517] border border-indigo-200/80 dark:border-zinc-800 shadow-xs flex items-center gap-3 text-start transition-transform active:scale-[0.98] cursor-pointer"
+          className="p-4 rounded-[24px] opaline-glass flex items-center gap-3 text-start transition-transform active:scale-[0.98] cursor-pointer"
         >
-          <div className="p-2.5 rounded-2xl bg-[#141517] dark:bg-indigo-500/20 text-[#e2defc] dark:text-indigo-300 shrink-0">
+          <div className="p-2.5 rounded-2xl bg-plum-royal text-plum-soft shrink-0">
             <CheckCircle2 className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-[10px] text-[#141517]/70 dark:text-zinc-400 font-bold uppercase block">
+            <span className="text-[11px] text-zinc-600 dark:text-zinc-400 font-bold uppercase block">
               {isAr ? 'المهام المنجزة' : 'Tasks Done'}
             </span>
-            <span className="text-base font-black font-mono text-[#141517] dark:text-zinc-100">
-              {completedTasksCount} / {tasks.length}
+            <span className="text-base font-bold font-mono tabular-nums text-plum-deep dark:text-zinc-100">
+              <bdi dir="ltr">{completedTasksCount} / {tasks.length}</bdi>
             </span>
           </div>
         </button>
@@ -823,16 +824,16 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             setIsUrgeOpen(true);
             setUrgeSeconds(60);
           }}
-          className="p-4 rounded-[24px] bg-[#fde6d8]/80 dark:bg-[#141517] border border-amber-200/80 dark:border-zinc-800 shadow-xs flex items-center gap-3 text-start transition-transform active:scale-[0.98] cursor-pointer"
+          className="p-4 rounded-[24px] bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/35 dark:border-solar-gold/40 shadow-xs flex items-center gap-3 text-start transition-transform active:scale-[0.98] cursor-pointer"
         >
-          <div className="p-2.5 rounded-2xl bg-[#141517] dark:bg-amber-500/20 text-[#fde6d8] dark:text-amber-300 shrink-0">
+          <div className="p-2.5 rounded-2xl bg-solar-gold text-plum-deep shrink-0">
             <Waves className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-[10px] text-[#141517]/70 dark:text-zinc-400 font-bold uppercase block">
+            <span className="text-[11px] text-plum-deep/75 dark:text-zinc-400 font-bold uppercase block">
               {isAr ? 'حراسة اليقظة' : 'Attention Guard'}
             </span>
-            <span className="text-base font-black font-mono text-[#141517] dark:text-zinc-100">
+            <span className="text-base font-bold font-mono tabular-nums text-plum-deep dark:text-zinc-100">
               {surfedCount}
             </span>
           </div>
@@ -841,15 +842,15 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
 
       {/* Main 2-Column Responsive Workspace */}
       {rhythm.isRestDay && !showRestDayWorkArea ? (
-        <div className="p-8 rounded-[26px] bg-white dark:bg-[#141517] border border-[#bce8c2] dark:border-emerald-900/40 text-center space-y-4 shadow-xs">
-          <div className="w-16 h-16 mx-auto rounded-3xl bg-[#d4f5dc] dark:bg-emerald-950/60 text-[#141517] flex items-center justify-center text-3xl shadow-xs">
+        <div className="p-8 rounded-[26px] opaline-glass border-emerald-jewel/25 text-center space-y-4">
+          <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-mist dark:bg-emerald-jewel/25 text-plum-deep flex items-center justify-center text-3xl shadow-xs">
             🌴
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
-            <h3 className="font-bold text-base text-[#141517] dark:text-white">
+            <h3 className="font-bold text-base text-plum-deep dark:text-white">
               {isAr ? `عطلة ${rhythm.dayNameAr} سعيدة ومباركة! 🌴` : `Happy Restful ${rhythm.dayNameEn}! 🌴`}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {isAr
                 ? `اليوم ${rhythm.dayNameAr} هو يوم عطلتك: استمتع بالراحة، النوم الكافي، قضاء الوقت مع العائلة، وممارسة هواياتك. لوحة العمل في وضع الاسترخاء التام، وسلسلة التتابع محمية بدون أي ضغوط!`
                 : `Enjoy your ${rhythm.dayNameEn} rest, quality family time, and hobbies. Your streak is protected, see you recharged tomorrow!`}
@@ -858,7 +859,7 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
           <button
             type="button"
             onClick={() => setShowRestDayWorkArea(true)}
-            className="px-5 py-2.5 rounded-full bg-[#141517] text-[#bce8c2] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
+            className="min-h-[44px] px-5 py-2.5 rounded-full bg-plum-royal hover:bg-plum-deep text-white text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs"
           >
             {isAr ? '✍️ فتح جلسة تركيز خفيفة اختيارية' : 'Open optional light focus session'}
           </button>
@@ -866,17 +867,17 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Column: Focus Session Engine (Timer, Modes, Sounds) */}
-        <div className="lg:col-span-6 p-5 sm:p-6 rounded-[26px] bg-white dark:bg-[#141517] border border-slate-200/80 dark:border-zinc-800/90 space-y-5 shadow-xs">
+        <div className="lg:col-span-6 p-5 sm:p-6 rounded-[26px] opaline-glass space-y-5">
           {/* Header & Focus Mode Switcher */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#141517] dark:text-[#bce8c2] uppercase tracking-wider flex items-center gap-2">
-                <span className="w-7 h-7 rounded-xl bg-[#141517] dark:bg-zinc-800 text-[#bce8c2] flex items-center justify-center">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-xs font-bold text-plum-deep dark:text-emerald-mist uppercase flex items-center gap-2">
+                <span className="w-7 h-7 rounded-xl bg-plum-royal text-solar-gold flex items-center justify-center">
                   <Briefcase className="w-3.5 h-3.5" />
                 </span>
                 <span>{t('workday_planner_title')}</span>
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={() => {
@@ -884,14 +885,14 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                     haptic.vibrateLight();
                     setIsSanctuaryOpen(true);
                   }}
-                  className="py-1.5 px-3 rounded-full bg-[#141517] hover:bg-zinc-800 text-[#bce8c2] border border-zinc-800 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-2xs"
+                  className="touch-target-y min-h-[40px] py-1.5 px-3.5 rounded-full bg-plum-royal hover:bg-plum-deep text-white border border-solar-gold/30 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-2xs"
                   title={isAr ? 'دخول وضع التركيز العميق وعزل المشتتات' : 'Enter Deep Focus Sanctuary'}
                 >
-                  <Shield className="w-3.5 h-3.5" />
+                  <Shield className="w-3.5 h-3.5 text-solar-gold" />
                   <span>{isAr ? 'خلوة التركيز 🛡️' : 'Deep Focus 🛡️'}</span>
                 </button>
                 {isBreakPhase && (
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#fde6d8] text-[#141517] font-bold animate-pulse">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold font-bold animate-pulse tabular-nums">
                     ☕ {isAr ? 'فترة استراحة' : 'Rest Break'} ({restMin}m)
                   </span>
                 )}
@@ -908,6 +909,7 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
               ].map((m) => (
                 <button
                   key={m.id}
+                  type="button"
                   onClick={() => {
                     soundSynth.playTactileClick();
                     haptic.vibrateLight();
@@ -915,37 +917,37 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                     timer.stopTimer();
                     setIsBreakPhase(false);
                   }}
-                  className={`p-2.5 rounded-2xl text-center border transition-all cursor-pointer active:scale-95 ${
+                  className={`min-h-[48px] p-2.5 rounded-2xl text-center border transition-all cursor-pointer active:scale-95 ${
                     focusMode === m.id
-                      ? 'bg-[#141517] dark:bg-[#bce8c2] border-[#141517] dark:border-[#bce8c2] text-[#bce8c2] dark:text-[#141517] shadow-sm font-bold'
-                      : 'bg-slate-50 dark:bg-zinc-900/90 border-slate-200/80 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:border-[#141517]/40'
+                      ? 'bg-plum-royal dark:bg-solar-gold border-plum-royal dark:border-solar-gold text-white dark:text-plum-deep shadow-sm font-bold'
+                      : 'bg-opaline-canvas dark:bg-zinc-900/90 border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-300 hover:border-plum-royal/45'
                   }`}
                 >
-                  <span className="text-xs block font-mono font-bold">{m.label}</span>
-                  <span className="text-[10px] opacity-80 block">{m.desc}</span>
+                  <span className="text-xs block font-mono tabular-nums font-bold">{m.label}</span>
+                  <span className="text-[11px] opacity-85 block">{m.desc}</span>
                 </button>
               ))}
             </div>
 
             {/* Prayer-Aware Focus Block (التقريب الزمني الذكي للصلوات) */}
             {nextPrayer && nextPrayer.minutesRemaining > 5 && nextPrayer.minutesRemaining <= 120 && (
-              <div className="p-3.5 rounded-2xl bg-[#d4f5dc]/75 dark:bg-emerald-950/30 border border-[#bce8c2] dark:border-emerald-800/50 flex items-center justify-between gap-2 shadow-2xs mt-2">
+              <div className="p-3.5 rounded-2xl bg-emerald-mist dark:bg-emerald-jewel/20 border border-emerald-jewel/25 dark:border-emerald-jewel/40 flex items-center justify-between gap-2 shadow-2xs mt-2 flex-wrap sm:flex-nowrap">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#141517] text-[#bce8c2] flex items-center justify-center text-sm shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-plum-royal text-solar-gold flex items-center justify-center text-sm shrink-0">
                     🕌
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-bold text-[#141517] dark:text-emerald-100">
+                      <span className="text-xs font-bold text-plum-deep dark:text-emerald-mist">
                         {isAr
                           ? `سويعة إنجاز حتى أذان ${nextPrayer.arabicName}`
                           : `Sprint until ${nextPrayer.englishName}`}
                       </span>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#141517] text-[#bce8c2]">
+                      <span className="text-[11px] font-mono tabular-nums font-bold px-2 py-0.5 rounded-full bg-plum-royal text-solar-gold-soft">
                         {prayerSprintMinutes} {isAr ? 'دقيقة' : 'min'}
                       </span>
                     </div>
-                    <span className="text-[10px] text-[#141517]/75 dark:text-zinc-400 block truncate">
+                    <span className="text-[11px] text-plum-deep/75 dark:text-zinc-300 block truncate tabular-nums">
                       {isAr
                         ? `ينتهي قبل الأذان بدقيقتين للتهيئة والوضوء (الأذان: ${nextPrayer.formattedTime})`
                         : `Ends 2m before Adhan at ${nextPrayer.formattedTime}`}
@@ -963,10 +965,10 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                     timer.stopTimer();
                     setIsBreakPhase(false);
                   }}
-                  className={`py-1.5 px-3.5 rounded-full text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0 active:scale-95 ${
+                  className={`min-h-[40px] py-1.5 px-3.5 rounded-full text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0 active:scale-95 tabular-nums ${
                     focusMode === 'custom' && customMinutes === prayerSprintMinutes
-                      ? 'bg-habit-green-ink text-white font-black'
-                      : 'bg-[#141517] text-[#bce8c2] hover:opacity-90'
+                      ? 'bg-emerald-jewel text-white'
+                      : 'bg-plum-royal hover:bg-plum-deep text-white'
                   }`}
                 >
                   {focusMode === 'custom' && customMinutes === prayerSprintMinutes
@@ -979,22 +981,23 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
 
           {/* Active Task Working Banner */}
           {activeTask ? (
-            <div className="p-3.5 rounded-2xl bg-[#e2defc]/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/50 flex items-center justify-between gap-2 text-xs">
+            <div className="p-3.5 rounded-2xl bg-plum-soft dark:bg-plum-royal/30 border border-plum-border dark:border-plum-royal/50 flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 truncate">
-                <Target className="w-4 h-4 text-[#141517] dark:text-indigo-300 shrink-0" />
-                <span className="font-bold text-[#141517] dark:text-indigo-100 truncate">
+                <Target className="w-4 h-4 text-plum-royal dark:text-solar-gold shrink-0" />
+                <span className="font-bold text-plum-deep dark:text-plum-soft truncate">
                   {t('active_working_on')} {activeTask.title}
                 </span>
               </div>
               <button
+                type="button"
                 onClick={() => setActiveTaskId(null)}
-                className="text-[10px] px-2.5 py-1 rounded-full bg-white dark:bg-zinc-900 text-[#141517] dark:text-zinc-300 font-bold hover:opacity-80 cursor-pointer"
+                className="min-h-[36px] text-[11px] px-3 py-1 rounded-full bg-white dark:bg-zinc-900 text-plum-deep dark:text-zinc-200 border border-plum-border/70 dark:border-white/10 font-bold hover:opacity-85 cursor-pointer shrink-0"
               >
                 {isAr ? 'إلغاء التحديد' : 'Deselect'}
               </button>
             </div>
           ) : (
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/70 border border-dashed border-slate-200 dark:border-zinc-800 text-center text-xs text-slate-500 dark:text-zinc-400">
+            <div className="p-3 rounded-2xl bg-opaline-canvas dark:bg-zinc-900/70 border border-dashed border-plum-border dark:border-white/15 text-center text-xs text-zinc-600 dark:text-zinc-400">
               {t('select_task_to_focus')}
             </div>
           )}
@@ -1004,18 +1007,20 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             <div
               className={`w-48 h-48 sm:w-52 sm:h-52 rounded-full border-4 flex flex-col items-center justify-center transition-all duration-500 shadow-inner ${
                 isBreakPhase
-                  ? 'border-amber-400 bg-[#fde6d8]/50 dark:bg-amber-950/20'
+                  ? 'border-solar-gold bg-solar-gold-soft/60 dark:bg-solar-gold/15'
                   : timer.isRunning
-                  ? 'border-[#1eb814] bg-[#d4f5dc]/40 dark:bg-zinc-950 shadow-[0_0_35px_rgba(188,232,194,0.35)]'
-                  : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/90'
+                  ? 'border-emerald-jewel bg-emerald-mist/50 dark:bg-emerald-jewel/15 shadow-[0_0_32px_rgba(18,110,85,0.22)]'
+                  : 'border-plum-border dark:border-white/15 bg-opaline-canvas dark:bg-zinc-900/90'
               }`}
             >
-              <span className="text-5xl font-mono font-black tracking-tight text-[#141517] dark:text-zinc-100">
-                {timer.remainingSec > 0
-                  ? formatTime(timer.remainingSec)
-                  : `${isBreakPhase ? restMin : workMin}:00`}
+              <span className="text-5xl font-mono font-bold tabular-nums tracking-tight text-plum-deep dark:text-zinc-100">
+                <bdi dir="ltr">
+                  {timer.remainingSec > 0
+                    ? formatTime(timer.remainingSec)
+                    : `${isBreakPhase ? restMin : workMin}:00`}
+                </bdi>
               </span>
-              <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 mt-1 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 mt-1 uppercase">
                 {isBreakPhase ? (isAr ? 'استراحة واستجمام' : 'Break Time') : (isAr ? 'سويعة إنجاز هادئة' : 'Deep Focus Sprint')}
               </span>
             </div>
@@ -1025,16 +1030,18 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
           <div className="flex items-center justify-center gap-3 flex-wrap">
             {!timer.isRunning ? (
               <button
+                type="button"
                 onClick={timer.remainingSec > 0 ? handleResume : handleStartWork}
-                className="py-3 px-7 rounded-full bg-[#141517] dark:bg-[#bce8c2] hover:opacity-95 text-[#bce8c2] dark:text-[#141517] font-bold text-sm flex items-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer"
+                className="min-h-[44px] py-3 px-7 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-emerald-jewel dark:hover:bg-emerald-jewel/90 text-white font-bold text-sm flex items-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>{timer.remainingSec > 0 ? (isAr ? 'متابعة الإنجاز' : t('resume_focus_session')) : (isAr ? 'بدء سويعة الإنجاز ⚡' : t('start_focus_session'))}</span>
               </button>
             ) : (
               <button
+                type="button"
                 onClick={handlePause}
-                className="py-3 px-7 rounded-full bg-[#fde6d8] hover:opacity-95 text-[#141517] font-bold text-sm flex items-center gap-2 border border-amber-300 shadow-md active:scale-95 transition-all cursor-pointer"
+                className="min-h-[44px] py-3 px-7 rounded-full bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-sm flex items-center gap-2 border border-solar-gold/60 shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 <Pause className="w-4 h-4" />
                 <span>{isAr ? 'إيقاف مؤقت' : t('pause_focus_session')}</span>
@@ -1042,9 +1049,11 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             )}
 
             <button
+              type="button"
               onClick={handleReset}
+              aria-label={isAr ? 'إعادة ضبط' : 'Reset'}
               title="إعادة ضبط / Reset"
-              className="p-3 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[#141517] dark:text-zinc-300 active:scale-95 transition-all cursor-pointer shadow-2xs"
+              className="w-11 h-11 rounded-full bg-plum-soft hover:bg-plum-border/70 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 flex items-center justify-center active:scale-95 transition-all cursor-pointer shadow-2xs"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -1058,76 +1067,80 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                   onOpenTwoMinuteRule(activeTask?.title);
                 }}
                 title={isAr ? 'قاعدة الدقيقتين: ابدأ بـ 120 ثانية فقط لكسر حاجز المقاومة' : '2-Minute Rule: Kickstart with 120s'}
-                className="py-3 px-4 rounded-full bg-[#fde6d8] hover:opacity-90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-700/50 text-[#141517] dark:text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-2xs"
+                className="min-h-[44px] py-2.5 px-4 rounded-full bg-solar-gold-soft hover:bg-solar-gold/25 dark:bg-solar-gold/15 border border-solar-gold/40 text-solar-gold-ink dark:text-solar-gold font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-2xs"
               >
-                <Zap className="w-4 h-4 fill-[#ff5500] text-[#ff5500]" />
+                <Zap className="w-4 h-4 fill-solar-gold text-solar-gold-ink dark:text-solar-gold" />
                 <span>{isAr ? '⚡ 2 دقيقة' : '⚡ 2-Min'}</span>
               </button>
             )}
           </div>
 
           {/* Ambient Sound Selector & Urge Surfing */}
-          <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400">
+          <div className="pt-3 border-t border-plum-border/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
                 {isAr ? 'الصوت:' : 'Sound:'}
               </span>
               {(['none', 'brown', 'rain', 'alpha', 'theta'] as AmbientSoundType[]).map((snd) => (
                 <button
                   key={snd}
+                  type="button"
                   onClick={() => {
                     soundSynth.playTactileClick();
                     setAmbientSound(snd);
                   }}
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold transition-colors cursor-pointer ${
+                  aria-label={snd === 'none' ? (isAr ? 'صامت' : 'Mute sound') : snd}
+                  className={`touch-target-y min-h-[34px] px-2.5 py-1 rounded-full text-[11px] font-mono font-bold transition-colors cursor-pointer ${
                     ambientSound === snd
-                      ? 'bg-[#141517] dark:bg-[#e2defc] text-[#e2defc] dark:text-[#141517]'
-                      : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                      ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep'
+                      : 'bg-plum-soft/75 dark:bg-zinc-800 text-plum-deep/80 dark:text-zinc-300 hover:bg-plum-soft'
                   }`}
                 >
-                  {snd === 'none' ? <VolumeX className="w-3 h-3" /> : snd}
+                  {snd === 'none' ? <VolumeX className="w-3.5 h-3.5" /> : snd}
                 </button>
               ))}
             </div>
 
             <button
+              type="button"
               onClick={() => {
                 soundSynth.playTactileClick();
                 setIsUrgeOpen(true);
                 setUrgeSeconds(60);
               }}
-              className="py-1.5 px-3.5 rounded-full bg-[#e0f2fe] hover:opacity-90 dark:bg-blue-950/40 border border-sky-200 dark:border-blue-800/50 text-[#141517] dark:text-blue-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+              className="touch-target-y min-h-[40px] py-1.5 px-3.5 rounded-full bg-plum-soft hover:bg-plum-border/70 dark:bg-plum-royal/35 border border-plum-border dark:border-plum-royal/50 text-plum-deep dark:text-plum-soft text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
             >
-              <Waves className="w-3.5 h-3.5" />
+              <Waves className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold" />
               <span>{isAr ? 'مقاومة التشتت (60ث) 🌊' : 'Urge Control (60s) 🌊'}</span>
             </button>
           </div>
 
           {/* Defer to Buffer */}
           {onDeferToBuffer && (
-            <div className="pt-2 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
+            <div className="pt-2 flex items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400 flex-wrap">
               <span>{t('defer_hint')}</span>
               <button
+                type="button"
                 onClick={() => {
                   const taskTitle = activeTask?.title || (isAr ? 'جلسة عمل مؤجلة' : 'Deferred Focus Task');
                   onDeferToBuffer(taskTitle, workMin);
                 }}
-                className="py-1 px-3 rounded-full bg-[#fde6d8] hover:opacity-90 dark:bg-amber-500/10 text-[#141517] dark:text-amber-300 font-bold border border-amber-300/70 dark:border-amber-500/30 text-xs cursor-pointer"
+                className="touch-target-y min-h-[38px] py-1.5 px-3.5 rounded-full bg-solar-gold-soft hover:bg-solar-gold/25 dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold font-bold border border-solar-gold/35 text-xs cursor-pointer tabular-nums"
               >
-                {t('defer_to_buffer')} ({bufferAvailableCount}/2)
+                {t('defer_to_buffer')} (<bdi dir="ltr">{bufferAvailableCount}/2</bdi>)
               </button>
             </div>
           )}
         </div>
 
         {/* Right Column: Workday Tasks Backlog & Eisenhower Matrix */}
-        <div className="lg:col-span-6 p-5 sm:p-6 rounded-[26px] bg-white dark:bg-[#141517] border border-slate-200/80 dark:border-zinc-800/90 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-6 p-5 sm:p-6 rounded-[26px] opaline-glass space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-xl bg-[#141517] dark:bg-zinc-800 text-[#bce8c2] flex items-center justify-center">
+              <span className="w-7 h-7 rounded-xl bg-plum-royal text-solar-gold flex items-center justify-center">
                 <Layers className="w-3.5 h-3.5" />
               </span>
-              <h3 className="font-bold text-sm text-[#141517] dark:text-zinc-100">
+              <h3 className="font-bold text-sm text-plum-deep dark:text-zinc-100">
                 {t('workday_tasks_title')}
               </h3>
             </div>
@@ -1136,10 +1149,10 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
               <button
                 type="button"
                 onClick={handleToggleIvyLee}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
+                className={`touch-target-y min-h-[40px] px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
                   ivyLeeLockEnabled
-                    ? 'bg-[#fde6d8] border-amber-400 text-[#141517] shadow-xs ring-1 ring-amber-400/40'
-                    : 'bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                    ? 'bg-solar-gold-soft border-solar-gold text-solar-gold-ink dark:bg-solar-gold/20 dark:text-solar-gold shadow-xs ring-1 ring-solar-gold/40'
+                    : 'bg-plum-soft/75 dark:bg-zinc-800 border-plum-border dark:border-white/10 text-plum-deep/80 dark:text-zinc-300 hover:bg-plum-soft'
                 }`}
                 title={
                   isAr
@@ -1152,8 +1165,9 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
               </button>
 
               <button
+                type="button"
                 onClick={() => setShowAddTask(!showAddTask)}
-                className="px-3 py-1.5 rounded-full bg-[#141517] dark:bg-[#bce8c2] text-[#bce8c2] dark:text-[#141517] text-xs font-bold flex items-center gap-1 cursor-pointer shadow-2xs transition-all active:scale-95"
+                className="touch-target-y min-h-[40px] px-3.5 py-1.5 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:hover:bg-solar-gold/90 text-white dark:text-plum-deep text-xs font-bold flex items-center gap-1 cursor-pointer shadow-2xs transition-all active:scale-95"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t('add_work_task')}</span>
@@ -1161,81 +1175,81 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             </div>
           </div>
 
-          {/* Eisenhower Matrix Pastel Quadrant Header Bar */}
+          {/* Eisenhower Matrix Quadrant Header Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {/* Do First: #fce2e6 Rose */}
-            <div className="p-2.5 rounded-2xl bg-[#fce2e6] dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/50 flex items-center justify-between">
+            {/* Do First */}
+            <div className="p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/50 flex items-center justify-between gap-1.5">
               <div>
-                <span className="text-[10px] font-bold text-[#141517] dark:text-rose-200 block">
+                <span className="text-[11px] font-bold text-rose-900 dark:text-rose-200 block">
                   {isAr ? '🔥 أنجز فوراً' : '🔥 Do First'}
                 </span>
-                <span className="text-[9px] text-[#141517]/70 dark:text-rose-300/70 block">
+                <span className="text-[11px] text-rose-800/75 dark:text-rose-300/80 block">
                   {isAr ? 'أولوية قصوى' : 'Urgent / High'}
                 </span>
               </div>
-              <span className="w-6 h-6 rounded-full bg-[#141517] text-[#fce2e6] text-xs font-mono font-bold flex items-center justify-center">
+              <span className="w-6 h-6 rounded-full bg-rose-700 text-white text-xs font-mono tabular-nums font-bold flex items-center justify-center shrink-0">
                 {doFirstCount}
               </span>
             </div>
 
-            {/* Schedule: #e2defc Lavender */}
-            <div className="p-2.5 rounded-2xl bg-[#e2defc] dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/50 flex items-center justify-between">
+            {/* Schedule */}
+            <div className="p-2.5 rounded-2xl bg-plum-soft dark:bg-plum-royal/30 border border-plum-border dark:border-plum-royal/50 flex items-center justify-between gap-1.5">
               <div>
-                <span className="text-[10px] font-bold text-[#141517] dark:text-indigo-200 block">
+                <span className="text-[11px] font-bold text-plum-deep dark:text-plum-soft block">
                   {isAr ? '🎨 جدولة عميقة' : '🎨 Schedule'}
                 </span>
-                <span className="text-[9px] text-[#141517]/70 dark:text-indigo-300/70 block">
+                <span className="text-[11px] text-plum-deep/70 dark:text-plum-soft/75 block">
                   {isAr ? 'صانع • تركيز' : 'Maker Flow'}
                 </span>
               </div>
-              <span className="w-6 h-6 rounded-full bg-[#141517] text-[#e2defc] text-xs font-mono font-bold flex items-center justify-center">
+              <span className="w-6 h-6 rounded-full bg-plum-royal text-white text-xs font-mono tabular-nums font-bold flex items-center justify-center shrink-0">
                 {scheduleCount}
               </span>
             </div>
 
-            {/* Delegate: #fde6d8 Amber */}
-            <div className="p-2.5 rounded-2xl bg-[#fde6d8] dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 flex items-center justify-between">
+            {/* Delegate */}
+            <div className="p-2.5 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/35 dark:border-solar-gold/40 flex items-center justify-between gap-1.5">
               <div>
-                <span className="text-[10px] font-bold text-[#141517] dark:text-amber-200 block">
+                <span className="text-[11px] font-bold text-solar-gold-ink dark:text-solar-gold block">
                   {isAr ? '📋 تفويض وتنسيق' : '📋 Delegate'}
                 </span>
-                <span className="text-[9px] text-[#141517]/70 dark:text-amber-300/70 block">
+                <span className="text-[11px] text-solar-gold-ink/75 dark:text-solar-gold/80 block">
                   {isAr ? 'مدير • متابعة' : 'Manager Ops'}
                 </span>
               </div>
-              <span className="w-6 h-6 rounded-full bg-[#141517] text-[#fde6d8] text-xs font-mono font-bold flex items-center justify-center">
+              <span className="w-6 h-6 rounded-full bg-solar-gold-ink text-white text-xs font-mono tabular-nums font-bold flex items-center justify-center shrink-0">
                 {delegateCount}
               </span>
             </div>
 
-            {/* Completed: #d4f5dc Mint */}
-            <div className="p-2.5 rounded-2xl bg-[#d4f5dc] dark:bg-emerald-950/40 border border-[#bce8c2] dark:border-emerald-800/50 flex items-center justify-between">
+            {/* Completed */}
+            <div className="p-2.5 rounded-2xl bg-emerald-mist dark:bg-emerald-jewel/25 border border-emerald-jewel/30 flex items-center justify-between gap-1.5">
               <div>
-                <span className="text-[10px] font-bold text-[#141517] dark:text-emerald-200 block">
+                <span className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-mist block">
                   {isAr ? '✓ مكتملة' : '✓ Completed'}
                 </span>
-                <span className="text-[9px] text-[#141517]/70 dark:text-emerald-300/70 block">
+                <span className="text-[11px] text-emerald-jewel/80 dark:text-emerald-mist/80 block">
                   {isAr ? 'حصاد اليوم' : 'Done Today'}
                 </span>
               </div>
-              <span className="w-6 h-6 rounded-full bg-habit-green-ink text-white text-xs font-mono font-bold flex items-center justify-center">
+              <span className="w-6 h-6 rounded-full bg-emerald-jewel text-white text-xs font-mono tabular-nums font-bold flex items-center justify-center shrink-0">
                 {completedTasksCount}
               </span>
             </div>
           </div>
 
           {/* Quick Domain-Tailored Task Chips */}
-          <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/70 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[#141517] dark:text-zinc-300 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#ff5500]" />
+          <div className="p-3.5 bg-opaline-canvas dark:bg-zinc-900/70 rounded-2xl border border-plum-border/80 dark:border-white/10 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-300 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                 <span>
                   {isAr
                     ? `اقتراحات سريعة لمجالك (${domainPreset.titleAr}):`
                     : `Quick Suggestions (${domainPreset.titleEn}):`}
                 </span>
               </span>
-              <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-medium">
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
                 {isAr ? 'اضغط للإضافة الفورية' : '1-tap to add'}
               </span>
             </div>
@@ -1246,11 +1260,11 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                     key={idx}
                     type="button"
                     onClick={() => handleAddPresetTask(preset.title, preset.durationMin)}
-                    className="px-3 py-1 rounded-full bg-white dark:bg-zinc-900 hover:bg-[#d4f5dc]/60 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-[#141517] dark:text-zinc-300 text-xs font-medium flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer"
+                    className="touch-target-y min-h-[36px] px-3 py-1 rounded-full bg-white dark:bg-zinc-900 hover:bg-emerald-mist/70 dark:hover:bg-zinc-800 border border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-200 text-xs font-medium flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer"
                   >
-                    <Plus className="w-3 h-3 text-[#1eb814]" />
+                    <Plus className="w-3 h-3 text-emerald-jewel dark:text-emerald-mist" />
                     <span>{preset.title}</span>
-                    <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                       {preset.durationMin}m
                     </span>
                   </button>
@@ -1263,18 +1277,18 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
           {showAddTask && (
             <form
               onSubmit={handleAddTask}
-              className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-3 animate-fade-in"
+              className="p-4 rounded-2xl bg-opaline-canvas dark:bg-zinc-900 border border-plum-border dark:border-white/10 space-y-3 animate-fade-in"
             >
               <input
                 type="text"
                 placeholder={t('task_title_placeholder')}
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
-                className="w-full py-2 px-3 rounded-xl bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs text-[#141517] dark:text-zinc-100 focus:outline-hidden focus:border-[#141517] font-medium"
+                className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-zinc-950 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-plum-royal dark:focus:border-solar-gold font-medium"
               />
               <div className="flex items-center gap-2 flex-wrap">
                 <div className="flex-1 min-w-[120px] flex items-center gap-1.5">
-                  <span className="text-[11px] text-slate-500 dark:text-zinc-400">{t('task_estimated_min')}:</span>
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-400">{t('task_estimated_min')}:</span>
                   <input
                     type="number"
                     min={5}
@@ -1282,13 +1296,13 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                     step={5}
                     value={newTaskEstimate}
                     onChange={(e) => setNewTaskEstimate(Number(e.target.value))}
-                    className="w-16 py-1 px-2 rounded-lg bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold text-center"
+                    className="w-16 py-1.5 px-2 rounded-lg bg-white dark:bg-zinc-950 border border-plum-border dark:border-white/15 text-xs font-mono tabular-nums font-bold text-center text-plum-deep dark:text-zinc-100"
                   />
                 </div>
                 <select
                   value={newTaskPriority}
                   onChange={(e) => setNewTaskPriority(e.target.value as TaskPriority)}
-                  className="py-1 px-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-medium"
+                  className="py-1.5 px-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-plum-border dark:border-white/15 text-xs font-medium text-plum-deep dark:text-zinc-100"
                 >
                   <option value="high">{t('task_priority_high')}</option>
                   <option value="medium">{t('task_priority_medium')}</option>
@@ -1296,14 +1310,14 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                 </select>
 
                 {/* Maker vs Manager Selector */}
-                <div className="flex items-center gap-1 bg-white dark:bg-zinc-950 p-0.5 rounded-lg border border-slate-200 dark:border-zinc-800">
+                <div className="flex items-center gap-1 bg-white dark:bg-zinc-950 p-0.5 rounded-lg border border-plum-border dark:border-white/15">
                   <button
                     type="button"
                     onClick={() => setNewTaskRole('maker')}
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                       newTaskRole === 'maker'
-                        ? 'bg-[#e2defc] text-[#141517] shadow-xs'
-                        : 'text-slate-600 dark:text-zinc-400'
+                        ? 'bg-plum-soft text-plum-royal shadow-xs'
+                        : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
                     🎨 {isAr ? 'صانع' : 'Maker'}
@@ -1311,10 +1325,10 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                   <button
                     type="button"
                     onClick={() => setNewTaskRole('manager')}
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                       newTaskRole === 'manager'
-                        ? 'bg-[#fde6d8] text-[#141517] shadow-xs'
-                        : 'text-slate-600 dark:text-zinc-400'
+                        ? 'bg-solar-gold-soft text-solar-gold-ink shadow-xs'
+                        : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
                     📋 {isAr ? 'مدير' : 'Manager'}
@@ -1322,13 +1336,13 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                 </div>
 
                 {/* Optional Task Alarm Reminder */}
-                <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-950 px-2 py-1 rounded-lg border border-slate-200 dark:border-zinc-800">
-                  <label className="flex items-center gap-1 cursor-pointer text-[11px] font-bold text-slate-600 dark:text-zinc-400">
+                <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-950 px-2.5 py-1 rounded-lg border border-plum-border dark:border-white/15">
+                  <label className="flex items-center gap-1 cursor-pointer text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
                     <input
                       type="checkbox"
                       checked={newTaskReminderEnabled}
                       onChange={(e) => setNewTaskReminderEnabled(e.target.checked)}
-                      className="w-3.5 h-3.5 accent-[#141517] rounded cursor-pointer"
+                      className="w-3.5 h-3.5 accent-plum-royal rounded cursor-pointer"
                     />
                     <span>⏰ {isAr ? 'تنبيه' : 'Alarm'}</span>
                   </label>
@@ -1337,14 +1351,14 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                       type="time"
                       value={newTaskReminderTime}
                       onChange={(e) => setNewTaskReminderTime(e.target.value)}
-                      className="px-1.5 py-0.5 rounded bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[11px] font-mono font-bold text-[#141517] dark:text-white"
+                      className="px-1.5 py-0.5 rounded bg-opaline-canvas dark:bg-zinc-800 border border-plum-border dark:border-white/15 text-[11px] font-mono tabular-nums font-bold text-plum-deep dark:text-white"
                     />
                   )}
                 </div>
 
                 <button
                   type="submit"
-                  className="py-1.5 px-3.5 rounded-full bg-[#141517] dark:bg-[#bce8c2] text-[#bce8c2] dark:text-[#141517] text-xs font-bold cursor-pointer"
+                  className="min-h-[40px] py-1.5 px-4 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold cursor-pointer"
                 >
                   {isAr ? 'إضافة' : 'Add'}
                 </button>
@@ -1354,36 +1368,36 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
 
           {/* Maker vs Manager Ratio & Context-Switching Guard */}
           {tasks.length > 0 && (
-            <div className="p-3.5 bg-slate-50 dark:bg-zinc-900/70 rounded-2xl border border-slate-200/90 dark:border-zinc-800/80 space-y-2">
-              <div className="flex items-center justify-between text-xs">
+            <div className="p-3.5 bg-opaline-canvas dark:bg-zinc-900/70 rounded-2xl border border-plum-border/90 dark:border-white/10 space-y-2">
+              <div className="flex items-center justify-between text-xs gap-2 flex-wrap tabular-nums">
                 <div className="flex items-center gap-1.5 font-bold">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#e2defc] border border-indigo-400 inline-block" />
-                  <span className="text-[#141517] dark:text-zinc-200">
+                  <span className="w-2.5 h-2.5 rounded-full bg-plum-royal inline-block" />
+                  <span className="text-plum-deep dark:text-zinc-200">
                     {isAr ? 'صانع (عمل عميق):' : 'Maker:'} {makerPercentage}% ({totalMakerMins}m)
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 font-bold">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#fde6d8] border border-amber-400 inline-block" />
-                  <span className="text-slate-600 dark:text-zinc-400">
+                  <span className="w-2.5 h-2.5 rounded-full bg-solar-gold inline-block" />
+                  <span className="text-zinc-600 dark:text-zinc-400">
                     {isAr ? 'مدير (تنسيق واجتماعات):' : 'Manager:'} {managerPercentage}% ({totalManagerMins}m)
                   </span>
                 </div>
               </div>
 
               {/* Segmented Progress bar */}
-              <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden flex">
+              <div className="w-full h-2.5 rounded-full bg-plum-soft dark:bg-zinc-800 overflow-hidden flex">
                 <div
                   style={{ width: `${makerPercentage}%` }}
-                  className="h-full bg-[#e2defc] border-r border-indigo-300 transition-all duration-500"
+                  className="h-full bg-plum-royal border-e border-white/30 transition-all duration-500"
                 />
                 <div
                   style={{ width: `${managerPercentage}%` }}
-                  className="h-full bg-[#fde6d8] transition-all duration-500"
+                  className="h-full bg-solar-gold transition-all duration-500"
                 />
               </div>
 
               {hasContextSwitchingPenalty && (
-                <div className="p-2.5 rounded-xl bg-[#fde6d8] dark:bg-amber-950/40 border border-amber-300/70 text-[11px] text-[#141517] dark:text-amber-200 flex items-center gap-1.5 font-medium">
+                <div className="p-2.5 rounded-xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/35 text-[11px] text-plum-deep dark:text-solar-gold-soft flex items-center gap-1.5 font-medium">
                   <span>⚠️</span>
                   <span>
                     {isAr
@@ -1408,31 +1422,33 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
               return (
                 <div
                   key={task.id}
-                  className={`p-3.5 rounded-[22px] border transition-all flex items-center justify-between gap-3 ${
+                  className={`p-3.5 rounded-[24px] border transition-all flex items-center justify-between gap-3 ${
                     task.completed
-                      ? 'bg-[#d4f5dc]/45 dark:bg-emerald-950/20 border-[#bce8c2] dark:border-emerald-900/50 opacity-80'
+                      ? 'bg-emerald-mist/60 dark:bg-emerald-jewel/20 border-emerald-jewel/30 dark:border-emerald-jewel/40 opacity-85'
                       : isIvyLeeActive
-                      ? 'bg-[#fde6d8]/70 dark:bg-amber-950/25 border-amber-400 dark:border-amber-500 shadow-sm ring-2 ring-amber-400/40'
+                      ? 'bg-solar-gold-soft/80 dark:bg-solar-gold/15 border-solar-gold/55 shadow-sm ring-2 ring-solar-gold/30'
                       : isIvyLeeLocked
-                      ? 'bg-slate-50/40 dark:bg-zinc-950/30 border-slate-200/80 dark:border-zinc-900/80 opacity-75'
+                      ? 'bg-opaline-canvas/60 dark:bg-zinc-950/30 border-plum-border/60 dark:border-zinc-900/80 opacity-75'
                       : isCurrent
-                      ? 'bg-[#e2defc]/60 dark:bg-indigo-950/30 border-indigo-300 dark:border-indigo-600 shadow-xs'
+                      ? 'bg-plum-soft/85 dark:bg-plum-royal/30 border-plum-royal/45 dark:border-solar-gold/45 shadow-xs'
                       : isSurvival && task.id === anchorTask?.id
-                      ? 'bg-[#fde6d8]/70 dark:bg-amber-950/25 border-amber-400 dark:border-amber-600/70 shadow-xs ring-1 ring-amber-400/30'
-                      : 'bg-white dark:bg-zinc-900/90 border-slate-200/80 dark:border-zinc-800 hover:border-slate-300'
+                      ? 'bg-solar-gold-soft/80 dark:bg-solar-gold/15 border-solar-gold/50 shadow-xs ring-1 ring-solar-gold/30'
+                      : 'bg-white dark:bg-zinc-900/90 border-plum-border/80 dark:border-white/10 hover:border-plum-royal/35'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 flex-1 min-w-0">
                     <button
+                      type="button"
                       onClick={() => handleToggleTask(task)}
-                      className="cursor-pointer shrink-0 transition-transform active:scale-90"
+                      aria-label={task.completed ? (isAr ? 'إلغاء الإنجاز' : 'Mark incomplete') : (isAr ? 'إتمام المهمة' : 'Complete task')}
+                      className="touch-target cursor-pointer shrink-0 transition-transform active:scale-90 flex items-center justify-center"
                     >
                       {task.completed ? (
-                        <span className="w-5 h-5 rounded-full bg-habit-green-ink text-white flex items-center justify-center shadow-2xs">
+                        <span className="w-5 h-5 rounded-full bg-emerald-jewel text-white flex items-center justify-center shadow-2xs">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                         </span>
                       ) : (
-                        <Circle className="w-5 h-5 text-slate-300 dark:text-zinc-700 hover:text-[#1eb814]" />
+                        <Circle className="w-5 h-5 text-plum-border dark:text-zinc-600 hover:text-emerald-jewel" />
                       )}
                     </button>
                     <div className="truncate">
@@ -1440,44 +1456,44 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                         <span
                           className={`text-xs font-bold block truncate ${
                             task.completed
-                              ? 'line-through text-slate-500 dark:text-zinc-500'
-                              : 'text-[#141517] dark:text-zinc-100'
+                              ? 'line-through text-zinc-500 dark:text-zinc-500'
+                              : 'text-plum-deep dark:text-zinc-100'
                           }`}
                         >
                           {task.title}
                         </span>
                         {isIvyLeeActive && (
-                          <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-[#141517] text-[#fde6d8] shrink-0">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-plum-royal text-solar-gold-soft shrink-0">
                             🎯 {isAr ? 'المهمة النشطة #1' : 'Ivy Lee Active #1'}
                           </span>
                         )}
                         {isIvyLeeLocked && (
-                          <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 shrink-0 flex items-center gap-1">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-plum-soft dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 shrink-0 flex items-center gap-1">
                             🔒 {isAr ? 'مقفلة حتى إتمام #1' : 'Locked until #1 done'}
                           </span>
                         )}
                         {isSurvival && !task.completed && task.id === anchorTask?.id && (
-                          <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-[#141517] text-[#fde6d8] shrink-0">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-plum-royal text-solar-gold-soft shrink-0">
                             ⭐ {isAr ? 'مهمة النجاة 100%' : 'MVD Anchor'}
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5 flex-wrap">
+                      <div className="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 font-mono tabular-nums mt-0.5 flex-wrap">
                         <span>{task.estimatedMinutes}m est</span>
                         {task.actualMinutes > 0 && (
-                          <span className="text-[#1eb814] font-bold">
+                          <span className="text-emerald-jewel dark:text-emerald-mist font-bold">
                             ({task.actualMinutes}m actual)
                           </span>
                         )}
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                             task.completed
-                              ? 'bg-[#d4f5dc] text-[#141517]'
+                              ? 'bg-emerald-mist text-emerald-jewel dark:bg-emerald-jewel/30 dark:text-emerald-mist'
                               : task.priority === 'high'
-                              ? 'bg-[#fce2e6] text-[#141517] dark:bg-rose-950/60 dark:text-rose-200'
+                              ? 'bg-rose-100 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
                               : task.priority === 'medium'
-                              ? 'bg-[#fde6d8] text-[#141517] dark:bg-amber-950/60 dark:text-amber-200'
-                              : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
+                              ? 'bg-solar-gold-soft text-solar-gold-ink dark:bg-solar-gold/20 dark:text-solar-gold'
+                              : 'bg-plum-soft/75 text-plum-deep/80 dark:bg-zinc-800 dark:text-zinc-400'
                           }`}
                         >
                           {task.priority === 'high'
@@ -1491,10 +1507,10 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                         <button
                           type="button"
                           onClick={() => handleToggleTaskRole(task)}
-                          className={`px-2 py-0.5 rounded-full text-[9px] font-bold cursor-pointer transition-all ${
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-all ${
                             isMaker
-                              ? 'bg-[#e2defc] text-[#141517] dark:bg-indigo-950/60 dark:text-indigo-200'
-                              : 'bg-[#fde6d8] text-[#141517] dark:bg-amber-950/60 dark:text-amber-200'
+                              ? 'bg-plum-soft text-plum-royal dark:bg-plum-royal/40 dark:text-plum-soft'
+                              : 'bg-solar-gold-soft text-solar-gold-ink dark:bg-solar-gold/20 dark:text-solar-gold'
                           }`}
                           title={isAr ? 'اضغط للتبديل بين صانع (عميق) ومدير (تنسيق)' : 'Toggle Maker / Manager'}
                         >
@@ -1504,10 +1520,10 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                         {/* Reminder Badge */}
                         {task.reminderTime && (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold flex items-center gap-0.5 ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums font-bold flex items-center gap-0.5 ${
                               task.reminderEnabled
-                                ? 'bg-[#fde6d8] text-[#141517] border border-amber-300'
-                                : 'bg-slate-100 text-slate-400 dark:bg-zinc-800 line-through'
+                                ? 'bg-solar-gold-soft text-solar-gold-ink border border-solar-gold/35'
+                                : 'bg-plum-soft/60 text-zinc-400 dark:bg-zinc-800 line-through'
                             }`}
                           >
                             ⏰ {task.reminderTime}
@@ -1534,15 +1550,16 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                             });
                             autonomousNotificationScheduler.scheduleAllUpcomingAlarms().catch(() => {});
                           }}
+                          aria-label={isAr ? 'تبديل المنبه' : 'Toggle alarm'}
                           title={
                             task.reminderEnabled
                               ? (isAr ? `تنبيه نشط في ${task.reminderTime} (انقر لتعطيل المنبه)` : `Alarm active at ${task.reminderTime}`)
                               : (isAr ? 'ضبط منبه مستقل لهذه المهمة ⏰' : 'Set alarm for this task')
                           }
-                          className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
+                          className={`touch-target w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                             task.reminderEnabled
-                              ? 'bg-[#fde6d8] text-[#141517] border-amber-300 shadow-2xs'
-                              : 'bg-slate-50 dark:bg-zinc-900 text-slate-400 hover:text-amber-600 border-slate-200 dark:border-zinc-800'
+                              ? 'bg-solar-gold-soft text-solar-gold-ink border-solar-gold/40 shadow-2xs'
+                              : 'bg-opaline-canvas dark:bg-zinc-900 text-zinc-500 hover:text-solar-gold-ink border-plum-border dark:border-white/10'
                           }`}
                         >
                           <Bell className="w-3.5 h-3.5" />
@@ -1552,8 +1569,9 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                           type="button"
                           onClick={() => handleAiDeconstructTask(task)}
                           disabled={deconstructingTaskId === task.id}
+                          aria-label={isAr ? 'تفكيك المهمة' : 'Deconstruct task'}
                           title={isAr ? 'تفكيك المهمة بالذكاء الاصطناعي لـ 3 خطوات مجهرية' : 'Deconstruct with AI into 3 tiny steps'}
-                          className="p-1.5 rounded-full bg-[#e2defc] dark:bg-indigo-950/40 text-[#141517] dark:text-indigo-300 hover:opacity-85 transition-colors cursor-pointer"
+                          className="touch-target w-9 h-9 rounded-full bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-plum-soft hover:opacity-85 flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Sparkles className={`w-3.5 h-3.5 ${deconstructingTaskId === task.id ? 'animate-spin' : ''}`} />
                         </button>
@@ -1567,10 +1585,11 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                               setActiveTaskId(task.id);
                               onOpenTwoMinuteRule(task.title);
                             }}
+                            aria-label={isAr ? 'بدء قاعدة الدقيقتين' : 'Start 2-minute rule'}
                             title={isAr ? 'بدء قاعدة الدقيقتين (120 ثانية) لهذه المهمة ⚡' : 'Start 2-Minute Rule (120s) ⚡'}
-                            className="p-1.5 rounded-full bg-[#fde6d8] dark:bg-amber-950/40 text-[#ff5500] hover:opacity-85 transition-colors cursor-pointer"
+                            className="touch-target w-9 h-9 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold hover:opacity-85 flex items-center justify-center transition-colors cursor-pointer"
                           >
-                            <Zap className="w-3.5 h-3.5 fill-[#ff5500]" />
+                            <Zap className="w-3.5 h-3.5 fill-solar-gold" />
                           </button>
                         )}
 
@@ -1581,7 +1600,7 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                               soundSynth.playWarningSound();
                               haptic.vibrateLight();
                             }}
-                            className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 cursor-not-allowed flex items-center gap-1 border border-slate-200 dark:border-zinc-700"
+                            className="min-h-[36px] px-2.5 py-1 rounded-full text-xs font-bold bg-plum-soft/60 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 cursor-not-allowed flex items-center gap-1 border border-plum-border dark:border-white/10"
                             title={
                               isAr
                                 ? 'مقفلة بوضع آيفي لي: أنجز المهمة الأولى أولاً لمنع التشتت الذهني!'
@@ -1593,14 +1612,15 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                           </button>
                         ) : (
                           <button
+                            type="button"
                             onClick={() => {
                               soundSynth.playTactileClick();
                               setActiveTaskId(task.id);
                             }}
-                            className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                            className={`touch-target-y min-h-[36px] px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                               isCurrent
-                                ? 'bg-[#141517] dark:bg-[#bce8c2] text-[#bce8c2] dark:text-[#141517] shadow-xs'
-                                : 'bg-slate-100 dark:bg-zinc-800 hover:bg-[#d4f5dc] text-[#141517] dark:text-zinc-300'
+                                ? 'bg-plum-royal dark:bg-emerald-jewel text-white shadow-xs'
+                                : 'bg-plum-soft/80 dark:bg-zinc-800 hover:bg-emerald-mist text-plum-deep dark:text-zinc-200'
                             }`}
                           >
                             {isCurrent ? (isAr ? 'نشطة ⚡' : 'Active ⚡') : (isAr ? 'تركيز' : 'Focus')}
@@ -1609,8 +1629,10 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                       </>
                     )}
                     <button
+                      type="button"
                       onClick={() => handleDeleteTask(task.id)}
-                      className="p-1.5 text-slate-300 hover:text-rose-600 dark:text-zinc-600 transition-colors cursor-pointer"
+                      aria-label={isAr ? 'حذف المهمة' : 'Delete task'}
+                      className="touch-target w-9 h-9 rounded-full flex items-center justify-center text-zinc-400 hover:text-rose-600 dark:text-zinc-500 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1620,7 +1642,7 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             })}
 
             {tasks.length === 0 && (
-              <div className="text-center py-6 text-xs text-slate-400 dark:text-zinc-500 border border-dashed border-slate-200 dark:border-zinc-800 rounded-2xl">
+              <div className="text-center py-6 text-xs text-zinc-500 dark:text-zinc-400 border border-dashed border-plum-border dark:border-white/15 rounded-2xl">
                 {t('no_tasks_today')}
               </div>
             )}
@@ -1631,48 +1653,53 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
 
       {/* Urge Control Wave Overlay Modal */}
       {isUrgeOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-md p-6 rounded-[26px] modal-surface border border-sky-300 dark:border-zinc-800 text-center space-y-5 relative overflow-hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('urge_surfing_title')}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-plum-deep/75 backdrop-blur-xs animate-fade-in"
+        >
+          <div className="w-full max-w-md p-6 rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/15 text-center space-y-5 relative overflow-hidden shadow-2xl">
             {/* Box Breathing Circle (4s Inhale -> 4s Hold -> 4s Exhale -> 4s Rest) */}
             {(() => {
               const cycleSec = (60 - urgeSeconds) % 16;
               let phaseTitle = isAr ? 'شهيق عميق من الأنف (4ث)' : 'Deep Inhale (4s)';
-              let phaseColor = 'text-[#141517] dark:text-sky-300';
-              let circleClass = 'scale-115 border-sky-400 bg-[#e0f2fe] dark:bg-sky-950/60 shadow-lg';
+              let phaseColor = 'text-plum-royal dark:text-plum-soft';
+              let circleClass = 'scale-115 border-plum-royal bg-plum-soft dark:bg-plum-royal/35 shadow-lg';
 
               if (cycleSec >= 4 && cycleSec < 8) {
                 phaseTitle = isAr ? 'حبس النفس بهدوء (4ث)' : 'Hold Breath (4s)';
-                phaseColor = 'text-[#141517] dark:text-indigo-300';
-                circleClass = 'scale-125 border-indigo-400 bg-[#e2defc] dark:bg-indigo-950/60 shadow-xl';
+                phaseColor = 'text-solar-gold-ink dark:text-solar-gold';
+                circleClass = 'scale-125 border-solar-gold bg-solar-gold-soft dark:bg-solar-gold/20 shadow-xl';
               } else if (cycleSec >= 8 && cycleSec < 12) {
                 phaseTitle = isAr ? 'زفير بطيء ومريح (4ث)' : 'Slow Exhale (4s)';
-                phaseColor = 'text-[#1eb814] dark:text-emerald-300';
-                circleClass = 'scale-95 border-[#1eb814] bg-[#d4f5dc] dark:bg-teal-950/60 shadow-md';
+                phaseColor = 'text-emerald-jewel dark:text-emerald-mist';
+                circleClass = 'scale-95 border-emerald-jewel bg-emerald-mist dark:bg-emerald-jewel/25 shadow-md';
               } else if (cycleSec >= 12) {
                 phaseTitle = isAr ? 'سكون وفراغ واسترخاء (4ث)' : 'Rest & Stillness (4s)';
-                phaseColor = 'text-[#141517] dark:text-amber-300';
-                circleClass = 'scale-90 border-amber-300 bg-[#fde6d8] dark:bg-blue-950/50';
+                phaseColor = 'text-plum-deep dark:text-zinc-200';
+                circleClass = 'scale-90 border-plum-border bg-white dark:bg-zinc-900';
               }
 
               return (
                 <div className="space-y-4">
                   <div className={`w-28 h-28 mx-auto rounded-full border-3 flex flex-col items-center justify-center transition-all duration-1000 ease-in-out ${circleClass}`}>
-                    <span className="text-3xl font-mono font-black text-[#141517] dark:text-white">
+                    <span className="text-3xl font-mono tabular-nums font-bold text-plum-deep dark:text-white">
                       {urgeSeconds}s
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-[#141517]/70 dark:text-zinc-400">
+                    <span className="text-[11px] font-mono font-bold text-plum-deep/75 dark:text-zinc-400">
                       {isAr ? 'ركوب الموجة' : 'Urge Surfing'}
                     </span>
                   </div>
 
                   <div className="space-y-1">
-                    <span className={`text-xs font-black tracking-wide ${phaseColor} block transition-colors duration-500`}>
+                    <span className={`text-xs font-bold ${phaseColor} block transition-colors duration-500`}>
                       🧘 {phaseTitle}
                     </span>
-                    <h3 className="font-bold text-sm text-[#141517] dark:text-zinc-100">
+                    <h3 className="font-bold text-sm text-plum-deep dark:text-zinc-100">
                       {t('urge_surfing_title')}
                     </h3>
-                    <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed max-w-xs mx-auto">
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xs mx-auto">
                       {t('urge_surfing_desc')}
                     </p>
                   </div>
@@ -1681,18 +1708,19 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             })()}
 
             {urgeSeconds === 0 ? (
-              <div className="p-3 rounded-2xl bg-[#d4f5dc] text-[#141517] text-xs font-bold animate-bounce">
+              <div className="p-3 rounded-2xl bg-emerald-mist text-emerald-jewel dark:bg-emerald-jewel/25 dark:text-emerald-mist text-xs font-bold animate-bounce">
                 🎉 {t('urge_surfing_resisted')}
               </div>
             ) : (
-              <div className="text-[11px] font-mono font-semibold text-[#141517] dark:text-sky-200 bg-[#e0f2fe] dark:bg-blue-950/40 py-1.5 px-3.5 rounded-full inline-block">
+              <div className="text-[11px] font-mono font-semibold text-plum-deep dark:text-plum-soft bg-plum-soft dark:bg-plum-royal/30 py-1.5 px-3.5 rounded-full inline-block border border-plum-border dark:border-plum-royal/50">
                 🌊 الرغبة كالموجة: ترتفع ثم تبلغ ذروتها وتتلاشى تماماً دون أن تستجيب لها
               </div>
             )}
 
             <button
+              type="button"
               onClick={() => setIsUrgeOpen(false)}
-              className="w-full py-2.5 rounded-full bg-[#141517] hover:opacity-90 dark:bg-[#bce8c2] text-[#bce8c2] dark:text-[#141517] text-xs font-bold cursor-pointer transition-all active:scale-95"
+              className="w-full min-h-[44px] py-2.5 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-emerald-jewel dark:hover:bg-emerald-jewel/90 text-white text-xs font-bold cursor-pointer transition-all active:scale-95"
             >
               {isAr ? 'إغلاق والعودة للتركيز' : 'Close and Return to Focus'}
             </button>
@@ -1702,43 +1730,50 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
 
       {/* Dopamine Sanctuary (محراب الاحتجاب) & 5-Second Friction Vault */}
       {isSanctuaryOpen && (
-        <div className="fixed inset-0 z-50 bg-[#050507] text-white flex flex-col justify-between p-6 sm:p-10 select-none backdrop-blur-3xl animate-fade-in">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isAr ? 'خلوة التركيز العميق وعزل المشتتات' : 'Deep Focus Sanctuary'}
+          className="fixed inset-0 z-50 bg-plum-deep text-white flex flex-col justify-between p-6 sm:p-10 select-none animate-fade-in"
+        >
           {/* Top Bar */}
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-solar-gold/15 border border-solar-gold/35 text-solar-gold flex items-center justify-center shrink-0">
                 <Shield className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-black tracking-wide text-zinc-100 flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap">
                   <span>{isAr ? 'خلوة التركيز العميق وعزل المشتتات' : 'Deep Focus Sanctuary'}</span>
-                  <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                  <span className="text-[11px] uppercase font-mono px-2.5 py-0.5 rounded-full bg-emerald-jewel/35 text-emerald-mist border border-emerald-mist/30">
                     {isAr ? 'عزل كامل' : 'Total Isolation'}
                   </span>
                 </h2>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-white/70">
                   {isAr ? 'صفر إشعارات، صفر محفزات لحظية، تدفق ذهني كامل' : 'Zero notifications, zero dopamine traps, pure flow state'}
                 </p>
               </div>
             </div>
 
             {/* Ambient Sound Selector within Sanctuary */}
-            <div className="flex items-center gap-1.5 bg-zinc-900/90 border border-zinc-800 p-1.5 rounded-xl">
-              <span className="text-[10px] text-zinc-400 px-1 font-bold">{isAr ? 'الخلفية:' : 'Sound:'}</span>
+            <div className="flex items-center gap-1.5 bg-plum-royal/60 border border-solar-gold/25 p-1.5 rounded-xl">
+              <span className="text-[11px] text-white/75 px-1 font-bold">{isAr ? 'الخلفية:' : 'Sound:'}</span>
               {(['none', 'brown', 'rain', 'alpha', 'theta'] as AmbientSoundType[]).map((snd) => (
                 <button
                   key={snd}
+                  type="button"
                   onClick={() => {
                     soundSynth.playTactileClick();
                     setAmbientSound(snd);
                   }}
-                  className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                  aria-label={snd === 'none' ? (isAr ? 'صامت' : 'Mute sound') : snd}
+                  className={`min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer ${
                     ambientSound === snd
-                      ? 'bg-cyan-500 text-black font-black'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-solar-gold text-plum-deep'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
-                  {snd === 'none' ? <VolumeX className="w-3 h-3" /> : snd}
+                  {snd === 'none' ? <VolumeX className="w-3.5 h-3.5" /> : snd}
                 </button>
               ))}
             </div>
@@ -1748,30 +1783,32 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
           <div className="flex flex-col items-center justify-center my-auto space-y-6 text-center">
             {/* Active Task Banner */}
             {activeTask ? (
-              <div className="max-w-2xl px-6 py-3 rounded-2xl bg-zinc-900/70 border border-cyan-500/20 backdrop-blur-md">
-                <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest block mb-1">
+              <div className="max-w-2xl px-6 py-3.5 rounded-2xl bg-plum-royal/55 border border-solar-gold/25">
+                <span className="text-xs font-bold text-solar-gold uppercase block mb-1">
                   {isAr ? 'الهدف الموجه الحالي' : 'Active Singular Focus'}
                 </span>
-                <p className="text-xl sm:text-2xl font-black text-zinc-100 truncate">
+                <p className="text-xl sm:text-2xl font-bold text-white truncate">
                   {activeTask.title}
                 </p>
               </div>
             ) : (
-              <div className="text-zinc-500 text-sm font-medium">
+              <div className="text-white/60 text-sm font-medium">
                 {isAr ? 'جلسة تدفق حر بدون مهام محددة' : 'Open Flow Deep Focus'}
               </div>
             )}
 
-            {/* Giant tabular digits with cyan glow */}
+            {/* Giant tabular digits with subtle solar gold radiance */}
             <div className="relative flex flex-col items-center justify-center">
-              <div className="text-8xl sm:text-9xl font-black font-mono tracking-tighter text-zinc-100 tabular-nums drop-shadow-[0_0_50px_rgba(6,182,212,0.18)]">
-                {timer.remainingSec > 0
-                  ? formatTime(timer.remainingSec)
-                  : `${isBreakPhase ? restMin : workMin}:00`}
+              <div className="text-8xl sm:text-9xl font-bold font-mono tracking-tighter text-white tabular-nums drop-shadow-[0_0_40px_rgba(212,155,53,0.22)]">
+                <bdi dir="ltr">
+                  {timer.remainingSec > 0
+                    ? formatTime(timer.remainingSec)
+                    : `${isBreakPhase ? restMin : workMin}:00`}
+                </bdi>
               </div>
               <div className="mt-4 flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
-                <span className="text-xs uppercase font-mono tracking-widest text-zinc-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-solar-gold animate-ping" />
+                <span className="text-xs uppercase font-mono text-white/75">
                   {isBreakPhase
                     ? (isAr ? 'فترة استراحة هادئة' : 'Quiet Rest Interval')
                     : (isAr ? 'عقل حاضر • صفر مشتتات' : 'Deep Work State')}
@@ -1783,16 +1820,18 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
             <div className="flex items-center gap-3 pt-2">
               {!timer.isRunning ? (
                 <button
+                  type="button"
                   onClick={timer.remainingSec > 0 ? handleResume : handleStartWork}
-                  className="py-3 px-8 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer"
+                  className="min-h-[48px] py-3 px-8 rounded-2xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-sm flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
                 >
-                  <Play className="w-4 h-4 fill-black" />
+                  <Play className="w-4 h-4 fill-current" />
                   <span>{timer.remainingSec > 0 ? (isAr ? 'متابعة الجلسة' : 'Resume') : (isAr ? 'بدء سويعة الإنجاز' : 'Start Focus')}</span>
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={handlePause}
-                  className="py-3 px-8 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm flex items-center gap-2 border border-zinc-700 active:scale-95 transition-all cursor-pointer"
+                  className="min-h-[48px] py-3 px-8 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center gap-2 border border-white/15 active:scale-95 transition-all cursor-pointer"
                 >
                   <Pause className="w-4 h-4" />
                   <span>{isAr ? 'إيقاف مؤقت' : 'Pause'}</span>
@@ -1802,9 +1841,9 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
           </div>
 
           {/* Bottom Bar: 5-Second Friction Vault */}
-          <div className="flex flex-col items-center space-y-3 pt-6 border-t border-zinc-900">
+          <div className="flex flex-col items-center space-y-3 pt-6 border-t border-white/10">
             <div className="text-center space-y-1">
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-white/65">
                 {isAr
                   ? 'لحماية تدفقك الذهني من الاندفاع اللحظي، كسر الخلوة يتطلب ضغطاً متواصلاً لمدة 5 ثوانٍ'
                   : 'To guard deep flow against impulsive tab switching, exiting requires a continuous 5-second hold'}
@@ -1820,15 +1859,15 @@ export const WorkdayPlanner: React.FC<WorkdayPlannerProps> = ({
                 onMouseLeave={cancelExitHold}
                 onTouchStart={startExitHold}
                 onTouchEnd={cancelExitHold}
-                className="relative w-full overflow-hidden py-3.5 px-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-300 font-bold text-xs flex items-center justify-center gap-2 select-none active:scale-[0.99] transition-transform cursor-pointer"
+                className="relative w-full min-h-[48px] overflow-hidden py-3.5 px-6 rounded-2xl bg-plum-royal/55 border border-white/15 text-white/90 font-bold text-xs flex items-center justify-center gap-2 select-none active:scale-[0.99] transition-transform cursor-pointer tabular-nums"
               >
                 {/* Progress fill */}
                 <div
-                  className="absolute inset-0 bg-red-950/60 border-r-2 border-red-500 transition-all duration-75 pointer-events-none"
+                  className="absolute inset-0 bg-rose-900/70 border-e-2 border-rose-400 transition-all duration-75 pointer-events-none"
                   style={{ width: `${exitHoldProgress}%` }}
                 />
                 <span className="relative z-10 flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-red-400" />
+                  <Lock className="w-4 h-4 text-rose-300" />
                   {exitHoldProgress > 0
                     ? (isAr ? `جاري إنهاء الجلسة... (${Math.round(exitHoldProgress)}%)` : `Exiting session... (${Math.round(exitHoldProgress)}%)`)
                     : (isAr ? 'اضغط مطولاً لمدة 5 ثوانٍ للإنهاء 🔒' : 'Press & Hold 5s to Exit 🔒')}
