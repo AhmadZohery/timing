@@ -235,10 +235,10 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#08090d] flex items-center justify-center text-amber-400 font-bold text-xs">
+      <div className="min-h-screen bg-opaline-canvas dark:bg-plum-deep flex items-center justify-center text-plum-royal dark:text-solar-gold font-bold text-xs">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center animate-spin">
-            <Lock className="w-5 h-5 text-amber-400" />
+          <div className="w-11 h-11 rounded-2xl bg-plum-soft dark:bg-white/10 border border-plum-border dark:border-solar-gold/30 flex items-center justify-center animate-spin">
+            <Lock className="w-5 h-5 text-plum-royal dark:text-solar-gold" />
           </div>
           <span>جاري فتح مساحتك الخاصة...</span>
         </div>
@@ -249,22 +249,24 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
   return (
     <div
       dir={isRTL ? 'rtl' : 'ltr'}
-      className="min-h-screen w-full celestial-obsidian-stage text-slate-100 flex flex-col justify-between px-4 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] relative overflow-hidden select-none"
+      className="min-h-screen w-full bg-opaline-canvas dark:bg-plum-deep text-plum-deep dark:text-zinc-100 flex flex-col justify-between px-4 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] relative overflow-hidden select-none"
     >
-      {/* Ambient background glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] bg-amber-500/[0.06] blur-3xl rounded-full pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-[300px] h-[300px] bg-indigo-500/[0.05] blur-3xl rounded-full pointer-events-none" />
+      {/* Subtle Edition 3 ambient radial glow (GPU-friendly, zero blur filter) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_45%_at_50%_0%,rgba(63,35,75,0.10)_0%,rgba(212,155,53,0.05)_42%,transparent_75%)] dark:bg-[radial-gradient(75%_45%_at_50%_0%,rgba(212,155,53,0.16)_0%,rgba(18,110,85,0.08)_45%,transparent_75%)]"
+      />
 
       {/* Top Bar: Brand and Language Toggle */}
       <header className="relative z-10 w-full max-w-md mx-auto flex items-center justify-between pt-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 text-black flex items-center justify-center font-black text-base shadow-md shadow-amber-500/20">
+          <div className="w-10 h-10 rounded-2xl plum-cockpit text-solar-gold flex items-center justify-center font-bold text-base">
             مِ
           </div>
           <div>
-            <h1 className="text-base font-black tracking-tight text-white flex items-center gap-2">
+            <h1 className="text-base font-bold text-plum-deep dark:text-white flex items-center gap-2">
               <span>مِضمار</span>
-              <span className="text-[10px] font-bold text-amber-300 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/25">
+              <span className="text-[11px] font-semibold text-solar-gold-ink dark:text-solar-gold px-2.5 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30">
                 {isAr ? 'رفيق يومك' : 'Daily Companion'}
               </span>
             </h1>
@@ -277,23 +279,28 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
             soundSynth.playTactileClick();
             toggleLanguage();
           }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-bold text-slate-300 transition-colors cursor-pointer"
+          aria-label={isAr ? 'Switch language to English' : 'تغيير اللغة إلى العربية'}
+          className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-2xl opaline-glass text-xs font-bold text-plum-royal dark:text-zinc-200 hover:bg-plum-soft/80 dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
-          <Globe className="w-3.5 h-3.5" />
+          <Globe className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold" />
           <span>{isAr ? 'English' : 'عربي'}</span>
         </button>
       </header>
 
       {/* Main Authentication Card */}
       <main className="relative z-10 w-full max-w-md mx-auto my-auto py-6">
-        <div className="rounded-3xl bg-[#11131e]/90 border border-amber-500/25 shadow-2xl backdrop-blur-xl p-6 sm:p-8 space-y-6">
-          {/* Card Header Icon & Title */}
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-amber-500/20 via-amber-500/10 to-transparent border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-inner">
+        <div className="rounded-[28px] opaline-glass overflow-hidden">
+          {/* Edition 3 Plum Cockpit Brand Hero Header */}
+          <div className="plum-cockpit relative overflow-hidden p-6 sm:p-7 text-center space-y-2.5 text-white border-0 border-b border-solar-gold/25">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_65%_at_100%_0%,rgba(212,155,53,0.22)_0%,transparent_72%)]"
+            />
+            <div className="relative z-10 w-14 h-14 mx-auto rounded-2xl bg-solar-gold/15 border border-solar-gold/35 flex items-center justify-center text-solar-gold shadow-inner">
               <ShieldCheck className="w-7 h-7" />
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+            <h2 className="relative z-10 text-xl sm:text-2xl font-bold text-white">
               {authMode === 'register'
                 ? isAr
                   ? 'أهلاً بك في مِضمار'
@@ -303,7 +310,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
                 : 'Welcome Back'}
             </h2>
 
-            <p className="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
+            <p className="relative z-10 text-xs text-white/80 max-w-xs mx-auto leading-relaxed">
               {authMode === 'register'
                 ? isAr
                   ? 'أنشئ حسابك المحلي لحفظ صلواتك وعاداتك ومهامك بأمان تام على جهازك'
@@ -314,477 +321,492 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({ onAuthenticated }) =
             </p>
           </div>
 
-          {/* Error Banner */}
-          {errorMsg && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2 animate-fade-in">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-              <span>{errorMsg}</span>
+          <div className="p-5 sm:p-7 space-y-5">
+            {/* Error Banner */}
+            {errorMsg && (
+              <div
+                role="alert"
+                className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/45 border border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2 animate-fade-in"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            {/* Dual Tabs: Login vs Register */}
+            <div className="flex items-center p-1 rounded-2xl bg-plum-soft/85 dark:bg-white/[0.06] border border-plum-border dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  haptic.vibrateLight();
+                  setAuthMode('login');
+                  setErrorMsg(null);
+                }}
+                className={`min-h-[44px] flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  authMode === 'login'
+                    ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-sm'
+                    : 'text-plum-royal/75 dark:text-zinc-300 hover:text-plum-deep dark:hover:text-white'
+                }`}
+              >
+                {isAr ? '🔑 تسجيل الدخول' : '🔑 Sign In'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  haptic.vibrateLight();
+                  setAuthMode('register');
+                  setErrorMsg(null);
+                }}
+                className={`min-h-[44px] flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  authMode === 'register'
+                    ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-sm'
+                    : 'text-plum-royal/75 dark:text-zinc-300 hover:text-plum-deep dark:hover:text-white'
+                }`}
+              >
+                {isAr ? '✨ إنشاء حساب جديد' : '✨ Sign Up'}
+              </button>
             </div>
-          )}
 
-          {/* Dual Tabs: Login vs Register */}
-          <div className="flex items-center p-1 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                setAuthMode('login');
-                setErrorMsg(null);
-              }}
-              className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                authMode === 'login'
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              {isAr ? '🔑 تسجيل الدخول' : '🔑 Sign In'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                setAuthMode('register');
-                setErrorMsg(null);
-              }}
-              className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                authMode === 'register'
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              {isAr ? '✨ إنشاء حساب جديد' : '✨ Sign Up'}
-            </button>
-          </div>
-
-          {authMode === 'register' ? (
-            /* 1. REGISTRATION FORM (Create Account) */
-            <form onSubmit={handleRegisterOwner} className="space-y-4 text-xs">
-              <div className="space-y-1.5">
-                <label className="block text-slate-300 font-bold">
-                  {isAr ? 'الاسم الكريم أو اللقب:' : 'Full Name / Display Name:'}
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                  <input
-                    type="text"
-                    required
-                    value={setupName}
-                    onChange={(e) => setSetupName(e.target.value)}
-                    placeholder={isAr ? 'الاسم الكريم أو اللقب' : 'Full Name or Title'}
-                    className="w-full ps-9 pe-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                  />
+            {authMode === 'register' ? (
+              /* 1. REGISTRATION FORM (Create Account) */
+              <form onSubmit={handleRegisterOwner} className="space-y-4 text-xs">
+                <div className="space-y-1.5">
+                  <label className="block text-plum-deep dark:text-zinc-200 font-bold">
+                    {isAr ? 'الاسم الكريم أو اللقب:' : 'Full Name / Display Name:'}
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-plum-royal/55 dark:text-zinc-400" />
+                    <input
+                      type="text"
+                      required
+                      value={setupName}
+                      onChange={(e) => setSetupName(e.target.value)}
+                      placeholder={isAr ? 'الاسم الكريم أو اللقب' : 'Full Name or Title'}
+                      className="w-full min-h-[44px] ps-9 pe-3 py-2.5 rounded-2xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-plum-deep dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/20 dark:focus:ring-solar-gold/30"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-slate-300 font-bold">
-                  {isAr ? 'اسم المستخدم (لتسجيل الدخول):' : 'Username (for login):'}
-                </label>
-                <div className="relative">
-                  <Fingerprint className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                  <input
-                    type="text"
-                    required
-                    value={setupUsername}
-                    onChange={(e) => setSetupUsername(e.target.value)}
-                    placeholder="user123"
-                    className="w-full ps-9 pe-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-white font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                  />
+                <div className="space-y-1.5">
+                  <label className="block text-plum-deep dark:text-zinc-200 font-bold">
+                    {isAr ? 'اسم المستخدم (لتسجيل الدخول):' : 'Username (for login):'}
+                  </label>
+                  <div className="relative">
+                    <Fingerprint className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-plum-royal/55 dark:text-zinc-400" />
+                    <input
+                      type="text"
+                      required
+                      value={setupUsername}
+                      onChange={(e) => setSetupUsername(e.target.value)}
+                      placeholder="user123"
+                      className="w-full min-h-[44px] ps-9 pe-3 py-2.5 rounded-2xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-plum-deep dark:text-white font-mono placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/20 dark:focus:ring-solar-gold/30"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-slate-300 font-bold">
-                  {isAr ? 'كلمة المرور:' : 'Password:'}
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={setupPassword}
-                    onChange={(e) => setSetupPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full ps-9 pe-10 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                  />
+                <div className="space-y-1.5">
+                  <label className="block text-plum-deep dark:text-zinc-200 font-bold">
+                    {isAr ? 'كلمة المرور:' : 'Password:'}
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-plum-royal/55 dark:text-zinc-400" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={setupPassword}
+                      onChange={(e) => setSetupPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full min-h-[44px] ps-9 pe-11 py-2.5 rounded-2xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-plum-deep dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/20 dark:focus:ring-solar-gold/30"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((p) => !p)}
+                      aria-label={showPassword ? (isAr ? 'إخفاء كلمة المرور' : 'Hide password') : (isAr ? 'إظهار كلمة المرور' : 'Show password')}
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 text-plum-royal/60 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200 cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-plum-deep dark:text-zinc-200 font-bold">
+                    {isAr ? 'تأكيد كلمة المرور:' : 'Confirm Password:'}
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-plum-royal/55 dark:text-zinc-400" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={setupConfirmPass}
+                      onChange={(e) => setSetupConfirmPass(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full min-h-[44px] ps-9 pe-3 py-2.5 rounded-2xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-plum-deep dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/20 dark:focus:ring-solar-gold/30"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 pt-1">
+                  <label className="text-plum-royal dark:text-zinc-300 font-bold flex items-center justify-between gap-2">
+                    <span>{isAr ? 'رمز PIN رقمي سريع (اختياري 4-6 أرقام):' : 'Quick Numeric PIN (optional 4-6 digits):'}</span>
+                    <span className="text-[11px] text-solar-gold-ink dark:text-solar-gold font-semibold">دخول سريع</span>
+                  </label>
+                  <div className="relative">
+                    <KeyRound className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-plum-royal/55 dark:text-zinc-400" />
+                    <input
+                      type="password"
+                      dir="ltr"
+                      maxLength={6}
+                      value={setupPin}
+                      onChange={(e) => setSetupPin(e.target.value.replace(/\D/g, ''))}
+                      placeholder="1234"
+                      className="w-full min-h-[44px] ps-9 pe-3 py-2.5 rounded-2xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-plum-deep dark:text-white font-mono tabular-nums placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/20 dark:focus:ring-solar-gold/30"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full min-h-[48px] py-3.5 px-4 rounded-full bg-plum-royal hover:bg-plum-deep text-white dark:bg-solar-gold dark:hover:bg-solar-gold/90 dark:text-plum-deep font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all transform active:scale-[0.98] cursor-pointer disabled:opacity-50"
+                >
+                  <span>{isAr ? 'إنشاء الحساب وتأمين المنظومة' : 'Create Account & Secure'}</span>
+                  <ArrowIcon className="w-4 h-4" />
+                </button>
+
+                <div className="text-center pt-1">
                   <button
                     type="button"
-                    onClick={() => setShowPassword((p) => !p)}
-                    className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                    onClick={() => {
+                      soundSynth.playTactileClick();
+                      haptic.vibrateLight();
+                      setAuthMode('login');
+                      setErrorMsg(null);
+                    }}
+                    className="min-h-[44px] px-2 text-xs text-plum-royal dark:text-solar-gold hover:underline font-bold cursor-pointer"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {isAr ? 'لديك حساب بالفعل؟ سجل دخولك الآن' : 'Already have an account? Sign in'}
                   </button>
                 </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-slate-300 font-bold">
-                  {isAr ? 'تأكيد كلمة المرور:' : 'Confirm Password:'}
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={setupConfirmPass}
-                    onChange={(e) => setSetupConfirmPass(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full ps-9 pe-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5 pt-1">
-                <label className="block text-slate-400 font-bold flex items-center justify-between">
-                  <span>{isAr ? 'رمز PIN رقمي سريع (اختياري 4-6 أرقام):' : 'Quick Numeric PIN (optional 4-6 digits):'}</span>
-                  <span className="text-[10px] text-amber-400/80">دخول سريع</span>
-                </label>
-                <div className="relative">
-                  <KeyRound className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                  <input
-                    type="password"
-                    maxLength={6}
-                    value={setupPin}
-                    onChange={(e) => setSetupPin(e.target.value.replace(/\D/g, ''))}
-                    placeholder="1234"
-                    className="w-full ps-9 pe-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-white font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all transform active:scale-98 cursor-pointer disabled:opacity-50"
-              >
-                <span>{isAr ? 'إنشاء الحساب وتأمين المنظومة' : 'Create Account & Secure'}</span>
-                <ArrowIcon className="w-4 h-4" />
-              </button>
-
-              <div className="text-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundSynth.playTactileClick();
-                    haptic.vibrateLight();
-                    setAuthMode('login');
-                    setErrorMsg(null);
-                  }}
-                  className="text-xs text-amber-400/90 hover:text-amber-300 font-bold underline cursor-pointer"
-                >
-                  {isAr ? 'لديك حساب بالفعل؟ سجل دخولك الآن' : 'Already have an account? Sign in'}
-                </button>
-              </div>
-            </form>
-          ) : (
-            /* 2. LOGIN FORM (Returning User) */
-            <form onSubmit={handleLogin} className="space-y-4 text-xs">
-              {/* Selected Account Identity Pill & Multi-Account Switcher */}
-              {selectedAccount && (
-                <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 overflow-hidden">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500/20 via-amber-400/15 to-transparent border border-amber-500/30 flex items-center justify-center font-black text-amber-300 text-sm shrink-0 shadow-inner">
-                      {selectedAccount.displayName ? selectedAccount.displayName.charAt(0) : '👤'}
-                    </div>
-                    <div className="overflow-hidden">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-white text-xs truncate">{selectedAccount.displayName}</span>
-                        {selectedAccount.isOwner && isMasterOwnerIdentity(selectedAccount.username, selectedAccount.email) && (
-                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
-                            {isAr ? 'المالك 👑' : 'Owner 👑'}
-                          </span>
-                        )}
-                        {selectedAccount.hasPin && (
-                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            PIN 🔑
-                          </span>
-                        )}
+              </form>
+            ) : (
+              /* 2. LOGIN FORM (Returning User) */
+              <form onSubmit={handleLogin} className="space-y-4 text-xs">
+                {/* Selected Account Identity Pill & Multi-Account Switcher */}
+                {selectedAccount && (
+                  <div className="p-3 rounded-2xl bg-plum-soft/65 dark:bg-white/[0.05] border border-plum-border dark:border-white/10 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 overflow-hidden">
+                      <div className="w-10 h-10 rounded-2xl bg-plum-royal text-solar-gold border border-solar-gold/35 flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
+                        {selectedAccount.displayName ? selectedAccount.displayName.charAt(0) : '👤'}
                       </div>
-                      <p className="text-[11px] font-mono text-slate-400 truncate">@{selectedAccount.username}</p>
+                      <div className="overflow-hidden">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-bold text-plum-deep dark:text-white text-xs truncate">{selectedAccount.displayName}</span>
+                          {selectedAccount.isOwner && isMasterOwnerIdentity(selectedAccount.username, selectedAccount.email) && (
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 font-semibold">
+                              {isAr ? 'المالك 👑' : 'Owner 👑'}
+                            </span>
+                          )}
+                          {selectedAccount.hasPin && (
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-jewel/25 text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/25 font-semibold">
+                              PIN 🔑
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 truncate">@{selectedAccount.username}</p>
+                      </div>
                     </div>
-                  </div>
 
-                  {localAccounts.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        setShowAccountPicker((prev) => !prev);
-                      }}
-                      className="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-amber-400 text-xs font-bold transition-all shrink-0 flex items-center gap-1 cursor-pointer border border-white/[0.08]"
-                    >
-                      <Users className="w-3.5 h-3.5" />
-                      <span>{showAccountPicker ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'تبديل' : 'Switch')}</span>
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* Multi-Account Drawer */}
-              {showAccountPicker && (
-                <div className="p-3 rounded-2xl bg-white/[0.02] border border-amber-500/20 space-y-2 animate-in fade-in duration-200">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 pb-1 border-b border-white/[0.06]">
-                    <span>{isAr ? 'اختر الحساب المطلوب على هذا الجهاز:' : 'Select Account on this device:'}</span>
-                    <span className="text-[10px] font-mono text-amber-400">({localAccounts.length} {isAr ? 'حسابات' : 'accounts'})</span>
-                  </div>
-
-                  <div className="grid gap-1.5 max-h-48 overflow-y-auto pr-1">
-                    {localAccounts.map((acc) => {
-                      const isCurrent = acc.id === selectedAccountId;
-                      return (
-                        <button
-                          key={acc.id}
-                          type="button"
-                          onClick={() => handleSelectAccount(acc)}
-                          className={`w-full p-2.5 rounded-xl text-start transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
-                            isCurrent
-                              ? 'bg-amber-500/15 border border-amber-500/40 text-amber-300'
-                              : 'bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] text-slate-200'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${
-                              isCurrent ? 'bg-amber-500 text-black' : 'bg-white/[0.08] text-slate-300'
-                            }`}>
-                              {acc.displayName.charAt(0)}
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-xs">{acc.displayName}</span>
-                                {acc.isOwner && isMasterOwnerIdentity(acc.username, acc.email) && <span className="text-[9px] text-amber-400 font-mono">👑</span>}
-                              </div>
-                              <span className="text-[10px] font-mono text-slate-400">@{acc.username}</span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1.5">
-                            {acc.hasPin ? (
-                              <span className="text-[10px] text-emerald-400 font-mono flex items-center gap-0.5">
-                                <span>🔑</span>
-                                <span className="hidden sm:inline">PIN</span>
-                              </span>
-                            ) : (
-                              <span className="text-[10px] text-slate-400 font-mono flex items-center gap-0.5">
-                                <span>🔒</span>
-                                <span className="hidden sm:inline">Password</span>
-                              </span>
-                            )}
-                            {isCurrent && <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="pt-1.5 border-t border-white/[0.06] flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundSynth.playTactileClick();
-                        haptic.vibrateLight();
-                        setAuthMode('register');
-                        setShowAccountPicker(false);
-                      }}
-                      className="text-[11px] text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'إضافة / تسجيل حساب جديد' : 'Add New Account'}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Toggle Mode: Password vs PIN */}
-              <div className="flex items-center justify-center gap-2 p-1 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundSynth.playTactileClick();
-                    setIsPinMode(false);
-                    setErrorMsg(null);
-                  }}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    !isPinMode ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'text-slate-400'
-                  }`}
-                >
-                  {isAr ? 'كلمة المرور' : 'Password'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundSynth.playTactileClick();
-                    setIsPinMode(true);
-                    setErrorMsg(null);
-                  }}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    isPinMode ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'text-slate-400'
-                  }`}
-                >
-                  {isAr ? 'رمز الـ PIN السريع' : 'Quick PIN'}
-                </button>
-              </div>
-
-              {!isPinMode ? (
-                <>
-                  <div className="space-y-1.5">
-                    <label className="block text-slate-300 font-bold">
-                      {isAr ? 'اسم المستخدم أو البريد الإلكتروني:' : 'Username or Email:'}
-                    </label>
-                    <div className="relative">
-                      <User className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                      <input
-                        type="text"
-                        required
-                        value={loginUsername}
-                        onChange={(e) => setLoginUsername(e.target.value)}
-                        placeholder={isAr ? 'اسم المستخدم أو البريد الإلكتروني' : 'Username or email'}
-                        className="w-full ps-9 pe-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-white font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-slate-300 font-bold">
-                      {isAr ? 'كلمة المرور:' : 'Password:'}
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="w-full ps-9 pe-10 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.1] text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((p) => !p)}
-                        className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="space-y-3 py-2">
-                  <div className="text-center space-y-1">
-                    <label className="block text-slate-300 font-bold">
-                      {isAr
-                        ? `أدخل رمز الـ PIN لحساب (${selectedAccount?.displayName || loginUsername}):`
-                        : `Enter Quick PIN for (${selectedAccount?.displayName || loginUsername}):`}
-                    </label>
-                    <p className="text-[10px] text-amber-400 font-mono">
-                      {isAr ? '🔒 مشفر بـ Salt مستقل ومحمي ضد التخمين' : '🔒 Scoped cryptographic PIN'}
-                    </p>
-                  </div>
-
-                  {lockoutCooldown > 0 ? (
-                    <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs text-center space-y-1.5 animate-in fade-in">
-                      <p className="font-bold flex items-center justify-center gap-1.5">
-                        <span>⏳</span>
-                        <span>{isAr ? `تجميد مؤقت: يرجى الانتظار (${lockoutCooldown} ثانية)` : `Cooldown: please wait (${lockoutCooldown}s)`}</span>
-                      </p>
+                    {localAccounts.length > 1 && (
                       <button
                         type="button"
                         onClick={() => {
                           soundSynth.playTactileClick();
-                          setIsPinMode(false);
+                          haptic.vibrateLight();
+                          setShowAccountPicker((prev) => !prev);
                         }}
-                        className="text-[11px] text-amber-400 underline font-bold cursor-pointer"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-white dark:bg-white/10 hover:bg-plum-soft dark:hover:bg-white/15 text-plum-royal dark:text-solar-gold text-xs font-bold transition-all shrink-0 flex items-center gap-1 cursor-pointer border border-plum-border dark:border-white/15"
                       >
-                        {isAr ? 'الدخول بكلمة المرور الرئيسية الآن' : 'Sign in with Master Password'}
+                        <Users className="w-3.5 h-3.5" />
+                        <span>{showAccountPicker ? (isAr ? 'إخفاء' : 'Hide') : (isAr ? 'تبديل' : 'Switch')}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Multi-Account Drawer */}
+                {showAccountPicker && (
+                  <div className="p-3 rounded-2xl bg-opaline-canvas dark:bg-plum-deep/70 border border-plum-border dark:border-solar-gold/25 space-y-2 animate-fade-in">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-plum-royal/80 dark:text-zinc-300 pb-1.5 border-b border-plum-border/80 dark:border-white/10">
+                      <span>{isAr ? 'اختر الحساب المطلوب على هذا الجهاز:' : 'Select Account on this device:'}</span>
+                      <span className="text-[11px] font-mono tabular-nums text-solar-gold-ink dark:text-solar-gold">({localAccounts.length} {isAr ? 'حسابات' : 'accounts'})</span>
+                    </div>
+
+                    <div className="grid gap-1.5 max-h-48 overflow-y-auto pe-1">
+                      {localAccounts.map((acc) => {
+                        const isCurrent = acc.id === selectedAccountId;
+                        return (
+                          <button
+                            key={acc.id}
+                            type="button"
+                            onClick={() => handleSelectAccount(acc)}
+                            className={`min-h-[44px] w-full p-2.5 rounded-xl text-start transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
+                              isCurrent
+                                ? 'bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/45 text-plum-deep dark:text-solar-gold'
+                                : 'bg-white dark:bg-white/[0.04] hover:bg-plum-soft/60 dark:hover:bg-white/[0.08] border border-plum-border/70 dark:border-white/10 text-plum-deep dark:text-zinc-200'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${
+                                isCurrent
+                                  ? 'bg-plum-royal text-solar-gold dark:bg-solar-gold dark:text-plum-deep'
+                                  : 'bg-plum-soft dark:bg-white/10 text-plum-royal dark:text-zinc-200'
+                              }`}>
+                                {acc.displayName.charAt(0)}
+                              </div>
+                              <div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-bold text-xs">{acc.displayName}</span>
+                                  {acc.isOwner && isMasterOwnerIdentity(acc.username, acc.email) && <span className="text-[11px] text-solar-gold-ink dark:text-solar-gold font-mono">👑</span>}
+                                </div>
+                                <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400">@{acc.username}</span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              {acc.hasPin ? (
+                                <span className="text-[11px] text-emerald-jewel dark:text-emerald-mist font-mono flex items-center gap-0.5">
+                                  <span>🔑</span>
+                                  <span className="hidden sm:inline">PIN</span>
+                                </span>
+                              ) : (
+                                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono flex items-center gap-0.5">
+                                  <span>🔒</span>
+                                  <span className="hidden sm:inline">Password</span>
+                                </span>
+                              )}
+                              {isCurrent && <CheckCircle2 className="w-4 h-4 text-emerald-jewel dark:text-solar-gold" />}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="pt-1.5 border-t border-plum-border/80 dark:border-white/10 flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundSynth.playTactileClick();
+                          haptic.vibrateLight();
+                          setAuthMode('register');
+                          setShowAccountPicker(false);
+                        }}
+                        className="min-h-[44px] text-xs text-plum-royal dark:text-solar-gold hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>{isAr ? 'إضافة / تسجيل حساب جديد' : 'Add New Account'}</span>
                       </button>
                     </div>
-                  ) : (
-                    <div className="relative max-w-[200px] mx-auto">
-                      <input
-                        type="password"
-                        maxLength={6}
-                        autoFocus
-                        required
-                        disabled={lockoutCooldown > 0}
-                        value={loginPin}
-                        onChange={(e) => setLoginPin(e.target.value.replace(/\D/g, ''))}
-                        placeholder="••••"
-                        className="w-full py-3 text-center text-xl font-mono tracking-[0.5em] rounded-2xl bg-white/[0.04] border-2 border-amber-500/40 text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:opacity-40"
-                      />
-                    </div>
-                  )}
+                  </div>
+                )}
+
+                {/* Toggle Mode: Password vs PIN */}
+                <div className="flex items-center justify-center gap-1.5 p-1 rounded-2xl bg-plum-soft/75 dark:bg-white/[0.05] border border-plum-border dark:border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundSynth.playTactileClick();
+                      setIsPinMode(false);
+                      setErrorMsg(null);
+                    }}
+                    className={`min-h-[44px] flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      !isPinMode
+                        ? 'bg-white dark:bg-plum-royal text-plum-deep dark:text-solar-gold border border-plum-border dark:border-solar-gold/35 shadow-2xs'
+                        : 'text-plum-royal/70 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    {isAr ? 'كلمة المرور' : 'Password'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundSynth.playTactileClick();
+                      setIsPinMode(true);
+                      setErrorMsg(null);
+                    }}
+                    className={`min-h-[44px] flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      isPinMode
+                        ? 'bg-white dark:bg-plum-royal text-plum-deep dark:text-solar-gold border border-plum-border dark:border-solar-gold/35 shadow-2xs'
+                        : 'text-plum-royal/70 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
+                    }`}
+                  >
+                    {isAr ? 'رمز الـ PIN السريع' : 'Quick PIN'}
+                  </button>
                 </div>
-              )}
 
-              {/* Remember me toggle */}
-              <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center gap-2 text-slate-400 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-700 bg-white/[0.05] text-amber-500 focus:ring-amber-500/50"
-                  />
-                  <span>{isAr ? 'تذكر تسجيل دخولي على هذا الجهاز' : 'Remember me on this device'}</span>
-                </label>
-              </div>
+                {!isPinMode ? (
+                  <>
+                    <div className="space-y-1.5">
+                      <label className="block text-plum-deep dark:text-zinc-200 font-bold">
+                        {isAr ? 'اسم المستخدم أو البريد الإلكتروني:' : 'Username or Email:'}
+                      </label>
+                      <div className="relative">
+                        <User className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-plum-royal/55 dark:text-zinc-400" />
+                        <input
+                          type="text"
+                          required
+                          value={loginUsername}
+                          onChange={(e) => setLoginUsername(e.target.value)}
+                          placeholder={isAr ? 'اسم المستخدم أو البريد الإلكتروني' : 'Username or email'}
+                          className="w-full min-h-[44px] ps-9 pe-3 py-2.5 rounded-2xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-plum-deep dark:text-white font-mono placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/20 dark:focus:ring-solar-gold/30"
+                        />
+                      </div>
+                    </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all transform active:scale-98 cursor-pointer disabled:opacity-50"
-              >
-                <span>{isAr ? 'دخول آمن وفك القفل' : 'Unlock Workspace'}</span>
-                <ArrowIcon className="w-4 h-4" />
-              </button>
+                    <div className="space-y-1.5">
+                      <label className="block text-plum-deep dark:text-zinc-200 font-bold">
+                        {isAr ? 'كلمة المرور:' : 'Password:'}
+                      </label>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-plum-royal/55 dark:text-zinc-400" />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          value={loginPassword}
+                          onChange={(e) => setLoginPassword(e.target.value)}
+                          placeholder="••••••••"
+                          className="w-full min-h-[44px] ps-9 pe-11 py-2.5 rounded-2xl bg-white dark:bg-plum-deep/80 border border-plum-border dark:border-white/15 text-plum-deep dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/20 dark:focus:ring-solar-gold/30"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((p) => !p)}
+                          aria-label={showPassword ? (isAr ? 'إخفاء كلمة المرور' : 'Hide password') : (isAr ? 'إظهار كلمة المرور' : 'Show password')}
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 text-plum-royal/60 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200 cursor-pointer"
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-3 py-2">
+                    <div className="text-center space-y-1">
+                      <label className="block text-plum-deep dark:text-zinc-200 font-bold">
+                        {isAr
+                          ? `أدخل رمز الـ PIN لحساب (${selectedAccount?.displayName || loginUsername}):`
+                          : `Enter Quick PIN for (${selectedAccount?.displayName || loginUsername}):`}
+                      </label>
+                      <p className="text-[11px] text-emerald-jewel dark:text-emerald-mist font-mono">
+                        {isAr ? '🔒 مشفر بـ Salt مستقل ومحمي ضد التخمين' : '🔒 Scoped cryptographic PIN'}
+                      </p>
+                    </div>
 
-              <div className="text-center pt-2">
+                    {lockoutCooldown > 0 ? (
+                      <div className="p-3.5 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/40 text-solar-gold-ink dark:text-solar-gold text-xs text-center space-y-1.5 animate-fade-in">
+                        <p className="font-bold flex items-center justify-center gap-1.5 tabular-nums">
+                          <span>⏳</span>
+                          <span>{isAr ? `تجميد مؤقت: يرجى الانتظار (${lockoutCooldown} ثانية)` : `Cooldown: please wait (${lockoutCooldown}s)`}</span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundSynth.playTactileClick();
+                            setIsPinMode(false);
+                          }}
+                          className="min-h-[44px] px-2 text-xs text-plum-royal dark:text-solar-gold underline font-bold cursor-pointer"
+                        >
+                          {isAr ? 'الدخول بكلمة المرور الرئيسية الآن' : 'Sign in with Master Password'}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="relative max-w-[200px] mx-auto">
+                        <input
+                          type="password"
+                          dir="ltr"
+                          maxLength={6}
+                          autoFocus
+                          required
+                          disabled={lockoutCooldown > 0}
+                          value={loginPin}
+                          onChange={(e) => setLoginPin(e.target.value.replace(/\D/g, ''))}
+                          placeholder="••••"
+                          className="w-full min-h-[48px] py-3 text-center text-xl font-mono tabular-nums tracking-[0.5em] rounded-2xl bg-white dark:bg-plum-deep/80 border-2 border-plum-royal/40 dark:border-solar-gold/45 text-plum-deep dark:text-solar-gold focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/20 dark:focus:ring-solar-gold/30 disabled:opacity-40"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Remember me toggle */}
+                <div className="flex items-center justify-between pt-1">
+                  <label className="min-h-[44px] flex items-center gap-2 text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="w-4 h-4 rounded border-plum-border dark:border-white/25 bg-white dark:bg-plum-deep text-plum-royal dark:text-solar-gold accent-plum-royal dark:accent-solar-gold"
+                    />
+                    <span>{isAr ? 'تذكر تسجيل دخولي على هذا الجهاز' : 'Remember me on this device'}</span>
+                  </label>
+                </div>
+
                 <button
-                  type="button"
-                  onClick={() => {
-                    soundSynth.playTactileClick();
-                    haptic.vibrateLight();
-                    setAuthMode('register');
-                    setErrorMsg(null);
-                  }}
-                  className="text-xs text-amber-400/90 hover:text-amber-300 font-bold underline cursor-pointer"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full min-h-[48px] py-3.5 px-4 rounded-full bg-plum-royal hover:bg-plum-deep text-white dark:bg-solar-gold dark:hover:bg-solar-gold/90 dark:text-plum-deep font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all transform active:scale-[0.98] cursor-pointer disabled:opacity-50"
                 >
-                  {isAr ? 'ليس لديك حساب؟ أنشئ حساباً جديداً الآن بضغطة زر' : "Don't have an account? Sign up now"}
+                  <span>{isAr ? 'دخول آمن وفك القفل' : 'Unlock Workspace'}</span>
+                  <ArrowIcon className="w-4 h-4" />
                 </button>
-              </div>
-            </form>
-          )}
 
-          {/* Security badge footer */}
-          <div className="pt-3 border-t border-white/[0.06] text-center">
-            <span className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5 font-medium">
-              <Lock className="w-3.5 h-3.5 text-emerald-500" />
-              <span>
-                {isAr
-                  ? 'تشفير محلي صارم SHA-256 لا ينقل أي كلمة سر لأي خادم خارجي'
-                  : 'Zero-knowledge SHA-256 local cryptographic hashing'}
+                <div className="text-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundSynth.playTactileClick();
+                      haptic.vibrateLight();
+                      setAuthMode('register');
+                      setErrorMsg(null);
+                    }}
+                    className="min-h-[44px] px-2 text-xs text-plum-royal dark:text-solar-gold hover:underline font-bold cursor-pointer"
+                  >
+                    {isAr ? 'ليس لديك حساب؟ أنشئ حساباً جديداً الآن بضغطة زر' : "Don't have an account? Sign up now"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Security badge footer */}
+            <div className="pt-3.5 border-t border-plum-border/80 dark:border-white/10 text-center">
+              <span className="text-[11px] text-zinc-600 dark:text-zinc-400 flex items-center justify-center gap-1.5 font-medium">
+                <Lock className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist shrink-0" />
+                <span>
+                  {isAr
+                    ? 'تشفير محلي صارم SHA-256 لا ينقل أي كلمة سر لأي خادم خارجي'
+                    : 'Zero-knowledge SHA-256 local cryptographic hashing'}
+                </span>
               </span>
-            </span>
+            </div>
           </div>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full text-center py-3 text-[11px] text-slate-500 space-y-1">
+      <footer className="relative z-10 w-full text-center py-3 text-[11px] text-zinc-600 dark:text-zinc-400 space-y-1">
         <div>
           <span>{isAr ? 'كافة الحقوق محفوظة © 2026 لمؤسسة ' : 'All Rights Reserved © 2026 '}</span>
           <a
             href="https://fikradm.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-amber-400 hover:text-amber-300 font-bold hover:underline"
+            className="text-plum-royal dark:text-solar-gold font-bold hover:underline"
           >
             فكرة دي إم (FikraDM.com)
           </a>
         </div>
-        <div className="text-[10px] text-slate-500">
+        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
           {isAr
             ? 'مِضمار • رفيق يومك للصلوات والتركيز والعادات'
             : 'Midmar • Your Daily Companion for Prayers, Focus & Habits'}

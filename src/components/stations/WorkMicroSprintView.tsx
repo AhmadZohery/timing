@@ -338,7 +338,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
         particleCount: 55,
         spread: 65,
         origin: { x, y },
-        colors: ['#1eb814', '#bce8c2', '#5448e8', '#e2defc'],
+        colors: ['#126e55', '#d49b35', '#3f234b', '#e9f5f0'],
       });
     } catch {
       triggerCelebrationConfetti();
@@ -349,18 +349,18 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
 
   return (
     <div className="space-y-4 transition-colors duration-200">
-      {/* Habitline Obsidian Station Hero Banner */}
-      <div className="celestial-obsidian-stage rounded-[28px] text-white p-4 sm:p-5 border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+      {/* Edition 3 Plum Cockpit Station Hero Banner */}
+      <div className="plum-cockpit rounded-[28px] text-white p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-[#5448e8] text-white flex items-center justify-center shadow-lg shadow-[#5448e8]/30 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-solar-gold text-plum-deep flex items-center justify-center shadow-lg shadow-solar-gold/25 shrink-0">
             <Briefcase className="w-6 h-6" />
           </div>
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[10px] font-bold border border-white/10">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[10px] font-bold border border-white/15">
                 {language === 'ar' ? 'المحطة 2 من 8' : 'Station 2 of 8'}
               </span>
-              <span className="text-[11px] font-mono text-[#bce8c2] font-bold uppercase tracking-wider tabular-nums">
+              <span className="text-[11px] font-mono text-solar-gold font-bold uppercase tracking-wider tabular-nums">
                 {t('station_2_badge')} • <bdi dir="ltr">09:00 - 17:00</bdi>
               </span>
             </div>
@@ -378,7 +378,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
               haptic.vibrateLight();
               setIsFocusHUDOpen(true);
             }}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer"
+            className="touch-target-y flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs font-bold transition-all active:scale-95 cursor-pointer"
             title={language === 'ar' ? 'كابينة التركيز الذهني والترددات السمعية (Focus HUD)' : 'Executive Focus HUD & Flow Beats'}
           >
             <span>⚡</span>
@@ -394,7 +394,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
               haptic.vibrateLight();
               setIsScopeMatrixOpen(true);
             }}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#fce2e6]/15 hover:bg-[#fce2e6]/25 text-[#fce2e6] border border-[#fce2e6]/25 text-xs font-bold transition-all active:scale-95 cursor-pointer"
+            className="touch-target-y flex items-center gap-1 px-3 py-1.5 rounded-full bg-solar-gold/15 hover:bg-solar-gold/25 text-solar-gold-soft border border-solar-gold/30 text-xs font-bold transition-all active:scale-95 cursor-pointer"
             title={language === 'ar' ? 'مصفوفة حماية النطاق والرفض الدبلوماسي (RICE + Barakah)' : 'Scope Creep Radar & Decision Matrix'}
           >
             <span>⚖️</span>
@@ -410,7 +410,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
               haptic.vibrateLight();
               setIsStandupOpen(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/10 text-xs font-bold transition-all active:scale-95 cursor-pointer"
+            className="touch-target-y flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs font-bold transition-all active:scale-95 cursor-pointer"
             title={language === 'ar' ? 'الوقفة اليومية والعبارات الإدارية للمشروع' : 'Daily Standup & PM English Phrases'}
           >
             <span>🎙️</span>
@@ -426,7 +426,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
               haptic.vibrateLight();
               setIsExecutiveStudioOpen(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#e2defc]/15 hover:bg-[#e2defc]/25 text-[#e2defc] border border-[#e2defc]/25 text-xs font-bold transition-all active:scale-95 cursor-pointer"
+            className="touch-target-y flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-mist/15 hover:bg-emerald-mist/25 text-emerald-mist border border-emerald-mist/25 text-xs font-bold transition-all active:scale-95 cursor-pointer"
             title={language === 'ar' ? 'أستوديو القيادة الإنجليزية ومحاكي الاجتماعات (Executive PM Studio)' : 'Executive English PM Studio & Meeting Simulator'}
           >
             <span>👔</span>
@@ -436,28 +436,28 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
           </button>
 
           {isCompleted && (
-            <span className="text-xs px-3 py-1.5 rounded-full bg-[#bce8c2] text-zinc-950 font-bold shadow-xs">
+            <span className="text-xs px-3 py-1.5 rounded-full bg-emerald-mist text-emerald-jewel font-bold shadow-xs">
               {language === 'ar' ? 'مكتملة اليوم ✓' : 'Completed ✓'}
             </span>
           )}
 
-          <span className="text-xs px-3.5 py-1.5 rounded-full bg-[#bce8c2] text-zinc-950 font-mono font-bold tabular-nums shadow-sm">
+          <span className="text-xs px-3.5 py-1.5 rounded-full bg-solar-gold text-plum-deep font-mono font-bold tabular-nums shadow-sm">
             +15 XP
           </span>
         </div>
       </div>
 
-      {/* Work Mode Switcher Tabs — Habitline Segmented Pill Bar */}
-      <div className="flex items-center gap-1.5 p-1.5 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10">
+      {/* Work Mode Switcher Tabs — Opaline Segmented Pill Bar */}
+      <div className="flex items-center gap-1.5 p-1.5 rounded-[24px] opaline-glass border-plum-border dark:border-white/10">
         <button
           onClick={() => {
             soundSynth.playTactileClick();
             setWorkViewMode('planner');
           }}
-          className={`flex-1 py-2.5 px-3 rounded-[18px] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-[44px] py-2.5 px-3 rounded-[18px] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             workViewMode === 'planner'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
           <Briefcase className="w-3.5 h-3.5 shrink-0" />
@@ -469,13 +469,13 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
             soundSynth.playTactileClick();
             setWorkViewMode('learning_tracker');
           }}
-          className={`flex-1 py-2.5 px-3 rounded-[18px] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-[44px] py-2.5 px-3 rounded-[18px] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             workViewMode === 'learning_tracker'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
-          <GraduationCap className="w-3.5 h-3.5 shrink-0 text-[#5448e8] dark:text-indigo-400" />
+          <GraduationCap className={`w-3.5 h-3.5 shrink-0 ${workViewMode === 'learning_tracker' ? '' : 'text-plum-royal dark:text-solar-gold'}`} />
           <span className="truncate">{language === 'ar' ? 'مسار وسجل التعلم' : 'Learning Tracker'}</span>
         </button>
 
@@ -484,31 +484,31 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
             soundSynth.playTactileClick();
             setWorkViewMode('sprint');
           }}
-          className={`flex-1 py-2.5 px-3 rounded-[18px] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+          className={`flex-1 min-h-[44px] py-2.5 px-3 rounded-[18px] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             workViewMode === 'sprint'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
-          <Zap className="w-3.5 h-3.5 shrink-0 text-[#ff5500]" />
+          <Zap className={`w-3.5 h-3.5 shrink-0 ${workViewMode === 'sprint' ? '' : 'text-solar-gold-ink dark:text-solar-gold'}`} />
           <span className="truncate">{language === 'ar' ? 'شوط 20 دقيقة' : 'Quick Sprint'}</span>
         </button>
       </div>
 
-      {/* Niyyah (Intention) Consecration Bar — Habitline Soft Lavender Surface */}
-      <div className="bento-3d-lavender p-4 rounded-[28px] border border-white/50 dark:border-indigo-500/25 flex flex-wrap items-center justify-between gap-3">
+      {/* Niyyah (Intention) Consecration Bar — Opaline Soft Plum Surface */}
+      <div className="opaline-glass bg-plum-soft/75 dark:bg-plum-deep/55 p-4 rounded-[28px] border-plum-border dark:border-solar-gold/20 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-2xl bg-[#5448e8] text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-9 h-9 rounded-2xl bg-plum-royal text-solar-gold flex items-center justify-center shrink-0 shadow-xs">
             <Compass className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase text-indigo-900 dark:text-indigo-300 block leading-tight">
+            <span className="text-[10px] font-mono font-bold uppercase text-plum-royal dark:text-solar-gold block leading-tight">
               {language === 'ar' ? 'استحضار النية وتجديد الاحتساب' : 'Intention Consecration'}
             </span>
             <span
               dir={language === 'ar' ? 'rtl' : undefined}
               lang={language === 'ar' ? 'ar' : undefined}
-              className="text-xs font-bold text-zinc-950 dark:text-zinc-100 leading-[2.2] tashkeel-text"
+              className="text-xs font-bold text-plum-deep dark:text-zinc-100 leading-[2.2] tashkeel-text"
             >
               {language === 'ar' ? '«إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ»' : '"Actions are by intentions"'}
             </span>
@@ -540,10 +540,10 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                     );
                   }
                 }}
-                className={`py-1.5 px-3 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                className={`touch-target-y py-1.5 px-3 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                    : 'bg-white/90 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-indigo-400/25 hover:border-[#5448e8]'
+                    ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                    : 'bg-white/90 dark:bg-plum-deep/60 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15 hover:border-plum-royal dark:hover:border-solar-gold'
                 }`}
               >
                 {isSelected && '✓ '}
@@ -558,7 +558,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
               soundSynth.playTactileClick();
               if (onOpenNiyyahModal) onOpenNiyyahModal('livelihood');
             }}
-            className="py-1.5 px-3 rounded-full bg-[#5448e8] hover:bg-[#4538d8] text-white text-[10px] font-bold cursor-pointer transition-colors shadow-2xs"
+            className="touch-target-y py-1.5 px-3 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-[10px] font-bold cursor-pointer transition-colors shadow-2xs"
             title={language === 'ar' ? 'فتح محراب النوايا الأربع الكامل' : 'Open Full Niyyah Sanctuary'}
           >
             {language === 'ar' ? 'المحراب الكامل ←' : 'Full Sanctuary →'}
@@ -576,7 +576,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
       ) : workViewMode === 'learning_tracker' ? (
         <div className="space-y-3">
           {/* Subtabs for Learning: AI Courses Roadmap vs Focus Timer & Reflection */}
-          <div className="flex items-center gap-1.5 p-1.5 rounded-[22px] surface-card-3d border border-zinc-200/80 dark:border-white/10 max-w-md shadow-2xs">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-[22px] opaline-glass border-plum-border dark:border-white/10 max-w-md shadow-2xs">
             <button
               type="button"
               onClick={() => {
@@ -584,13 +584,13 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                 haptic.vibrateLight();
                 setLearningSubTab('courses');
               }}
-              className={`flex-1 py-2 px-3 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`flex-1 min-h-[44px] py-2 px-3 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 learningSubTab === 'courses'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                  : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
               }`}
             >
-              <GraduationCap className="w-3.5 h-3.5 text-[#5448e8] dark:text-indigo-400" />
+              <GraduationCap className={`w-3.5 h-3.5 ${learningSubTab === 'courses' ? '' : 'text-plum-royal dark:text-solar-gold'}`} />
               <span>{language === 'ar' ? 'خطة ومسار الكورسات (AI)' : 'AI Course Roadmap'}</span>
             </button>
 
@@ -601,13 +601,13 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                 haptic.vibrateLight();
                 setLearningSubTab('sessions');
               }}
-              className={`flex-1 py-2 px-3 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`flex-1 min-h-[44px] py-2 px-3 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 learningSubTab === 'sessions'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                  : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
               }`}
             >
-              <Clock className="w-3.5 h-3.5 text-[#1eb814]" />
+              <Clock className={`w-3.5 h-3.5 ${learningSubTab === 'sessions' ? '' : 'text-emerald-jewel dark:text-emerald-400'}`} />
               <span>{language === 'ar' ? 'مؤقت وسجل المذاكرة' : 'Focus Sessions'}</span>
             </button>
           </div>
@@ -639,21 +639,21 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
           {/* Main Container depending on Phase */}
           {phase === 'LEARNING_SPRINT' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* Sprint Timer Column — Crisp White Habitline Bento */}
-              <div className="lg:col-span-6 p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 text-center space-y-6">
+              {/* Sprint Timer Column — Opaline Glass Card */}
+              <div className="lg:col-span-6 p-6 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 text-center space-y-6">
                 <div className="space-y-1">
-                  <span className="text-xs text-[#5448e8] dark:text-indigo-400 font-bold uppercase tracking-wider">
+                  <span className="text-xs text-plum-royal dark:text-solar-gold font-bold uppercase tracking-wider">
                     {t('timer_learning_label')}
                   </span>
-                  <h3 className="text-xl font-bold text-zinc-950 dark:text-zinc-100">{t('timer_learning_heading')}</h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <h3 className="text-xl font-bold text-plum-deep dark:text-zinc-100">{t('timer_learning_heading')}</h3>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     {t('timer_learning_desc')}
                   </p>
                 </div>
 
                 {/* Sprint Duration Presets */}
                 <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] text-zinc-400 font-bold shrink-0">
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-bold shrink-0">
                     {language === 'ar' ? 'المدة:' : 'Duration:'}
                   </span>
                   {[
@@ -678,10 +678,10 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                             learningTimer.stopTimer();
                           }
                         }}
-                        className={`py-1.5 px-3 rounded-full text-[11px] font-bold transition-all cursor-pointer tabular-nums ${
+                        className={`touch-target-y py-1.5 px-3 rounded-full text-[11px] font-bold transition-all cursor-pointer tabular-nums ${
                           isSelected
-                            ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                            : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300'
+                            ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                            : 'bg-plum-soft/80 hover:bg-plum-border dark:bg-white/10 dark:hover:bg-white/15 text-plum-deep dark:text-zinc-200'
                         } ${learningTimer.isRunning ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
                         {language === 'ar' ? preset.labelAr : preset.labelEn}
@@ -690,19 +690,19 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                   })}
                 </div>
 
-                {/* Clock Display with Radial SVG Countdown Ring */}
-                <div className="chronograph-3d-ring relative inline-flex items-center justify-center rounded-full p-2">
+                {/* Clock Display with Radial SVG Countdown Ring — Plum Cockpit */}
+                <div className="plum-cockpit relative inline-flex items-center justify-center rounded-full p-2.5 border-4 border-solar-gold/40">
                   {/* Outer Pulsing Glow when running */}
                   {learningTimer.isRunning && (
-                    <div className="absolute inset-0 rounded-full bg-[#1eb814]/15 dark:bg-[#1eb814]/20 blur-xl animate-pulse pointer-events-none" />
+                    <div className="absolute inset-0 rounded-full bg-emerald-jewel/25 blur-xl animate-pulse pointer-events-none" />
                   )}
                   <svg className="w-52 h-52 -rotate-90 transform overflow-visible" viewBox="0 0 200 200">
-                    {/* Outer flame ring — time remaining */}
+                    {/* Outer solar gold ring — time remaining */}
                     <circle
                       cx="100"
                       cy="100"
                       r="86"
-                      stroke="rgba(255,255,255,0.1)"
+                      stroke="rgba(255,255,255,0.12)"
                       strokeWidth="8"
                       fill="transparent"
                     />
@@ -710,8 +710,8 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                       cx="100"
                       cy="100"
                       r="86"
-                      className="ring-glow-flame transition-all duration-1000 ease-linear"
-                      stroke="#ff5500"
+                      className="transition-all duration-1000 ease-linear"
+                      stroke="#d49b35"
                       strokeWidth="8"
                       strokeDasharray={540.35}
                       strokeDashoffset={
@@ -736,8 +736,8 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                       cx="100"
                       cy="100"
                       r="72"
-                      className="ring-glow-emerald transition-all duration-500 ease-out"
-                      stroke="#1eb814"
+                      className="transition-all duration-500 ease-out"
+                      stroke="#34d399"
                       strokeWidth="6"
                       strokeDasharray={452.39}
                       strokeDashoffset={
@@ -757,7 +757,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                         ? formatTime(learningTimer.remainingSec)
                         : `${selectedSprintMins.toString().padStart(2, '0')}:00`}
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-amber-300 mt-1 uppercase tracking-widest">
+                    <span className="text-[10px] font-mono font-bold text-solar-gold mt-1 uppercase tracking-widest">
                       {learningTimer.isRunning ? (language === 'ar' ? 'تركيز عميق ⚡' : 'Deep Focus ⚡') : (language === 'ar' ? 'جاهز للانطلاق' : 'Ready')}
                     </span>
                   </div>
@@ -770,7 +770,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                       onClick={
                         learningTimer.remainingSec > 0 ? handleResumeLearning : handleStartLearning
                       }
-                      className="py-3 px-7 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-[#1eb814]/25 active:scale-95 cursor-pointer"
+                      className="min-h-[44px] py-3 px-7 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-emerald-jewel/25 active:scale-95 cursor-pointer"
                     >
                       <Play className="w-4 h-4 fill-white" />
                       <span>{learningTimer.remainingSec > 0 ? t('resume_sprint') : t('start_sprint')}</span>
@@ -778,7 +778,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                   ) : (
                     <button
                       onClick={handlePauseLearning}
-                      className="py-3 px-7 rounded-full bg-habit-flame-ink hover:bg-habit-flame-ink-deep text-white font-bold text-sm flex items-center gap-2 transition-all active:scale-95 cursor-pointer shadow-lg"
+                      className="min-h-[44px] py-3 px-7 rounded-full bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-sm flex items-center gap-2 transition-all active:scale-95 cursor-pointer shadow-lg shadow-solar-gold/25"
                     >
                       <Pause className="w-4 h-4" />
                       <span>{t('pause_sprint')}</span>
@@ -788,22 +788,22 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                   <button
                     onClick={handleResetLearning}
                     title="إعادة ضبط / Reset"
-                    className="p-3 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-all active:scale-95 cursor-pointer shadow-2xs"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center p-3 rounded-full bg-plum-soft hover:bg-plum-border dark:bg-white/10 dark:hover:bg-white/15 text-plum-royal dark:text-zinc-200 transition-all active:scale-95 cursor-pointer shadow-2xs"
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* Ambient Focus Acoustics (Zero-Cloud Web Audio) — Soft Lavender */}
-                <div className="bento-3d-lavender p-4 rounded-[22px] border border-indigo-400/25 space-y-2.5 text-start">
+                {/* Ambient Focus Acoustics (Zero-Cloud Web Audio) — Soft Plum */}
+                <div className="bg-plum-soft/75 dark:bg-plum-deep/45 p-4 rounded-[22px] border border-plum-border dark:border-white/10 space-y-2.5 text-start">
                   <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="flex items-center gap-1.5 text-zinc-900 dark:text-zinc-100">
-                      <Waves className="w-3.5 h-3.5 text-[#5448e8]" />
+                    <span className="flex items-center gap-1.5 text-plum-deep dark:text-zinc-100">
+                      <Waves className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold" />
                       <span>{language === 'ar' ? 'مَسمَع التركيز وعزل التشتت (أصوات طبيعية):' : 'Focus Acoustics (Zero Cloud):'}</span>
                     </span>
                     {ambientSound !== 'none' && learningTimer.isRunning && (
-                      <span className="text-[#1eb814] dark:text-emerald-400 flex items-center gap-1 text-[10px] animate-pulse font-mono">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#1eb814]" />
+                      <span className="text-emerald-jewel dark:text-emerald-400 flex items-center gap-1 text-[10px] animate-pulse font-mono">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-jewel dark:bg-emerald-400" />
                         <span>{language === 'ar' ? 'نشط الآن 🎙️' : 'Active 🎙️'}</span>
                       </span>
                     )}
@@ -834,10 +834,10 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                               }
                             }
                           }}
-                          className={`py-2 px-2.5 rounded-full text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                          className={`min-h-[40px] py-2 px-2.5 rounded-full text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
                             isSelected
-                              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                              : 'bg-white/90 dark:bg-zinc-900 hover:bg-white text-zinc-800 dark:text-zinc-200 border border-indigo-400/20'
+                              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                              : 'bg-white/90 dark:bg-plum-deep/60 hover:bg-white text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15'
                           }`}
                         >
                           <span>{language === 'ar' ? amb.labelAr : amb.labelEn}</span>
@@ -847,18 +847,18 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                   </div>
                 </div>
 
-                {/* Urge Surfing Trigger Button (Anti-Craving ACT Therapy) — Habitline Soft Rose */}
-                <div className="bento-3d-rose p-4 rounded-[22px] border border-rose-400/30 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs text-rose-950 dark:text-rose-200">
-                    <Waves className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                {/* Urge Surfing Trigger Button (Anti-Craving ACT Therapy) — Solar Gold Soft */}
+                <div className="bg-solar-gold-soft/85 dark:bg-amber-950/30 p-4 rounded-[22px] border border-solar-gold/35 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs text-plum-deep dark:text-amber-200">
+                    <Waves className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                     <span>
                       <strong>{t('urge_surfing_surfed_count')}</strong>{' '}
-                      <span className="font-mono font-bold tabular-nums text-rose-800 dark:text-rose-300">{surfedCount}</span>
+                      <span className="font-mono font-bold tabular-nums text-solar-gold-ink dark:text-solar-gold">{surfedCount}</span>
                     </span>
                   </div>
                   <button
                     onClick={handleStartUrgeSurfing}
-                    className="w-full sm:w-auto py-2.5 px-4 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] py-2.5 px-4 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
                   >
                     <Waves className="w-3.5 h-3.5" />
                     <span>{t('urge_surfing_btn')}</span>
@@ -866,25 +866,25 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                 </div>
 
                 {/* Defer to Buffer Button */}
-                <div className="pt-2 border-t border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                <div className="pt-2 border-t border-plum-border dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400">
                   <span>{t('defer_hint')}</span>
                   <button
                     onClick={handleDefer}
-                    className="py-2 px-4 rounded-full bg-[#fde6d8] hover:bg-[#fbd5be] dark:bg-amber-950/45 border border-amber-400/35 text-amber-950 dark:text-amber-200 font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+                    className="min-h-[44px] py-2 px-4 rounded-full bg-solar-gold-soft hover:bg-solar-gold/25 dark:bg-amber-950/40 border border-solar-gold/40 text-solar-gold-ink dark:text-solar-gold font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
                   >
-                    <Clock className="w-3.5 h-3.5 text-[#ff5500]" />
+                    <Clock className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                     <span>{t('defer_to_buffer')} ({t('buffer_remaining_count')} <bdi dir="ltr" className="tabular-nums">{bufferAvailableCount}/2</bdi>)</span>
                   </button>
                 </div>
               </div>
 
-              {/* Single Target Sprint Task & 3 Checkpoints Column — Crisp White & Soft Mint */}
-              <div className="lg:col-span-6 p-5 sm:p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-4">
+              {/* Single Target Sprint Task & 3 Checkpoints Column — Opaline Glass */}
+              <div className="lg:col-span-6 p-5 sm:p-6 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#d4f5dc] dark:bg-emerald-950/60 text-[#1eb814] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-mist dark:bg-emerald-950/60 text-emerald-jewel dark:text-emerald-300 flex items-center justify-center">
                     <Target className="w-4 h-4" />
                   </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-100">
+                  <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100">
                     {t('sprint_focus_label')}
                   </h4>
                 </div>
@@ -896,19 +896,23 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                     setFocusTask(e.target.value);
                     localStorage.setItem('midmar_sprint_focus', e.target.value);
                   }}
-                  className="w-full py-3 px-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-[#1eb814] font-medium"
+                  className="w-full py-3 px-4 rounded-2xl bg-opaline-canvas dark:bg-plum-deep/45 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-emerald-jewel font-medium"
                 />
 
                 {/* 3 Micro-Checkpoints */}
                 <div className="space-y-2.5 pt-1">
-                  <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+                  <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
                     {language === 'ar' ? '3 خطوات مرحلية لإنجاز الجلسة:' : '3 Micro-checkpoints for this session:'}
                   </span>
                   {checkpoints.map((cp, idx) => (
                     <div
                       key={cp.id}
                       className={`${
-                        ['bento-3d-lavender', 'bento-3d-mint', 'bento-3d-rose'][idx % 3]
+                        [
+                          'bg-plum-soft/70 dark:bg-plum-deep/40 border border-plum-border/80 dark:border-white/10',
+                          'bg-emerald-mist/70 dark:bg-emerald-950/30 border border-emerald-jewel/20',
+                          'bg-solar-gold-soft/70 dark:bg-amber-950/25 border border-solar-gold/25',
+                        ][idx % 3]
                       } p-2 rounded-[20px] flex items-center gap-2.5`}
                     >
                       <button
@@ -919,8 +923,8 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                         }}
                         className={`tap-spring w-11 h-11 rounded-xl border-2 flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-90 ${
                           cp.done
-                            ? 'bg-habit-green-ink border-[#1eb814] text-white shadow-xs'
-                            : 'border-zinc-300 dark:border-zinc-700 hover:border-[#1eb814] bg-white dark:bg-zinc-900'
+                            ? 'bg-emerald-jewel border-emerald-jewel text-white shadow-xs'
+                            : 'border-plum-border dark:border-white/20 hover:border-emerald-jewel bg-white dark:bg-plum-deep/60'
                         }`}
                       >
                         {cp.done && <CheckCircle className="w-4 h-4" />}
@@ -930,21 +934,21 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                         placeholder={`${language === 'ar' ? 'خطوة' : 'Step'} ${idx + 1}...`}
                         value={cp.text}
                         onChange={(e) => handleUpdateCheckpointText(cp.id, e.target.value)}
-                        className={`flex-1 py-2 px-3.5 rounded-2xl border text-xs focus:outline-hidden focus:border-[#1eb814] transition-colors ${
+                        className={`flex-1 py-2 px-3.5 rounded-2xl border text-xs focus:outline-hidden focus:border-emerald-jewel transition-colors ${
                           cp.done
-                            ? 'bg-[#d4f5dc]/60 dark:bg-emerald-950/30 border-[#1eb814]/30 line-through text-zinc-500 dark:text-zinc-400'
-                            : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
+                            ? 'bg-emerald-mist/70 dark:bg-emerald-950/35 border-emerald-jewel/30 line-through text-zinc-500 dark:text-zinc-400'
+                            : 'bg-white/95 dark:bg-plum-deep/50 border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-100'
                         }`}
                       />
                     </div>
                   ))}
                 </div>
 
-                {/* Post-sprint Output Note — Habitline Soft Mint */}
-                <div className="bento-3d-mint p-4 rounded-[22px] border border-white/50 dark:border-emerald-500/25 space-y-2.5">
+                {/* Post-sprint Output Note — Jewel Emerald Mist */}
+                <div className="bg-emerald-mist/85 dark:bg-emerald-950/35 p-4 rounded-[22px] border border-emerald-jewel/25 space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <FileCheck className="w-4 h-4 text-[#1eb814]" />
-                    <span className="text-xs font-bold text-zinc-950 dark:text-zinc-100">
+                    <FileCheck className="w-4 h-4 text-emerald-jewel dark:text-emerald-400" />
+                    <span className="text-xs font-bold text-plum-deep dark:text-zinc-100">
                       {t('sprint_output_label')}
                     </span>
                   </div>
@@ -956,22 +960,22 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                       setSprintOutput(e.target.value);
                       localStorage.setItem('midmar_sprint_output', e.target.value);
                     }}
-                    className="w-full py-2.5 px-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-[#1eb814]/25 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-[#1eb814]"
+                    className="w-full py-2.5 px-3.5 rounded-2xl bg-white dark:bg-plum-deep/55 border border-emerald-jewel/25 text-xs text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-emerald-jewel"
                   />
                 </div>
               </div>
             </div>
           )}
 
-          {/* Phase 2: One-Sec Friction Breathing Pause — Habitline Soft Rose */}
+          {/* Phase 2: One-Sec Friction Breathing Pause — Soft Plum */}
           {phase === 'ONE_SEC_FRICTION' && (
-            <div className="bento-3d-rose p-8 rounded-[28px] border border-rose-400/30 text-center space-y-5">
-              <div className="inline-flex p-3.5 rounded-2xl bg-rose-500 text-white animate-pulse shadow-md">
+            <div className="opaline-glass bg-plum-soft/80 dark:bg-plum-deep/65 p-8 rounded-[28px] border-plum-border dark:border-solar-gold/25 text-center space-y-5">
+              <div className="inline-flex p-3.5 rounded-2xl bg-plum-royal text-solar-gold animate-pulse shadow-md">
                 <Wind className="w-8 h-8" />
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xl font-bold text-zinc-950 dark:text-zinc-100">
+                <h3 className="text-xl font-bold text-plum-deep dark:text-zinc-100">
                   {t('one_sec_friction_title')}
                 </h3>
                 <p className="text-sm text-zinc-700 dark:text-zinc-300 max-w-md mx-auto leading-relaxed">
@@ -980,21 +984,21 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
               </div>
 
               <div className="py-4">
-                <div className="w-24 h-24 mx-auto rounded-full bg-white dark:bg-zinc-900 border-2 border-rose-400 flex items-center justify-center animate-breathe shadow-md">
-                  <span className="text-4xl font-bold font-mono text-rose-700 dark:text-rose-300 tabular-nums">
+                <div className="w-24 h-24 mx-auto rounded-full bg-white dark:bg-plum-deep border-2 border-solar-gold flex items-center justify-center animate-breathe shadow-md">
+                  <span className="text-4xl font-bold font-mono text-plum-royal dark:text-solar-gold tabular-nums">
                     {frictionSeconds}
                   </span>
                 </div>
-                <span className="text-xs text-rose-800 dark:text-rose-300 mt-2 block font-bold">{t('one_sec_breathing_hint')}</span>
+                <span className="text-xs text-plum-royal dark:text-solar-gold mt-2 block font-bold">{t('one_sec_breathing_hint')}</span>
               </div>
             </div>
           )}
 
-          {/* Phase 3: Social Media Break (15 min) with Coffee Badge — Habitline Soft Amber */}
+          {/* Phase 3: Social Media Break (15 min) with Coffee Badge — Solar Gold Soft */}
           {phase === 'SOCIAL_BREAK' && (
-            <div className="bento-3d-amber p-6 rounded-[28px] border border-amber-400/35 text-center space-y-6">
-              <div className="flex items-center justify-center gap-2 text-amber-950 dark:text-amber-200 font-bold text-sm">
-                <Coffee className="w-5 h-5 text-[#ff5500]" />
+            <div className="opaline-glass bg-solar-gold-soft/90 dark:bg-amber-950/35 p-6 rounded-[28px] border-solar-gold/40 text-center space-y-6">
+              <div className="flex items-center justify-center gap-2 text-plum-deep dark:text-solar-gold font-bold text-sm">
+                <Coffee className="w-5 h-5 text-solar-gold-ink dark:text-solar-gold" />
                 <span>{t('social_break_title')}</span>
               </div>
 
@@ -1003,8 +1007,8 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
               </p>
 
               <div className="relative inline-flex items-center justify-center">
-                <div className="w-40 h-40 rounded-full border-4 border-[#ff5500]/40 flex items-center justify-center bg-white dark:bg-zinc-900 shadow-inner">
-                  <span className="text-4xl font-mono font-bold text-[#ff5500] tabular-nums">
+                <div className="w-40 h-40 rounded-full border-4 border-solar-gold/55 flex items-center justify-center bg-white dark:bg-plum-deep shadow-inner">
+                  <span className="text-4xl font-mono font-bold text-solar-gold-ink dark:text-solar-gold tabular-nums">
                     {formatTime(socialTimer.remainingSec)}
                   </span>
                 </div>
@@ -1016,7 +1020,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
                     socialTimer.stopTimer();
                     setPhase('DONE');
                   }}
-                  className="py-2.5 px-6 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-xs font-bold cursor-pointer shadow-sm active:scale-95 transition-all"
+                  className="min-h-[44px] py-2.5 px-6 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white text-xs font-bold cursor-pointer shadow-sm active:scale-95 transition-all"
                 >
                   {t('social_break_end_early')}
                 </button>
@@ -1026,11 +1030,11 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
         </>
       )}
 
-      {/* Station Completion Bar — Habitline Pill CTA */}
-      <div className="p-5 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      {/* Station Completion Bar — Opaline Pill CTA */}
+      <div className="p-5 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div>
-          <h4 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-100">{t('station_2_heading')}</h4>
-          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100">{t('station_2_heading')}</h4>
+          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
             {isCompleted ? (language === 'ar' ? 'تم كسب 15 نقطة اليوم!' : '15 Points Earned Today!') : (language === 'ar' ? 'اضغط لإضافة 15 نقطة والانتقال لمحطة الجيم.' : 'Confirm completion to advance to gym anchor.')}
           </p>
         </div>
@@ -1039,7 +1043,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
           {!isCompleted ? (
             <button
               onClick={handleCompleteWithCelebration}
-              className="tap-spring py-3 px-6 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg shadow-[#1eb814]/25 active:scale-95 cursor-pointer"
+              className="tap-spring min-h-[44px] py-3 px-6 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg shadow-emerald-jewel/25 active:scale-95 cursor-pointer"
             >
               <CheckCircle className="w-4 h-4" />
               <span>{t('mark_done')} (+15 XP)</span>
@@ -1047,7 +1051,7 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
           ) : (
             <button
               onClick={onNextStation}
-              className="tap-spring py-3 px-6 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs flex items-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
+              className="tap-spring min-h-[44px] py-3 px-6 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
             >
               <span>{t('next_station')}</span>
               <ArrowIcon className="w-4 h-4" />
@@ -1056,36 +1060,36 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
         </div>
       </div>
 
-      {/* Urge Surfing Full Modal Overlay (ACT Therapy) */}
+      {/* Urge Surfing Full Modal Overlay (ACT Therapy) — Plum Cockpit */}
       {isUrgeSurfing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-lg rounded-3xl bg-gradient-to-b from-blue-900 via-indigo-950 to-slate-950 border border-blue-500/30 p-6 sm:p-8 text-center text-white space-y-6 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-plum-deep/80 backdrop-blur-md animate-fade-in">
+          <div className="w-full max-w-lg rounded-[28px] plum-cockpit p-6 sm:p-8 text-center text-white space-y-6 shadow-2xl relative">
             <button
               onClick={handleCloseUrgeSurfing}
-              className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors cursor-pointer"
+              className="touch-target absolute top-4 end-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="space-y-2">
-              <div className="inline-flex p-3 rounded-2xl bg-blue-500/20 text-blue-300 border border-blue-400/30">
+              <div className="inline-flex p-3 rounded-2xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35">
                 <Waves className="w-8 h-8 animate-pulse" />
               </div>
-              <h3 className="text-xl font-black text-blue-100">
+              <h3 className="text-xl font-bold text-white">
                 {t('urge_surfing_title')}
               </h3>
-              <p className="text-xs text-blue-200/80 leading-relaxed max-w-md mx-auto">
+              <p className="text-xs text-white/80 leading-relaxed max-w-md mx-auto">
                 {t('urge_surfing_desc')}
               </p>
             </div>
 
             {/* Breathing Wave Animation Circle */}
             <div className="py-4 relative flex items-center justify-center">
-              <div className="w-44 h-44 rounded-full border-4 border-blue-400/40 flex flex-col items-center justify-center bg-blue-600/10 shadow-[0_0_50px_rgba(59,130,246,0.3)] animate-pulse">
-                <span className="text-5xl font-mono font-black text-blue-200">
+              <div className="w-44 h-44 rounded-full border-4 border-solar-gold/50 flex flex-col items-center justify-center bg-white/5 shadow-[0_0_50px_rgba(212,155,53,0.28)] animate-pulse">
+                <span className="text-5xl font-mono font-bold text-solar-gold tabular-nums">
                   {urgeSeconds}
                 </span>
-                <span className="text-[11px] font-semibold text-blue-300/90 mt-1 uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-white/80 mt-1 uppercase tracking-wider">
                   {t('rest_timer_sec')}
                 </span>
               </div>
@@ -1093,21 +1097,21 @@ export const WorkMicroSprintView: React.FC<WorkMicroSprintViewProps> = ({
 
             {urgeSeconds > 0 ? (
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-blue-300 animate-pulse">
+                <p className="text-xs font-semibold text-solar-gold animate-pulse">
                   {t('urge_surfing_breathing')}
                 </p>
-                <span className="text-[10px] text-blue-400/70">
+                <span className="text-[10px] text-white/70">
                   {language === 'ar' ? 'شهيق 4 ثوانٍ... احبس ثانيتين... زفير 4 ثوانٍ' : 'Inhale 4s... hold 2s... exhale 4s'}
                 </span>
               </div>
             ) : (
-              <div className="space-y-4 p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/40">
-                <p className="text-sm font-bold text-emerald-300">
+              <div className="space-y-4 p-4 rounded-2xl bg-emerald-jewel/30 border border-emerald-400/40">
+                <p className="text-sm font-bold text-emerald-mist">
                   {t('urge_surfing_resisted')}
                 </p>
                 <button
                   onClick={handleCloseUrgeSurfing}
-                  className="py-2.5 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
+                  className="min-h-[44px] py-2.5 px-6 rounded-full bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
                 >
                   {language === 'ar' ? 'العودة إلى العمل الآن' : 'Back to work now'}
                 </button>

@@ -129,7 +129,7 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
         particleCount: 55,
         spread: 65,
         origin: { x, y },
-        colors: ['#1eb814', '#bce8c2', '#fde6d8', '#e2defc'],
+        colors: ['#126e55', '#d49b35', '#3f234b', '#e9f5f0'],
       });
     } catch {
       triggerCelebrationConfetti();
@@ -141,18 +141,22 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
 
   return (
     <div className="space-y-4 transition-colors duration-200">
-      {/* Habitline Obsidian Station Hero Banner */}
-      <div className="celestial-obsidian-stage rounded-[28px] text-white p-4 sm:p-5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-habit-green-ink text-white flex items-center justify-center shadow-lg shadow-[#1eb814]/25 shrink-0">
+      {/* Edition 3 Plum Cockpit Station Hero Banner */}
+      <div className="plum-cockpit relative overflow-hidden rounded-[28px] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(68%_60%_at_100%_0%,rgba(212,155,53,0.24)_0%,transparent_72%)]"
+        />
+        <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+          <div className="w-12 h-12 rounded-2xl bg-solar-gold text-plum-deep flex items-center justify-center shadow-md shrink-0">
             <Mic className="w-6 h-6" />
           </div>
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[10px] font-bold border border-white/10">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/12 text-white/95 text-[11px] font-semibold border border-white/15">
                 {isAr ? 'المحطة 7 من 8' : 'Station 7 of 8'}
               </span>
-              <span className="text-[11px] font-mono text-[#bce8c2] font-bold uppercase tracking-wider tabular-nums">
+              <span className="text-[11px] font-mono text-solar-gold font-bold tabular-nums">
                 {t('station_5_badge')} • <bdi dir="ltr">21:30 - 22:00</bdi>
               </span>
             </div>
@@ -162,13 +166,13 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
           </div>
         </div>
 
-        <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
+        <div className="relative z-10 shrink-0 flex items-center gap-2 self-end sm:self-center">
           {isCompleted && (
-            <span className="text-xs px-3 py-1.5 rounded-full bg-[#bce8c2] text-zinc-950 font-bold shadow-xs">
+            <span className="text-xs px-3 py-1.5 rounded-full bg-emerald-mist text-emerald-jewel font-bold shadow-xs">
               {isAr ? 'مكتملة اليوم ✓' : 'Completed ✓'}
             </span>
           )}
-          <span className="text-xs px-3.5 py-1.5 rounded-full bg-[#bce8c2] text-zinc-950 font-mono font-bold tabular-nums shadow-sm">
+          <span className="text-xs px-3.5 py-1.5 rounded-full bg-solar-gold text-plum-deep font-mono font-bold tabular-nums shadow-sm">
             +10 XP
           </span>
         </div>
@@ -179,30 +183,32 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
 
       {/* Responsive 2-Column Grid for Retrospective Content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left Column: Voice Journal (Soft Lavender) & Golden Nugget (Soft Amber) */}
+        {/* Left Column: Voice Journal & Golden Nugget (Edition 3 Opaline Glass) */}
         <div className="lg:col-span-6 space-y-4">
-          {/* Voice-to-Text Card — Habitline Soft Lavender Surface */}
-          <div className="bento-3d-lavender p-5 sm:p-6 rounded-[28px] border border-white/50 dark:border-indigo-500/25 space-y-4">
+          {/* Voice-to-Text Card — Edition 3 Opaline Glass & Royal Plum */}
+          <div className="opaline-glass p-5 sm:p-6 rounded-[28px] border border-plum-border/80 dark:border-white/10 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="space-y-1">
-                <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-zinc-100 flex items-center gap-1.5 flex-wrap">
+                <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-1.5 flex-wrap">
                   <span>{t('voice_question')}</span>
-                  <span className="text-[11px] font-medium text-indigo-900 dark:text-indigo-300">
+                  <span className="text-[11px] font-semibold text-plum-royal dark:text-solar-gold">
                     {t('voice_subtext')}
                   </span>
                 </h3>
-                <p className="text-xs text-zinc-700 dark:text-zinc-300">
+                <p className="text-xs text-zinc-600 dark:text-zinc-300">
                   {t('voice_desc')}
                 </p>
               </div>
 
               {/* Voice Record Button */}
               <button
+                type="button"
                 onClick={handleToggleVoice}
-                className={`p-3.5 rounded-2xl transition-all cursor-pointer shadow-md tap-spring active:scale-90 shrink-0 ${
+                aria-label={isRecording ? (isAr ? 'إيقاف التسجيل الصوتي' : 'Stop Recording') : (isAr ? 'بدء التسجيل الصوتي' : 'Start Voice Recording')}
+                className={`min-h-[44px] min-w-[44px] p-3.5 rounded-2xl transition-all cursor-pointer shadow-md tap-spring active:scale-90 shrink-0 flex items-center justify-center ${
                   isRecording
-                    ? 'bg-rose-500 text-white animate-pulse shadow-rose-500/30 ring-4 ring-rose-500/20'
-                    : 'bg-[#5448e8] hover:bg-[#4538d8] text-white shadow-[#5448e8]/25'
+                    ? 'bg-rose-600 text-white animate-pulse shadow-rose-500/30 ring-4 ring-rose-500/25'
+                    : 'bg-plum-royal hover:bg-plum-deep text-white dark:bg-solar-gold dark:hover:bg-solar-gold/90 dark:text-plum-deep'
                 }`}
                 title={isRecording ? 'Stop Recording' : 'Start Voice Recording'}
               >
@@ -212,7 +218,7 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
 
             {/* Status indicator with animated audio waves */}
             {isRecording && (
-              <div className="p-3.5 rounded-[20px] bg-[#fce2e6] dark:bg-rose-950/45 border border-rose-400/40 flex items-center justify-between gap-3 animate-fade-in">
+              <div className="p-3.5 rounded-[20px] bg-rose-50 dark:bg-rose-950/45 border border-rose-300 dark:border-rose-500/40 flex items-center justify-between gap-3 animate-fade-in">
                 <div className="flex items-center gap-2.5">
                   <div className="flex items-end gap-1 h-5">
                     <span className="w-1 bg-rose-600 rounded-full animate-[bounce_0.6s_infinite_100ms] h-3" />
@@ -221,7 +227,7 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
                     <span className="w-1 bg-rose-600 rounded-full animate-[bounce_0.7s_infinite_150ms] h-2" />
                     <span className="w-1 bg-rose-600 rounded-full animate-[bounce_0.9s_infinite_250ms] h-5" />
                   </div>
-                  <span className="text-xs text-rose-950 dark:text-rose-200 font-bold">
+                  <span className="text-xs text-rose-900 dark:text-rose-200 font-bold">
                     {language === 'ar' ? 'جاري الاستماع وتفريغ الصوت فورا...' : 'Listening actively & transcribing...'}
                   </span>
                 </div>
@@ -237,13 +243,13 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
               placeholder={t('voice_placeholder')}
               value={voiceText}
               onChange={(e) => setVoiceText(e.target.value)}
-              className="w-full p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-indigo-400/25 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-[#5448e8] leading-relaxed resize-none shadow-2xs"
+              className="w-full p-3.5 rounded-2xl bg-white dark:bg-plum-deep/75 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 placeholder:text-zinc-400 focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/15 dark:focus:ring-solar-gold/25 leading-relaxed resize-none shadow-2xs"
             />
 
             {/* Live Words & 1-Tap Extract to Golden Nugget */}
             {voiceText.trim().length > 0 && (
               <div className="flex items-center justify-between gap-2 pt-0.5">
-                <span className="text-[10px] text-zinc-600 dark:text-zinc-400 font-mono tabular-nums">
+                <span className="text-[11px] text-zinc-600 dark:text-zinc-400 font-mono tabular-nums">
                   {voiceText.trim().split(/\s+/).length} {language === 'ar' ? 'كلمة مفرغة' : 'words transcribed'}
                 </span>
                 <button
@@ -258,7 +264,7 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
                       onRewardToast(language === 'ar' ? '💡 تم استخراج فكرة اليوم الذهبية من حديثك الصوتي!' : 'Extracted golden nugget from your voice!');
                     }
                   }}
-                  className="text-[11px] font-bold text-[#5448e8] dark:text-indigo-300 hover:underline cursor-pointer flex items-center gap-1"
+                  className="min-h-[44px] px-2 text-xs font-bold text-plum-royal dark:text-solar-gold hover:underline cursor-pointer flex items-center gap-1"
                 >
                   <span>💡</span>
                   <span>{language === 'ar' ? 'استخراج كفكرة ذهبية لليوم' : 'Extract to Golden Nugget'}</span>
@@ -274,17 +280,17 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
             />
           </div>
 
-          {/* One Golden Nugget Field — Habitline Soft Amber Surface */}
-          <div className="bento-3d-amber p-5 sm:p-6 rounded-[28px] border border-white/50 dark:border-amber-500/25 space-y-3.5">
+          {/* One Golden Nugget Field — Edition 3 Opaline Glass & Solar Gold */}
+          <div className="opaline-glass p-5 sm:p-6 rounded-[28px] border border-solar-gold/35 dark:border-solar-gold/25 space-y-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-habit-flame-ink text-white flex items-center justify-center shadow-xs shrink-0">
+              <div className="w-9 h-9 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 flex items-center justify-center shadow-xs shrink-0">
                 <Lightbulb className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-zinc-100">
+                <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                   {t('golden_nugget_title')}
                 </h3>
-                <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
+                <p className="text-[11px] text-zinc-600 dark:text-zinc-300">
                   {t('golden_nugget_desc')}
                 </p>
               </div>
@@ -295,7 +301,7 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
               placeholder={t('golden_nugget_placeholder')}
               value={goldenNuggetText}
               onChange={(e) => setGoldenNuggetText(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-amber-400/30 dark:border-zinc-700 text-xs text-zinc-950 dark:text-amber-200 placeholder:text-zinc-400 focus:outline-none focus:border-[#ff5500] font-medium shadow-2xs"
+              className="w-full min-h-[44px] px-4 py-3 rounded-2xl bg-white dark:bg-plum-deep/75 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-solar-gold placeholder:text-zinc-400 focus:border-solar-gold focus:ring-2 focus:ring-solar-gold/25 font-medium shadow-2xs"
             />
 
             {/* Zero-Typing Chips for Golden Nugget */}
@@ -306,12 +312,12 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
           </div>
         </div>
 
-        {/* Right Column: 3 Micro-Wins (Soft Mint) + Ivy Lee Tomorrow Anchor (Crisp White) + Rating */}
+        {/* Right Column: 3 Micro-Wins (Jewel Emerald Accent) + Ivy Lee Tomorrow Anchor + Rating */}
         <div className="lg:col-span-6 space-y-4">
-          {/* 3 Daily Micro-Wins — Habitline Soft Mint Surface */}
-          <div className="bento-3d-mint p-5 sm:p-6 rounded-[28px] border border-white/50 dark:border-emerald-500/25 space-y-3.5">
-            <h3 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-100 flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-habit-green-ink text-white flex items-center justify-center shadow-2xs">
+          {/* 3 Daily Micro-Wins — Edition 3 Opaline Glass & Jewel Emerald */}
+          <div className="opaline-glass p-5 sm:p-6 rounded-[28px] border border-emerald-jewel/25 dark:border-emerald-jewel/35 space-y-3.5">
+            <h3 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-emerald-mist dark:bg-emerald-jewel/25 text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/25 flex items-center justify-center shadow-2xs">
                 <CheckCircle className="w-4 h-4" />
               </div>
               <span>{t('daily_wins_title')}</span>
@@ -325,7 +331,7 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
                   placeholder={(t as any)[`win_${num}_placeholder`] || `Win ${num}...`}
                   defaultValue={localStorage.getItem(`midmar_win_${num}`) || ''}
                   onChange={(e) => localStorage.setItem(`midmar_win_${num}`, e.target.value)}
-                  className="w-full py-2.5 px-4 rounded-2xl bg-white dark:bg-zinc-900 border border-[#1eb814]/25 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-[#1eb814]"
+                  className="w-full min-h-[44px] py-2.5 px-4 rounded-2xl bg-white dark:bg-plum-deep/75 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 placeholder:text-zinc-400 focus:border-emerald-jewel dark:focus:border-emerald-mist focus:ring-2 focus:ring-emerald-jewel/20"
                 />
               ))}
             </div>
@@ -348,16 +354,16 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
             />
           </div>
 
-          {/* Tomorrow Morning Non-Negotiable Anchor Task (Ivy Lee Method) — Crisp White Bento */}
-          <div className="p-5 sm:p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-3">
+          {/* Tomorrow Morning Non-Negotiable Anchor Task (Ivy Lee Method) — Edition 3 Opaline Glass */}
+          <div className="p-5 sm:p-6 rounded-[28px] opaline-glass border border-plum-border/80 dark:border-white/10 space-y-3">
             <div className="space-y-1">
-              <h3 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-100 flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#141517] dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shadow-2xs">
+              <h3 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-plum-royal text-solar-gold dark:bg-solar-gold dark:text-plum-deep flex items-center justify-center shadow-2xs">
                   <Anchor className="w-4 h-4" />
                 </div>
                 <span>{t('tomorrow_anchor_title')}</span>
               </h3>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 {t('tomorrow_anchor_desc')}
               </p>
             </div>
@@ -367,7 +373,7 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
               placeholder={t('tomorrow_anchor_placeholder')}
               defaultValue={localStorage.getItem('midmar_tomorrow_anchor') || ''}
               onChange={(e) => localStorage.setItem('midmar_tomorrow_anchor', e.target.value)}
-              className="w-full py-3 px-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-zinc-100 font-bold focus:outline-hidden focus:border-[#1eb814] shadow-2xs"
+              className="w-full min-h-[44px] py-3 px-4 rounded-2xl bg-opaline-canvas dark:bg-plum-deep/75 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 font-bold placeholder:text-zinc-400 focus:border-plum-royal dark:focus:border-solar-gold focus:ring-2 focus:ring-plum-royal/15 dark:focus:ring-solar-gold/25 shadow-2xs"
             />
 
             {/* Zero-Typing Chips for Tomorrow Anchor */}
@@ -381,9 +387,9 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
             />
           </div>
 
-          {/* Day Rating (1 to 5 Stars) — Habitline Soft Amber */}
-          <div className="pride-golden-ticket p-4 sm:p-5 rounded-[28px] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-100">
+          {/* Day Rating (1 to 5 Stars) — Edition 3 Solar Gold Soft */}
+          <div className="opaline-glass bg-solar-gold-soft/85 dark:bg-solar-gold/12 border border-solar-gold/35 p-4 sm:p-5 rounded-[28px] flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100">
               {t('day_rating_title')}
             </span>
             <div className="flex items-center gap-1.5">
@@ -404,10 +410,10 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
                         id: 'day-rating-saved',
                       });
                     }}
-                    className={`min-h-[44px] min-w-[44px] tap-spring p-2 sm:p-2.5 rounded-2xl transition-all active:scale-88 cursor-pointer flex items-center justify-center ${
+                    className={`min-h-[44px] min-w-[44px] tap-spring p-2 sm:p-2.5 rounded-2xl transition-all active:scale-90 cursor-pointer flex items-center justify-center ${
                       star <= dayRating
-                        ? 'text-[#ff5500] bg-white dark:bg-zinc-900 shadow-xs'
-                        : 'text-amber-900/55 dark:text-amber-200/50 hover:text-[#ff5500]'
+                        ? 'bg-solar-gold text-plum-deep shadow-xs'
+                        : 'bg-white/75 dark:bg-white/[0.06] border border-plum-border/70 dark:border-white/10 text-solar-gold-ink/45 dark:text-solar-gold/45 hover:text-solar-gold-ink dark:hover:text-solar-gold'
                     }`}
                   >
                     <Star className="w-5 h-5 fill-current" />
@@ -419,13 +425,14 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
         </div>
       </div>
 
-      {/* Save & Complete Actions — Habitline Pill CTA */}
-      <div className="p-5 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      {/* Save & Complete Actions — Edition 3 Opaline Glass CTA */}
+      <div className="p-5 rounded-[28px] opaline-glass border border-plum-border/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <button
+          type="button"
           onClick={handleSave}
-          className="tap-spring py-2.5 px-5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95 self-start sm:self-center"
+          className="tap-spring min-h-[44px] py-2.5 px-5 rounded-full bg-plum-soft hover:bg-plum-border/75 dark:bg-white/10 dark:hover:bg-white/15 text-plum-deep dark:text-zinc-100 border border-plum-border dark:border-white/10 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95 self-start sm:self-center"
         >
-          <Save className="w-4 h-4" />
+          <Save className="w-4 h-4 text-plum-royal dark:text-solar-gold" />
           <span>{t('save_draft')}</span>
         </button>
 
@@ -438,30 +445,32 @@ export const RetrospectiveCheckinView: React.FC<RetrospectiveCheckinViewProps> =
                 haptic.vibrateLight();
                 onOpenEvaluation();
               }}
-              className="tap-spring py-2.5 px-4 rounded-full bg-[#fde6d8] hover:bg-[#fbd5be] dark:bg-amber-950/45 text-zinc-950 dark:text-amber-200 border border-amber-400/35 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="tap-spring min-h-[44px] py-2.5 px-4 rounded-full bg-solar-gold-soft hover:bg-solar-gold/25 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
               title={language === 'ar' ? 'عرض تقرير وتقييم اليوم والأسبوع' : 'View Evaluation Report'}
             >
-              <Trophy className="w-4 h-4 text-[#ff5500]" />
+              <Trophy className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
               <span className="hidden sm:inline">{language === 'ar' ? 'تقرير وتقييم اليوم' : 'Evaluation Report'}</span>
             </button>
           )}
 
           {!isCompleted ? (
             <button
+              type="button"
               onClick={handleComplete}
-              className="tap-spring py-3 px-6 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg shadow-[#1eb814]/25 active:scale-95 cursor-pointer"
+              className="tap-spring min-h-[44px] py-3 px-6 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
             >
               <CheckCircle className="w-4 h-4" />
               <span>{t('finish_day_reward')} (+10 XP)</span>
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => {
                 soundSynth.playTactileClick();
                 haptic.vibrateLight();
                 onNextStation();
               }}
-              className="tap-spring py-3 px-6 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs flex items-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
+              className="tap-spring min-h-[44px] py-3 px-6 rounded-full bg-plum-royal hover:bg-plum-deep text-white dark:bg-solar-gold dark:hover:bg-solar-gold/90 dark:text-plum-deep font-bold text-xs flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
             >
               <span>{t('station_6_title')}</span>
               <ArrowIcon className="w-4 h-4" />

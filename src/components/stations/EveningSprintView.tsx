@@ -260,7 +260,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
         particleCount: 55,
         spread: 65,
         origin: { x, y },
-        colors: ['#1eb814', '#bce8c2', '#7c3aed', '#e2defc'],
+        colors: ['#126e55', '#d49b35', '#3f234b', '#e9f5f0'],
       });
     } catch {
       triggerCelebrationConfetti();
@@ -270,20 +270,20 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
   return (
     <div className={`space-y-4 transition-all duration-500 ${isUltraDim ? 'bg-black text-zinc-400 p-3 rounded-[28px]' : ''}`}>
-      {/* Habitline Obsidian Station Hero Banner */}
+      {/* Edition 3 Plum Cockpit Station Hero Banner */}
       {!isUltraDim && (
-        <div className="celestial-obsidian-stage rounded-[28px] text-white p-4 sm:p-5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <div className="plum-cockpit rounded-[28px] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-[#7c3aed] text-white flex items-center justify-center shadow-lg shadow-[#7c3aed]/30 shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-solar-gold text-plum-deep flex items-center justify-center shadow-lg shadow-solar-gold/25 shrink-0">
               <Laptop className="w-6 h-6" />
             </div>
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[10px] font-bold border border-white/10">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[10px] font-bold border border-white/15">
                   {isAr ? 'المحطة 6 من 8' : 'Station 6 of 8'}
                 </span>
-                <span className="text-[11px] font-mono text-zinc-300 font-bold uppercase tracking-wider">
-                  {persona.badge} • <bdi dir="ltr" className="tabular-nums text-[#e2defc]">{stationMeta.shortTime}</bdi>
+                <span className="text-[11px] font-mono text-white/80 font-bold uppercase tracking-wider">
+                  {persona.badge} • <bdi dir="ltr" className="tabular-nums text-solar-gold">{stationMeta.shortTime}</bdi>
                 </span>
               </div>
               <h2 className="text-base sm:text-lg font-bold text-white truncate">
@@ -294,11 +294,11 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
           <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
             {isCompleted && (
-              <span className="text-xs px-3 py-1.5 rounded-full bg-[#bce8c2] text-zinc-950 font-bold shadow-xs">
+              <span className="text-xs px-3 py-1.5 rounded-full bg-emerald-mist text-emerald-jewel font-bold shadow-xs">
                 {isAr ? 'مكتملة اليوم ✓' : 'Completed ✓'}
               </span>
             )}
-            <span className="text-xs px-3.5 py-1.5 rounded-full bg-[#bce8c2] text-zinc-950 font-mono font-bold tabular-nums shadow-sm">
+            <span className="text-xs px-3.5 py-1.5 rounded-full bg-solar-gold text-plum-deep font-mono font-bold tabular-nums shadow-sm">
               +20 XP
             </span>
           </div>
@@ -308,14 +308,14 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
       {/* 6-Mode Universal Selector & Audio/OLED controls */}
       <div className="space-y-2.5">
         <div className="overflow-x-auto pb-1 scrollbar-none">
-          <div className="flex items-center gap-1.5 p-1.5 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 text-xs w-max min-w-full">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-[24px] opaline-glass border-plum-border dark:border-white/10 text-xs w-max min-w-full">
             <button
               type="button"
               onClick={() => setMode('LANGUAGE_MASTERY')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'LANGUAGE_MASTERY'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+                  : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
@@ -325,10 +325,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
             <button
               type="button"
               onClick={() => setMode('PASSION_PROJECT')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'PASSION_PROJECT'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+                  : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
               }`}
             >
               <Palette className="w-3.5 h-3.5" />
@@ -337,10 +337,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
             <button
               onClick={() => setMode('ACADEMIC_STUDY')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'ACADEMIC_STUDY'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+                  : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5" />
@@ -349,10 +349,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
             <button
               onClick={() => setMode('SACRED_KNOWLEDGE')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'SACRED_KNOWLEDGE'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+                  : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
               }`}
             >
               <Scroll className="w-3.5 h-3.5" />
@@ -361,10 +361,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
             <button
               onClick={() => setMode('CREATIVE_WRITING')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'CREATIVE_WRITING'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+                  : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
               }`}
             >
               <PenTool className="w-3.5 h-3.5" />
@@ -373,10 +373,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
             <button
               onClick={() => setMode('CODING')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'CODING'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+                  : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
               }`}
             >
               <GitCommit className="w-3.5 h-3.5" />
@@ -385,10 +385,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
             <button
               onClick={() => setMode('OUTREACH')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-[18px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'OUTREACH'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+                  : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
@@ -407,10 +407,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
               setIsUltraDim(!isUltraDim);
             }}
             title="حماية شاشات OLED ووضع فائق الخفوت"
-            className={`tap-spring shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs active:scale-95 ${
+            className={`tap-spring touch-target-y shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs active:scale-95 ${
               isUltraDim
-                ? 'bg-[#141517] border-[#1eb814] text-[#bce8c2]'
-                : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400'
+                ? 'bg-plum-deep border-solar-gold text-solar-gold'
+                : 'opaline-glass border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-200 hover:border-plum-royal dark:hover:border-solar-gold'
             }`}
           >
             <Moon className="w-3.5 h-3.5" />
@@ -425,7 +425,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
               setIsZenFullscreen(true);
             }}
             title={language === 'ar' ? 'ساعة مكتبية بملء الشاشة الكاملة (Zen Desk HUD)' : 'Zen Fullscreen Desk HUD'}
-            className="tap-spring shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-[#7c3aed] active:scale-95"
+            className="tap-spring touch-target-y shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs opaline-glass border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-200 hover:text-plum-royal dark:hover:text-solar-gold active:scale-95"
           >
             <Maximize2 className="w-3.5 h-3.5" />
             <span>{language === 'ar' ? 'ملء الشاشة ⛶' : 'Zen HUD ⛶'}</span>
@@ -437,10 +437,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
               haptic.vibrateLight();
               handleToggleAmbient('brown');
             }}
-            className={`tap-spring shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${
+            className={`tap-spring touch-target-y shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${
               ambientType === 'brown'
-                ? 'bg-[#fde6d8] dark:bg-amber-950/45 border-amber-400/40 text-zinc-950 dark:text-amber-200'
-                : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
+                ? 'bg-solar-gold-soft dark:bg-amber-950/45 border-solar-gold/50 text-plum-deep dark:text-solar-gold'
+                : 'opaline-glass border-plum-border dark:border-white/10 text-zinc-600 dark:text-zinc-300'
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
@@ -452,10 +452,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
               haptic.vibrateLight();
               handleToggleAmbient('rain');
             }}
-            className={`tap-spring shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${
+            className={`tap-spring touch-target-y shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${
               ambientType === 'rain'
-                ? 'bg-[#e2defc] dark:bg-indigo-950/45 border-indigo-400/40 text-zinc-950 dark:text-indigo-200'
-                : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
+                ? 'bg-plum-soft dark:bg-plum-royal/45 border-plum-royal/35 text-plum-royal dark:text-plum-soft'
+                : 'opaline-glass border-plum-border dark:border-white/10 text-zinc-600 dark:text-zinc-300'
             }`}
           >
             <CloudRain className="w-3.5 h-3.5" />
@@ -467,10 +467,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
               haptic.vibrateLight();
               handleToggleAmbient('alpha');
             }}
-            className={`tap-spring shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${
+            className={`tap-spring touch-target-y shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${
               ambientType === 'alpha'
-                ? 'bg-[#e2defc] dark:bg-purple-950/45 border-purple-400/40 text-zinc-950 dark:text-purple-200'
-                : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
+                ? 'bg-plum-soft dark:bg-plum-royal/45 border-plum-royal/35 text-plum-royal dark:text-plum-soft'
+                : 'opaline-glass border-plum-border dark:border-white/10 text-zinc-600 dark:text-zinc-300'
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
@@ -482,10 +482,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
               haptic.vibrateLight();
               handleToggleAmbient('theta');
             }}
-            className={`tap-spring shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${
+            className={`tap-spring touch-target-y shrink-0 px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 ${
               ambientType === 'theta'
-                ? 'bg-[#d4f5dc] dark:bg-emerald-950/45 border-[#1eb814]/40 text-zinc-950 dark:text-emerald-200'
-                : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
+                ? 'bg-emerald-mist dark:bg-emerald-950/45 border-emerald-jewel/40 text-emerald-jewel dark:text-emerald-300'
+                : 'opaline-glass border-plum-border dark:border-white/10 text-zinc-600 dark:text-zinc-300'
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
@@ -497,10 +497,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
               haptic.vibrateLight();
               handleToggleAmbient('none');
             }}
-            className={`tap-spring shrink-0 p-2 rounded-full border cursor-pointer shadow-2xs active:scale-95 ${
+            className={`tap-spring touch-target-y shrink-0 p-2 rounded-full border cursor-pointer shadow-2xs active:scale-95 ${
               ambientType === 'none'
-                ? 'bg-[#fce2e6] dark:bg-rose-950/45 border-rose-400/40 text-rose-800 dark:text-rose-200'
-                : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
+                ? 'bg-rose-50 dark:bg-rose-950/45 border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200'
+                : 'opaline-glass border-plum-border dark:border-white/10 text-zinc-600 dark:text-zinc-300'
             }`}
             title={t('ambient_mute')}
           >
@@ -509,28 +509,30 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
         </div>
       </div>
 
-      {/* Desk Clock HUD with Pixel-Shifting — Habitline Bento Stage */}
-      <div className={`relative p-8 rounded-[28px] border text-center overflow-hidden transition-all duration-700 shadow-[0_8px_30px_rgba(0,0,0,0.04)] ${
-        isUltraDim ? 'bg-black border-zinc-900' : 'bg-white dark:bg-zinc-900 border-zinc-200/80 dark:border-white/10'
+      {/* Desk Clock HUD with Pixel-Shifting — Plum Cockpit Stage */}
+      <div className={`relative p-8 rounded-[28px] border text-center overflow-hidden transition-all duration-700 ${
+        isUltraDim ? 'bg-black border-zinc-900' : 'plum-cockpit text-white'
       }`}>
         {/* Visual Core (Focus Core) */}
         {!isUltraDim && (
           <div
-            className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-30 transition-transform duration-1000"
+            className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-35 transition-transform duration-1000"
             style={{ transform: `scale(${0.6 + coreProgress * 0.8})` }}
           >
-            <div className="w-72 h-72 rounded-full bg-gradient-to-tr from-[#e2defc]/60 via-[#7c3aed]/25 to-[#d4f5dc]/60 blur-3xl animate-focus-core" />
+            <div className="w-72 h-72 rounded-full bg-gradient-to-tr from-solar-gold/30 via-plum-royal/30 to-emerald-jewel/35 blur-3xl animate-focus-core" />
           </div>
         )}
 
         {/* Screen Wake Lock & OLED Burn-in Active Indicator */}
-        <div className="flex items-center justify-center gap-3 text-[10px] text-zinc-500 dark:text-zinc-400 font-mono mb-4 tabular-nums">
+        <div className={`flex items-center justify-center gap-3 text-[10px] font-mono mb-4 tabular-nums ${
+          isUltraDim ? 'text-zinc-500' : 'text-white/75'
+        }`}>
           <span className="flex items-center gap-1">
-            <Eye className="w-3 h-3 text-[#1eb814]" />
+            <Eye className="w-3 h-3 text-emerald-300" />
             <span>{t('wake_lock_active')}</span>
           </span>
           <span>•</span>
-          <span className="flex items-center gap-1 text-[#1eb814]">
+          <span className="flex items-center gap-1 text-solar-gold">
             <Shield className="w-3 h-3" />
             <span>Pixel-Shift: [{pixelShift[0]}px, {pixelShift[1]}px]</span>
           </span>
@@ -542,18 +544,18 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
           style={{ transform: `translate(${pixelShift[0]}px, ${pixelShift[1]}px)` }}
         >
           <span className={`text-6xl sm:text-7xl font-mono font-bold tracking-tight drop-shadow-xs tabular-nums ${
-            isUltraDim ? 'text-[#1eb814]/80' : 'text-zinc-950 dark:text-zinc-100'
+            isUltraDim ? 'text-solar-gold/80' : 'text-white'
           }`}>
             {sprintTimer.remainingSec > 0
               ? formatTime(sprintTimer.remainingSec)
               : `${sprintDurationMin}:00`}
           </span>
-          <div className="text-xs text-zinc-500 dark:text-zinc-400 font-mono mt-2 tabular-nums">
+          <div className={`text-xs font-mono mt-2 tabular-nums ${isUltraDim ? 'text-zinc-500' : 'text-white/75'}`}>
             {t('focus_core_level')} {Math.round(coreProgress * 100)}%
           </div>
-          <div className="w-48 sm:w-64 mx-auto mt-2 h-2.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden p-0.5 border border-zinc-200/80 dark:border-white/10">
+          <div className="w-48 sm:w-64 mx-auto mt-2 h-2.5 rounded-full bg-white/15 overflow-hidden p-0.5 border border-white/15">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#7c3aed] via-[#5448e8] to-[#1eb814] transition-all duration-500 shadow-xs"
+              className="h-full rounded-full bg-gradient-to-r from-solar-gold via-amber-300 to-emerald-400 transition-all duration-500 shadow-xs"
               style={{ width: `${Math.round(coreProgress * 100)}%` }}
             />
           </div>
@@ -564,15 +566,15 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
           {!sprintTimer.isRunning ? (
             <button
               onClick={sprintTimer.remainingSec > 0 ? handleResumeSprint : handleStartSprint}
-              className="py-3 px-8 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-[#1eb814]/25 active:scale-95 cursor-pointer"
+              className="min-h-[44px] py-3 px-8 rounded-full bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-solar-gold/25 active:scale-95 cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-white" />
+              <Play className="w-4 h-4 fill-current" />
               <span>{sprintTimer.remainingSec > 0 ? t('resume_sprint') : `${t('start_sprint')} (${sprintDurationMin}m)`}</span>
             </button>
           ) : (
             <button
               onClick={handlePauseSprint}
-              className="py-3 px-6 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-sm flex items-center gap-2 transition-all active:scale-95 cursor-pointer shadow-md"
+              className="min-h-[44px] py-3 px-6 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 font-bold text-sm flex items-center gap-2 transition-all active:scale-95 cursor-pointer shadow-md"
             >
               <Pause className="w-4 h-4" />
               <span>{t('pause_sprint')}</span>
@@ -583,7 +585,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
             <button
               onClick={handleCancelWithPenalty}
               title="إلغاء مبكر مع غرامة ذبول النواة"
-              className="p-3 rounded-full bg-[#fce2e6] hover:bg-rose-200 dark:bg-rose-950/45 border border-rose-400/35 text-rose-800 dark:text-rose-200 transition-all active:scale-95 cursor-pointer shadow-xs"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-3 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 transition-all active:scale-95 cursor-pointer shadow-xs"
             >
               <XCircle className="w-4 h-4" />
             </button>
@@ -599,13 +601,13 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
             <LanguageMasteryCard onRewardToast={onRewardToast} />
           )}
 
-          {/* Universal Modes Workspace (Passion Project, Academic Study, Sacred Knowledge, Creative Writing) — Soft Lavender */}
+          {/* Universal Modes Workspace (Passion Project, Academic Study, Sacred Knowledge, Creative Writing) — Opaline Glass */}
           {(mode === 'PASSION_PROJECT' ||
             mode === 'ACADEMIC_STUDY' ||
             mode === 'SACRED_KNOWLEDGE' ||
             mode === 'CREATIVE_WRITING') && (
-            <div className="bento-3d-lavender p-5 sm:p-6 rounded-[28px] border border-white/50 dark:border-indigo-500/25 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-indigo-400/20">
+            <div className="opaline-glass bg-plum-soft/65 dark:bg-plum-deep/50 p-5 sm:p-6 rounded-[28px] border-plum-border dark:border-solar-gold/20 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-plum-border/80 dark:border-white/10">
                 <div className="flex items-center gap-2.5">
                   <span className="text-xl">
                     {mode === 'PASSION_PROJECT' && '🎨'}
@@ -614,7 +616,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                     {mode === 'CREATIVE_WRITING' && '✍️'}
                   </span>
                   <div>
-                    <h4 className="text-sm font-bold text-zinc-950 dark:text-zinc-100">
+                    <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                       {mode === 'PASSION_PROJECT' && (isAr ? 'مشروع الشغف والقراءة والاهتمام الحر' : 'Passion Project & Reading')}
                       {mode === 'ACADEMIC_STUDY' && (isAr ? 'المعمل الأكاديمي والاستذكار والأبحاث' : 'Academic Research & Study')}
                       {mode === 'SACRED_KNOWLEDGE' && (isAr ? 'مدارسة العلم الشرعي وحفظ المتون' : 'Sacred Knowledge & Memorization')}
@@ -629,7 +631,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
               {/* Title / Objective input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-zinc-900 dark:text-zinc-200">
+                <label className="text-xs font-bold text-plum-deep dark:text-zinc-200">
                   {mode === 'PASSION_PROJECT' && (isAr ? 'اسم المشروع أو الكتاب أو الموضوع:' : 'Project or Book Topic:')}
                   {mode === 'ACADEMIC_STUDY' && (isAr ? 'عنوان الورقة العلمية / مادة المذاكرة:' : 'Research Paper / Subject Title:')}
                   {mode === 'SACRED_KNOWLEDGE' && (isAr ? 'المتن أو الباب المراد مدارسته:' : 'Book, Chapter or Matn:')}
@@ -648,13 +650,13 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                     mode === 'SACRED_KNOWLEDGE' ? (isAr ? 'مثال: حفظ عمدة الأحكام / مدارسة التفسير...' : 'e.g. Hadith memorization...') :
                     (isAr ? 'مثال: سكريبت الفيديو القادم / مقال لينكد إن الأسبوعي...' : 'e.g. Video script / Newsletter...')
                   }
-                  className="w-full py-2.5 px-4 rounded-2xl bg-white dark:bg-zinc-900 border border-indigo-400/25 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-[#7c3aed]"
+                  className="w-full py-2.5 px-4 rounded-2xl bg-white dark:bg-plum-deep/55 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-plum-royal dark:focus:border-solar-gold"
                 />
               </div>
 
               {/* Notes / Scratchpad */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-zinc-900 dark:text-zinc-200">
+                <label className="text-xs font-bold text-plum-deep dark:text-zinc-200">
                   {isAr ? 'مسودة الإنجاز والملخص والأفكار الذهبية:' : 'Sprint Output & Key Insights:'}
                 </label>
                 <textarea
@@ -665,7 +667,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                     localStorage.setItem('midmar_evening_univ_notes', e.target.value);
                   }}
                   placeholder={isAr ? 'دون هنا أهم الملاحظات، المخرجات، أو النقاط المستخلصة من هذه الجلسة...' : 'Jot down your key breakthroughs and outputs...'}
-                  className="w-full p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-indigo-400/25 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden focus:border-[#7c3aed] font-mono"
+                  className="w-full p-3.5 rounded-2xl bg-white dark:bg-plum-deep/55 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-plum-royal dark:focus:border-solar-gold font-mono"
                 />
               </div>
 
@@ -683,7 +685,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                     } catch {}
                     notify.success(t('notes_saved'));
                   }}
-                  className="min-h-[44px] py-2.5 px-5 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs cursor-pointer shadow-sm transition-all active:scale-95"
+                  className="min-h-[44px] py-2.5 px-5 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white font-bold text-xs cursor-pointer shadow-sm transition-all active:scale-95"
                 >
                   {isAr ? 'حفظ الملاحظات 💾' : 'Save Notes 💾'}
                 </button>
@@ -692,13 +694,13 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
           )}
 
           {mode === 'OUTREACH' ? (
-            <div className="p-5 sm:p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+            <div className="p-5 sm:p-6 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-plum-border/80 dark:border-white/10">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#e2defc] dark:bg-indigo-950/60 text-[#7c3aed] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-plum-soft dark:bg-plum-royal/45 text-plum-royal dark:text-solar-gold flex items-center justify-center">
                     <Users className="w-4 h-4" />
                   </div>
-                  <h4 className="text-sm font-bold text-zinc-950 dark:text-zinc-100">
+                  <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                     {t('direct_outreach_title')}
                   </h4>
                 </div>
@@ -708,7 +710,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                   <select
                     value={selectedTemplateId}
                     onChange={(e) => setSelectedTemplateId(e.target.value)}
-                    className="py-1.5 px-3 rounded-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300"
+                    className="py-1.5 px-3 rounded-full bg-opaline-canvas dark:bg-plum-deep/55 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-200"
                   >
                     <option value="">{language === 'ar' ? 'اختر قالب الرسالة...' : 'Select template...'}</option>
                     {templates.map((tpl) => (
@@ -720,7 +722,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
                   <button
                     onClick={onOpenCrmDrawer}
-                    className="py-1.5 px-3.5 rounded-full bg-[#e2defc] hover:bg-indigo-200 dark:bg-purple-600/20 text-zinc-950 dark:text-purple-200 font-bold text-xs border border-indigo-400/30 cursor-pointer"
+                    className="touch-target-y py-1.5 px-3.5 rounded-full bg-plum-soft hover:bg-plum-border dark:bg-plum-royal/45 text-plum-royal dark:text-plum-soft font-bold text-xs border border-plum-border dark:border-white/15 cursor-pointer"
                   >
                     {language === 'ar' ? 'إدارة العملاء' : 'Manage Leads'}
                   </button>
@@ -738,19 +740,19 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                   return (
                     <div
                       key={lead.id}
-                      className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+                      className="p-3.5 rounded-2xl bg-opaline-canvas dark:bg-plum-deep/40 border border-plum-border dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-zinc-950 dark:text-zinc-100">
+                          <span className="font-bold text-xs text-plum-deep dark:text-zinc-100">
                             {lead.name}
                           </span>
-                          <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#e2defc] dark:bg-purple-500/20 text-zinc-950 dark:text-purple-300 font-bold">
+                          <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-plum-soft dark:bg-plum-royal/45 text-plum-royal dark:text-solar-gold font-bold">
                             {lead.channel}
                           </span>
                         </div>
                         {lead.notes && (
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate max-w-xs">
+                          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 truncate max-w-xs">
                             {lead.notes}
                           </p>
                         )}
@@ -762,7 +764,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                             soundSynth.playTactileClick();
                             window.open(`https://api.whatsapp.com/send?text=${msgText}`, '_blank');
                           }}
-                          className="flex-1 sm:flex-initial py-2 px-3.5 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                          className="flex-1 sm:flex-initial min-h-[40px] py-2 px-3.5 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
                         >
                           <span>{t('send_whatsapp_btn')}</span>
                         </button>
@@ -776,7 +778,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                               lastContactDate: getBiologicalDate(),
                             });
                           }}
-                          className="py-2 px-3.5 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs cursor-pointer"
+                          className="min-h-[40px] py-2 px-3.5 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white font-bold text-xs cursor-pointer"
                         >
                           {t('mark_contacted_btn')}
                         </button>
@@ -786,17 +788,17 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                 })}
 
                 {leads.filter((l) => l.status !== 'Contacted' && l.status !== 'Closed').length === 0 && (
-                  <div className="text-center py-4 text-xs text-zinc-500 dark:text-zinc-400">
+                  <div className="text-center py-4 text-xs text-zinc-600 dark:text-zinc-400">
                     {language === 'ar' ? '🎉 تم التواصل مع كافة العملاء المستهدفين لليوم!' : 'All target leads contacted for today! 🎉'}
                   </div>
                 )}
               </div>
             </div>
           ) : mode === 'CODING' ? (
-            <div className="bento-3d-mint p-5 sm:p-6 rounded-[28px] border border-white/50 dark:border-emerald-500/25 space-y-4">
+            <div className="opaline-glass bg-emerald-mist/75 dark:bg-emerald-950/30 p-5 sm:p-6 rounded-[28px] border-emerald-jewel/25 space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <h4 className="text-sm font-bold text-zinc-950 dark:text-zinc-100 flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-habit-green-ink text-white flex items-center justify-center shadow-2xs">
+                <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-jewel text-white flex items-center justify-center shadow-2xs">
                     <GitCommit className="w-4 h-4" />
                   </div>
                   <span>{t('coding_log_title')}</span>
@@ -807,10 +809,10 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                       key={proj}
                       type="button"
                       onClick={() => setActiveProject(proj)}
-                      className={`text-[11px] px-3 py-1 rounded-full font-bold transition-all cursor-pointer ${
+                      className={`touch-target-y text-[11px] px-3 py-1 rounded-full font-bold transition-all cursor-pointer ${
                         activeProject === proj
-                          ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                          : 'bg-white/90 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-[#1eb814]/20'
+                          ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                          : 'bg-white/90 dark:bg-plum-deep/60 text-plum-deep dark:text-zinc-200 border border-emerald-jewel/25'
                       }`}
                     >
                       {proj}
@@ -825,14 +827,14 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                   placeholder={t('commit_hash_placeholder')}
                   value={commitHash}
                   onChange={(e) => setCommitHash(e.target.value)}
-                  className="sm:col-span-1 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-[#1eb814]/25 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-[#1eb814] font-mono shadow-2xs"
+                  className="sm:col-span-1 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-plum-deep/55 border border-emerald-jewel/25 dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-jewel font-mono shadow-2xs"
                 />
                 <input
                   type="text"
                   placeholder={t('coding_notes_placeholder')}
                   value={githubNotes}
                   onChange={(e) => setGithubNotes(e.target.value)}
-                  className="sm:col-span-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-[#1eb814]/25 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-[#1eb814] shadow-2xs"
+                  className="sm:col-span-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-plum-deep/55 border border-emerald-jewel/25 dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-jewel shadow-2xs"
                 />
               </div>
 
@@ -840,7 +842,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
                 <button
                   type="button"
                   onClick={handleSaveCodingNotes}
-                  className="min-h-[44px] py-2.5 px-6 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-xs font-bold cursor-pointer shadow-sm transition-all active:scale-95"
+                  className="min-h-[44px] py-2.5 px-6 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white text-xs font-bold cursor-pointer shadow-sm transition-all active:scale-95"
                 >
                   {t('save_coding_notes')}
                 </button>
@@ -850,11 +852,11 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
         </>
       )}
 
-      {/* Completion & Next Station — Habitline Pill CTA */}
-      <div className="p-5 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      {/* Completion & Next Station — Opaline Pill CTA */}
+      <div className="p-5 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div>
-          <h4 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-100">{t('station_4_heading')}</h4>
-          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100">{t('station_4_heading')}</h4>
+          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
             {isCompleted ? (language === 'ar' ? 'تم إنجاز الجلسة وكسب 20 نقطة!' : 'Session complete (+20 pts)!') : (language === 'ar' ? 'أنهِ الجلسة للانتقال للمراجعة الصوتية.' : 'Complete session to advance to evening check-in.')}
           </p>
         </div>
@@ -863,7 +865,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
           {!isCompleted ? (
             <button
               onClick={handleCompleteWithCelebration}
-              className="tap-spring py-3 px-6 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg shadow-[#1eb814]/25 active:scale-95 cursor-pointer"
+              className="tap-spring min-h-[44px] py-3 px-6 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg shadow-emerald-jewel/25 active:scale-95 cursor-pointer"
             >
               <CheckCircle className="w-4 h-4" />
               <span>{t('mark_done')} (+20 XP)</span>
@@ -871,7 +873,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
           ) : (
             <button
               onClick={onNextStation}
-              className="tap-spring py-3 px-6 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs flex items-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
+              className="tap-spring min-h-[44px] py-3 px-6 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
             >
               <span>{t('next_station')}</span>
               <ArrowIcon className="w-4 h-4" />
@@ -882,19 +884,19 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
       {/* Zen Fullscreen Desk Clock Overlay */}
       {isZenFullscreen && (
-        <div className="fixed inset-0 z-50 bg-black text-zinc-100 flex flex-col items-center justify-between p-6 sm:p-12 animate-fade-in font-mono select-none">
+        <div className="fixed inset-0 z-50 bg-[#0d0711] text-zinc-100 flex flex-col items-center justify-between p-6 sm:p-12 animate-fade-in font-mono select-none">
           {/* Top Bar */}
-          <div className="w-full max-w-5xl flex items-center justify-between text-xs text-zinc-500">
+          <div className="w-full max-w-5xl flex items-center justify-between text-xs text-zinc-400">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#1eb814] animate-pulse" />
-              <span className="text-[#bce8c2] font-bold uppercase tracking-wider">Zen Focus Desk HUD</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-jewel animate-pulse" />
+              <span className="text-solar-gold font-bold uppercase tracking-wider">Zen Focus Desk HUD</span>
               <span className="text-zinc-600">•</span>
               <span className="text-zinc-400">{mode === 'CODING' ? t('coding_mode_btn') : t('crm_mode_btn')}</span>
             </div>
 
             <button
               onClick={() => setIsZenFullscreen(false)}
-              className="p-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-300 transition-colors cursor-pointer flex items-center gap-1.5 text-xs border border-zinc-800"
+              className="min-h-[44px] px-3.5 py-2.5 rounded-full bg-plum-deep/80 hover:bg-plum-royal text-white/90 transition-colors cursor-pointer flex items-center gap-1.5 text-xs border border-solar-gold/25"
             >
               <Minimize2 className="w-4 h-4" />
               <span>{language === 'ar' ? 'تصغير' : 'Exit Fullscreen'}</span>
@@ -906,12 +908,12 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
             className="text-center space-y-4 transition-transform duration-1000 ease-out my-auto"
             style={{ transform: `translate(${pixelShift[0]}px, ${pixelShift[1]}px)` }}
           >
-            <span className="text-8xl sm:text-9xl md:text-[11rem] lg:text-[13rem] font-mono font-bold tracking-tight text-[#bce8c2] drop-shadow-[0_0_60px_rgba(30,184,20,0.3)] block tabular-nums">
+            <span className="text-8xl sm:text-9xl md:text-[11rem] lg:text-[13rem] font-mono font-bold tracking-tight text-solar-gold drop-shadow-[0_0_60px_rgba(212,155,53,0.28)] block tabular-nums">
               {sprintTimer.remainingSec > 0
                 ? formatTime(sprintTimer.remainingSec)
                 : `${sprintDurationMin}:00`}
             </span>
-            <div className="text-sm sm:text-base text-zinc-500 font-mono tracking-widest uppercase">
+            <div className="text-sm sm:text-base text-white/60 font-mono tracking-widest uppercase">
               {sprintTimer.isRunning ? (language === 'ar' ? 'جلسة تركيز عميق مستمرة...' : 'Deep focus sprint in progress...') : (language === 'ar' ? 'جاهز للبدء' : 'Ready to start')}
             </div>
           </div>
@@ -921,7 +923,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
             {!sprintTimer.isRunning ? (
               <button
                 onClick={sprintTimer.remainingSec > 0 ? handleResumeSprint : handleStartSprint}
-                className="py-4 px-10 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-base flex items-center gap-2.5 shadow-xl shadow-[#1eb814]/25 cursor-pointer active:scale-95 transition-all"
+                className="min-h-[48px] py-4 px-10 rounded-full bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-base flex items-center gap-2.5 shadow-xl shadow-solar-gold/25 cursor-pointer active:scale-95 transition-all"
               >
                 <Play className="w-5 h-5 fill-current" />
                 <span>{sprintTimer.remainingSec > 0 ? t('resume_sprint') : t('start_sprint')}</span>
@@ -929,7 +931,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
             ) : (
               <button
                 onClick={handlePauseSprint}
-                className="py-4 px-10 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-100 font-bold text-base flex items-center gap-2.5 cursor-pointer border border-zinc-800 active:scale-95 transition-all"
+                className="min-h-[48px] py-4 px-10 rounded-full bg-plum-deep/90 hover:bg-plum-royal text-white font-bold text-base flex items-center gap-2.5 cursor-pointer border border-solar-gold/30 active:scale-95 transition-all"
               >
                 <Pause className="w-5 h-5" />
                 <span>{t('pause_sprint')}</span>
@@ -941,14 +943,14 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
 
       {/* Non-Blocking Focus Core Penalty Confirmation Modal */}
       {showCancelModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-sm rounded-[28px] modal-surface border border-rose-300 dark:border-rose-900/60 p-6 space-y-4 animate-scale-in text-start">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-plum-deep/70 backdrop-blur-xs animate-fade-in">
+          <div className="w-full max-w-sm rounded-[28px] opaline-glass bg-white dark:bg-[#19111f] border border-rose-300/70 dark:border-rose-800/60 p-6 space-y-4 animate-scale-in text-start">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#fce2e6] text-rose-700 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-zinc-950 dark:text-zinc-100">
+                <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                   {isAr ? 'تحذير ذبول نواة التركيز' : 'Focus Core Penalty'}
                 </h4>
                 <p className="text-[11px] text-rose-600 dark:text-rose-400 font-bold">
@@ -967,7 +969,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCancelModal(false)}
-                className="tap-spring flex-1 py-2.5 px-4 rounded-full bg-zinc-100 dark:bg-white/10 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-center"
+                className="tap-spring min-h-[44px] flex-1 py-2.5 px-4 rounded-full bg-plum-soft dark:bg-white/10 hover:bg-plum-border text-plum-deep dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-center"
               >
                 {isAr ? 'العودة للتركيز' : 'Resume Sprint'}
               </button>
@@ -975,7 +977,7 @@ export const EveningSprintView: React.FC<EveningSprintViewProps> = ({
               <button
                 type="button"
                 onClick={handleConfirmCancelPenalty}
-                className="tap-spring flex-1 py-2.5 px-4 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-md shadow-rose-600/20 active:scale-95 cursor-pointer text-center"
+                className="tap-spring min-h-[44px] flex-1 py-2.5 px-4 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-md shadow-rose-600/20 active:scale-95 cursor-pointer text-center"
               >
                 {isAr ? 'تأكيد الإلغاء والخصم' : 'Cancel & Deduct'}
               </button>

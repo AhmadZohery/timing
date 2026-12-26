@@ -842,7 +842,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         particleCount: 55,
         spread: 65,
         origin: { x, y },
-        colors: ['#1eb814', '#bce8c2', '#ff5500', '#fde6d8'],
+        colors: ['#126e55', '#d49b35', '#3f234b', '#e9f5f0'],
       });
     } catch {
       triggerCelebrationConfetti();
@@ -1074,19 +1074,19 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
 
   return (
     <div className="space-y-4 transition-colors duration-200">
-      {/* Habitline Obsidian Station Hero Banner */}
-      <div className="celestial-obsidian-stage rounded-[28px] text-white p-4 sm:p-5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      {/* Edition 3 Plum Cockpit Station Hero Banner */}
+      <div className="plum-cockpit rounded-[28px] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-habit-flame-ink text-white flex items-center justify-center shadow-lg shadow-[#ff5500]/25 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-solar-gold text-plum-deep flex items-center justify-center shadow-lg shadow-solar-gold/25 shrink-0">
             <Dumbbell className="w-6 h-6" />
           </div>
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[10px] font-bold border border-white/10">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 text-[10px] font-bold border border-white/15">
                 {isAr ? 'المحطة 5 من 8' : 'Station 5 of 8'}
               </span>
-              <span className="text-[11px] font-mono text-zinc-300 font-bold uppercase tracking-wider">
-                {persona.badge} • <bdi dir="ltr" className="tabular-nums text-[#fde6d8]">{stationMeta.shortTime}</bdi>
+              <span className="text-[11px] font-mono text-white/80 font-bold uppercase tracking-wider">
+                {persona.badge} • <bdi dir="ltr" className="tabular-nums text-solar-gold">{stationMeta.shortTime}</bdi>
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-bold text-white truncate">
@@ -1097,7 +1097,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
 
         <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
           {(isCompleted || workoutChecked) && (
-            <span className="text-xs px-3 py-1.5 rounded-full bg-[#bce8c2] text-zinc-950 font-bold shadow-xs">
+            <span className="text-xs px-3 py-1.5 rounded-full bg-emerald-mist text-emerald-jewel font-bold shadow-xs">
               {isAr ? 'مكتملة اليوم ✓' : 'Completed ✓'}
             </span>
           )}
@@ -1110,27 +1110,27 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               {[10, 18, 14, 22, 12].map((h, i) => (
                 <span
                   key={i}
-                  className="w-1 rounded-full bg-amber-300 animate-pulse"
+                  className="w-1 rounded-full bg-solar-gold animate-pulse"
                   style={{ height: h, animationDelay: `${i * 140}ms` }}
                 />
               ))}
             </span>
           )}
-          <span className="text-xs px-3.5 py-1.5 rounded-full bg-[#fde6d8] text-zinc-950 font-mono font-bold tabular-nums shadow-sm">
+          <span className="text-xs px-3.5 py-1.5 rounded-full bg-solar-gold text-plum-deep font-mono font-bold tabular-nums shadow-sm">
             +15 XP
           </span>
         </div>
       </div>
 
-      {/* 7 Movement Categories Segmented Tab Strip — Habitline Pill Strip */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scrollbar-none p-1.5 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10">
+      {/* 7 Movement Categories Segmented Tab Strip — Opaline Pill Strip */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scrollbar-none p-1.5 rounded-[24px] opaline-glass border-plum-border dark:border-white/10">
         <button
           type="button"
           onClick={() => handleSelectMovementCat('gym')}
-          className={`py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
+          className={`min-h-[44px] py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
             movementCategory === 'gym'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
           <span>🏋️</span>
@@ -1140,10 +1140,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         <button
           type="button"
           onClick={() => handleSelectMovementCat('combat')}
-          className={`py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
+          className={`min-h-[44px] py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
             movementCategory === 'combat'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
           <span>🥊</span>
@@ -1153,10 +1153,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         <button
           type="button"
           onClick={() => handleSelectMovementCat('home')}
-          className={`py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
+          className={`min-h-[44px] py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
             movementCategory === 'home'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
           <span>🤸‍♂️</span>
@@ -1166,10 +1166,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         <button
           type="button"
           onClick={() => handleSelectMovementCat('football')}
-          className={`py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
+          className={`min-h-[44px] py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
             movementCategory === 'football'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
           <span>⚽</span>
@@ -1179,10 +1179,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         <button
           type="button"
           onClick={() => handleSelectMovementCat('fitness_class')}
-          className={`py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
+          className={`min-h-[44px] py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
             movementCategory === 'fitness_class'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
           <span>⏱️</span>
@@ -1192,10 +1192,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         <button
           type="button"
           onClick={() => handleSelectMovementCat('walk')}
-          className={`py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
+          className={`min-h-[44px] py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
             movementCategory === 'walk'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
           <span>🚶</span>
@@ -1205,10 +1205,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         <button
           type="button"
           onClick={() => handleSelectMovementCat('mobility')}
-          className={`py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
+          className={`min-h-[44px] py-2 px-3.5 rounded-[18px] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
             movementCategory === 'mobility'
-              ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+              : 'text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-white'
           }`}
         >
           <span>🧘</span>
@@ -1216,20 +1216,20 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         </button>
       </div>
 
-      {/* Physical Niyyah Consecration Bar — Habitline Soft Lavender Surface */}
-      <div className="bento-3d-lavender p-4 rounded-[28px] border border-indigo-400/25 dark:border-indigo-500/25 flex flex-wrap items-center justify-between gap-3">
+      {/* Physical Niyyah Consecration Bar — Opaline Soft Plum Surface */}
+      <div className="opaline-glass bg-plum-soft/75 dark:bg-plum-deep/55 p-4 rounded-[28px] border-plum-border dark:border-solar-gold/20 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-2xl bg-[#5448e8] text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-9 h-9 rounded-2xl bg-plum-royal text-solar-gold flex items-center justify-center shrink-0 shadow-xs">
             <Compass className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase text-indigo-900 dark:text-indigo-300 block leading-tight">
+            <span className="text-[10px] font-mono font-bold uppercase text-plum-royal dark:text-solar-gold block leading-tight">
               {isAr ? 'استحضار نية البدن والرياضة' : 'Body & Vitality Intention'}
             </span>
             <span
               dir={isAr ? 'rtl' : undefined}
               lang={isAr ? 'ar' : undefined}
-              className="text-xs font-bold text-zinc-950 dark:text-zinc-100 leading-[2.2] tashkeel-text"
+              className="text-xs font-bold text-plum-deep dark:text-zinc-100 leading-[2.2] tashkeel-text"
             >
               {isAr ? '«الْمُؤْمِنُ الْقَوِيُّ خَيْرٌ وَأَحَبُّ إِلَى اللَّهِ»' : '"The strong believer is beloved to Allah"'}
             </span>
@@ -1261,10 +1261,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     );
                   }
                 }}
-                className={`py-1.5 px-3 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                className={`touch-target-y py-1.5 px-3 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                    : 'bg-white/90 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-indigo-400/25 hover:border-[#5448e8]'
+                    ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                    : 'bg-white/90 dark:bg-plum-deep/60 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15 hover:border-plum-royal dark:hover:border-solar-gold'
                 }`}
               >
                 {isSelected && '✓ '}
@@ -1279,7 +1279,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               soundSynth.playTactileClick();
               if (onOpenNiyyahModal) onOpenNiyyahModal('body');
             }}
-            className="py-1.5 px-3 rounded-full bg-[#5448e8] hover:bg-[#4538d8] text-white text-[10px] font-bold cursor-pointer transition-colors shadow-2xs"
+            className="touch-target-y py-1.5 px-3 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-[10px] font-bold cursor-pointer transition-colors shadow-2xs"
             title={isAr ? 'فتح محراب النوايا الأربع الكامل' : 'Open Full Niyyah Sanctuary'}
           >
             {isAr ? 'المحراب الكامل ←' : 'Full Sanctuary →'}
@@ -1304,19 +1304,19 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
 
       {/* Movement View: Calisthenics Skill & Level Progression Coach */}
       {movementCategory === 'home' && (
-        <div className="p-5 sm:p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-5">
+        <div className="p-5 sm:p-6 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#141517] dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center text-xl shadow-sm shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep flex items-center justify-center text-xl shadow-sm shrink-0">
                 🤸‍♂️
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-zinc-100">
+                <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                   {isAr
                     ? 'مدرب مهارات الكاليستنكس المتدرج (Calisthenics Skill Coach)'
                     : 'Calisthenics Skill & Level Progression Coach'}
                 </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
                   {isAr
                     ? 'حدد المهارة المستهدفة ومستواك الحالي ليقترح لك النظام التمارين المساعدة الدقيقة التي توصلك لإتقانها'
                     : 'Select your target skill & level for exact prerequisite and assistance progressions'}
@@ -1328,7 +1328,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleStartRest(60)}
-                className="py-2 px-3.5 rounded-full bg-[#fde6d8] dark:bg-amber-950/45 text-zinc-950 dark:text-amber-200 font-mono text-xs font-bold border border-amber-400/35 cursor-pointer tabular-nums"
+                className="min-h-[40px] py-2 px-3.5 rounded-full bg-solar-gold-soft dark:bg-amber-950/45 text-solar-gold-ink dark:text-solar-gold font-mono text-xs font-bold border border-solar-gold/35 cursor-pointer tabular-nums"
               >
                 ⏱️ 60s {isAr ? 'استراحة' : 'Rest'}
               </button>
@@ -1356,7 +1356,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     );
                   }
                 }}
-                className="py-2 px-3.5 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-xs font-bold cursor-pointer shadow-xs"
+                className="min-h-[40px] py-2 px-3.5 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white text-xs font-bold cursor-pointer shadow-xs"
               >
                 {isAr ? 'نقل لسجل الجولات 📋' : 'Load to Logger 📋'}
               </button>
@@ -1365,7 +1365,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
 
           {/* 1. Target Skill Selector */}
           <div className="space-y-2">
-            <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 block">
+            <span className="text-xs font-bold text-plum-deep dark:text-zinc-300 block">
               {isAr ? '١. اختر المهارة أو الهدف في الكاليستنكس:' : '1. Choose Target Calisthenics Skill:'}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -1386,10 +1386,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     localStorage.setItem('midmar_calisthenics_skill', sk.id);
                     syncCalisthenicsTrack(sk.id, athleteLevel);
                   }}
-                  className={`py-2.5 px-3 rounded-2xl text-xs font-bold transition-all cursor-pointer text-start border ${
+                  className={`min-h-[44px] py-2.5 px-3 rounded-2xl text-xs font-bold transition-all cursor-pointer text-start border ${
                     calisthenicsSkill === sk.id
-                      ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 border-transparent shadow-sm'
-                      : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-[#ff5500]'
+                      ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep border-transparent shadow-sm'
+                      : 'bg-opaline-canvas dark:bg-plum-deep/40 text-plum-deep dark:text-zinc-200 border-plum-border dark:border-white/15 hover:border-plum-royal dark:hover:border-solar-gold'
                   }`}
                 >
                   {sk.label}
@@ -1399,8 +1399,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
           </div>
 
           {/* 2. Athlete Level Selector */}
-          <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800">
-            <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-plum-soft/60 dark:bg-plum-deep/40 border border-plum-border dark:border-white/10">
+            <span className="text-xs font-bold text-plum-deep dark:text-zinc-200">
               {isAr ? '٢. مستواك الحالي في المهارة:' : '2. Your Current Skill Level:'}
             </span>
             <div className="flex items-center gap-1.5">
@@ -1420,10 +1420,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     localStorage.setItem('midmar_athlete_level', lvl.id);
                     syncCalisthenicsTrack(calisthenicsSkill, lvl.id);
                   }}
-                  className={`py-1.5 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  className={`touch-target-y py-1.5 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     athleteLevel === lvl.id
-                      ? 'bg-habit-flame-ink text-white shadow-xs'
-                      : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
+                      ? 'bg-solar-gold text-plum-deep shadow-xs'
+                      : 'bg-white dark:bg-plum-deep/60 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15'
                   }`}
                 >
                   {isAr ? lvl.labelAr : lvl.labelEn}
@@ -1433,10 +1433,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
           </div>
 
           {/* Coach Biomechanical Advice */}
-          <div className="bento-3d-amber p-4 rounded-2xl border border-amber-400/35 flex items-start gap-3">
+          <div className="bg-solar-gold-soft/85 dark:bg-amber-950/35 p-4 rounded-2xl border border-solar-gold/35 flex items-start gap-3">
             <span className="text-lg shrink-0">💡</span>
             <div className="space-y-0.5">
-              <span className="text-xs font-bold text-zinc-950 dark:text-amber-200 block">
+              <span className="text-xs font-bold text-plum-deep dark:text-solar-gold block">
                 {isAr
                   ? `روشتة المدرب لمسار (${CALISTHENICS_SKILL_TRACKS[calisthenicsSkill].titleAr}):`
                   : `Coach Prescription (${CALISTHENICS_SKILL_TRACKS[calisthenicsSkill].titleEn}):`}
@@ -1463,8 +1463,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                   }}
                   className={`p-4 rounded-[22px] border transition-all cursor-pointer flex flex-col justify-between gap-3 ${
                     ex.done
-                      ? 'bg-[#d4f5dc]/80 dark:bg-emerald-950/40 border-[#1eb814]/40 text-zinc-950 dark:text-emerald-200'
-                      : 'bg-zinc-50 dark:bg-zinc-950/80 border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-[#ff5500]'
+                      ? 'bg-emerald-mist/90 dark:bg-emerald-950/40 border-emerald-jewel/35 text-plum-deep dark:text-emerald-200'
+                      : 'bg-opaline-canvas dark:bg-plum-deep/35 border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-200 hover:border-plum-royal dark:hover:border-solar-gold'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2.5">
@@ -1475,8 +1475,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                           <span
                             className={`w-5 h-5 rounded-md flex items-center justify-center border text-[10px] font-mono font-bold shrink-0 ${
                               ex.done
-                                ? 'bg-habit-green-ink border-[#1eb814] text-white'
-                                : 'border-zinc-300 dark:border-zinc-700 text-zinc-500'
+                                ? 'bg-emerald-jewel border-emerald-jewel text-white'
+                                : 'border-plum-border dark:border-white/20 text-zinc-500'
                             }`}
                           >
                             {ex.done ? '✓' : idx + 1}
@@ -1485,17 +1485,17 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                             {isAr ? ex.nameAr : ex.nameEn}
                           </span>
                         </div>
-                        <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium block mt-1">
+                        <span className="text-[11px] text-emerald-jewel dark:text-emerald-400 font-medium block mt-1">
                           🎯 {isAr ? `الفائدة للمهارة: ${ex.roleAr}` : `Role: ${ex.roleEn}`}
                         </span>
                       </div>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-[#ff5500] dark:text-orange-300 text-xs font-mono font-bold tabular-nums shrink-0">
+                    <span className="px-2.5 py-1 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold text-xs font-mono font-bold tabular-nums shrink-0">
                       {ex.target}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-zinc-200/60 dark:border-white/10">
+                  <div className="flex items-center justify-between pt-2 border-t border-plum-border/70 dark:border-white/10">
                     <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
                       {ex.done ? (isAr ? 'تم إنجاز التمرين ✓' : 'Completed ✓') : (isAr ? 'اضغط البطاقة لتعليم الإنجاز' : 'Tap card to mark done')}
                     </span>
@@ -1511,7 +1511,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                           tab: 'guide',
                         });
                       }}
-                      className="px-2.5 py-1 rounded-full bg-zinc-200/80 dark:bg-zinc-800 hover:bg-[#141517] hover:text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                      className="touch-target-y px-2.5 py-1 rounded-full bg-plum-soft dark:bg-white/10 hover:bg-plum-royal hover:text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       <Eye className="w-3 h-3" />
                       <span>{isAr ? 'شرح شكل الحركة' : 'Form Guide'}</span>
@@ -1526,14 +1526,14 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
 
       {/* Movement View: Outdoor Walk */}
       {movementCategory === 'walk' && (
-        <div className="p-5 sm:p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-4">
+        <div className="p-5 sm:p-6 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 space-y-4">
           <div className="flex items-center gap-2.5">
             <span className="text-xl">🚶</span>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-zinc-100">
+              <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                 {isAr ? 'جلسة المشي والهرولة في الهواء الطلق' : 'Outdoor Mindful Walk'}
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">
                 {isAr ? 'تجديد الأكسجين، تحفيز الإبداع، وتصفية الذهن' : 'Oxygenation, creative flow, and screen detox'}
               </p>
             </div>
@@ -1547,10 +1547,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                   soundSynth.playTactileClick();
                   setWalkMinutes(mins);
                 }}
-                className={`py-2.5 rounded-full font-mono text-xs font-bold transition-all cursor-pointer tabular-nums ${
+                className={`min-h-[44px] py-2.5 rounded-full font-mono text-xs font-bold transition-all cursor-pointer tabular-nums ${
                   walkMinutes === mins
-                    ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-                    : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
+                    ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+                    : 'bg-opaline-canvas dark:bg-plum-deep/40 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15'
                 }`}
               >
                 {mins} {isAr ? 'دقيقة' : 'm'}
@@ -1558,32 +1558,32 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             ))}
           </div>
 
-          <div className="bento-3d-amber grid grid-cols-3 gap-3 p-4 rounded-[22px] border border-amber-400/30 text-center">
+          <div className="bg-solar-gold-soft/85 dark:bg-amber-950/35 grid grid-cols-3 gap-3 p-4 rounded-[22px] border border-solar-gold/35 text-center">
             <div>
               <span className="text-[10px] text-zinc-600 dark:text-zinc-400 block font-sans">الخطوات المقدرة</span>
-              <span className="text-lg font-mono font-bold text-[#ff5500] dark:text-orange-400 tabular-nums">
+              <span className="text-lg font-mono font-bold text-solar-gold-ink dark:text-solar-gold tabular-nums">
                 ~{(walkMinutes * 100).toLocaleString()}
               </span>
             </div>
             <div>
               <span className="text-[10px] text-zinc-600 dark:text-zinc-400 block font-sans">المسافة المتوقعة</span>
-              <span className="text-lg font-mono font-bold text-zinc-950 dark:text-zinc-100 tabular-nums">
+              <span className="text-lg font-mono font-bold text-plum-deep dark:text-zinc-100 tabular-nums">
                 ~{(walkMinutes * 0.08).toFixed(1)} كم
               </span>
             </div>
             <div>
               <span className="text-[10px] text-zinc-600 dark:text-zinc-400 block font-sans">حرق السعرات</span>
-              <span className="text-lg font-mono font-bold text-[#1eb814] dark:text-emerald-400 tabular-nums">
+              <span className="text-lg font-mono font-bold text-emerald-jewel dark:text-emerald-400 tabular-nums">
                 ~{(walkMinutes * 4.5).toFixed(0)} kcal
               </span>
             </div>
           </div>
 
           {/* NEAT 100-Pace Spark Trigger */}
-          <div className="bento-3d-mint p-4 rounded-[22px] border border-[#1eb814]/25 flex items-center justify-between gap-3">
+          <div className="bg-emerald-mist/85 dark:bg-emerald-950/35 p-4 rounded-[22px] border border-emerald-jewel/25 flex items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-950 dark:text-emerald-200">
-                <Zap className="w-4 h-4 text-[#ff5500] fill-[#ff5500]" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-plum-deep dark:text-emerald-200">
+                <Zap className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold fill-current" />
                 <span>{isAr ? 'شرارة النشاط العفوي (NEAT 100-Pace Spark)' : 'NEAT 100-Pace Spark'}</span>
               </div>
               <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
@@ -1608,7 +1608,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                   );
                 }
               }}
-              className="py-2.5 px-4 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs shrink-0 shadow-sm cursor-pointer active:scale-95 transition-all tabular-nums"
+              className="min-h-[44px] py-2.5 px-4 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs shrink-0 shadow-sm cursor-pointer active:scale-95 transition-all tabular-nums"
             >
               <span>+100 {isAr ? 'خطوة الآن ⚡' : 'Paces ⚡'}</span>
             </button>
@@ -1618,14 +1618,14 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
 
       {/* Movement View: Mobility & Posture */}
       {movementCategory === 'mobility' && (
-        <div className="p-5 sm:p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-4">
+        <div className="p-5 sm:p-6 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 space-y-4">
           <div className="flex items-center gap-2.5">
             <span className="text-xl">🧘</span>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-zinc-100">
+              <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                 {isAr ? 'إطالات واستشفاء الظهر والرقبة (Mobility)' : 'Spine & Posture Relief Routine'}
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">
                 {isAr ? 'فك التصلب العضلي الناتج عن الجلوس الطويل والمكاتب' : 'Relieve stiffness from sitting and screens'}
               </p>
             </div>
@@ -1656,23 +1656,23 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                 }}
                 className={`p-4 rounded-[20px] border transition-all cursor-pointer flex items-center justify-between ${
                   st.done
-                    ? 'bg-[#d4f5dc]/80 dark:bg-emerald-950/40 border-[#1eb814]/40 text-zinc-950 dark:text-emerald-200'
-                    : 'bg-zinc-50 dark:bg-zinc-950/80 border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-[#5448e8]'
+                    ? 'bg-emerald-mist/90 dark:bg-emerald-950/40 border-emerald-jewel/35 text-plum-deep dark:text-emerald-200'
+                    : 'bg-opaline-canvas dark:bg-plum-deep/35 border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-200 hover:border-plum-royal dark:hover:border-solar-gold'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   <div
                     className={`w-5 h-5 rounded-lg flex items-center justify-center border ${
                       st.done
-                        ? 'bg-habit-green-ink border-[#1eb814] text-white'
-                        : 'border-zinc-300 dark:border-zinc-700'
+                        ? 'bg-emerald-jewel border-emerald-jewel text-white'
+                        : 'border-plum-border dark:border-white/20'
                     }`}
                   >
                     {st.done && <CheckCircle className="w-3.5 h-3.5 text-white" />}
                   </div>
                   <span className="text-xs font-bold">{st.name}</span>
                 </div>
-                <span className="text-xs font-mono text-[#5448e8] dark:text-indigo-400 font-bold tabular-nums">
+                <span className="text-xs font-mono text-plum-royal dark:text-solar-gold font-bold tabular-nums">
                   {st.duration}
                 </span>
               </div>
@@ -1685,19 +1685,19 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
       {movementCategory === 'gym' && (
         <>
           {/* Smart Bodybuilding Goal, Level & Hybrid Sport Planner */}
-          <div className="p-5 sm:p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-4">
+          <div className="p-5 sm:p-6 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#141517] dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center font-bold text-lg shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep flex items-center justify-center font-bold text-lg shrink-0">
                   🏋️‍♂️
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-zinc-100">
+                  <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                     {isAr
                       ? 'المخطط الذكي لكمال الأجسام والرياضات المدمجة'
                       : 'Smart Bodybuilding & Hybrid Athlete Planner'}
                   </h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     {isAr
                       ? 'اضبط هدفك (تضخيم / تنشيف) ومستواك ونشاطك الإضافي (بوكس / جوجيتسو / كاليستنكس) ليضبط النظام جدولك تلقائياً'
                       : 'Customize your goal, level, and secondary sport for tailored daily workouts'}
@@ -1706,14 +1706,14 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {/* Gender Toggle: 🧔 رجل vs 🌸 امرأة */}
-                <div className="flex items-center rounded-full bg-zinc-100 dark:bg-zinc-900 p-1 border border-zinc-200 dark:border-zinc-800">
+                <div className="flex items-center rounded-full bg-plum-soft/80 dark:bg-plum-deep/50 p-1 border border-plum-border dark:border-white/15">
                   <button
                     type="button"
                     onClick={() => handleSelectGender('male')}
-                    className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    className={`touch-target-y px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                       athleteGender === 'male'
-                        ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                        : 'text-zinc-600 dark:text-zinc-400'
+                        ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                        : 'text-plum-deep/75 dark:text-zinc-300'
                     }`}
                   >
                     {isAr ? '🧔 رجل (قوة وتضخيم)' : '🧔 Men'}
@@ -1721,17 +1721,17 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelectGender('female')}
-                    className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    className={`touch-target-y px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                       athleteGender === 'female'
-                        ? 'bg-pink-600 text-white shadow-xs'
-                        : 'text-zinc-600 dark:text-zinc-400'
+                        ? 'bg-rose-700 text-white shadow-xs'
+                        : 'text-plum-deep/75 dark:text-zinc-300'
                     }`}
                   >
                     {isAr ? '🌸 امرأة (نحت وبيلاتس)' : '🌸 Women'}
                   </button>
                 </div>
 
-                <span className="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">
+                <span className="px-3 py-1 rounded-full bg-emerald-mist dark:bg-emerald-950/50 text-emerald-jewel dark:text-emerald-300 text-[11px] font-bold">
                   {athleteLevel === 'beginner'
                     ? isAr ? '🌱 مستوى مبتدئ' : '🌱 Beginner'
                     : athleteLevel === 'intermediate'
@@ -1745,8 +1745,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             <div
               className={`p-3.5 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
                 athleteGender === 'female'
-                  ? 'bg-pink-500/10 border-pink-500/30 text-pink-950 dark:text-pink-200'
-                  : 'bg-indigo-500/10 border-indigo-500/25 text-indigo-950 dark:text-indigo-200'
+                  ? 'bg-rose-50/85 dark:bg-rose-950/30 border-rose-300/60 dark:border-rose-500/30 text-rose-950 dark:text-rose-200'
+                  : 'bg-plum-soft/75 dark:bg-plum-deep/50 border-plum-border dark:border-solar-gold/25 text-plum-deep dark:text-plum-soft'
               }`}
             >
               <div className="space-y-1">
@@ -1776,7 +1776,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
 
             {/* Row 1: Primary Body Goal (تضخيم / تنشيف / إعادة تشكيل / قوة قتالية) */}
             <div className="space-y-1.5">
-              <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 block">
+              <span className="text-xs font-bold text-plum-deep dark:text-zinc-300 block">
                 {isAr ? '١. هدفك الجسدي الحالي:' : '1. Primary Physique Goal:'}
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1819,14 +1819,14 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     }}
                     className={`p-3 rounded-2xl border text-start transition-all cursor-pointer ${
                       bodyGoal === g.id
-                        ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 border-transparent shadow-sm'
-                        : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-[#ff5500]'
+                        ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep border-transparent shadow-sm'
+                        : 'bg-opaline-canvas dark:bg-plum-deep/40 text-plum-deep dark:text-zinc-200 border-plum-border dark:border-white/15 hover:border-plum-royal dark:hover:border-solar-gold'
                     }`}
                   >
                     <span className="text-xs font-bold block">{isAr ? g.titleAr : g.titleEn}</span>
                     <span
                       className={`text-[10px] block mt-0.5 ${
-                        bodyGoal === g.id ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
+                        bodyGoal === g.id ? 'text-white/80 dark:text-plum-deep/80' : 'text-zinc-600 dark:text-zinc-400'
                       }`}
                     >
                       {g.subAr}
@@ -1839,8 +1839,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             {/* Row 2: Athlete Level & Secondary Sport */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
               {/* Level */}
-              <div className="lg:col-span-5 p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
-                <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 block">
+              <div className="lg:col-span-5 p-3.5 rounded-2xl bg-plum-soft/55 dark:bg-plum-deep/40 border border-plum-border dark:border-white/10 space-y-2">
+                <span className="text-xs font-bold text-plum-deep dark:text-zinc-300 block">
                   {isAr ? '٢. مستواك في الحديد (يضبط الأوزان تلقائياً):' : '2. Experience Level:'}
                 </span>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -1861,10 +1861,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                         saveExercises(getRoutineDefaultExercises(selectedRoutine, isAr, bodyGoal, lvl.id));
                         syncCalisthenicsTrack(calisthenicsSkill, lvl.id);
                       }}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`min-h-[40px] py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         athleteLevel === lvl.id
-                          ? 'bg-habit-flame-ink text-white shadow-xs'
-                          : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
+                          ? 'bg-solar-gold text-plum-deep shadow-xs'
+                          : 'bg-white dark:bg-plum-deep/60 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15'
                       }`}
                     >
                       {isAr ? lvl.labelAr : lvl.labelEn}
@@ -1874,8 +1874,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               </div>
 
               {/* Secondary Sport (نشاط إضافي بجانب الحديد) */}
-              <div className="lg:col-span-7 p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
-                <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 block">
+              <div className="lg:col-span-7 p-3.5 rounded-2xl bg-plum-soft/55 dark:bg-plum-deep/40 border border-plum-border dark:border-white/10 space-y-2">
+                <span className="text-xs font-bold text-plum-deep dark:text-zinc-300 block">
                   {isAr ? '٣. نشاط إضافي تلعبُه بجانب كمال الأجسام:' : '3. Secondary Sport Alongside Gym:'}
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -1896,10 +1896,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                         setSecondarySport(sp.id);
                         localStorage.setItem('midmar_secondary_sport', sp.id);
                       }}
-                      className={`py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`touch-target-y py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         secondarySport === sp.id
-                          ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-xs'
-                          : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
+                          ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                          : 'bg-white dark:bg-plum-deep/60 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15'
                       }`}
                     >
                       {isAr ? sp.labelAr : sp.labelEn}
@@ -1910,9 +1910,9 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             </div>
 
             {/* Live Smart Prescription Banner for Goal + Secondary Sport */}
-            <div className="bento-3d-mint p-4 rounded-2xl border border-[#1eb814]/35 space-y-2">
+            <div className="bg-emerald-mist/85 dark:bg-emerald-950/35 p-4 rounded-2xl border border-emerald-jewel/30 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-emerald-jewel dark:text-emerald-300 flex items-center gap-1.5">
                   <span>🧭</span>
                   <span>
                     {isAr
@@ -1926,7 +1926,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     onClick={() =>
                       handleSelectMovementCat(secondarySport === 'calisthenics' ? 'home' : 'combat')
                     }
-                    className="px-3 py-1 rounded-full bg-habit-green-ink text-white text-[11px] font-bold cursor-pointer shadow-2xs"
+                    className="touch-target-y px-3 py-1 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-[11px] font-bold cursor-pointer shadow-2xs"
                   >
                     {secondarySport === 'calisthenics'
                       ? isAr
@@ -1959,7 +1959,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               </p>
 
               {secondarySport !== 'none' && (
-                <p className="text-[11px] font-bold text-emerald-900 dark:text-emerald-300 pt-1 border-t border-emerald-500/20">
+                <p className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-300 pt-1 border-t border-emerald-jewel/20">
                   {secondarySport === 'boxing' &&
                     (isAr
                       ? '🥊 تنسيق الملاكمة مع الحديد: لا تلعب تمرين دفع/أكتاف ثقيل (Push) في نفس يوم البوكس قبل الحصة مباشرة؛ اجعل الحديد ٤ أيام (علوي/سفلي أو دفع/سحب/أرجل) والبوكس ٢-٣ أيام، وأضف تمارين الرقبة والـ Core الدوار.'
@@ -1981,14 +1981,14 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             </div>
           </div>
 
-          {/* Anti-Couch Inertia & 3-Step Friction Destroyer Protocol — Habitline Soft Amber Surface */}
-          <div className="bento-3d-amber p-5 sm:p-6 rounded-[28px] border border-amber-400/30 space-y-4">
+          {/* Anti-Couch Inertia & 3-Step Friction Destroyer Protocol — Solar Gold Soft */}
+          <div className="opaline-glass bg-solar-gold-soft/85 dark:bg-amber-950/30 p-5 sm:p-6 rounded-[28px] border-solar-gold/35 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-habit-flame-ink text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-10 h-10 rounded-2xl bg-solar-gold text-plum-deep flex items-center justify-center shrink-0 shadow-xs">
                 <Zap className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-zinc-100">
+                <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                   {t('couch_inertia_title')}
                 </h3>
                 <p className="text-xs text-zinc-700 dark:text-zinc-300 mt-1 leading-relaxed">
@@ -1998,14 +1998,14 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             </div>
 
             {/* 3 Steps to Destroy Friction */}
-            <div className="p-4 rounded-[22px] bg-white/90 dark:bg-zinc-900/90 border border-amber-400/25 space-y-2.5">
-              <div className="font-bold text-zinc-950 dark:text-amber-300 text-xs flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-[#ff5500]" />
+            <div className="p-4 rounded-[22px] bg-white/90 dark:bg-plum-deep/55 border border-solar-gold/25 space-y-2.5">
+              <div className="font-bold text-plum-deep dark:text-solar-gold text-xs flex items-center gap-1.5">
+                <Flame className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
                 <span>{t('preworkout_checklist_title')}</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                <label className="flex items-center gap-2 text-xs text-zinc-800 dark:text-zinc-200 cursor-pointer p-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <label className="flex items-center gap-2 text-xs text-plum-deep dark:text-zinc-200 cursor-pointer p-2.5 rounded-2xl bg-opaline-canvas dark:bg-plum-deep/40 border border-plum-border dark:border-white/10">
                   <input
                     type="checkbox"
                     checked={frictionSteps.shoes}
@@ -2013,12 +2013,12 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                       soundSynth.playTactileClick();
                       setFrictionSteps({ ...frictionSteps, shoes: e.target.checked });
                     }}
-                    className="w-4 h-4 text-[#1eb814] rounded-sm focus:ring-0"
+                    className="w-4 h-4 accent-emerald-jewel rounded-sm focus:ring-0"
                   />
                   <span className="font-bold text-[11px]">{t('pre_step_1')}</span>
                 </label>
 
-                <label className="flex items-center gap-2 text-xs text-zinc-800 dark:text-zinc-200 cursor-pointer p-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <label className="flex items-center gap-2 text-xs text-plum-deep dark:text-zinc-200 cursor-pointer p-2.5 rounded-2xl bg-opaline-canvas dark:bg-plum-deep/40 border border-plum-border dark:border-white/10">
                   <input
                     type="checkbox"
                     checked={frictionSteps.water}
@@ -2026,12 +2026,12 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                       soundSynth.playTactileClick();
                       setFrictionSteps({ ...frictionSteps, water: e.target.checked });
                     }}
-                    className="w-4 h-4 text-[#1eb814] rounded-sm focus:ring-0"
+                    className="w-4 h-4 accent-emerald-jewel rounded-sm focus:ring-0"
                   />
                   <span className="font-bold text-[11px]">{t('pre_step_2')}</span>
                 </label>
 
-                <label className="flex items-center gap-2 text-xs text-zinc-800 dark:text-zinc-200 cursor-pointer p-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <label className="flex items-center gap-2 text-xs text-plum-deep dark:text-zinc-200 cursor-pointer p-2.5 rounded-2xl bg-opaline-canvas dark:bg-plum-deep/40 border border-plum-border dark:border-white/10">
                   <input
                     type="checkbox"
                     checked={frictionSteps.door}
@@ -2039,7 +2039,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                       soundSynth.playTactileClick();
                       setFrictionSteps({ ...frictionSteps, door: e.target.checked });
                     }}
-                    className="w-4 h-4 text-[#1eb814] rounded-sm focus:ring-0"
+                    className="w-4 h-4 accent-emerald-jewel rounded-sm focus:ring-0"
                   />
                   <span className="font-bold text-[11px]">{t('pre_step_3')}</span>
                 </label>
@@ -2048,7 +2048,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
 
             {/* Survival Mode Notice */}
             {isSurvivalMode && (
-              <div className="p-3 rounded-[18px] bg-[#fce2e6] dark:bg-rose-950/45 border border-rose-400/30 text-rose-950 dark:text-rose-200 text-xs flex items-center gap-2">
+              <div className="p-3 rounded-[18px] bg-rose-50 dark:bg-rose-950/45 border border-rose-300/60 dark:border-rose-500/35 text-rose-950 dark:text-rose-200 text-xs flex items-center gap-2">
                 <Heart className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>
                   <strong>وضع البقاء مُفعّل (MVD):</strong> يكفيك اليوم 5 دقائق إطالات خفيفة لحماية شعلتك بنسبة 100%!
@@ -2060,19 +2060,19 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
           {/* ============================================================ */}
           {/* SMART CONTINUITY COMPASS: YESTERDAY'S WORKOUT -> TODAY'S REC */}
           {/* ============================================================ */}
-          <div className="p-5 sm:p-6 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-4">
+          <div className="p-5 sm:p-6 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-jewel text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
                   🧭
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-zinc-100">
+                  <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                     {isAr
                       ? 'بوصلة الأمس واليوم والترشيح الذكي (Yesterday → Today Coach)'
                       : 'Yesterday vs. Today Smart Split Recommender'}
                   </h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     {isAr
                       ? 'حدد ماذا لعبت أمس ليرشح لك المدرب التمرين الأمثل لليوم بناءً على استشفاء عضلاتك، أو اختر تمرينك بحرية كاملة'
                       : 'Select what you trained yesterday for an optimal recovery-aware recommendation today'}
@@ -2092,16 +2092,16 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     tab: 'library',
                   });
                 }}
-                className="px-3.5 py-2 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 transition-transform"
+                className="min-h-[44px] px-3.5 py-2 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 transition-transform"
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
+                <Sparkles className="w-3.5 h-3.5 text-solar-gold dark:text-plum-deep" />
                 <span>{isAr ? 'اختر تمارين اليوم من الأطلس المصور 🎯' : 'Pick Custom Exercises 🎯'}</span>
               </button>
             </div>
 
             {/* Step 1: What did you play yesterday? */}
             <div className="space-y-2">
-              <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300 block">
+              <span className="text-xs font-bold text-plum-deep dark:text-zinc-300 block">
                 {isAr ? '١. لعبت إيه امبارح؟ (اضغط لتحديث تمرين الأمس):' : '1. What did you train yesterday?'}
               </span>
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -2117,10 +2117,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                         setYesterdaySplit(opt.id);
                         localStorage.setItem('midmar_yesterday_split', opt.id);
                       }}
-                      className={`py-2 px-3 rounded-2xl text-xs font-bold shrink-0 cursor-pointer transition-all border ${
+                      className={`min-h-[40px] py-2 px-3 rounded-2xl text-xs font-bold shrink-0 cursor-pointer transition-all border ${
                         isYest
-                          ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 border-transparent shadow-xs'
-                          : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-emerald-500'
+                          ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep border-transparent shadow-xs'
+                          : 'bg-opaline-canvas dark:bg-plum-deep/40 text-plum-deep dark:text-zinc-200 border-plum-border dark:border-white/15 hover:border-emerald-jewel'
                       }`}
                     >
                       {isYest ? `✓ أمس: ${opt.shortAr}` : opt.labelAr}
@@ -2133,17 +2133,17 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             {/* Step 2: Recovery Status & Today's Recommended Split */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
               {/* Smart Coach Primary Recommendation Card */}
-              <div className="lg:col-span-8 p-4 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-emerald-500/5 to-teal-500/10 border border-emerald-500/35 flex flex-col justify-between gap-3">
+              <div className="lg:col-span-8 p-4 rounded-2xl bg-emerald-mist/85 dark:bg-emerald-950/35 border border-emerald-jewel/35 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full bg-habit-green-ink text-white text-[10px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-jewel text-white text-[10px] font-bold">
                       {isAr ? '🌟 ترشيح المدرب الذكي لليوم' : "🌟 Today's #1 Smart Pick"}
                     </span>
-                    <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+                    <span className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-300">
                       {isAr ? `بناءً على تمرين أمس (${smartRecommendation.yesterdayLabelAr})` : 'Recovery-optimized'}
                     </span>
                   </div>
-                  <h4 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-white">
+                  <h4 className="text-sm sm:text-base font-bold text-plum-deep dark:text-white">
                     {smartRecommendation.recommendedTitleAr}
                   </h4>
                   <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
@@ -2174,7 +2174,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                         );
                       }
                     }}
-                    className="py-2.5 px-4 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white text-xs font-bold cursor-pointer shadow-sm active:scale-95 transition-all flex items-center gap-1.5"
+                    className="min-h-[44px] py-2.5 px-4 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold cursor-pointer shadow-sm active:scale-95 transition-all flex items-center gap-1.5"
                   >
                     <Zap className="w-3.5 h-3.5" />
                     <span>{isAr ? 'اعتمد ترشيح اليوم وحمّل التمارين ⚡' : 'Apply Recommended Workout ⚡'}</span>
@@ -2202,7 +2202,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                         );
                       }
                     }}
-                    className="py-2 px-3.5 rounded-full bg-white/90 dark:bg-zinc-900 hover:bg-zinc-100 text-zinc-800 dark:text-zinc-200 border border-emerald-500/30 text-xs font-bold cursor-pointer active:scale-95 transition-all"
+                    className="min-h-[44px] py-2 px-3.5 rounded-full bg-white/90 dark:bg-plum-deep/55 hover:bg-white text-plum-deep dark:text-zinc-200 border border-emerald-jewel/30 text-xs font-bold cursor-pointer active:scale-95 transition-all"
                   >
                     {smartRecommendation.alternativeTitleAr}
                   </button>
@@ -2210,7 +2210,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               </div>
 
               {/* Muscle Recovery Radar */}
-              <div className="lg:col-span-4 p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-2.5 text-xs">
+              <div className="lg:col-span-4 p-4 rounded-2xl bg-opaline-canvas dark:bg-plum-deep/40 border border-plum-border dark:border-white/10 flex flex-col justify-between gap-2.5 text-xs">
                 <div className="space-y-1">
                   <span className="font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1">
                     <span>🔴</span>
@@ -2228,8 +2228,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                   </div>
                 </div>
 
-                <div className="border-t border-zinc-200/70 dark:border-zinc-800 pt-2 space-y-1">
-                  <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                <div className="border-t border-plum-border/80 dark:border-white/10 pt-2 space-y-1">
+                  <span className="font-bold text-emerald-jewel dark:text-emerald-400 flex items-center gap-1">
                     <span>🟢</span>
                     <span>{isAr ? 'عضلات جاهزة 100% لتمرين اليوم:' : 'Fresh & Ready Today (100%):'}</span>
                   </span>
@@ -2237,7 +2237,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     {smartRecommendation.freshMusclesAr.map((m) => (
                       <span
                         key={m}
-                        className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 text-[11px] font-bold border border-emerald-500/25"
+                        className="px-2 py-0.5 rounded-lg bg-emerald-mist dark:bg-emerald-950/50 text-emerald-jewel dark:text-emerald-200 text-[11px] font-bold border border-emerald-jewel/25"
                       >
                         {m}
                       </span>
@@ -2249,12 +2249,12 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
           </div>
 
           {/* Routine Selector Tabs — 7 Comprehensive Bodybuilding Splits */}
-          <div className="p-4 sm:p-5 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-3">
+          <div className="p-4 sm:p-5 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <h3 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-100">
+              <h3 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100">
                 {isAr ? 'أو غيّر تقسيمة تمرين اليوم يدوياً بضغطة واحدة:' : t('routine_select_title')}
               </h3>
-              <span className="text-[11px] font-bold text-[#ff5500]">
+              <span className="text-[11px] font-bold text-solar-gold-ink dark:text-solar-gold">
                 {bodyGoal === 'bulking'
                   ? isAr ? 'نظام تضخيم (6-10 عدات)' : 'Bulking Split'
                   : bodyGoal === 'cutting'
@@ -2286,8 +2286,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                   }}
                   className={`min-h-[44px] py-2 px-3 rounded-2xl text-xs font-bold transition-all cursor-pointer text-center truncate ${
                     selectedRoutine === rt.id
-                      ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-sm'
-                      : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-[#ff5500]'
+                      ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-sm'
+                      : 'bg-opaline-canvas dark:bg-plum-deep/40 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15 hover:border-plum-royal dark:hover:border-solar-gold'
                   }`}
                 >
                   {rt.label}
@@ -2296,44 +2296,44 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             </div>
           </div>
 
-          {/* Rest Timer Bar & Workout Volume Stats — Habitline Obsidian Stage */}
-          <div className="celestial-obsidian-stage p-4 sm:p-5 rounded-[28px] text-white border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
+          {/* Rest Timer Bar & Workout Volume Stats — Plum Cockpit Stage */}
+          <div className="plum-cockpit p-4 sm:p-5 rounded-[28px] text-white flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
             <div className="flex items-center gap-3.5">
               <div
-                className="bento-3d-rose relative w-[72px] h-[72px] rounded-full flex items-center justify-center shrink-0"
+                className="bg-plum-deep/80 border border-solar-gold/35 relative w-[72px] h-[72px] rounded-full flex items-center justify-center shrink-0"
                 role="img"
                 aria-label={isAr ? `متبقي ${restSeconds} ثانية من الاستراحة` : `${restSeconds}s of rest left`}
               >
                 <svg className="absolute inset-0 w-full h-full -rotate-90 p-1.5 overflow-visible" viewBox="0 0 64 64" aria-hidden="true">
-                  <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" strokeWidth="5" className="text-black/10 dark:text-white/20" />
+                  <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" strokeWidth="5" className="text-white/15" />
                   <circle
                     cx="32"
                     cy="32"
                     r="27"
                     fill="none"
-                    stroke="#ff5500"
+                    stroke="#d49b35"
                     strokeWidth="5"
                     strokeLinecap="round"
                     strokeDasharray={2 * Math.PI * 27}
                     strokeDashoffset={
                       2 * Math.PI * 27 * (1 - (restTotal > 0 ? Math.min(1, restSeconds / restTotal) : 0))
                     }
-                    className="ring-glow-flame transition-all duration-1000 ease-linear"
+                    className="transition-all duration-1000 ease-linear"
                   />
                 </svg>
-                <span className="relative text-lg font-mono font-bold text-zinc-900 dark:text-white tabular-nums leading-none">
+                <span className="relative text-lg font-mono font-bold text-white tabular-nums leading-none">
                   {restSeconds}
                   <span className="text-[9px] font-bold">s</span>
                 </span>
               </div>
               <div>
-                <span className="text-[11px] font-mono text-[#fde6d8] font-bold uppercase tracking-wider block">
+                <span className="text-[11px] font-mono text-solar-gold font-bold uppercase tracking-wider block">
                   {t('rest_timer_title')}
                 </span>
                 <div className="flex items-center gap-2 mt-1">
-                  <Timer className="w-4 h-4 text-[#ff5500]" />
+                  <Timer className="w-4 h-4 text-solar-gold" />
                   {isRestRunning && (
-                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-habit-flame-ink text-white font-bold animate-pulse">
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-solar-gold text-plum-deep font-bold animate-pulse">
                       {isAr ? 'جاري الاستراحة...' : 'Resting...'}
                     </span>
                   )}
@@ -2345,8 +2345,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 onClick={() => handleStartRest(60)}
-                className={`py-1.5 px-3 rounded-full text-xs font-mono font-bold cursor-pointer transition-all tabular-nums ${
-                  restSeconds === 60 ? 'bg-habit-flame-ink text-white shadow-xs' : 'bg-white/10 hover:bg-white/15 text-zinc-200'
+                className={`touch-target-y py-1.5 px-3 rounded-full text-xs font-mono font-bold cursor-pointer transition-all tabular-nums ${
+                  restSeconds === 60 ? 'bg-solar-gold text-plum-deep shadow-xs' : 'bg-white/10 hover:bg-white/15 text-white/90'
                 }`}
                 title={isAr ? 'عزل (Isolation)' : 'Isolation (60s)'}
               >
@@ -2354,8 +2354,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               </button>
               <button
                 onClick={() => handleStartRest(90)}
-                className={`py-1.5 px-3 rounded-full text-xs font-mono font-bold cursor-pointer transition-all tabular-nums ${
-                  restSeconds === 90 ? 'bg-habit-flame-ink text-white shadow-xs' : 'bg-white/10 hover:bg-white/15 text-zinc-200'
+                className={`touch-target-y py-1.5 px-3 rounded-full text-xs font-mono font-bold cursor-pointer transition-all tabular-nums ${
+                  restSeconds === 90 ? 'bg-solar-gold text-plum-deep shadow-xs' : 'bg-white/10 hover:bg-white/15 text-white/90'
                 }`}
                 title={isAr ? 'بناء عضلي (Hypertrophy)' : 'Hypertrophy (90s)'}
               >
@@ -2363,8 +2363,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               </button>
               <button
                 onClick={() => handleStartRest(180)}
-                className={`py-1.5 px-3 rounded-full text-xs font-mono font-bold cursor-pointer transition-all tabular-nums ${
-                  restSeconds === 180 ? 'bg-habit-flame-ink text-white shadow-xs' : 'bg-white/10 hover:bg-white/15 text-zinc-200'
+                className={`touch-target-y py-1.5 px-3 rounded-full text-xs font-mono font-bold cursor-pointer transition-all tabular-nums ${
+                  restSeconds === 180 ? 'bg-solar-gold text-plum-deep shadow-xs' : 'bg-white/10 hover:bg-white/15 text-white/90'
                 }`}
                 title={isAr ? 'تمارين مركبة - فوسفات الطاقة (3 دقائق)' : 'Compound ATP (3m)'}
               >
@@ -2372,8 +2372,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               </button>
               <button
                 onClick={() => handleStartRest(300)}
-                className={`py-1.5 px-3 rounded-full text-xs font-mono font-bold cursor-pointer transition-all tabular-nums ${
-                  restSeconds === 300 ? 'bg-habit-flame-ink text-white shadow-xs' : 'bg-white/10 hover:bg-white/15 text-zinc-200'
+                className={`touch-target-y py-1.5 px-3 rounded-full text-xs font-mono font-bold cursor-pointer transition-all tabular-nums ${
+                  restSeconds === 300 ? 'bg-solar-gold text-plum-deep shadow-xs' : 'bg-white/10 hover:bg-white/15 text-white/90'
                 }`}
                 title={isAr ? 'قوة قصوى (5 دقائق)' : 'Max Strength (5m)'}
               >
@@ -2385,7 +2385,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     setIsRestRunning(false);
                     setRestSeconds(0);
                   }}
-                  className="p-2 rounded-full bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 cursor-pointer"
+                  className="touch-target p-2 rounded-full bg-rose-500/20 text-rose-200 hover:bg-rose-500/30 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -2393,20 +2393,20 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             </div>
 
             {/* Total Volume Metric */}
-            <div className="text-end border-t sm:border-t-0 sm:border-s border-white/10 pt-2 sm:pt-0 sm:ps-4 w-full sm:w-auto flex sm:flex-col justify-between items-center sm:items-end">
-              <span className="text-[11px] text-zinc-400">
+            <div className="text-end border-t sm:border-t-0 sm:border-s border-white/15 pt-2 sm:pt-0 sm:ps-4 w-full sm:w-auto flex sm:flex-col justify-between items-center sm:items-end">
+              <span className="text-[11px] text-white/70">
                 {isAr ? 'الحجم التدريبي الكلي:' : 'Total Volume:'}
               </span>
-              <span className="text-base font-mono font-bold text-[#bce8c2] tabular-nums">
+              <span className="text-base font-mono font-bold text-emerald-300 tabular-nums">
                 {totalVolume.toLocaleString()} kg ({completedSetsCount} {t('sets_label')})
               </span>
             </div>
           </div>
 
-          {/* Spinal Axial Loading Guard (حارس التحميل المحوري للعمود الفقري) — Habitline Soft Rose */}
+          {/* Spinal Axial Loading Guard (حارس التحميل المحوري للعمود الفقري) */}
           {spinalCheck.isSevere && (
-            <div className="bento-3d-rose p-4 sm:p-5 rounded-[28px] border border-rose-400/40 text-zinc-950 dark:text-rose-100 text-xs flex items-start gap-3.5 animate-in fade-in">
-              <div className="w-10 h-10 rounded-2xl bg-rose-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+            <div className="opaline-glass bg-rose-50/90 dark:bg-rose-950/35 p-4 sm:p-5 rounded-[28px] border-rose-300/70 dark:border-rose-500/35 text-plum-deep dark:text-rose-100 text-xs flex items-start gap-3.5 animate-in fade-in">
+              <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div className="space-y-1">
@@ -2414,7 +2414,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                   <span className="font-bold text-rose-950 dark:text-rose-200 text-xs sm:text-sm">
                     {isAr ? 'حارس التحميل المحوري للعمود الفقري (Spinal Axial Guard) ⚠️' : 'Spinal Axial Loading Guard ⚠️'}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-zinc-900 text-rose-800 dark:text-rose-300 font-mono text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-plum-deep text-rose-800 dark:text-rose-300 font-mono text-[10px] font-bold">
                     L4-L5 Protection
                   </span>
                 </div>
@@ -2440,10 +2440,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
               return (
                 <div
                   key={ex.id}
-                  className="p-5 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-3.5"
+                  className="p-5 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 space-y-3.5"
                 >
                   {/* Visual Exercise Header: SVG Movement Thumbnail + Title + Muscle Tags + Action Buttons */}
-                  <div className="space-y-2.5 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                  <div className="space-y-2.5 pb-3 border-b border-plum-border/70 dark:border-white/10">
                     <div className="flex items-start gap-3">
                       <button
                         type="button"
@@ -2460,19 +2460,19 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                         title={isAr ? 'اضغط لعرض صور الحركة الحقيقية والعضلات المستهدفة' : 'Tap to inspect real movement photos'}
                       >
                         <ExerciseMovementDiagram archetype={atlasMeta.archetype} exercise={atlasMeta} compact />
-                        <span className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-[#141517] text-emerald-400 border border-white/20 flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
+                        <span className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-plum-royal text-solar-gold border border-white/25 flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
                           <Eye className="w-3 h-3" />
                         </span>
                       </button>
 
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="font-bold text-xs sm:text-sm text-zinc-950 dark:text-zinc-100 leading-snug">
+                          <h4 className="font-bold text-xs sm:text-sm text-plum-deep dark:text-zinc-100 leading-snug">
                             {ex.name}
                           </h4>
                           <button
                             onClick={() => handleDeleteExercise(ex.id)}
-                            className="p-1 rounded-full text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer shrink-0"
+                            className="touch-target p-1 rounded-full text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer shrink-0"
                             title={isAr ? 'حذف التمرين' : 'Remove exercise'}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -2480,15 +2480,15 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-950/50 text-emerald-jewel dark:text-emerald-300 text-[10px] font-bold">
                             🎯 {atlasMeta.muscleLabelAr}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-plum-soft dark:bg-white/10 text-plum-deep/80 dark:text-zinc-300 text-[10px] font-bold">
                             ⚙️ {atlasMeta.equipmentAr}
                           </span>
                         </div>
 
-                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-1">
                           💡 {atlasMeta.formCuesAr[0]}
                         </p>
                       </div>
@@ -2507,9 +2507,9 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                             tab: 'guide',
                           });
                         }}
-                        className="py-1 px-2.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200/80 dark:border-zinc-800 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                        className="touch-target-y py-1 px-2.5 rounded-full bg-plum-soft/80 hover:bg-plum-border dark:bg-white/10 dark:hover:bg-white/15 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/15 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                       >
-                        <Eye className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                        <Eye className="w-3 h-3 text-plum-royal dark:text-solar-gold" />
                         <span>{isAr ? 'شكل الحركة والأداء' : 'Form Guide'}</span>
                       </button>
 
@@ -2524,9 +2524,9 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                             tab: 'swap',
                           });
                         }}
-                        className="py-1 px-2.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-900 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                        className="touch-target-y py-1 px-2.5 rounded-full bg-emerald-mist hover:bg-emerald-jewel/15 dark:bg-emerald-950/45 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/25 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                       >
-                        <RefreshCw className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                        <RefreshCw className="w-3 h-3 text-emerald-jewel dark:text-emerald-400" />
                         <span>{isAr ? 'استبدال التمرين ببديل' : 'Swap Exercise'}</span>
                       </button>
 
@@ -2538,10 +2538,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                           setWarmupTargetExerciseId(ex.id);
                           setIsWarmupModalOpen(true);
                         }}
-                        className="py-1 px-2.5 rounded-full bg-[#fde6d8] hover:bg-[#fbd5be] dark:bg-amber-950/45 text-zinc-950 dark:text-amber-300 border border-amber-400/35 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors ms-auto"
+                        className="touch-target-y py-1 px-2.5 rounded-full bg-solar-gold-soft hover:bg-solar-gold/25 dark:bg-amber-950/45 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors ms-auto"
                         title={isAr ? 'حساب أوزان الإحماء والهرم' : 'Calculate Warmup Pyramid'}
                       >
-                        <Calculator className="w-3 h-3 text-[#ff5500]" />
+                        <Calculator className="w-3 h-3 text-solar-gold-ink dark:text-solar-gold" />
                         <span>{isAr ? 'حاسبة الإحماء' : 'Warmup'}</span>
                       </button>
                     </div>
@@ -2549,7 +2549,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
 
                   {/* RPE 10 Autoregulation & Live Deload Advisor */}
                   {isAtLimit && deloadWeight > 0 && (
-                    <div className="p-3 rounded-[18px] bg-[#fce2e6]/80 dark:bg-rose-950/45 border border-rose-400/35 text-xs flex items-center justify-between gap-2 animate-in fade-in">
+                    <div className="p-3 rounded-[18px] bg-rose-50/85 dark:bg-rose-950/40 border border-rose-300/60 dark:border-rose-500/35 text-xs flex items-center justify-between gap-2 animate-in fade-in">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-base shrink-0">⚡</span>
                         <div className="min-w-0">
@@ -2567,7 +2567,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleApplyDeloadSet(ex.id, deloadWeight)}
-                        className="py-1.5 px-3 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-mono font-bold text-[11px] shrink-0 shadow-2xs cursor-pointer transition-all active:scale-95 tabular-nums"
+                        className="touch-target-y py-1.5 px-3 rounded-full bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep font-mono font-bold text-[11px] shrink-0 shadow-2xs cursor-pointer transition-all active:scale-95 tabular-nums"
                         title={isAr ? 'إضافة جولة بتخفيف ذكي 7.5%' : 'Add auto-regulated deload set'}
                       >
                         {isAr ? `تخفيف ذكي (${deloadWeight} كغ) ⚡` : `Deload (${deloadWeight}kg) ⚡`}
@@ -2576,7 +2576,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                   )}
 
                   {/* Sets Header */}
-                  <div className="grid grid-cols-12 gap-1.5 text-[11px] font-bold text-zinc-400 dark:text-zinc-500 px-1 items-center">
+                  <div className="grid grid-cols-12 gap-1.5 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 px-1 items-center">
                     <span className="col-span-1">#</span>
                     <span className="col-span-4">{t('weight_label')}</span>
                     <span className="col-span-3">{t('reps_label')}</span>
@@ -2591,8 +2591,8 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                         key={idx}
                         className={`grid grid-cols-12 gap-1.5 items-center p-2.5 rounded-2xl border transition-colors ${
                           set.done
-                            ? 'bento-3d-mint border-white/50 dark:border-emerald-500/25'
-                            : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800'
+                            ? 'bg-emerald-mist/85 dark:bg-emerald-950/35 border-emerald-jewel/30'
+                            : 'bg-opaline-canvas dark:bg-plum-deep/35 border-plum-border dark:border-white/10'
                         }`}
                       >
                         <span className="col-span-1 font-mono font-bold text-xs text-zinc-600 dark:text-zinc-400 ps-0.5 tabular-nums">
@@ -2606,7 +2606,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                             onChange={(e) =>
                               handleUpdateSet(ex.id, idx, 'weight', Number(e.target.value))
                             }
-                            className="w-full py-1 px-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-950 dark:text-zinc-100 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none tabular-nums"
+                            className="w-full py-1 px-1.5 rounded-xl bg-white dark:bg-plum-deep/60 border border-plum-border dark:border-white/15 text-xs font-mono font-bold text-plum-deep dark:text-zinc-100 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none tabular-nums"
                           />
                           <div className="hidden xs:flex flex-col gap-0.5 shrink-0">
                             <button
@@ -2614,7 +2614,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                               onClick={() =>
                                 handleUpdateSet(ex.id, idx, 'weight', Number((set.weight + 1.25).toFixed(2)))
                               }
-                              className="px-1 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-habit-flame-ink hover:text-white text-[9px] font-mono font-bold transition-colors cursor-pointer tabular-nums"
+                              className="px-1 py-0.2 rounded bg-plum-soft dark:bg-white/10 hover:bg-plum-royal hover:text-white text-[9px] font-mono font-bold transition-colors cursor-pointer tabular-nums"
                               title="+1.25kg"
                             >
                               +1.2
@@ -2624,7 +2624,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                               onClick={() =>
                                 handleUpdateSet(ex.id, idx, 'weight', Number((set.weight + 2.5).toFixed(2)))
                               }
-                              className="px-1 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-habit-flame-ink hover:text-white text-[9px] font-mono font-bold transition-colors cursor-pointer tabular-nums"
+                              className="px-1 py-0.2 rounded bg-plum-soft dark:bg-white/10 hover:bg-plum-royal hover:text-white text-[9px] font-mono font-bold transition-colors cursor-pointer tabular-nums"
                               title="+2.5kg"
                             >
                               +2.5
@@ -2639,7 +2639,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                             onChange={(e) =>
                               handleUpdateSet(ex.id, idx, 'reps', Number(e.target.value))
                             }
-                            className="w-full py-1 px-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-950 dark:text-zinc-100 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none tabular-nums"
+                            className="w-full py-1 px-1.5 rounded-xl bg-white dark:bg-plum-deep/60 border border-plum-border dark:border-white/15 text-xs font-mono font-bold text-plum-deep dark:text-zinc-100 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none tabular-nums"
                           />
                         </div>
                         {/* RPE Column */}
@@ -2649,7 +2649,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                             onChange={(e) =>
                               handleUpdateSet(ex.id, idx, 'rpe', Number(e.target.value))
                             }
-                            className="w-full py-1 px-1 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[11px] font-mono font-bold text-zinc-800 dark:text-zinc-200 text-center tabular-nums"
+                            className="w-full py-1 px-1 rounded-xl bg-white dark:bg-plum-deep/60 border border-plum-border dark:border-white/15 text-[11px] font-mono font-bold text-plum-deep dark:text-zinc-200 text-center tabular-nums"
                             title={isAr ? 'معدل الجهد RPE (6: سهل، 8: باقي عدتين، 10: الفشل التام)' : 'RPE (6: Easy, 8: 2 RIR, 10: Absolute Failure)'}
                           >
                             <option value="6">6</option>
@@ -2667,10 +2667,10 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                               haptic.vibrateLight();
                               handleUpdateSet(ex.id, idx, 'done', !set.done);
                             }}
-                            className={`tap-spring w-7 h-7 sm:w-8 sm:h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                            className={`tap-spring touch-target w-7 h-7 sm:w-8 sm:h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
                               set.done
-                                ? 'bg-habit-green-ink border-[#1eb814] text-white shadow-2xs'
-                                : 'border-zinc-300 dark:border-zinc-700 hover:border-[#1eb814] bg-white dark:bg-zinc-900'
+                                ? 'bg-emerald-jewel border-emerald-jewel text-white shadow-2xs'
+                                : 'border-plum-border dark:border-white/20 hover:border-emerald-jewel bg-white dark:bg-plum-deep/60'
                             }`}
                           >
                             {set.done && <CheckCircle className="w-4 h-4 stroke-[3]" />}
@@ -2685,17 +2685,17 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCloneLastSet(ex.id)}
-                      className="py-2.5 px-3 rounded-full bg-[#fde6d8]/80 hover:bg-[#fde6d8] dark:bg-amber-950/40 text-zinc-950 dark:text-amber-300 border border-amber-400/35 text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs active:scale-95"
+                      className="min-h-[44px] py-2.5 px-3 rounded-full bg-solar-gold-soft/90 hover:bg-solar-gold/25 dark:bg-amber-950/40 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs active:scale-95"
                       title={isAr ? 'تكرار نفس وزن وعدات الجولة السابقة بنقرة واحدة دون كتابة' : 'Clone last set weight & reps with 1 tap'}
                     >
-                      <Copy className="w-3.5 h-3.5 text-[#ff5500]" />
+                      <Copy className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                       <span className="truncate">{isAr ? 'تكرار الجولة السابقة ⚡' : 'Clone Last Set ⚡'}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleAddSet(ex.id)}
-                      className="py-2.5 px-3 rounded-full border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-[#ff5500] text-zinc-600 dark:text-zinc-400 hover:text-[#ff5500] text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 active:scale-95"
+                      className="min-h-[44px] py-2.5 px-3 rounded-full border border-dashed border-plum-border dark:border-white/20 hover:border-plum-royal dark:hover:border-solar-gold text-plum-deep/75 dark:text-zinc-300 hover:text-plum-royal dark:hover:text-solar-gold text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 active:scale-95"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span className="truncate">{t('add_set_btn')}</span>
@@ -2708,18 +2708,18 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
             {/* Add Exercise Form */}
             <form
               onSubmit={handleAddExercise}
-              className="col-span-1 md:col-span-2 p-4 sm:p-5 rounded-[28px] bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-800 flex gap-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
+              className="col-span-1 md:col-span-2 p-4 sm:p-5 rounded-[28px] opaline-glass border-dashed border-plum-border dark:border-white/15 flex gap-2.5"
             >
               <input
                 type="text"
                 placeholder={t('exercise_name_placeholder')}
                 value={newExerciseName}
                 onChange={(e) => setNewExerciseName(e.target.value)}
-                className="flex-1 py-2.5 px-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-hidden focus:border-[#ff5500]"
+                className="flex-1 py-2.5 px-4 rounded-2xl bg-opaline-canvas dark:bg-plum-deep/45 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-plum-royal dark:focus:border-solar-gold"
               />
               <button
                 type="submit"
-                className="py-2.5 px-5 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm shrink-0 active:scale-95"
+                className="min-h-[44px] py-2.5 px-5 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm shrink-0 active:scale-95"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t('add_exercise_btn')}</span>
@@ -2729,13 +2729,13 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         </>
       )}
 
-      {/* Endorphin & Post-Workout Mood Booster Rating — Habitline Soft Amber */}
-      <div className="bento-3d-amber p-4 sm:p-5 rounded-[28px] border border-amber-400/30 flex flex-col sm:flex-row items-center justify-between gap-3">
+      {/* Endorphin & Post-Workout Mood Booster Rating — Solar Gold Soft */}
+      <div className="opaline-glass bg-solar-gold-soft/85 dark:bg-amber-950/30 p-4 sm:p-5 rounded-[28px] border-solar-gold/35 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-habit-flame-ink text-white flex items-center justify-center shadow-2xs">
+          <div className="w-8 h-8 rounded-xl bg-solar-gold text-plum-deep flex items-center justify-center shadow-2xs">
             <Smile className="w-4 h-4" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-100">
+          <span className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100">
             {t('endorphin_title')}
           </span>
         </div>
@@ -2748,9 +2748,9 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
                 setEndorphinRating(star);
                 localStorage.setItem('midmar_endorphin_rating', String(star));
               }}
-              className={`p-2 rounded-xl transition-all cursor-pointer active:scale-90 ${
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl transition-all cursor-pointer active:scale-90 ${
                 star <= endorphinRating
-                  ? 'text-[#ff5500] bg-white dark:bg-zinc-900 shadow-xs'
+                  ? 'text-solar-gold bg-white dark:bg-plum-deep shadow-xs'
                   : 'text-zinc-400 dark:text-zinc-600'
               }`}
             >
@@ -2760,11 +2760,11 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
         </div>
       </div>
 
-      {/* Completion & Next Station — Habitline Pill CTA */}
-      <div className="p-5 rounded-[28px] surface-card-3d border border-zinc-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      {/* Completion & Next Station — Opaline Pill CTA */}
+      <div className="p-5 rounded-[28px] opaline-glass border-plum-border dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div>
-          <h4 className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-100">{t('station_3_heading')}</h4>
-          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100">{t('station_3_heading')}</h4>
+          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
             {isCompleted || workoutChecked
               ? isAr
                 ? 'تم تسجيل التمرين بنجاح (+15 نقطة)!'
@@ -2779,7 +2779,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
           {!(isCompleted || workoutChecked) ? (
             <button
               onClick={handleConfirmDone}
-              className="tap-spring py-3 px-6 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg shadow-[#1eb814]/25 active:scale-95 cursor-pointer"
+              className="tap-spring min-h-[44px] py-3 px-6 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg shadow-emerald-jewel/25 active:scale-95 cursor-pointer"
             >
               <CheckCircle className="w-4 h-4" />
               <span>{t('mark_done')} (+15 XP)</span>
@@ -2787,7 +2787,7 @@ export const GymAnchorView: React.FC<GymAnchorViewProps> = ({
           ) : (
             <button
               onClick={onNextStation}
-              className="tap-spring py-3 px-6 rounded-full bg-[#141517] dark:bg-white text-white dark:text-zinc-950 font-bold text-xs flex items-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
+              className="tap-spring min-h-[44px] py-3 px-6 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
             >
               <span>{t('next_station')}</span>
               <ArrowIcon className="w-4 h-4" />
