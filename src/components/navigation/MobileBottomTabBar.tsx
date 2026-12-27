@@ -8,14 +8,12 @@ import {
   Compass,
   Disc,
   Headphones,
-  LayoutGrid,
   Lightbulb,
   MapPin,
   MoonStar,
   Shield,
   SlidersHorizontal,
   Sparkles,
-  Sun,
 } from 'lucide-react';
 import type { DailyLog, StationId, UserState } from '../../types';
 import { soundSynth } from '../../services/soundSynthesizer';
@@ -27,6 +25,12 @@ import { useAudioState } from '../../services/gymFaithAudioService';
 import { Sheet } from '../../ui/Sheet';
 import { ListRow } from '../../ui/ListRow';
 import { CraftedSvgMark } from '../../ui/CraftedSvgMark';
+import {
+  MidmarTodayIcon,
+  MidmarMihrabIcon,
+  MidmarWorkIcon,
+  MidmarMoreIcon,
+} from '../../ui/MidmarIcons';
 
 export interface MobileBottomTabBarProps {
   currentStation: StationId;
@@ -291,11 +295,11 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
                 aria-hidden="true"
               />
             )}
-            <Sun
-              className={`w-5 h-5 relative z-10 stroke-[2] transition-colors ${
+            <MidmarTodayIcon
+              size={21}
+              className={`relative z-10 transition-colors ${
                 isHomeActive ? 'text-solar-gold' : ''
               }`}
-              aria-hidden="true"
             />
             <span
               className={`text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full ${
@@ -321,11 +325,11 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
                 : 'text-white/65 hover:text-white/90'
             }`}
           >
-            <BookOpen
-              className={`w-5 h-5 relative z-10 stroke-[2] transition-colors ${
+            <MidmarMihrabIcon
+              size={21}
+              className={`relative z-10 transition-colors ${
                 activeSheet === 'mihrab' ? 'text-solar-gold' : ''
               }`}
-              aria-hidden="true"
             />
             <span className="text-[11px] font-semibold leading-tight relative z-10 inline-flex items-center justify-center gap-1 max-w-full">
               <span className="truncate">{isAr ? 'المحراب' : 'Sanctuary'}</span>
@@ -357,11 +361,11 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
                 aria-hidden="true"
               />
             )}
-            <Compass
-              className={`w-5 h-5 relative z-10 stroke-[2] transition-colors ${
+            <MidmarWorkIcon
+              size={21}
+              className={`relative z-10 transition-colors ${
                 isWorkActive ? 'text-solar-gold' : ''
               }`}
-              aria-hidden="true"
             />
             <span
               className={`text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full ${
@@ -387,11 +391,11 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
                 : 'text-white/65 hover:text-white/90'
             }`}
           >
-            <LayoutGrid
-              className={`w-5 h-5 relative z-10 stroke-[2] transition-colors ${
+            <MidmarMoreIcon
+              size={21}
+              className={`relative z-10 transition-colors ${
                 activeSheet === 'more' ? 'text-solar-gold' : ''
               }`}
-              aria-hidden="true"
             />
             <span className="text-[11px] font-semibold leading-tight relative z-10 truncate max-w-full">
               {isAr ? 'المزيد' : 'More'}
@@ -572,7 +576,7 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
               triggerFeedback();
               setActiveSheet('work');
             }}
-            leading={<Compass className="w-4 h-4 text-habit-green-ink" />}
+            leading={<Compass className="w-4 h-4 text-emerald-jewel" />}
             title={isAr ? 'خريطة محطات اليوم' : 'All Daily Stations'}
             meta={
               isAr
@@ -603,7 +607,7 @@ export const MobileBottomTabBar: React.FC<MobileBottomTabBarProps> = ({
               triggerFeedback();
               setActiveSheet('mihrab');
             }}
-            leading={<BookOpen className="w-4 h-4 text-habit-green-ink" />}
+            leading={<BookOpen className="w-4 h-4 text-emerald-jewel" />}
             title={isAr ? 'محراب السكينة والقرآن' : 'Mihrab & Quran Sanctuary'}
             meta={
               isAr

@@ -17,7 +17,7 @@ import {
   type PanInfo,
 } from 'framer-motion';
 import { X } from 'lucide-react';
-import { useOverlayBackHandler } from '../services/modalStore';
+import { usePageHistory } from './usePageHistory';
 import { lockBodyScroll } from './scrollLock';
 import { useTranslation } from '../i18n/LanguageContext';
 
@@ -123,8 +123,8 @@ export const Sheet: React.FC<SheetProps> = ({
     onCloseRef.current = onClose;
   });
 
-  // Register with Android hardware Back LIFO stack while open
-  useOverlayBackHandler(overlayId, isOpen, onClose);
+  // Register with Android hardware Back LIFO stack + browser/PWA Back history while open
+  usePageHistory(overlayId, isOpen, onClose);
 
   const sortedSnaps = useMemo(() => normalizeSnapPoints(snapPoints), [snapPoints]);
   const resolvedInitialSnap = useMemo(() => {
@@ -458,7 +458,12 @@ const SheetBody: React.FC<SheetBodyProps> = ({
               {showCloseButton && (
                 <button
                   type="button"
-                  onClick={onClose}
+                  data-sheet-close="true"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCloseRef.current();
+                  }}
                   aria-label={closeLabel}
                   className={`min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center cursor-pointer transition-transform active:scale-[0.97] ${closeBtnClass}`}
                 >

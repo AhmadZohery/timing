@@ -1083,10 +1083,7 @@ export const Header: React.FC<HeaderProps> = ({
                             📌 {language === 'ar' ? 'اختصاراتك المثبتة للوصول الفوري' : 'Your Pinned Shortcuts'}
                           </span>
                         </div>
-                        <div
-                          onClick={() => setShowControlCenter(false)}
-                          className="flex items-center gap-1.5 flex-wrap"
-                        >
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           {pinnedActions.map((actionId) => {
                             const opt = PINNABLE_OPTIONS.find((o) => o.id === actionId);
                             if (!opt) return null;
