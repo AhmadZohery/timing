@@ -10,8 +10,8 @@ import {
   ChevronUp,
   Bookmark,
   Feather,
-  X,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { CLASSICAL_ARABIC_POETRY, type ClassicalPoemItem } from '../../data/arabicPoetryData';
 import { speechService } from '../../services/speechService';
 import { soundSynth } from '../../services/soundSynthesizer';
@@ -99,100 +99,70 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
     speechService.speak(poem.verse, 'ar-SA', 0.9);
   };
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    speechService.stop();
+    onClose();
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 animate-fade-in">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-md cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          speechService.stop();
-          onClose();
-        }}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={isAr ? 'ديوان الحكمة والشعر العربي المشروح' : 'Classical Arabic Poetry & Wisdom Diwan'}
-        className="relative z-10 modal-surface border border-plum-border dark:border-white/10 w-full max-w-3xl max-h-[90vh] rounded-3xl flex flex-col overflow-hidden"
-      >
-        {/* Header */}
-        <div className="p-4 sm:p-6 plum-cockpit border-b border-white/10 flex items-center justify-between text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 flex items-center justify-center font-bold text-lg shadow-inner shrink-0">
-              <Feather className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-bold text-white font-serif">
-                  {isAr ? 'ديوان الحكمة والشعر العربي المشروح' : 'Classical Arabic Poetry & Wisdom Diwan'}
-                </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35 tabular-nums">
-                  {filteredPoems.length} {isAr ? 'بيتاً محققاً' : 'Verses'}
-                </span>
-              </div>
-              <p className="text-xs text-plum-soft/85">
-                {isAr
-                  ? 'عيون الشعر التليد، تفكيك المفردات اللغوية الصعبة، والدروس العملية لحياتك اليومية'
-                  : 'Masterpiece classical verses with word roots, context, and life takeaways'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              speechService.stop();
-              onClose();
-            }}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Search & Themes Filter */}
-        <div className="p-3 sm:p-4 border-b border-plum-border dark:border-white/10 space-y-3 bg-opaline-canvas/70 dark:bg-plum-deep/40">
-          <div className="relative">
+    <PageScreen
+      isOpen={isOpen}
+      onClose={handleClose}
+      pageId="arabic-poetry"
+      title={isAr ? 'ديوان الحكمة والشعر العربي المشروح' : 'Classical Arabic Poetry & Wisdom Diwan'}
+      subtitle={
+        isAr
+          ? 'عيون الشعر التليد، تفكيك المفردات اللغوية الصعبة، والدروس العملية لحياتك اليومية'
+          : 'Masterpiece classical verses with word roots, context, and life takeaways'
+      }
+      icon={<Feather className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-3xl"
+      contentClassName="p-4 sm:p-6 space-y-4"
+    >
+      {/* Search & Themes Filter */}
+      <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-3 border-b border-plum-border/70 dark:border-white/10 space-y-2.5 bg-opaline-canvas/95 dark:bg-zinc-950/95">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isAr ? 'ابحث عن بيت، شاعر (المتنبي، الشافعي)، أو كلمة معينة...' : 'Search verse, poet, or keyword...'}
-              className="w-full ps-9 pe-4 py-2 text-xs rounded-xl bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-plum-royal/30"
+              className="w-full ps-9 pe-4 py-2.5 min-h-[44px] text-xs rounded-xl bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-plum-royal/30"
             />
           </div>
-
-          {/* Theme Badges Bar */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            {themes.map((th) => (
-              <button
-                key={th.id}
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  setSelectedTheme(th.id);
-                }}
-                className={`touch-target-y px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer active:scale-95 ${
-                  selectedTheme === th.id
-                    ? 'bg-plum-royal text-white shadow-xs'
-                    : 'bg-white dark:bg-plum-deep text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/15 hover:border-solar-gold'
-                }`}
-              >
-                <span>{th.icon}</span>
-                <span>{th.label}</span>
-              </button>
-            ))}
-          </div>
+          <span className="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/30 tabular-nums">
+            {filteredPoems.length} {isAr ? 'بيتاً محققاً' : 'Verses'}
+          </span>
         </div>
 
-        {/* Poems List */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+        {/* Theme Badges Bar */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          {themes.map((th) => (
+            <button
+              key={th.id}
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setSelectedTheme(th.id);
+              }}
+              className={`min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer active:scale-95 ${
+                selectedTheme === th.id
+                  ? 'bg-plum-royal text-white shadow-xs'
+                  : 'bg-white dark:bg-plum-deep text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/15 hover:border-solar-gold'
+              }`}
+            >
+              <span>{th.icon}</span>
+              <span>{th.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Poems List */}
+      <div className="space-y-4">
           {filteredPoems.length === 0 ? (
             <div className="py-12 text-center text-zinc-400 dark:text-zinc-500">
               <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-50" />
@@ -269,7 +239,7 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                       className="text-base sm:text-xl font-bold font-serif text-plum-deep dark:text-solar-gold-soft poetic-calligraphy tashkeel-text select-text leading-[2.5] space-y-2 py-1"
                     >
                       {item.verse.split('\n').map((line, lIdx) => (
-                        <p key={lIdx} className="px-1 break-words">
+                        <p key={lIdx} className="px-1 break-words leading-[2.5]">
                           {line}
                         </p>
                       ))}
@@ -345,8 +315,7 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
               );
             })
           )}
-        </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };

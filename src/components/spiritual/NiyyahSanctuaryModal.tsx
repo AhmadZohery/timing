@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  X,
   Compass,
   Briefcase,
   GraduationCap,
@@ -11,6 +10,7 @@ import {
   Copy,
   Flame,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
@@ -183,8 +183,6 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
     }
   }, [initialPillar]);
 
-  if (!isOpen) return null;
-
   const toggleIntention = (id: string) => {
     soundSynth.playTactileClick();
     haptic.vibrateLight();
@@ -271,63 +269,73 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
   const activeConfig = pillarsConfig.find((p) => p.id === activePillar)!;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={isAr ? 'محراب تجديد النية والاحتساب' : 'Niyyah & Consecration Sanctuary'}
-        className="relative w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl bg-[#faf8f5] dark:bg-[#0c0d12] border border-amber-900/20 dark:border-amber-500/20 shadow-2xl text-slate-900 dark:text-zinc-100 overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header Bar */}
-        <div className="p-4 sm:p-5 border-b border-amber-900/10 dark:border-white/10 bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-transparent flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-700 dark:text-amber-400">
-              <Compass className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                  {isAr ? 'محرك استحضار النوايا الأربع' : 'The 4 Pillars of Intention'}
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold">
-                  {isAr ? 'تحويل العادات إلى عبادات' : 'Habit to Worship'}
-                </span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100">
-                {isAr ? 'محراب تجديد النية والاحتساب' : 'Niyyah & Consecration Sanctuary'}
-              </h2>
-            </div>
-          </div>
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="niyyah-sanctuary"
+      title={isAr ? 'محراب تجديد النية والاحتساب' : 'Niyyah & Consecration Sanctuary'}
+      subtitle={isAr ? 'تحويل العادات إلى عبادات • أركان النية الأربع' : 'Habit to Worship • The 4 Pillars of Intention'}
+      icon={<Compass className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-6 space-y-4"
+      footer={
+        <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={handleCopyPledge}
+            className="tap-spring min-h-[44px] py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            {isCopied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+            <span>{isCopied ? (isAr ? 'تم نسخ الميثاق' : 'Copied!') : isAr ? 'نسخ ميثاق النية' : 'Copy Pledge'}</span>
+          </button>
 
           <button
-            onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            type="button"
+            onClick={handleLockNiyyah}
+            disabled={selectedIntentions.length === 0}
+            className={`tap-spring min-h-[44px] py-2.5 px-5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-md active:scale-95 tabular-nums ${
+              isLockedToday
+                ? 'bg-emerald-jewel/25 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/40'
+                : 'bg-emerald-jewel hover:brightness-110 text-white shadow-emerald-jewel/25'
+            }`}
           >
-            <X className="w-5 h-5" />
+            {isLockedToday ? <Check className="w-4 h-4" /> : <Flame className="w-4 h-4" />}
+            <span>
+              {isLockedToday
+                ? isAr
+                  ? 'عُقدت نية اليوم بنجاح ✓'
+                  : 'Intention Consecrated Today ✓'
+                : isAr
+                ? `عقد النية اليومية (${selectedIntentions.length} نوايا)`
+                : `Consecrate Intention (${selectedIntentions.length})`}
+            </span>
           </button>
         </div>
-
-        {/* Central Prophetic Hadith Banner */}
-        <div className="px-4 sm:px-6 pt-4">
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-500/20 text-center space-y-1">
-            <p dir="rtl" lang="ar" className="text-xs sm:text-sm font-serif font-bold text-amber-950 dark:text-amber-200 tashkeel-text select-text">
-              «إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى»
-            </p>
-            <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80">
-              {isAr
-                ? 'بالنية الصالحة تنقلب نومك، وأكلك، وسعيك في الرزق، وعرق تمرينك إلى حسنات في صحيفتك.'
-                : 'With sincere intention, your sleep, food, work, and workout sweat become worship on your scale.'}
-            </p>
+      }
+    >
+      <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-4">
+        {/* Central Prophetic Hadith Hero Banner */}
+        <div className="plum-cockpit rounded-3xl p-4 text-white text-center space-y-1.5">
+          <div className="flex items-center justify-center gap-2 flex-wrap">
+            <span className="text-[11px] font-bold text-solar-gold-soft">
+              {isAr ? 'محرك استحضار النوايا الأربع' : 'The 4 Pillars of Intention'}
+            </span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-jewel/35 text-emerald-mist font-bold border border-emerald-jewel/50">
+              {isAr ? 'تحويل العادات إلى عبادات' : 'Habit to Worship'}
+            </span>
           </div>
+          <p dir="rtl" lang="ar" className="text-sm sm:text-base font-quran font-bold text-white leading-[2.2] tashkeel-text select-text">
+            «إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى»
+          </p>
+          <p className="text-xs text-white/80">
+            {isAr
+              ? 'بالنية الصالحة تنقلب نومك، وأكلك، وسعيك في الرزق، وعرق تمرينك إلى حسنات في صحيفتك.'
+              : 'With sincere intention, your sleep, food, work, and workout sweat become worship on your scale.'}
+          </p>
         </div>
 
         {/* 4 Pillars Navigation Bar */}
-        <div className="px-4 sm:px-6 pt-3">
+        <div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {pillarsConfig.map((p) => {
               const Icon = p.icon;
@@ -339,38 +347,39 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
               return (
                 <button
                   key={p.id}
+                  type="button"
                   onClick={() => {
                     soundSynth.playTactileClick();
                     haptic.vibrateLight();
                     setActivePillar(p.id);
                   }}
-                  className={`p-2.5 rounded-2xl border text-start transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                  className={`min-h-[44px] p-2.5 rounded-2xl border text-start transition-all cursor-pointer flex flex-col justify-between gap-2 ${
                     isActive
-                      ? 'bg-white dark:bg-zinc-800 border-amber-500/50 shadow-sm ring-1 ring-amber-500/30'
-                      : 'bg-black/[0.02] dark:bg-white/[0.02] border-slate-200/80 dark:border-zinc-800 hover:bg-white/50'
+                      ? 'bg-white dark:bg-zinc-800 border-solar-gold/60 shadow-sm ring-1 ring-solar-gold/30'
+                      : 'opaline-glass hover:bg-white/60 dark:hover:bg-white/5'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <div
                       className={`p-1.5 rounded-xl ${
                         isActive
-                          ? 'bg-amber-500 text-white'
-                          : 'bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'
+                          ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep'
+                          : 'bg-plum-soft dark:bg-zinc-800 text-plum-royal dark:text-zinc-400'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                     </div>
                     {count > 0 && (
-                      <span className="text-[10px] font-mono font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
+                      <span className="text-[10px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-full bg-emerald-mist dark:bg-emerald-jewel/25 text-emerald-jewel dark:text-emerald-300">
                         {count} عقد
                       </span>
                     )}
                   </div>
                   <div>
-                    <span className="text-xs font-black block truncate text-slate-900 dark:text-zinc-100">
+                    <span className="text-xs font-bold block truncate text-plum-deep dark:text-zinc-100">
                       {isAr ? p.labelAr : p.labelEn}
                     </span>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium block truncate">
+                    <span className="text-[10px] text-plum-royal/70 dark:text-zinc-400 font-medium block truncate">
                       {isAr ? p.tagAr : p.tagEn}
                     </span>
                   </div>
@@ -381,17 +390,17 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
         </div>
 
         {/* Intentions List for Active Pillar */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-3 scrollbar-thin">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold text-plum-deep dark:text-zinc-300 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-solar-gold" />
               <span>
                 {isAr
                   ? `نوايا ${activeConfig.labelAr} (حدد ما تستحضره في قلبك اليوم)`
                   : `Intentions for ${activeConfig.labelEn}`}
               </span>
             </h3>
-            <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+            <span className="text-[11px] text-plum-royal/70 dark:text-zinc-400 font-mono tabular-nums shrink-0">
               {currentPillarIntentions.filter((i) => selectedIntentions.includes(i.id)).length} /{' '}
               {currentPillarIntentions.length}
             </span>
@@ -414,8 +423,8 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
                   }}
                   className={`p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden group ${
                     isSelected
-                      ? 'bg-emerald-500/10 dark:bg-emerald-950/20 border-emerald-500/40 ring-1 ring-emerald-500/20'
-                      : 'bg-white dark:bg-zinc-900/80 border-slate-200 dark:border-zinc-800 hover:border-slate-300'
+                      ? 'bg-emerald-mist/80 dark:bg-emerald-jewel/15 border-emerald-jewel/40 ring-1 ring-emerald-jewel/20'
+                      : 'opaline-glass hover:border-plum-royal/30'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -424,13 +433,13 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
                         <span
                           className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 text-xs transition-colors ${
                             isSelected
-                              ? 'bg-emerald-600 text-white font-black'
-                              : 'border border-slate-300 dark:border-zinc-700 text-transparent'
+                              ? 'bg-emerald-jewel text-white font-bold'
+                              : 'border border-plum-border dark:border-zinc-700 text-transparent'
                           }`}
                         >
                           <Check className="w-3.5 h-3.5" />
                         </span>
-                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 leading-snug">
+                        <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100 leading-snug">
                           {isAr ? item.textAr : item.textEn}
                         </h4>
                       </div>
@@ -438,7 +447,7 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
                       <p
                         dir={isAr ? 'rtl' : 'ltr'}
                         lang={isAr ? 'ar' : 'en'}
-                        className="text-[11px] text-amber-900/80 dark:text-amber-300/80 font-serif tashkeel-text text-start ps-7 select-text"
+                        className="text-xs text-solar-gold-ink dark:text-solar-gold-soft font-quran leading-[2.2] tashkeel-text text-start ps-7 select-text"
                       >
                         {isAr ? item.evidenceAr : item.evidenceEn}
                       </p>
@@ -446,7 +455,7 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
                       <div
                         dir="rtl"
                         lang="ar"
-                        className="text-[10px] text-slate-500 dark:text-zinc-400 text-start ps-7 italic select-text"
+                        className="text-[11px] text-plum-royal/75 dark:text-zinc-400 text-start ps-7 leading-relaxed select-text"
                       >
                         {item.scholarAr}
                       </div>
@@ -457,41 +466,7 @@ export const NiyyahSanctuaryModal: React.FC<NiyyahSanctuaryModalProps> = ({
             })}
           </div>
         </div>
-
-        {/* Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-amber-900/10 dark:border-white/10 bg-white/70 dark:bg-zinc-900/80 backdrop-blur-sm flex flex-wrap items-center justify-between gap-3">
-          <button
-            onClick={handleCopyPledge}
-            className="tap-spring py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
-          >
-            {isCopied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-            <span>{isCopied ? (isAr ? 'تم نسخ الميثاق' : 'Copied!') : isAr ? 'نسخ ميثاق النية' : 'Copy Pledge'}</span>
-          </button>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleLockNiyyah}
-              disabled={selectedIntentions.length === 0}
-              className={`tap-spring py-2.5 px-5 rounded-2xl text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-md active:scale-95 ${
-                isLockedToday
-                  ? 'bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
-                  : 'bg-gradient-to-r from-amber-600 via-amber-700 to-emerald-700 hover:from-amber-500 hover:to-emerald-600 text-white shadow-amber-600/20'
-              }`}
-            >
-              {isLockedToday ? <Check className="w-4 h-4" /> : <Flame className="w-4 h-4" />}
-              <span>
-                {isLockedToday
-                  ? isAr
-                    ? 'عُقدت نية اليوم بنجاح ✓'
-                    : 'Intention Consecrated Today ✓'
-                  : isAr
-                  ? `عقد النية اليومية (${selectedIntentions.length} نوايا)`
-                  : `Consecrate Intention (${selectedIntentions.length})`}
-              </span>
-            </button>
-          </div>
-        </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };

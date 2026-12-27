@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { measureElement as defaultMeasureElement, useVirtualizer } from '@tanstack/react-virtual';
 import {
-  X,
   Calendar as CalendarIcon,
   Flame,
   Clock,
@@ -19,6 +18,7 @@ import type { DailyLog, StationId } from '../../types';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface HistoryArchiveModalProps {
   isOpen: boolean;
@@ -267,90 +267,85 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
     GRAND_REWARD_STATE: { ar: 'التتويج ومكافأة اليوم', en: 'Grand Reward & Victory' },
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 animate-fade-in">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-plum-deep/70 backdrop-blur-sm cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-5xl max-h-[92vh] rounded-3xl bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 shadow-2xl flex flex-col overflow-hidden">
-        {/* Top Header */}
-        <div className="p-4 sm:p-5 plum-cockpit border-b border-white/10 flex items-center justify-between text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-jewel/35 text-emerald-mist border border-emerald-mist/30">
-              <CalendarIcon className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                {t('archive_modal_title')}
-                <span className="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-emerald-jewel/30 text-emerald-mist border border-emerald-mist/30">
-                  {dailyLogs.length} {isAr ? 'يوماً مسجلاً' : 'Days Tracked'}
-                </span>
-              </h3>
-              <p className="text-xs text-plum-soft/90">
-                {t('archive_modal_sub')}
-              </p>
-            </div>
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="history-archive"
+      title={t('archive_modal_title')}
+      subtitle={t('archive_modal_sub')}
+      icon={<CalendarIcon className="w-5 h-5" />}
+      headerActions={
+        <span className="hidden sm:inline-flex items-center text-[11px] font-semibold tabular-nums px-2.5 py-1 rounded-full bg-emerald-jewel/30 text-emerald-mist border border-emerald-mist/30">
+          {dailyLogs.length} {isAr ? 'يوماً مسجلاً' : 'Days Tracked'}
+        </span>
+      }
+      footer={
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-2 min-w-0">
+            <Sparkles className="w-4 h-4 text-emerald-jewel dark:text-emerald-300 shrink-0" />
+            <span className="truncate">
+              {isAr
+                ? 'البيانات محفوظة بالكامل في جهازك بدون أي اشتراكات أو خوادم خارجية'
+                : 'All history is preserved locally on device (Zero-Cloud / 100% Free)'}
+            </span>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/10 hover:bg-white/20 text-plum-soft hover:text-white transition-colors cursor-pointer"
+            className="min-h-[44px] py-2 px-5 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep dark:hover:bg-solar-gold/90 text-white text-xs font-bold transition-all cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            {t('close_archive')}
           </button>
         </div>
+      }
+      desktopMaxWidthClassName="max-w-5xl"
+      contentClassName="p-4 sm:p-6 space-y-6"
+    >
+      {/* Sticky Tab Navigation */}
+      <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 pt-2 flex items-center gap-2 bg-opaline-canvas/95 dark:bg-zinc-950/95 backdrop-blur-sm border-b border-plum-border/70 dark:border-white/10 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          onClick={() => setActiveTab('calendar')}
+          className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
+            activeTab === 'calendar'
+              ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300 bg-opaline-canvas dark:bg-zinc-950 rounded-t-lg'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-plum-royal dark:hover:text-zinc-200'
+          }`}
+        >
+          <CalendarDays className="w-4 h-4" />
+          <span>{t('calendar_tab')}</span>
+        </button>
 
-        {/* Tab Navigation */}
-        <div className="px-4 pt-3 border-b border-plum-border dark:border-white/10 flex items-center gap-2 bg-plum-soft/40 dark:bg-zinc-900/50">
-          <button
-            onClick={() => setActiveTab('calendar')}
-            className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-              activeTab === 'calendar'
-                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300 bg-opaline-canvas dark:bg-zinc-950 rounded-t-lg'
-                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-plum-royal dark:hover:text-zinc-200'
-            }`}
-          >
-            <CalendarDays className="w-4 h-4" />
-            <span>{t('calendar_tab')}</span>
-          </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('heatmap')}
+          className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
+            activeTab === 'heatmap'
+              ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300 bg-opaline-canvas dark:bg-zinc-950 rounded-t-lg'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-plum-royal dark:hover:text-zinc-200'
+          }`}
+        >
+          <Flame className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
+          <span>{t('heatmap_tab')}</span>
+        </button>
 
-          <button
-            onClick={() => setActiveTab('heatmap')}
-            className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-              activeTab === 'heatmap'
-                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300 bg-opaline-canvas dark:bg-zinc-950 rounded-t-lg'
-                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-plum-royal dark:hover:text-zinc-200'
-            }`}
-          >
-            <Flame className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
-            <span>{t('heatmap_tab')}</span>
-          </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('analytics')}
+          className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
+            activeTab === 'analytics'
+              ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300 bg-opaline-canvas dark:bg-zinc-950 rounded-t-lg'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-plum-royal dark:hover:text-zinc-200'
+          }`}
+        >
+          <BarChart3 className="w-4 h-4 text-plum-royal dark:text-plum-border" />
+          <span>{t('analytics_tab')}</span>
+        </button>
+      </div>
 
-          <button
-            onClick={() => setActiveTab('analytics')}
-            className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-              activeTab === 'analytics'
-                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300 bg-opaline-canvas dark:bg-zinc-950 rounded-t-lg'
-                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-plum-royal dark:hover:text-zinc-200'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4 text-plum-royal dark:text-plum-border" />
-            <span>{t('analytics_tab')}</span>
-          </button>
-        </div>
-
-        {/* Modal Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
-          {/* TAB 1: MONTHLY CALENDAR */}
+      {/* TAB 1: MONTHLY CALENDAR */}
           {activeTab === 'calendar' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Calendar Grid Column */}
@@ -798,23 +793,6 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
               </div>
             </div>
           )}
-        </div>
-
-        {/* Modal Bottom Footer */}
-        <div className="p-4 border-t border-plum-border dark:border-white/10 flex items-center justify-between bg-plum-soft/40 dark:bg-zinc-900/60">
-          <div className="text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-jewel dark:text-emerald-300" />
-            <span>{isAr ? 'البيانات محفوظة بالكامل في جهازك بدون أي اشتراكات أو خوادم خارجية' : 'All history is preserved locally on device (Zero-Cloud / 100% Free)'}</span>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="min-h-[44px] py-2 px-5 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep dark:hover:bg-solar-gold/90 text-white text-xs font-bold transition-all cursor-pointer"
-          >
-            {t('close_archive')}
-          </button>
-        </div>
-      </div>
-    </div>
+    </PageScreen>
   );
 };

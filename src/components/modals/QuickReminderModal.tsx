@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  X,
   Bell,
   Clock,
   Plus,
@@ -25,7 +24,6 @@ import {
   Radio,
   Check,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
@@ -47,6 +45,7 @@ import { speechService } from '../../services/speechService';
 import { localIntelligence, type LocalReminderNLPResult } from '../../services/localIntelligenceEngine';
 import { formatLocalDate } from '../../utils/gamification';
 import { notify } from '../../ui/toast';
+import { AdaptiveSheetModal } from '../../ui/AdaptiveSheetModal';
 
 interface QuickReminderModalProps {
   isOpen: boolean;
@@ -455,8 +454,6 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
     return feed.sort((a, b) => a.sortMs - b.sortMs);
   }, [userState, reminders, isAr]);
 
-  if (!isOpen) return null;
-
   const handleAddMinutes = (mins: number) => {
     soundSynth.playTactileClick();
     haptic.vibrateLight();
@@ -598,128 +595,120 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
 
   const enabledRemindersCount = reminders.filter((r) => r.enabled).length;
 
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    onClose();
+  };
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={isAr ? 'مركز الإشعارات والمنبهات الذكي' : 'Smart Notifications & Alarms Hub'}
-      className="fixed inset-0 z-[90] flex items-center justify-center p-2.5 sm:p-4 animate-fade-in"
+    <AdaptiveSheetModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={isAr ? 'مركز الإشعارات والمنبهات الذكي' : 'Smart Notifications & Alarms Hub'}
+      subtitle={
+        isAr
+          ? 'منبهات الصلاة، الأذان، التذكيرات الصوتية، ورنين قفل الشاشة'
+          : 'Prayer Adhan, voice alarms, and lockscreen notifications'
+      }
+      headerActions={
+        <span
+          className={`text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${
+            notifPerm === 'granted'
+              ? 'bg-emerald-mist text-emerald-jewel'
+              : 'bg-solar-gold text-plum-deep'
+          }`}
+        >
+          {notifPerm === 'granted'
+            ? isAr
+              ? 'مفعّل بالخلفية ✓'
+              : 'Active ✓'
+            : isAr
+            ? 'بانتظار التفعيل 🔔'
+            : 'Needs Permission'}
+        </span>
+      }
+      variant="light"
+      snapPoints={[0.6, 0.92]}
+      initialSnap={1}
+      backHandlerId="app-quick-reminder"
+      maxWidthClassName="max-w-xl"
+      closeLabel={isAr ? 'إغلاق' : 'Close'}
+      contentClassName="space-y-4 bg-opaline-canvas dark:bg-zinc-950"
     >
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-plum-deep/65 backdrop-blur-sm cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-
-      <motion.div
-        initial={{ opacity: 0, y: 28, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 20, scale: 0.97 }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-xl max-h-[90dvh] flex flex-col rounded-[32px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 shadow-2xl overflow-hidden"
-      >
-        {/* ============================================================ */}
-        {/* 1. EDITION 3 PLUM COCKPIT COMMAND HEADER                     */}
-        {/* ============================================================ */}
-        <div className="plum-cockpit text-white p-4 sm:p-5 border-0 border-b border-solar-gold/25 space-y-3.5 shrink-0">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-solar-gold/20 border border-solar-gold/35 text-solar-gold flex items-center justify-center shadow-inner shrink-0">
-                <Bell className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm sm:text-base font-bold text-white truncate">
-                    {isAr ? 'مركز الإشعارات والمنبهات الذكي' : 'Smart Notifications & Alarms Hub'}
-                  </h3>
-                  <span
-                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                      notifPerm === 'granted'
-                        ? 'bg-emerald-mist text-emerald-jewel'
-                        : 'bg-solar-gold text-plum-deep'
-                    }`}
-                  >
-                    {notifPerm === 'granted'
-                      ? isAr
-                        ? 'مفعّل بالخلفية ✓'
-                        : 'Active ✓'
-                      : isAr
-                      ? 'بانتظار التفعيل 🔔'
-                      : 'Needs Permission'}
-                  </span>
-                </div>
-                <p className="text-[11px] text-white/75 truncate mt-0.5">
-                  {isAr
-                    ? 'منبهات الصلاة، الأذان، التذكيرات الصوتية، ورنين قفل الشاشة'
-                    : 'Prayer Adhan, voice alarms, and lockscreen notifications'}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                onClose();
-              }}
-              aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-95"
-            >
-              <X className="w-5 h-5" />
-            </button>
+      {/* ============================================================ */}
+      {/* 1. EDITION 3 PLUM COCKPIT COMMAND HERO + TAB SWITCHER        */}
+      {/* ============================================================ */}
+      <div className="plum-cockpit rounded-3xl p-4 text-white space-y-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-solar-gold/20 border border-solar-gold/35 text-solar-gold flex items-center justify-center shadow-inner shrink-0">
+            <Bell className="w-5 h-5" />
           </div>
-
-          {/* 3-Tab Pill Switcher inside Plum Cockpit Header */}
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-white/10 border border-white/12">
-            {[
-              {
-                id: 'alarms' as NotificationHubTab,
-                labelAr: `🔔 المنبهات (${enabledRemindersCount})`,
-                labelEn: `🔔 Alarms (${enabledRemindersCount})`,
-              },
-              {
-                id: 'schedule' as NotificationHubTab,
-                labelAr: '📡 جدول الإشعارات',
-                labelEn: '📡 Live Schedule',
-              },
-              {
-                id: 'sounds' as NotificationHubTab,
-                labelAr: '🎵 الأذان والنغمات',
-                labelEn: '🎵 Adhan & Tones',
-              },
-            ].map((tItem) => {
-              const isActive = activeTab === tItem.id;
-              return (
-                <button
-                  key={tItem.id}
-                  type="button"
-                  onClick={() => {
-                    soundSynth.playTactileClick();
-                    haptic.vibrateLight();
-                    setActiveTab(tItem.id);
-                  }}
-                  className={`min-h-[44px] py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer truncate tabular-nums ${
-                    isActive
-                      ? 'bg-white text-plum-deep shadow-sm'
-                      : 'text-white/75 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  {isAr ? tItem.labelAr : tItem.labelEn}
-                </button>
-              );
-            })}
+          <div className="min-w-0">
+            <p className="text-xs sm:text-sm font-bold text-white truncate">
+              {isAr ? 'لوحة التحكم بالتنبيهات والصوت' : 'Alerts & Audio Control'}
+            </p>
+            <p className="text-[11px] text-white/75 truncate mt-0.5 tabular-nums">
+              {isAr
+                ? `${enabledRemindersCount} منبه مخصص نشط • ${upcomingScheduleFeed.length} تنبيه خلال 24 ساعة`
+                : `${enabledRemindersCount} active custom alarms • ${upcomingScheduleFeed.length} alerts in 24h`}
+            </p>
           </div>
         </div>
 
-        {/* ============================================================ */}
-        {/* 2. SCROLLABLE CONTENT BODY                                   */}
-        {/* ============================================================ */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        {/* 3-Tab Pill Switcher inside Plum Cockpit Hero */}
+        <div role="tablist" className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-white/10 border border-white/12">
+          {[
+            {
+              id: 'alarms' as NotificationHubTab,
+              Icon: Bell,
+              labelAr: `المنبهات (${enabledRemindersCount})`,
+              labelEn: `Alarms (${enabledRemindersCount})`,
+            },
+            {
+              id: 'schedule' as NotificationHubTab,
+              Icon: Radio,
+              labelAr: 'الجدول',
+              labelEn: 'Schedule',
+            },
+            {
+              id: 'sounds' as NotificationHubTab,
+              Icon: Volume2,
+              labelAr: 'الأذان',
+              labelEn: 'Adhan',
+            },
+          ].map((tItem) => {
+            const isActive = activeTab === tItem.id;
+            const TabIcon = tItem.Icon;
+            return (
+              <button
+                key={tItem.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  haptic.vibrateLight();
+                  setActiveTab(tItem.id);
+                }}
+                className={`min-h-[44px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 whitespace-normal leading-tight text-center tabular-nums ${
+                  isActive
+                    ? 'bg-white text-plum-deep shadow-sm'
+                    : 'text-white/75 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                <TabIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{isAr ? tItem.labelAr : tItem.labelEn}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* 2. TAB CONTENT BODY                                          */}
+      {/* ============================================================ */}
+      <div className="space-y-4">
           {/* ========================================================== */}
           {/* TAB 1: ALARMS & SMART VOICE REMINDERS                      */}
           {/* ========================================================== */}
@@ -1303,8 +1292,7 @@ export const QuickReminderModal: React.FC<QuickReminderModalProps> = ({
               </div>
             </div>
           )}
-        </div>
-      </motion.div>
-    </div>
+      </div>
+    </AdaptiveSheetModal>
   );
 };

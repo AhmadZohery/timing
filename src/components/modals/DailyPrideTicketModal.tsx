@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  X,
   Copy,
   Sparkles,
   Flame,
@@ -16,6 +15,7 @@ import type { DailyLog, UserState } from '../../types';
 import { PERSONA_CONFIGS } from '../../utils/lifestyleEngine';
 import { WIRD_PRESETS } from '../../utils/spiritualWirdEngine';
 import { notify } from '../../ui/toast';
+import { AdaptiveSheetModal } from '../../ui/AdaptiveSheetModal';
 
 interface DailyPrideTicketModalProps {
   isOpen: boolean;
@@ -33,8 +33,6 @@ export const DailyPrideTicketModal: React.FC<DailyPrideTicketModalProps> = ({
   const { language } = useTranslation();
   const isAr = language === 'ar';
   const [hideWorshipDetails, setHideWorshipDetails] = useState(true);
-
-  if (!isOpen) return null;
 
   const todayStr = new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
     weekday: 'long',
@@ -100,162 +98,159 @@ ${worshipSection}
       });
   };
 
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    onClose();
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in transition-colors">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-md rounded-3xl bg-gradient-to-b from-[#11131a] via-[#161a26] to-[#0c0e14] border border-amber-500/40 p-5 sm:p-7 shadow-2xl overflow-hidden flex flex-col items-center space-y-5 max-h-[95vh] overflow-y-auto">
-        {/* Golden ambient aura */}
-        <div className="absolute -top-20 -right-20 w-60 h-60 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-60 h-60 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Close Button */}
+    <AdaptiveSheetModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={isAr ? 'تذكرة فخر اليوم الرسمية' : 'Daily Boarding Pass of Pride'}
+      subtitle={todayStr}
+      variant="obsidian"
+      backHandlerId="app-pride-ticket"
+      maxWidthClassName="max-w-md"
+      closeLabel={isAr ? 'إغلاق' : 'Close'}
+      contentClassName="space-y-4 relative"
+      footer={
         <button
-          onClick={onClose}
-          aria-label={isAr ? 'إغلاق' : 'Close'}
-          className="touch-target absolute top-4 right-4 p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-zinc-700 transition-all cursor-pointer z-10"
+          type="button"
+          onClick={handleCopy}
+          className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all active:scale-98"
         >
-          <X className="w-4 h-4" />
+          <Copy className="w-4 h-4" />
+          <span>{isAr ? 'نسخ تذكرة الحصاد للمشاركة' : 'Copy Pride Ticket'}</span>
         </button>
+      }
+    >
+      {/* Golden ambient aura */}
+      <div className="absolute -top-20 -right-20 w-56 h-56 bg-solar-gold/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-20 -left-20 w-56 h-56 bg-emerald-jewel/15 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Boarding Pass Ticket Header */}
-        <div className="w-full text-center space-y-1 pt-1 z-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>{isAr ? 'تذكرة فخر اليوم الرسمية' : 'Daily Boarding Pass of Pride'}</span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-black text-zinc-100 tracking-tight">
-            مِضـمـار • MIDMAR
-          </h2>
-          <p className="text-xs text-zinc-400 font-mono">{todayStr}</p>
+      {/* Boarding Pass Ticket Brand Strip */}
+      <div className="w-full text-center space-y-1 relative z-10">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-solar-gold/20 border border-solar-gold/40 text-solar-gold-soft text-xs font-mono font-bold shadow-xs">
+          <Sparkles className="w-3.5 h-3.5 text-solar-gold" />
+          <span>{isAr ? 'تذكرة فخر اليوم الرسمية' : 'Daily Boarding Pass of Pride'}</span>
         </div>
+        <p className="text-xl sm:text-2xl font-bold text-white">
+          مِضـمـار • MIDMAR
+        </p>
+        <p className="text-xs text-white/65 font-mono">{todayStr}</p>
+      </div>
 
-        {/* Luxury Ticket Frame */}
-        <div className="w-full rounded-2xl bg-gradient-to-b from-[#181c28] to-[#121520] border-2 border-amber-500/30 p-5 space-y-4 shadow-xl relative z-10">
-          {/* Perforated edge effect */}
-          <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#11131a] border-r border-amber-500/30" />
-          <div className="absolute -right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#11131a] border-l border-amber-500/30" />
-
-          {/* Persona Strip */}
-          <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">{persona.badge.split(' ')[0]}</span>
-              <div>
-                <span className="text-[10px] text-zinc-400 font-mono uppercase block">نمط الحياة</span>
-                <span className="text-xs sm:text-sm font-bold text-zinc-200">{isAr ? persona.titleAr : persona.titleEn}</span>
-              </div>
-            </div>
-            <div className="text-end">
-              <span className="text-[10px] text-zinc-400 font-mono uppercase block">الشعلة المتواصلة</span>
-              <div className="flex items-center gap-1 text-xs font-mono font-bold text-amber-400">
-                <Flame className="w-3.5 h-3.5 fill-amber-400" />
-                <span>{streakDays} أيام</span>
-              </div>
+      {/* Luxury Ticket Frame */}
+      <div className="w-full rounded-2xl bg-black/25 border-2 border-solar-gold/30 p-5 space-y-4 shadow-xl relative z-10">
+        {/* Persona Strip */}
+        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">{persona.badge.split(' ')[0]}</span>
+            <div>
+              <span className="text-[11px] text-white/60 uppercase block">نمط الحياة</span>
+              <span className="text-xs sm:text-sm font-bold text-white">{isAr ? persona.titleAr : persona.titleEn}</span>
             </div>
           </div>
-
-          {/* Core Accomplishment Pillars */}
-          <div className="grid grid-cols-2 gap-3 py-1">
-            {/* Prayers */}
-            <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800/80">
-              <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold mb-1">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>الصلوات المكتوبة</span>
-              </div>
-              <span className={`font-mono font-black text-zinc-100 ${hideWorshipDetails ? 'text-xs text-emerald-400/90' : 'text-xl'}`}>
-                {hideWorshipDetails ? '🔒 سريرة خبيئة' : `${onTimePrayers} / 5`}
-              </span>
+          <div className="text-end">
+            <span className="text-[11px] text-white/60 uppercase block">الشعلة المتواصلة</span>
+            <div className="flex items-center gap-1 text-xs font-mono font-bold text-solar-gold tabular-nums">
+              <Flame className="w-3.5 h-3.5 fill-solar-gold" />
+              <span>{streakDays} أيام</span>
             </div>
-
-            {/* Wird */}
-            <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800/80">
-              <div className="flex items-center gap-1.5 text-xs text-amber-400 font-semibold mb-1">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>الورد القرآني</span>
-              </div>
-              <span className={`font-mono font-black text-zinc-100 ${hideWorshipDetails ? 'text-xs text-amber-400/90' : 'text-xl'}`}>
-                {hideWorshipDetails ? (
-                  '🔒 سريرة خبيئة'
-                ) : (
-                  <>
-                    {quranPages} <span className="text-xs text-zinc-400 font-normal">صفحة</span>
-                  </>
-                )}
-              </span>
-            </div>
-
-            {/* Focus */}
-            <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800/80">
-              <div className="flex items-center gap-1.5 text-xs text-sky-400 font-semibold mb-1">
-                <Clock className="w-3.5 h-3.5" />
-                <span>التركيز العميق</span>
-              </div>
-              <span className="text-xl font-mono font-black text-zinc-100">
-                {focusMinutes} <span className="text-xs text-zinc-400 font-normal">دقيقة</span>
-              </span>
-            </div>
-
-            {/* XP Points */}
-            <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800/80">
-              <div className="flex items-center gap-1.5 text-xs text-purple-400 font-semibold mb-1">
-                <Award className="w-3.5 h-3.5" />
-                <span>نقاط الشرف</span>
-              </div>
-              <span className="text-xl font-mono font-black text-purple-300">+{totalPoints}</span>
-            </div>
-          </div>
-
-          {/* Inspirational Golden Seal Quote */}
-          <div className="pt-2 border-t border-dashed border-zinc-800 text-center">
-            <p className="text-[11px] text-amber-300/80 font-serif italic">
-              "الحمد لله الذي بنعمته تتم الصالحات • أستغفر الله من التقصير والسهو"
-            </p>
           </div>
         </div>
 
-        {/* Sacred Tazkiyah Privacy Shield Toggle */}
-        <div className="w-full flex items-center justify-between p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs z-10">
-          <span className="text-zinc-300 font-medium flex items-center gap-1.5">
-            <span>🛡️</span>
-            <span>حراسة الإخلاص والسرائر (إخفاء أرقام العبادات عند المشاركة)</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              setHideWorshipDetails(!hideWorshipDetails);
-            }}
-            className={`w-10 h-6 rounded-full transition-colors relative cursor-pointer ${
-              hideWorshipDetails ? 'bg-emerald-600' : 'bg-zinc-700'
+        {/* Core Accomplishment Pillars */}
+        <div className="grid grid-cols-2 gap-3 py-1">
+          {/* Prayers */}
+          <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
+            <div className="flex items-center gap-1.5 text-xs text-emerald-mist font-semibold mb-1">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>الصلوات المكتوبة</span>
+            </div>
+            <span className={`font-mono font-bold tabular-nums text-white ${hideWorshipDetails ? 'text-xs text-emerald-mist/90' : 'text-xl'}`}>
+              {hideWorshipDetails ? '🔒 سريرة خبيئة' : `${onTimePrayers} / 5`}
+            </span>
+          </div>
+
+          {/* Wird */}
+          <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
+            <div className="flex items-center gap-1.5 text-xs text-solar-gold font-semibold mb-1">
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>الورد القرآني</span>
+            </div>
+            <span className={`font-mono font-bold tabular-nums text-white ${hideWorshipDetails ? 'text-xs text-solar-gold-soft/90' : 'text-xl'}`}>
+              {hideWorshipDetails ? (
+                '🔒 سريرة خبيئة'
+              ) : (
+                <>
+                  {quranPages} <span className="text-xs text-white/65 font-normal">صفحة</span>
+                </>
+              )}
+            </span>
+          </div>
+
+          {/* Focus */}
+          <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
+            <div className="flex items-center gap-1.5 text-xs text-sky-300 font-semibold mb-1">
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              <span>التركيز العميق</span>
+            </div>
+            <span className="text-xl font-mono font-bold tabular-nums text-white">
+              {focusMinutes} <span className="text-xs text-white/65 font-normal">دقيقة</span>
+            </span>
+          </div>
+
+          {/* XP Points */}
+          <div className="p-3 rounded-xl bg-white/[0.06] border border-white/10">
+            <div className="flex items-center gap-1.5 text-xs text-plum-soft font-semibold mb-1">
+              <Award className="w-3.5 h-3.5 shrink-0" />
+              <span>نقاط الشرف</span>
+            </div>
+            <span className="text-xl font-mono font-bold tabular-nums text-plum-soft">+{totalPoints}</span>
+          </div>
+        </div>
+
+        {/* Inspirational Golden Seal Quote */}
+        <div className="pt-2 border-t border-dashed border-white/15 text-center">
+          <p className="text-[11px] text-solar-gold-soft/85 font-serif italic">
+            "الحمد لله الذي بنعمته تتم الصالحات • أستغفر الله من التقصير والسهو"
+          </p>
+        </div>
+      </div>
+
+      {/* Sacred Tazkiyah Privacy Shield Toggle */}
+      <div className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.06] border border-white/10 text-xs relative z-10">
+        <span className="text-white/90 font-medium flex items-center gap-1.5">
+          <span>🛡️</span>
+          <span>حراسة الإخلاص والسرائر (إخفاء أرقام العبادات عند المشاركة)</span>
+        </span>
+        <button
+          type="button"
+          aria-pressed={hideWorshipDetails}
+          aria-label={isAr ? 'إخفاء أرقام العبادات عند المشاركة' : 'Hide worship details when sharing'}
+          onClick={() => {
+            soundSynth.playTactileClick();
+            haptic.vibrateLight();
+            setHideWorshipDetails(!hideWorshipDetails);
+          }}
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0 cursor-pointer"
+        >
+          <span
+            className={`w-10 h-6 rounded-full transition-colors relative block ${
+              hideWorshipDetails ? 'bg-emerald-jewel' : 'bg-white/25'
             }`}
           >
             <span
-              className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
+              className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${
                 hideWorshipDetails ? 'end-1' : 'start-1'
               }`}
             />
-          </button>
-        </div>
-
-        {/* Copy & Share Actions */}
-        <div className="w-full flex items-center gap-3 z-10">
-          <button
-            onClick={handleCopy}
-            className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-black text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all active:scale-98"
-          >
-            <Copy className="w-4 h-4" />
-            <span>{isAr ? 'نسخ تذكرة الحصاد للمشاركة' : 'Copy Pride Ticket'}</span>
-          </button>
-        </div>
+          </span>
+        </button>
       </div>
-    </div>
+    </AdaptiveSheetModal>
   );
 };

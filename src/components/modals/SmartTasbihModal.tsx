@@ -18,6 +18,7 @@ import {
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { PageScreen } from '../../ui/PageScreen';
 import {
   TASBIH_PRESETS,
   type TasbihPresetId,
@@ -341,8 +342,6 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
       if (e.code === 'Space' && (e.target as HTMLElement)?.tagName !== 'INPUT') {
         e.preventDefault();
         handleTap();
-      } else if (e.code === 'Escape') {
-        onClose();
       }
     };
 
@@ -365,72 +364,110 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in transition-colors">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={isAr ? 'المسبحة الذكية' : 'Smart Tasbih'}
-        className="relative z-10 w-full max-w-xl rounded-3xl bg-gradient-to-b from-[#0b0e14] via-[#0f141f] to-[#080a0f] border border-emerald-500/30 p-3.5 sm:p-5 shadow-2xl overflow-y-auto max-h-[92vh] flex flex-col justify-between gap-2.5"
-      >
-        {/* Subtle Ambient Backlight Glow */}
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Top Header Bar */}
-        <div className="w-full flex items-center justify-between z-10 shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-2xl shrink-0">{currentPreset.icon}</span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-black text-zinc-100 truncate">
-                  {isAr ? currentPreset.titleAr : currentPreset.titleEn}
-                </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 hidden sm:inline-block shrink-0">
-                  {currentPreset.badgeAr}
-                </span>
-              </div>
-              {stages.length > 1 && (
-                <p className="text-[11px] font-mono text-emerald-400 font-medium">
-                  {isAr
-                    ? `المرحلة ${stageIndex + 1} من ${stages.length}`
-                    : `Stage ${stageIndex + 1} of ${stages.length}`}
-                </p>
-              )}
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="smart-tasbih"
+      tone="sanctuary"
+      title={isAr ? currentPreset.titleAr : currentPreset.titleEn}
+      subtitle={
+        stages.length > 1
+          ? isAr
+            ? `المرحلة ${stageIndex + 1} من ${stages.length}`
+            : `Stage ${stageIndex + 1} of ${stages.length}`
+          : currentPreset.badgeAr
+      }
+      icon={currentPreset.icon}
+      desktopMaxWidthClassName="max-w-xl"
+      contentClassName="p-0"
+      headerActions={
+        <button
+          type="button"
+          onClick={() => {
+            soundSynth.playTactileClick();
+            haptic.vibrateLight();
+            setIsBlindTapMode(true);
+          }}
+          aria-label="نمط النقرة العمياء للشاشة بالكامل"
+          title="نمط النقرة العمياء للشاشة بالكامل"
+          className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-solar-gold-soft flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <Hand className="w-4 h-4" />
+        </button>
+      }
+      footer={
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between text-xs text-white/80">
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-solar-gold" />
+              <span>
+                {isAr ? 'دورات اليوم:' : 'Today cycles:'}{' '}
+                <strong className="text-white font-mono tabular-nums">
+                  {totalCompletedCycles}
+                </strong>
+              </span>
             </div>
+
+            {stages.length > 1 && (
+              <div className="flex items-center gap-1">
+                {stages.map((_, idx) => (
+                  <div
+                    key={idx}
+                    className={`h-2 rounded-full transition-all ${
+                      idx === stageIndex
+                        ? 'w-5 bg-solar-gold'
+                        : idx < stageIndex
+                        ? 'w-2 bg-emerald-400'
+                        : 'w-2 bg-white/20'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
+            <span className="font-mono font-bold tabular-nums text-emerald-mist">
+              {isTargetMode ? `${count} / ${target}` : `${count}`}
+            </span>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            {/* Blind Tap Fullscreen Mode */}
-            <button
-              onClick={() => {
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                setIsBlindTapMode(true);
-              }}
-              aria-label="نمط النقرة العمياء للشاشة بالكامل"
-              className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-400 border border-zinc-700 transition-all cursor-pointer"
-              title="نمط النقرة العمياء للشاشة بالكامل"
-            >
-              <Hand className="w-4 h-4" />
-            </button>
+          <button
+            type="button"
+            onClick={handleTap}
+            className="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 active:scale-[0.98] text-white font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md select-none touch-manipulation"
+          >
+            <span>{isAr ? '+1 تسبيحة' : '+1 Tasbih'}</span>
+            {isTargetMode && (
+              <span className="font-mono text-sm tabular-nums text-emerald-mist">
+                ({count}/{target})
+              </span>
+            )}
+          </button>
+        </div>
+      }
+    >
+      <div
+        className="relative overflow-x-clip p-3.5 sm:p-5 flex flex-col justify-between gap-2.5"
+        style={{
+          backgroundImage:
+            'radial-gradient(65% 42% at 50% 48%, rgba(18, 110, 85, 0.24) 0%, rgba(212, 155, 53, 0.06) 46%, transparent 74%)',
+        }}
+      >
+        {/* Quick Audio / Haptic / Reset Controls Strip */}
+        <div className="w-full flex items-center justify-between gap-2 z-10 shrink-0">
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-jewel/30 text-emerald-mist border border-emerald-400/30 truncate">
+            {currentPreset.badgeAr}
+          </span>
 
+          <div className="flex items-center gap-1.5 shrink-0">
             {/* Sound Toggle */}
             <button
+              type="button"
               onClick={() => setSoundEnabled((prev) => !prev)}
               aria-label={soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
-              className={`touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl border transition-all cursor-pointer ${
+              className={`min-w-11 min-h-11 flex items-center justify-center p-2 rounded-xl border transition-all cursor-pointer ${
                 soundEnabled
-                  ? 'bg-zinc-800 text-emerald-400 border-zinc-700'
-                  : 'bg-zinc-900 text-zinc-500 border-zinc-800'
+                  ? 'bg-plum-royal/70 text-emerald-mist border-emerald-400/40'
+                  : 'bg-plum-royal/30 text-white/60 border-white/10'
               }`}
               title={soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت'}
             >
@@ -439,12 +476,13 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
 
             {/* Haptic Toggle */}
             <button
+              type="button"
               onClick={() => setHapticEnabled((prev) => !prev)}
               aria-label={hapticEnabled ? 'تعطيل الاهتزاز' : 'تفعيل الاهتزاز'}
-              className={`touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl border transition-all cursor-pointer ${
+              className={`min-w-11 min-h-11 flex items-center justify-center p-2 rounded-xl border transition-all cursor-pointer ${
                 hapticEnabled
-                  ? 'bg-zinc-800 text-amber-400 border-zinc-700'
-                  : 'bg-zinc-900 text-zinc-500 border-zinc-800'
+                  ? 'bg-plum-royal/70 text-solar-gold border-solar-gold/40'
+                  : 'bg-plum-royal/30 text-white/60 border-white/10'
               }`}
               title={hapticEnabled ? 'تعطيل الاهتزاز' : 'تفعيل الاهتزاز'}
             >
@@ -453,60 +491,54 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
 
             {/* Reset Button */}
             <button
+              type="button"
               onClick={handleReset}
               aria-label="تصفير العداد"
-              className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 transition-all cursor-pointer"
+              className="min-w-11 min-h-11 flex items-center justify-center p-2 rounded-xl bg-plum-royal/70 hover:bg-plum-royal text-white/85 border border-white/10 transition-all cursor-pointer"
               title="تصفير العداد"
             >
               <RotateCcw className="w-4 h-4" />
-            </button>
-
-            {/* Close Button */}
-            <button
-              onClick={onClose}
-              aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-zinc-700 transition-all cursor-pointer"
-            >
-              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Admin Community Dhikr Moderation Card (For Ahmad) */}
         {isAdmin && pendingCommunityList.length > 0 && (
-          <div className="w-full p-2.5 rounded-2xl bg-amber-950/40 border border-amber-500/40 space-y-2 z-10 animate-fade-in shadow-md">
-            <div className="flex items-center justify-between text-xs font-bold text-amber-300">
+          <div className="w-full p-2.5 rounded-2xl bg-plum-royal/50 border border-solar-gold/40 space-y-2 z-10 animate-fade-in shadow-md">
+            <div className="flex items-center justify-between text-xs font-bold text-solar-gold-soft">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4" />
+                <ShieldCheck className="w-4 h-4 text-solar-gold" />
                 <span>طلبات الأوراد المجتمعية قيد المراجعة ({pendingCommunityList.length})</span>
               </span>
-              <span className="text-[10px] text-amber-400 font-mono">لوحة تحكم المدير</span>
+              <span className="text-[11px] text-solar-gold font-mono">لوحة تحكم المدير</span>
             </div>
-            <div className="space-y-1.5 max-h-32 overflow-y-auto">
+            <div className="space-y-1.5 max-h-40 overflow-y-auto">
               {pendingCommunityList.map((item) => (
                 <div
                   key={item.id}
-                  className="p-2 rounded-xl bg-zinc-900/90 border border-zinc-800 flex items-center justify-between gap-2 text-xs"
+                  className="p-2 rounded-xl bg-plum-night/90 border border-white/10 flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-zinc-100 truncate">{item.titleAr}</p>
-                    <p className="text-[10px] text-zinc-400">
+                    <p className="font-bold text-white truncate">{item.titleAr}</p>
+                    <p className="text-[11px] text-white/70">
                       بواسطة: {item.authorName} • الهدف: {item.targetCount}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
+                      type="button"
                       onClick={() => handleApprove(item.id)}
-                      className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] cursor-pointer"
+                      className="min-h-11 px-3 py-1.5 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-[11px] cursor-pointer"
                     >
                       اعتماد للجميع ✅
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleReject(item.id)}
-                      className="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-red-950 text-zinc-400 hover:text-red-300 font-bold text-[10px] cursor-pointer inline-flex items-center gap-1"
+                      className="min-h-11 px-3 py-1.5 rounded-xl bg-plum-royal/60 hover:bg-rose-950 text-white/80 hover:text-rose-200 border border-white/10 font-bold text-[11px] cursor-pointer inline-flex items-center gap-1"
                     >
                       <span>رفض</span>
-                      <X className="w-3 h-3" aria-hidden="true" />
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -517,14 +549,14 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
 
         {/* Friday Salawat Season Celebration Banner */}
         {fridayStatus.isWindow && (
-          <div className="w-full mt-1 p-2.5 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-emerald-900/40 to-amber-950/80 border border-amber-500/40 flex items-center justify-between gap-2 z-10 animate-fade-in shadow-lg">
+          <div className="w-full mt-1 p-2.5 rounded-2xl bg-plum-royal/60 border border-solar-gold/40 flex items-center justify-between gap-2 z-10 animate-fade-in shadow-lg">
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-lg">🕌</span>
               <div className="min-w-0">
-                <span className="text-xs font-bold text-amber-300 block truncate">
+                <span className="text-xs font-bold text-solar-gold-soft block truncate">
                   {fridayStatus.titleAr}
                 </span>
-                <span className="text-[10px] text-zinc-300 block truncate">
+                <span className="text-[11px] text-white/75 block truncate">
                   {fridayStatus.descriptionAr}
                 </span>
               </div>
@@ -533,7 +565,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleSwitchMode('salawat_ibrahimiyyah')}
-                className="px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-[11px] font-black shrink-0 transition-transform active:scale-95 cursor-pointer shadow-sm"
+                className="min-h-11 px-3 py-1.5 rounded-xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep text-[11px] font-bold shrink-0 transition-transform active:scale-95 cursor-pointer shadow-sm"
               >
                 {isAr ? 'الورد الإبراهيمي 🌸' : 'Salawat'}
               </button>
@@ -543,30 +575,30 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
 
         {/* Yesterday Achievements Banner */}
         {yesterdaySummary && (
-          <div className="w-full p-2.5 rounded-2xl bg-indigo-950/60 border border-indigo-500/30 text-indigo-200 text-xs flex items-center justify-between gap-2 z-10 animate-fade-in shadow-sm">
+          <div className="w-full p-2.5 rounded-2xl bg-plum-royal/55 border border-white/15 text-white text-xs flex items-center justify-between gap-2 z-10 animate-fade-in shadow-sm">
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-base shrink-0">🌟</span>
               <span className="text-[11px] font-medium truncate">
-                {yesterdaySummary} • <span className="font-bold text-indigo-300">{isAr ? 'مسجل في إنجازاتك' : 'Saved in history'}</span>
+                {yesterdaySummary} • <span className="font-bold text-solar-gold-soft">{isAr ? 'مسجل في إنجازاتك' : 'Saved in history'}</span>
               </span>
             </div>
             <button
               type="button"
               onClick={() => setYesterdaySummary(null)}
               aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target text-indigo-400 hover:text-white cursor-pointer p-1"
+              className="min-w-11 min-h-11 shrink-0 flex items-center justify-center rounded-xl text-white/70 hover:text-white cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         )}
 
         {/* In-Progress Session Continuation vs Restart Prompt Banner */}
         {inProgressPrompt && (
-          <div className="w-full p-2.5 rounded-2xl bg-amber-950/60 border border-amber-500/40 flex items-center justify-between gap-2 z-10 animate-fade-in shadow-md">
+          <div className="w-full p-2.5 rounded-2xl bg-plum-royal/65 border border-solar-gold/40 flex items-center justify-between gap-2 flex-wrap z-10 animate-fade-in shadow-md">
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-base shrink-0">⏸️</span>
-              <span className="text-[11px] font-bold text-amber-200 truncate">
+              <span className="text-[11px] font-bold text-solar-gold-soft truncate">
                 {isAr
                   ? `جلسة متوقفة عند (${inProgressPrompt.count}) تسبيحة:`
                   : `Paused at (${inProgressPrompt.count}) taps:`}
@@ -580,9 +612,9 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                   haptic.vibrateLight();
                   setInProgressPrompt(null);
                 }}
-                className="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs"
+                className="min-h-11 px-3 py-1.5 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs"
               >
-                <span>{isAr ? `استمرار من ${inProgressPrompt.count} ⏩` : `Continue`}</span>
+                <span>{isAr ? `استمرار من ${inProgressPrompt.count} ⏩` : 'Continue'}</span>
               </button>
               <button
                 type="button"
@@ -594,7 +626,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                   setInProgressPrompt(null);
                   await resetTasbihSession(activeMode);
                 }}
-                className="px-2 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-[10px] cursor-pointer"
+                className="min-h-11 px-3 py-1.5 rounded-xl bg-plum-night/80 hover:bg-plum-royal text-white/85 border border-white/10 font-bold text-[11px] cursor-pointer"
               >
                 <span>{isAr ? 'إعادة من 0 🔄' : 'Reset'}</span>
               </button>
@@ -603,14 +635,14 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
         )}
 
         {/* Category Tabs: Daily Core / Prayer / Treasures / Custom */}
-        <div className="w-full flex items-center justify-center gap-1 p-1 bg-zinc-900/90 rounded-2xl border border-zinc-800/80 z-10 mt-1 shrink-0 overflow-x-auto">
+        <div className="w-full flex items-center justify-center gap-1 p-1 bg-plum-night/75 rounded-2xl border border-white/10 z-10 mt-1 shrink-0 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveCategory('daily_core')}
-            className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
+            className={`flex-1 min-h-11 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
               activeCategory === 'daily_core'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-emerald-jewel text-white shadow-sm'
+                : 'text-white/70 hover:text-white'
             }`}
           >
             🌟 {isAr ? 'أوراد اليوم' : 'Daily'}
@@ -618,10 +650,10 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveCategory('prayer_adhkar')}
-            className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
+            className={`flex-1 min-h-11 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
               activeCategory === 'prayer_adhkar'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-emerald-jewel text-white shadow-sm'
+                : 'text-white/70 hover:text-white'
             }`}
           >
             🕌 {isAr ? 'الصلوات' : 'Prayer'}
@@ -629,10 +661,10 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveCategory('treasures')}
-            className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
+            className={`flex-1 min-h-11 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
               activeCategory === 'treasures'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-emerald-jewel text-white shadow-sm'
+                : 'text-white/70 hover:text-white'
             }`}
           >
             📿 {isAr ? 'الكنوز' : 'Treasures'}
@@ -640,10 +672,10 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveCategory('custom')}
-            className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
+            className={`flex-1 min-h-11 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
               activeCategory === 'custom'
-                ? 'bg-amber-600 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-solar-gold text-plum-deep shadow-sm'
+                : 'text-white/70 hover:text-white'
             }`}
           >
             🌸 {isAr ? 'أوراد خاصة' : 'Custom'}
@@ -651,7 +683,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
         </div>
 
         {/* Preset Selector Pill Strip */}
-        <div className="w-full overflow-x-auto py-1 flex items-center gap-1.5 scrollbar-none z-10 shrink-0">
+        <div className="w-full overflow-x-auto py-1 flex items-center gap-1.5 no-scrollbar z-10 shrink-0">
           {categoryPresets.map((modeKey) => {
             const preset = allPresets[modeKey];
             if (!preset) return null;
@@ -660,11 +692,12 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             return (
               <div key={modeKey} className="flex items-center gap-0.5 shrink-0">
                 <button
+                  type="button"
                   onClick={() => handleSwitchMode(modeKey)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer border ${
+                  className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer border ${
                     isActive
-                      ? 'bg-emerald-500/25 text-emerald-200 border-emerald-500/70 shadow-xs scale-102 ring-1 ring-emerald-500/40'
-                      : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-zinc-700 hover:text-zinc-200'
+                      ? 'bg-emerald-jewel/35 text-emerald-mist border-emerald-400/60 shadow-xs'
+                      : 'bg-plum-royal/40 text-white/75 border-white/10 hover:border-white/25 hover:text-white'
                   }`}
                 >
                   <span>{preset.icon}</span>
@@ -672,12 +705,13 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                 </button>
                 {isCustomItem && (
                   <button
+                    type="button"
                     onClick={(e) => handleDeleteCustom(modeKey, e)}
-                    className="p-1 text-zinc-500 hover:text-red-400 rounded-full"
+                    className="min-w-11 min-h-11 flex items-center justify-center text-white/65 hover:text-rose-300 rounded-full cursor-pointer"
                     title="حذف هذا الورد"
                     aria-label="حذف هذا الورد"
                   >
-                    <Trash2 className="w-3 h-3" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 )}
               </div>
@@ -692,7 +726,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
               haptic.vibrateLight();
               setIsAddCustomOpen(true);
             }}
-            className="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer border border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 shrink-0"
+            className="min-h-11 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer border border-solar-gold/50 bg-solar-gold/15 text-solar-gold-soft hover:bg-solar-gold/25 shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{isAr ? 'إضافة ورد خاص' : 'Add Custom'}</span>
@@ -705,36 +739,36 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             <h2
               dir="rtl"
               lang="ar"
-              className="text-base sm:text-xl md:text-2xl font-bold font-serif text-amber-200/95 tashkeel-text leading-[2.2] select-none"
+              className="text-base sm:text-xl md:text-2xl font-bold font-serif text-solar-gold-soft tashkeel-text leading-[2.2] select-none"
             >
               {displayedText}
             </h2>
 
             {/* Salawat Formula Switcher Button (Full vs Concise) */}
             {activeMode === 'salawat_ibrahimiyyah' && (
-              <div className="flex items-center justify-center gap-2 pt-1 border-t border-zinc-800/80">
+              <div className="flex items-center justify-center gap-2 pt-1.5 border-t border-white/10 flex-wrap">
                 <button
                   type="button"
                   onClick={() => setUseAlternativeFormula(false)}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`min-h-11 flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                     !useAlternativeFormula
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-solar-gold/25 text-solar-gold-soft border border-solar-gold/50'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
-                  <ScrollText className="w-3 h-3" />
+                  <ScrollText className="w-3.5 h-3.5" />
                   <span>الصيغة الإبراهيمية التامة</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setUseAlternativeFormula(true)}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`min-h-11 flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                     useAlternativeFormula
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-solar-gold/25 text-solar-gold-soft border border-solar-gold/50'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
-                  <Zap className="w-3 h-3" />
+                  <Zap className="w-3.5 h-3.5" />
                   <span>الصيغة الموجزة</span>
                 </button>
               </div>
@@ -742,8 +776,8 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
 
             {/* Dynamic Target Picker Pills (Single Stage or Free Dhikr) */}
             {(stages.length === 1 || activeMode === 'free') && (
-              <div className="flex items-center justify-center gap-1.5 pt-1.5 border-t border-zinc-800/80 flex-wrap">
-                <span className="text-[10px] text-zinc-400 font-medium">
+              <div className="flex items-center justify-center gap-1.5 pt-2 border-t border-white/10 flex-wrap">
+                <span className="text-[11px] text-white/75 font-medium">
                   {isAr ? 'الهدف:' : 'Goal:'}
                 </span>
                 {[33, 100, 300, 1000, 0].map((tVal) => (
@@ -758,10 +792,10 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                         setCount(0);
                       }
                     }}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                    className={`min-h-11 min-w-11 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold tabular-nums transition-all cursor-pointer ${
                       target === tVal
-                        ? 'bg-emerald-500/30 text-emerald-300 border border-emerald-500/60 shadow-xs scale-105'
-                        : 'bg-zinc-800/80 text-zinc-400 hover:text-zinc-200 border border-zinc-700/60'
+                        ? 'bg-solar-gold text-plum-deep shadow-xs'
+                        : 'bg-plum-night/60 text-white/80 hover:text-white border border-white/15'
                     }`}
                   >
                     {tVal === 0 ? (isAr ? 'حر ♾️' : 'Free ♾️') : tVal}
@@ -771,7 +805,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             )}
 
             {currentStage.virtueAr && (
-              <p className="text-[11px] sm:text-xs text-emerald-100/85 font-sans tashkeel-text">
+              <p className="text-[11px] sm:text-xs text-emerald-mist font-sans tashkeel-text">
                 💫 {currentStage.virtueAr}
               </p>
             )}
@@ -790,7 +824,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
               strokeWidth="10"
               strokeDasharray="0.1 11"
               strokeLinecap="round"
-              className="text-amber-300/40"
+              className="text-solar-gold/40"
               fill="transparent"
             />
             {/* Dynamic Progress Ring */}
@@ -808,20 +842,21 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             />
             <defs>
               <linearGradient id="tasbih-emerald-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#10b981" />
-                <stop offset="50%" stopColor="#34d399" />
-                <stop offset="100%" stopColor="#d97706" />
+                <stop offset="0%" stopColor="var(--color-emerald-jewel)" />
+                <stop offset="50%" stopColor="var(--color-emerald-mist)" />
+                <stop offset="100%" stopColor="var(--color-solar-gold)" />
               </linearGradient>
             </defs>
           </svg>
 
           {/* Interactive Tap Area with Touch-manipulation & Ripple feedback */}
           <button
+            type="button"
             onClick={handleTap}
-            className={`absolute w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-b from-[#192231] via-[#111724] to-[#0c101a] border-2 border-amber-400/50 shadow-[0_0_28px_rgba(30,184,20,0.35)] flex flex-col items-center justify-center transition-all duration-75 active:scale-92 cursor-pointer select-none touch-manipulation ${
+            className={`absolute w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-plum-royal border-2 border-solar-gold/55 shadow-[0_0_24px_rgba(18,110,85,0.38)] flex flex-col items-center justify-center transition-all duration-75 active:scale-92 cursor-pointer select-none touch-manipulation ${
               isPressing
-                ? 'scale-90 ring-4 ring-emerald-400/60 shadow-emerald-500/50'
-                : 'hover:border-emerald-400/60 hover:shadow-emerald-900/30'
+                ? 'scale-90 ring-4 ring-emerald-400/60'
+                : 'hover:border-emerald-400/70'
             }`}
           >
             {/* Ripple Wave on Tap */}
@@ -829,78 +864,45 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
               <span className="absolute inset-0 rounded-full border-2 border-emerald-400/50 animate-ping pointer-events-none opacity-60" />
             )}
 
-            <span className="text-3xl sm:text-4xl font-mono font-black text-zinc-100 tracking-tight">
+            <span className="text-3xl sm:text-4xl font-mono font-bold tabular-nums text-white">
               {count}
             </span>
             {isTargetMode ? (
-              <span className="text-xs font-mono font-bold mt-1">
+              <span className="text-xs font-mono font-bold tabular-nums mt-1">
                 {count > target ? (
-                  <span className="text-amber-400">
+                  <span className="text-solar-gold-soft">
                     ✓ {target} + {count - target} {isAr ? 'زيادة' : 'extra'}
                   </span>
                 ) : count === target ? (
-                  <span className="text-emerald-300 animate-pulse">
+                  <span className="text-emerald-mist animate-pulse">
                     ✓ {isAr ? `أتممت ${target} كاملة` : `Target ${target} hit!`}
                   </span>
                 ) : (
-                  <span className="text-emerald-400">
+                  <span className="text-emerald-mist">
                     {isAr ? 'من أصل' : 'of'} {target}
                   </span>
                 )}
               </span>
             ) : (
-              <span className="text-[11px] font-mono text-amber-400 font-bold mt-1">{isAr ? 'تسبيح حر' : 'Free Dhikr'}</span>
+              <span className="text-[11px] font-mono text-solar-gold-soft font-bold mt-1">{isAr ? 'تسبيح حر' : 'Free Dhikr'}</span>
             )}
-            <span className="mt-1 text-[10px] text-zinc-500 font-medium flex items-center gap-1">
+            <span className="mt-1 text-[11px] text-white/70 font-medium flex items-center gap-1">
               <span>انقر أو اضغط مسافة</span>
             </span>
           </button>
         </div>
+      </div>
 
-        {/* Bottom Multi-Stage Breadcrumbs & Cycle Summary */}
-        <div className="w-full flex items-center justify-between pt-2 border-t border-zinc-800/80 text-xs text-zinc-400 z-10 shrink-0">
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>
-              دورات اليوم: <strong className="text-zinc-200 font-mono">{totalCompletedCycles}</strong>
-            </span>
-          </div>
-
-          {stages.length > 1 && (
-            <div className="flex items-center gap-1">
-              {stages.map((_, idx) => (
-                <div
-                  key={idx}
-                  className={`w-2 h-2 rounded-full transition-all ${
-                    idx === stageIndex
-                      ? 'w-5 bg-emerald-400'
-                      : idx < stageIndex
-                      ? 'bg-emerald-600'
-                      : 'bg-zinc-700'
-                  }`}
-                />
-              ))}
-            </div>
-          )}
-
-          <button
-            onClick={handleTap}
-            className="min-h-[44px] px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
-          >
-            <span>+1 تسبيحة</span>
-          </button>
-        </div>
-
-        {/* 1. Blind Full-Screen Tap Mode Overlay */}
-        {isBlindTapMode && (
-          <div
-            onClick={handleTap}
-            className="absolute inset-0 z-40 bg-zinc-950/98 flex flex-col items-center justify-between p-6 cursor-pointer select-none animate-fade-in"
-          >
+      {/* 1. Blind Full-Screen Tap Mode Overlay */}
+      {isBlindTapMode && (
+        <div
+          onClick={handleTap}
+          className="absolute inset-0 z-40 bg-plum-night flex flex-col items-center justify-between p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] cursor-pointer select-none animate-fade-in"
+        >
             {/* Top Indicator */}
-            <div className="w-full flex items-center justify-between text-xs text-zinc-400">
-              <span className="flex items-center gap-1.5 text-amber-400 font-bold">
-                <Hand className="w-4 h-4 animate-bounce" />
+            <div className="w-full flex items-center justify-between text-xs text-white/75">
+              <span className="flex items-center gap-1.5 text-solar-gold-soft font-bold">
+                <Hand className="w-4 h-4 text-solar-gold animate-bounce" />
                 <span>{isAr ? 'نمط النقرة العمياء (المس أي مكان بالشاشة)' : 'Blind Tap Mode Active'}</span>
               </span>
               <button
@@ -911,7 +913,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                   haptic.vibrateLight();
                   setIsBlindTapMode(false);
                 }}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-bold text-xs cursor-pointer shadow-sm inline-flex items-center gap-1.5"
+                className="min-h-11 px-3 py-1.5 rounded-xl bg-plum-royal/70 hover:bg-plum-royal text-white border border-white/15 font-bold text-xs cursor-pointer shadow-sm inline-flex items-center gap-1.5"
               >
                 <span>{isAr ? 'خروج' : 'Exit'}</span>
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -923,21 +925,21 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
               <p
                 dir="rtl"
                 lang="ar"
-                className="text-xl sm:text-2xl font-bold font-serif text-amber-200/90 tashkeel-text max-w-md px-4 leading-[2.2]"
+                className="text-xl sm:text-2xl font-bold font-serif text-solar-gold-soft tashkeel-text max-w-md px-4 leading-[2.2]"
               >
                 {displayedText}
               </p>
-              <div className="text-8xl sm:text-9xl font-mono font-black text-white tracking-wider my-4 drop-shadow-lg">
+              <div className="text-8xl sm:text-9xl font-mono font-bold tabular-nums text-white my-4">
                 {count}
               </div>
               {isTargetMode && (
                 <div className="space-y-1">
-                  <p className="text-sm font-mono text-emerald-400 font-bold">
+                  <p className="text-sm font-mono tabular-nums text-emerald-mist font-bold">
                     من أصل {target} ({progressPercent}%)
                   </p>
-                  <div className="w-48 bg-zinc-800 h-2 rounded-full overflow-hidden mx-auto border border-zinc-700">
+                  <div className="w-48 bg-plum-royal/60 h-2 rounded-full overflow-hidden mx-auto border border-white/15">
                     <div
-                      className="bg-emerald-500 h-full rounded-full transition-all duration-150"
+                      className="bg-emerald-jewel h-full rounded-full transition-all duration-150"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
@@ -946,7 +948,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             </div>
 
             {/* Bottom Hint */}
-            <p className="text-xs text-zinc-500 animate-pulse">
+            <p className="text-xs text-white/70 animate-pulse">
               {isAr ? 'اضغط بأي إصبع في أي موضع للتسبيح باللمس' : 'Tap anywhere with any finger to increment'}
             </p>
           </div>
@@ -954,18 +956,18 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
 
         {/* 2. Add Custom Dhikr Modal Dialog */}
         {isAddCustomOpen && (
-          <div className="absolute inset-0 z-40 bg-zinc-950/95 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-            <div className="w-full max-w-md bg-zinc-900 border border-amber-500/30 rounded-3xl p-5 shadow-2xl space-y-4 text-white">
-              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+          <div className="absolute inset-0 z-40 bg-plum-night/95 flex items-center justify-center p-4 animate-fade-in">
+            <div className="w-full max-w-md bg-plum-deep border border-solar-gold/35 rounded-3xl p-5 shadow-2xl space-y-4 text-white">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
+                  <div className="w-9 h-9 rounded-xl bg-solar-gold/20 text-solar-gold flex items-center justify-center font-bold">
                     <Plus className="w-4 h-4" />
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-white">
                       {isAr ? 'صانع الأوراد والأذكار المخصصة' : 'Custom Dhikr Builder'}
                     </h4>
-                    <p className="text-[10px] text-zinc-400">
+                    <p className="text-[11px] text-white/70">
                       {isAr ? 'أضف ذكرك المفضل وحدد عدد تكراراتك' : 'Create personal or community dhikr'}
                     </p>
                   </div>
@@ -974,7 +976,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                   type="button"
                   onClick={() => setIsAddCustomOpen(false)}
                   aria-label={isAr ? 'إغلاق' : 'Close'}
-                  className="touch-target w-7 h-7 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 flex items-center justify-center cursor-pointer"
+                  className="min-w-11 min-h-11 rounded-full bg-plum-royal/70 hover:bg-plum-royal text-white/80 flex items-center justify-center cursor-pointer border border-white/10"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -982,7 +984,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
 
               <form onSubmit={handleCreateCustomDhikr} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-white/85 mb-1">
                     {isAr ? 'نص الذكر أو الدعاء:' : 'Dhikr / Dua Text:'}
                   </label>
                   <textarea
@@ -994,12 +996,12 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                         ? 'مثال: سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته...'
                         : 'Enter dhikr or prayer text...'
                     }
-                    className="w-full h-20 px-3 py-2 bg-zinc-800/80 border border-zinc-700 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 leading-relaxed"
+                    className="w-full h-20 px-3 py-2 bg-plum-night/80 border border-white/15 rounded-xl text-xs text-white placeholder-white/45 focus:border-solar-gold leading-relaxed"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-white/85 mb-1">
                     {isAr ? 'العدد المستهدف للتكرار:' : 'Target Count:'}
                   </label>
                   <div className="flex items-center gap-2">
@@ -1008,10 +1010,10 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                         key={num}
                         type="button"
                         onClick={() => setNewDhikrTarget(num)}
-                        className={`flex-1 py-1.5 rounded-lg text-xs font-mono font-bold border transition-colors cursor-pointer ${
+                        className={`flex-1 min-h-11 py-1.5 rounded-xl text-xs font-mono font-bold tabular-nums border transition-colors cursor-pointer ${
                           newDhikrTarget === num
-                            ? 'bg-amber-500 text-black border-amber-400'
-                            : 'bg-zinc-800 text-zinc-300 border-zinc-700'
+                            ? 'bg-solar-gold text-plum-deep border-solar-gold'
+                            : 'bg-plum-royal/40 text-white/80 border-white/10'
                         }`}
                       >
                         {num}
@@ -1024,48 +1026,48 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                     max="10000"
                     value={newDhikrTarget}
                     onChange={(e) => setNewDhikrTarget(Number(e.target.value) || 100)}
-                    className="w-full mt-2 px-3 py-1.5 bg-zinc-800 border border-zinc-700 rounded-xl text-xs text-white font-mono text-center"
+                    className="w-full min-h-11 mt-2 px-3 py-1.5 bg-plum-night/80 border border-white/15 rounded-xl text-xs text-white font-mono tabular-nums text-center"
                     placeholder="أو اكتب رقماً مخصصاً..."
                   />
                 </div>
 
                 {/* Privacy & Governance Selection */}
-                <div className="p-3 rounded-2xl bg-zinc-800/60 border border-zinc-700 space-y-2">
-                  <span className="text-[11px] font-bold text-zinc-300 block">
+                <div className="p-3 rounded-2xl bg-plum-royal/40 border border-white/10 space-y-2">
+                  <span className="text-[11px] font-bold text-white/85 block">
                     {isAr ? 'نطاق المشاركة والخصوصية:' : 'Sharing & Privacy:'}
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setNewDhikrIsPublic(false)}
-                      className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
+                      className={`min-h-11 p-2 rounded-xl border text-center transition-all cursor-pointer ${
                         !newDhikrIsPublic
-                          ? 'border-emerald-500 bg-emerald-950/40 text-emerald-300'
-                          : 'border-zinc-700 bg-zinc-800 text-zinc-400'
+                          ? 'border-emerald-400/60 bg-emerald-jewel/35 text-emerald-mist'
+                          : 'border-white/10 bg-plum-night/60 text-white/70'
                       }`}
                     >
                       <Lock className="w-3.5 h-3.5 mx-auto mb-1" />
-                      <span className="text-[10px] font-bold block">
+                      <span className="text-[11px] font-bold block">
                         {isAr ? '🔒 خاص بي فقط' : 'Private'}
                       </span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setNewDhikrIsPublic(true)}
-                      className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
+                      className={`min-h-11 p-2 rounded-xl border text-center transition-all cursor-pointer ${
                         newDhikrIsPublic
-                          ? 'border-amber-500 bg-amber-950/40 text-amber-300'
-                          : 'border-zinc-700 bg-zinc-800 text-zinc-400'
+                          ? 'border-solar-gold/60 bg-solar-gold/20 text-solar-gold-soft'
+                          : 'border-white/10 bg-plum-night/60 text-white/70'
                       }`}
                     >
                       <Globe className="w-3.5 h-3.5 mx-auto mb-1" />
-                      <span className="text-[10px] font-bold block">
+                      <span className="text-[11px] font-bold block">
                         {isAr ? '🌐 اقتراح للنشر العام' : 'Community Proposal'}
                       </span>
                     </button>
                   </div>
                   {newDhikrIsPublic && (
-                    <p className="text-[10px] text-amber-400 leading-normal">
+                    <p className="text-[11px] text-solar-gold-soft leading-normal">
                       💡 سيُحفظ الورد لك فوراً، وسيُرفع كطلب مجتمعي للمدير (أحمد) للمراجعة وتعميمه على كافة المستخدمين.
                     </p>
                   )}
@@ -1074,14 +1076,14 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                 <div className="flex items-center gap-2 pt-2">
                   <button
                     type="submit"
-                    className="flex-1 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs cursor-pointer shadow-md transition-transform active:scale-95"
+                    className="flex-1 min-h-11 py-2 rounded-xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-xs cursor-pointer shadow-md transition-transform active:scale-95"
                   >
                     {isAr ? '✨ حفظ الورد والبدء' : 'Save & Start'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsAddCustomOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 hover:bg-zinc-700 text-xs font-bold cursor-pointer"
+                    className="min-h-11 px-4 py-2 rounded-xl bg-plum-royal/60 text-white/85 hover:bg-plum-royal border border-white/10 text-xs font-bold cursor-pointer"
                   >
                     {isAr ? 'إلغاء' : 'Cancel'}
                   </button>
@@ -1090,7 +1092,6 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </PageScreen>
   );
 };

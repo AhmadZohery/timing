@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  X,
   Sparkles,
   HelpCircle,
 } from 'lucide-react';
@@ -8,6 +7,7 @@ import { db } from '../../db/db';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { AdaptiveSheetModal } from '../../ui/AdaptiveSheetModal';
 import type { CustomHabit, HabitRecurrence } from '../../types';
 
 interface HabitRecurrenceModalProps {
@@ -40,8 +40,6 @@ export const HabitRecurrenceModal: React.FC<HabitRecurrenceModalProps> = ({
   const [recurrence, setRecurrence] = useState<HabitRecurrence>('daily');
   const [specificDays, setSpecificDays] = useState<number[]>([5]); // Friday default
   const [points, setPoints] = useState(20);
-
-  if (!isOpen) return null;
 
   const daysOfWeek = [
     { num: 6, labelAr: 'السبت', labelEn: 'Sat' },
@@ -101,70 +99,78 @@ export const HabitRecurrenceModal: React.FC<HabitRecurrenceModalProps> = ({
     onClose();
   };
 
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    onClose();
+  };
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={isAr ? 'إضافة عبادة أو عادة جديدة' : 'Add New Habit / Deed'}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3.5 sm:p-4 animate-fade-in"
-    >
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-plum-deep/65 backdrop-blur-xs cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-lg bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 rounded-[28px] overflow-hidden max-h-[88dvh] flex flex-col shadow-2xl animate-scale-in">
-        {/* Header (Edition 3 Plum Cockpit) */}
-        <div className="p-5 plum-cockpit border-0 border-b border-solar-gold/25 flex items-center justify-between text-white shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2.5 rounded-xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 shadow-inner">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-white">
-                {isAr ? 'إضافة عبادة أو عادة جديدة' : 'Add New Habit / Deed'}
-              </h3>
-              <p className="text-[11px] text-white/75">
-                {isAr ? 'تحديد نمط التكرار والجدول الزمني الذكي' : 'Specify recurrence & points reward'}
-              </p>
-            </div>
-          </div>
+    <AdaptiveSheetModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={isAr ? 'إضافة عبادة أو عادة جديدة' : 'Add New Habit / Deed'}
+      subtitle={isAr ? 'تحديد نمط التكرار والجدول الزمني الذكي' : 'Specify recurrence & points reward'}
+      variant="light"
+      backHandlerId="app-habit"
+      maxWidthClassName="max-w-lg"
+      closeLabel={isAr ? 'إغلاق' : 'Close'}
+      contentClassName="space-y-4 bg-opaline-canvas dark:bg-zinc-950"
+      footer={
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft/70 dark:hover:bg-zinc-800 cursor-pointer"
           >
-            <X className="w-4.5 h-4.5" />
+            {isAr ? 'إلغاء' : 'Cancel'}
+          </button>
+          <button
+            type="submit"
+            form="habit-recurrence-form"
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold cursor-pointer shadow-xs"
+          >
+            {isAr ? 'حفظ وتثبيت العادة ✨' : 'Save Habit ✨'}
           </button>
         </div>
+      }
+    >
+      {/* Edition 3 Plum Cockpit Hero */}
+      <div className="plum-cockpit rounded-3xl p-4 text-white flex items-center gap-3">
+        <div className="p-2.5 rounded-xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 shadow-inner shrink-0">
+          <Sparkles className="w-5 h-5" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-white truncate">
+            {isAr ? 'إضافة عبادة أو عادة جديدة' : 'Add New Habit / Deed'}
+          </p>
+          <p className="text-[11px] text-white/75 truncate">
+            {isAr ? 'تحديد نمط التكرار والجدول الزمني الذكي' : 'Specify recurrence & points reward'}
+          </p>
+        </div>
+      </div>
 
-        <div className="p-5 space-y-4 overflow-y-auto flex-1">
-          {/* Quick Islamic Presets Catalog */}
-          <div className="space-y-2">
-            <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-300 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-emerald-jewel dark:text-solar-gold" />
-              {isAr ? 'اقتراحات سنن وعبادات جاهزة بنقرة واحدة:' : 'Suggested Islamic Habits (1-Tap):'}
-            </span>
-            <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto no-scrollbar p-1">
-              {PRESET_ISLAMIC_HABITS.map((p, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleSelectPreset(p)}
-                  className="touch-target-y px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 hover:bg-plum-soft dark:hover:bg-plum-royal/30 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/10 cursor-pointer select-none transition-colors"
-                >
-                  + {p.title}
-                </button>
-              ))}
-            </div>
-          </div>
+      {/* Quick Islamic Presets Catalog */}
+      <div className="space-y-2">
+        <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-300 flex items-center gap-1">
+          <Sparkles className="w-3 h-3 text-emerald-jewel dark:text-solar-gold" />
+          {isAr ? 'اقتراحات سنن وعبادات جاهزة بنقرة واحدة:' : 'Suggested Islamic Habits (1-Tap):'}
+        </span>
+        <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto no-scrollbar p-1">
+          {PRESET_ISLAMIC_HABITS.map((p, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => handleSelectPreset(p)}
+              className="touch-target-y min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 hover:bg-plum-soft dark:hover:bg-plum-royal/30 text-plum-deep dark:text-zinc-200 border border-plum-border dark:border-white/10 cursor-pointer select-none transition-colors"
+            >
+              + {p.title}
+            </button>
+          ))}
+        </div>
+      </div>
 
-          <form onSubmit={handleSave} className="space-y-4">
+      <form id="habit-recurrence-form" onSubmit={handleSave} className="space-y-4">
             {/* Title Input */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-plum-deep dark:text-zinc-300">
@@ -253,7 +259,7 @@ export const HabitRecurrenceModal: React.FC<HabitRecurrenceModalProps> = ({
                         key={d.num}
                         type="button"
                         onClick={() => handleToggleDay(d.num)}
-                        className={`min-h-[38px] touch-target-y px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                        className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
                           isSelected
                             ? 'bg-emerald-jewel text-white shadow-xs'
                             : 'bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 text-zinc-700 dark:text-zinc-300'
@@ -312,26 +318,7 @@ export const HabitRecurrenceModal: React.FC<HabitRecurrenceModalProps> = ({
               ))}
             </div>
           </div>
-
-          {/* Save / Cancel buttons */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-plum-border/70 dark:border-white/10">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft/70 dark:hover:bg-zinc-800 cursor-pointer"
-            >
-              {isAr ? 'إلغاء' : 'Cancel'}
-            </button>
-            <button
-              type="submit"
-              className="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold cursor-pointer shadow-xs"
-            >
-              {isAr ? 'حفظ وتثبيت العادة ✨' : 'Save Habit ✨'}
-            </button>
-          </div>
         </form>
-        </div>
-      </div>
-    </div>
+    </AdaptiveSheetModal>
   );
 };

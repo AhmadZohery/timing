@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  X,
   Compass,
   Settings,
   Send,
@@ -33,6 +32,7 @@ import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { renderInsightHtml } from '../../utils/safeHtml';
 import { notify } from '../../ui/toast';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface AiCoachModalProps {
   isOpen: boolean;
@@ -137,12 +137,10 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
 
   // Scroll to bottom of chat
   useEffect(() => {
-    if (activeTab === 'chat') {
+    if (isOpen && activeTab === 'chat') {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages, activeTab, isTyping]);
-
-  if (!isOpen) return null;
+  }, [isOpen, messages, activeTab, isTyping]);
 
   // Build current context for AI
   const coachingContext: CoachingContext = {
@@ -348,83 +346,118 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
         'Help me plan today effortlessly 🎯',
       ];
 
+  const chatFooter = activeTab === 'chat' ? (
+    <div className="space-y-2.5">
+      {/* Quick 1-Tap Prompts */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {quickPrompts.map((prompt, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => handleSendMessage(prompt)}
+            className="shrink-0 min-h-[44px] text-[11px] font-medium py-1.5 px-3 rounded-full opaline-glass text-zinc-700 dark:text-zinc-200 hover:border-plum-royal/50 hover:text-plum-royal dark:hover:text-solar-gold transition-colors cursor-pointer active:scale-95"
+          >
+            {prompt}
+          </button>
+        ))}
+      </div>
+
+      {/* Input Bar */}
+      <div className="flex items-center gap-2">
+        <input
+          type="text"
+          placeholder={isAr ? 'اسأل المرشد.. مثلاً: حاسس بكسل، أو عاوز أبدأ مهمة...' : 'Ask the coach...'}
+          value={inputText}
+          onChange={(e) => setInputText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleSendMessage();
+            }
+          }}
+          className="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 text-xs text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-plum-royal dark:focus:border-solar-gold"
+        />
+
+        <button
+          type="button"
+          onClick={() => handleSendMessage()}
+          disabled={!inputText.trim() || isTyping}
+          aria-label={isAr ? 'إرسال' : 'Send'}
+          className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2.5 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep dark:hover:bg-solar-gold/90 text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-md active:scale-95 cursor-pointer"
+        >
+          <Send className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  ) : undefined;
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3.5 sm:p-4 animate-fade-in"
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="ai-coach"
+      title={isAr ? 'المرشد السلوكي والاستراتيجي' : 'Behavioral Mindset Guide'}
+      subtitle={
+        <span className="inline-flex items-center gap-1.5 max-w-full">
+          <span
+            className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
+              hasApiKey ? 'bg-emerald-mist' : 'bg-white/60'
+            }`}
+            aria-hidden="true"
+          />
+          <span className="shrink-0">
+            {hasApiKey
+              ? isAr
+                ? 'Gemini 2.0 متصل'
+                : 'Gemini Connected'
+              : isAr
+                ? 'تحليل محلي مدمج'
+                : 'Offline Heuristics'}
+          </span>
+          <span aria-hidden="true" className="shrink-0">·</span>
+          <span className="truncate">
+            {isAr
+              ? 'يفهم سياقك، يفكك مهامك الصعبة، ويجعل التزامك سهلاً للغاية'
+              : 'Learns your patterns and removes friction'}
+          </span>
+        </span>
+      }
+      icon={<Compass className="w-5 h-5" />}
+      headerActions={
+        <>
+          <button
+            type="button"
+            onClick={() => setShowQuickKeyInput(!showQuickKeyInput)}
+            className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer active:scale-95 ${
+              hasApiKey
+                ? 'bg-emerald-jewel/35 hover:bg-emerald-jewel/45 border-emerald-mist/35 text-emerald-mist'
+                : 'bg-white/10 hover:bg-white/18 border-white/15 text-solar-gold'
+            }`}
+            title={isAr ? 'ربط مفتاح الذكاء الاصطناعي السريع' : 'Quick AI API Setup'}
+            aria-label={isAr ? 'ربط مفتاح الذكاء الاصطناعي السريع' : 'Quick AI API Setup'}
+          >
+            <Key className="w-4 h-4" />
+          </button>
+
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer active:scale-95"
+              title={isAr ? 'إعدادات مفتاح الـ API' : 'AI API Settings'}
+              aria-label={isAr ? 'إعدادات مفتاح الـ API' : 'AI API Settings'}
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+          )}
+        </>
+      }
+      footer={chatFooter}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-0"
     >
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-plum-deep/75 backdrop-blur-sm cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-2xl max-h-[88dvh] bg-opaline-canvas dark:bg-zinc-950 rounded-3xl border border-plum-border dark:border-white/10 flex flex-col overflow-hidden shadow-2xl animate-scale-in">
-
-        {/* Header */}
-        <div className="p-4 sm:p-5 plum-cockpit border-b border-white/10 flex items-center justify-between text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35">
-              <Compass className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-base sm:text-lg font-bold text-white">
-                  {isAr ? 'المرشد السلوكي والاستراتيجي' : 'Behavioral Mindset Guide'}
-                </h3>
-                <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
-                  hasApiKey
-                    ? 'bg-emerald-jewel/35 text-emerald-mist border-emerald-mist/35'
-                    : 'bg-white/10 text-plum-soft border-white/20'
-                }`}>
-                  {hasApiKey ? (isAr ? '● Gemini 2.0 متصل' : '● Gemini Connected') : (isAr ? 'تحليل محلي مدمج' : 'Offline Heuristics')}
-                </span>
-              </div>
-              <p className="text-xs text-plum-soft/90">
-                {isAr ? 'يفهم سياقك، يفكك مهامك الصعبة، ويجعل التزامك سهلاً للغاية' : 'Learns your patterns and removes friction'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setShowQuickKeyInput(!showQuickKeyInput)}
-              className={`touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-xl transition-colors cursor-pointer ${
-                hasApiKey
-                  ? 'text-emerald-mist bg-emerald-jewel/30 hover:bg-emerald-jewel/45'
-                  : 'text-solar-gold bg-solar-gold/20 hover:bg-solar-gold/30'
-              }`}
-              title={isAr ? 'ربط مفتاح الذكاء الاصطناعي السريع' : 'Quick AI API Setup'}
-              aria-label={isAr ? 'ربط مفتاح الذكاء الاصطناعي السريع' : 'Quick AI API Setup'}
-            >
-              <Key className="w-4 h-4" />
-            </button>
-
-            {onOpenSettings && (
-              <button
-                onClick={onOpenSettings}
-                className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-xl text-plum-soft hover:text-white bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
-                title={isAr ? 'إعدادات مفتاح الـ API' : 'AI API Settings'}
-                aria-label={isAr ? 'إعدادات مفتاح الـ API' : 'AI API Settings'}
-              >
-                <Settings className="w-4 h-4" />
-              </button>
-            )}
-
-            <button
-              onClick={onClose}
-              aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/10 hover:bg-white/20 text-plum-soft hover:text-white transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
+      {/* Sticky Quick Key & Tab Selector */}
+      <div className="sticky top-0 z-10 bg-opaline-canvas dark:bg-plum-night border-b border-plum-border/70 dark:border-white/10">
         {/* Quick API Key Collapsible Bar */}
         {showQuickKeyInput && (
           <div className="p-3.5 bg-plum-soft/80 dark:bg-plum-royal/20 border-b border-plum-border dark:border-white/10 space-y-2 text-xs">
@@ -469,8 +502,9 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
         )}
 
         {/* Tab Selector */}
-        <div className="flex items-center px-4 pt-2 border-b border-plum-border dark:border-white/10 bg-plum-soft/40 dark:bg-zinc-900/50 gap-2 overflow-x-auto scrollbar-none">
+        <div className="flex items-center px-4 pt-2 gap-2 overflow-x-auto scrollbar-none">
           <button
+            type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('chat');
@@ -486,6 +520,7 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('decisions');
@@ -501,6 +536,7 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('deconstruct');
@@ -516,6 +552,7 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('diagnostics');
@@ -531,6 +568,7 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('dna');
@@ -545,99 +583,58 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
             <span>{isAr ? 'البصمة السلوكية' : 'Behavioral DNA'}</span>
           </button>
         </div>
+      </div>
 
-        {/* Tab 1: AI Coach Chat */}
-        {activeTab === 'chat' && (
-          <div className="flex-1 flex flex-col overflow-hidden min-h-[360px]">
-            {/* Messages Scroll Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex items-start gap-2.5 ${
-                    msg.sender === 'user' ? 'justify-end' : 'justify-start'
-                  }`}
-                >
-                  {msg.sender === 'assistant' && (
-                    <div className="w-7 h-7 rounded-lg bg-plum-royal text-solar-gold flex items-center justify-center shrink-0 mt-1 shadow-xs border border-solar-gold/25">
-                      <Brain className="w-3.5 h-3.5" />
-                    </div>
-                  )}
-
-                  <div
-                    className={`max-w-[85%] sm:max-w-[78%] p-3.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap ${
-                      msg.sender === 'user'
-                        ? 'bg-plum-royal text-white rounded-be-xs shadow-sm'
-                        : 'opaline-glass text-zinc-900 dark:text-zinc-100 rounded-bs-xs'
-                    }`}
-                  >
-                    <p>{msg.text}</p>
-                    <span className={`text-[11px] block mt-1.5 font-mono tabular-nums ${
-                      msg.sender === 'user' ? 'text-plum-soft/85 text-end' : 'text-zinc-500 dark:text-zinc-400'
-                    }`}>
-                      {msg.timestamp}
-                    </span>
-                  </div>
-                </div>
-              ))}
-
-              {isTyping && (
-                <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 p-2">
-                  <div className="w-2 h-2 rounded-full bg-plum-royal dark:bg-solar-gold animate-bounce" />
-                  <div className="w-2 h-2 rounded-full bg-plum-royal dark:bg-solar-gold animate-bounce delay-100" />
-                  <div className="w-2 h-2 rounded-full bg-plum-royal dark:bg-solar-gold animate-bounce delay-200" />
-                  <span className="text-[11px] font-medium me-1">
-                    {isAr ? 'المرشد يحلل سياقك ويكتب...' : 'Coach is analyzing...'}
-                  </span>
+      {/* Tab 1: AI Coach Chat */}
+      {activeTab === 'chat' && (
+        <div className="p-4 space-y-3.5">
+          {messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={`flex items-start gap-2.5 ${
+                msg.sender === 'user' ? 'justify-end' : 'justify-start'
+              }`}
+            >
+              {msg.sender === 'assistant' && (
+                <div className="w-7 h-7 rounded-lg bg-plum-royal text-solar-gold flex items-center justify-center shrink-0 mt-1 shadow-xs border border-solar-gold/25">
+                  <Brain className="w-3.5 h-3.5" />
                 </div>
               )}
-              <div ref={messagesEndRef} />
-            </div>
 
-            {/* Quick 1-Tap Prompts */}
-            <div className="px-4 py-2 border-t border-plum-border dark:border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-plum-soft/40 dark:bg-zinc-900/50">
-              {quickPrompts.map((prompt, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleSendMessage(prompt)}
-                  className="shrink-0 min-h-[36px] text-[11px] font-medium py-1.5 px-3 rounded-full opaline-glass text-zinc-700 dark:text-zinc-200 hover:border-plum-royal/50 hover:text-plum-royal dark:hover:text-solar-gold transition-colors cursor-pointer active:scale-95"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-
-            {/* Input Bar */}
-            <div className="p-3 sm:p-4 border-t border-plum-border dark:border-white/10 bg-opaline-canvas dark:bg-zinc-950 flex items-center gap-2">
-              <input
-                type="text"
-                placeholder={isAr ? 'اسأل المرشد.. مثلاً: حاسس بكسل، أو عاوز أبدأ مهمة...' : 'Ask the coach...'}
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleSendMessage();
-                  }
-                }}
-                className="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 text-xs text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-plum-royal dark:focus:border-solar-gold"
-              />
-
-              <button
-                onClick={() => handleSendMessage()}
-                disabled={!inputText.trim() || isTyping}
-                aria-label={isAr ? 'إرسال' : 'Send'}
-                className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2.5 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep dark:hover:bg-solar-gold/90 text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-md active:scale-95 cursor-pointer"
+              <div
+                className={`max-w-[85%] sm:max-w-[78%] p-3.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap ${
+                  msg.sender === 'user'
+                    ? 'bg-plum-royal text-white rounded-be-xs shadow-sm'
+                    : 'opaline-glass text-zinc-900 dark:text-zinc-100 rounded-bs-xs'
+                }`}
               >
-                <Send className="w-4 h-4" />
-              </button>
+                <p>{msg.text}</p>
+                <span className={`text-[11px] block mt-1.5 font-mono tabular-nums ${
+                  msg.sender === 'user' ? 'text-plum-soft/85 text-end' : 'text-zinc-500 dark:text-zinc-400'
+                }`}>
+                  {msg.timestamp}
+                </span>
+              </div>
             </div>
-          </div>
-        )}
+          ))}
 
-        {/* Tab 2: Adaptive Logical Decisions & Behavior Analysis */}
-        {activeTab === 'decisions' && (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          {isTyping && (
+            <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 p-2">
+              <div className="w-2 h-2 rounded-full bg-plum-royal dark:bg-solar-gold animate-bounce" />
+              <div className="w-2 h-2 rounded-full bg-plum-royal dark:bg-solar-gold animate-bounce delay-100" />
+              <div className="w-2 h-2 rounded-full bg-plum-royal dark:bg-solar-gold animate-bounce delay-200" />
+              <span className="text-[11px] font-medium me-1">
+                {isAr ? 'المرشد يحلل سياقك ويكتب...' : 'Coach is analyzing...'}
+              </span>
+            </div>
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+      )}
+
+      {/* Tab 2: Adaptive Logical Decisions & Behavior Analysis */}
+      {activeTab === 'decisions' && (
+        <div className="p-4 sm:p-6 space-y-4">
             <div className="p-4 rounded-2xl bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 space-y-2">
               <div className="flex items-center gap-2 text-solar-gold-ink dark:text-solar-gold font-bold text-xs sm:text-sm">
                 <Compass className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
@@ -743,7 +740,7 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
 
         {/* Tab 3: Task Deconstructor */}
         {activeTab === 'deconstruct' && (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+          <div className="p-4 sm:p-6 space-y-5">
             <div className="p-4 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-2">
               <div className="flex items-center gap-2 text-plum-royal dark:text-plum-border font-bold text-xs">
                 <Split className="w-4 h-4 text-plum-royal dark:text-plum-border" />
@@ -827,7 +824,7 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
 
         {/* Tab 3: Habit Diagnostics */}
         {activeTab === 'diagnostics' && (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+          <div className="p-4 sm:p-6 space-y-5">
             <div className="p-4 rounded-2xl bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 space-y-2">
               <div className="flex items-center gap-2 text-solar-gold-ink dark:text-solar-gold font-bold text-xs">
                 <BarChart2 className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
@@ -867,7 +864,7 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
 
         {/* Tab 4: Behavioral DNA & Pattern Learning ("بصمتك السلوكية") */}
         {activeTab === 'dna' && (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          <div className="p-4 sm:p-6 space-y-4">
             {/* Header intro */}
             <div className="p-4 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-1.5">
               <div className="flex items-center gap-2 text-plum-royal dark:text-plum-border font-bold text-xs">
@@ -1012,7 +1009,6 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({
             )}
           </div>
         )}
-      </div>
-    </div>
+    </PageScreen>
   );
 };

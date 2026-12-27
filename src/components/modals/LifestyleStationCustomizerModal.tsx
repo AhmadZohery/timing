@@ -21,6 +21,7 @@ import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 
 import { SmartRoutineWizardModal } from './SmartRoutineWizardModal';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface LifestyleStationCustomizerModalProps {
   isOpen: boolean;
@@ -60,7 +61,11 @@ export const LifestyleStationCustomizerModal: React.FC<LifestyleStationCustomize
   const [editShortLabel, setEditShortLabel] = useState('');
   const [editSubtitle, setEditSubtitle] = useState('');
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    onClose();
+  };
 
   const handleSelectPersona = (pId: LifestylePersonaId) => {
     soundSynth.playTactileClick();
@@ -129,82 +134,77 @@ export const LifestyleStationCustomizerModal: React.FC<LifestyleStationCustomize
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={isAr ? 'نمط الحياة وتخصيص محطات اليوم' : 'Lifestyle Flow & Station Blueprint'}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in"
-    >
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-plum-deep/65 backdrop-blur-xs cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 overflow-hidden shadow-2xl animate-scale-in">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 plum-cockpit border-0 border-b border-solar-gold/25 shrink-0 text-white">
+    <>
+      <PageScreen
+        isOpen={isOpen}
+        onClose={handleClose}
+        pageId="lifestyle-station-customizer"
+        title={isAr ? 'نمط الحياة وتخصيص محطات اليوم' : 'Lifestyle Flow & Station Blueprint'}
+        subtitle={
+          isAr
+            ? 'سواء كنت طالباً، باحثاً، مستقلاً، أو تُنظم شؤون بيتك بلا وظيفة رسمية؛ النظام يتكيف معك بالكامل.'
+            : 'Tailor your daily flow whether you are a student, freelancer, homemaker, or builder.'
+        }
+        icon={<Compass className="w-5 h-5" />}
+        desktopMaxWidthClassName="max-w-3xl"
+        contentClassName="p-4 sm:p-5 space-y-5"
+        footer={
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-2">
+            <div className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+              <Sparkles className="w-4 h-4 text-emerald-jewel dark:text-solar-gold shrink-0" />
+              <span className="text-[11px] sm:text-xs">{isAr ? 'تنعكس التسميات فوراً على كامل التطبيق' : 'Instantly updates your navigation'}</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer"
+              >
+                {isAr ? 'إلغاء' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveAll}
+                className="flex-1 sm:flex-initial min-h-[44px] flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <Check className="w-4 h-4" />
+                <span>{isAr ? 'اعتماد وحفظ النمط' : 'Apply Persona'}</span>
+              </button>
+            </div>
+          </div>
+        }
+      >
+        {/* Smart Wizard Quick Launch Banner */}
+        <div className="p-4 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 dark:border-solar-gold/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-solar-gold/20 text-solar-gold flex items-center justify-center shadow-inner shrink-0 border border-solar-gold/35">
-              <Compass className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-bold text-white">
-                  {isAr ? 'نمط الحياة وتخصيص محطات اليوم' : 'Lifestyle Flow & Station Blueprint'}
-                </h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35 text-[11px] font-bold">
-                  {isAr ? 'يناسب جميع الحالات' : 'All Lifestyles'}
-                </span>
-              </div>
-              <p className="text-xs text-white/75">
-                {isAr
-                  ? 'سواء كنت طالباً، باحثاً، مستقلاً، أو تُنظم شؤون بيتك بلا وظيفة رسمية؛ النظام يتكيف معك بالكامل.'
-                  : 'Tailor your daily flow whether you are a student, freelancer, homemaker, or builder.'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target w-11 h-11 rounded-full bg-white/10 text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Scrollable Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
-          {/* Smart Wizard Quick Launch Banner */}
-          <div className="p-4 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 dark:border-solar-gold/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold flex items-center justify-center shrink-0">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
                 <h3 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white">
                   {isAr ? 'المُعالج الذكي لبناء الروتين وحساب المواعيد 🧭' : 'Interactive Routine Wizard'}
                 </h3>
-                <p className="text-[11px] text-plum-deep/80 dark:text-zinc-300 mt-0.5">
-                  {isAr
-                    ? 'يسألك عن طبيعة عملك، مدة المواصلات، إعداد الطعام، والرياضة، ويقترح جدولاً متناسقاً مع الفجر!'
-                    : 'Asks about work, commute, cooking, and workout, suggesting ideal wake-up time.'}
-                </p>
+                <span className="px-2 py-0.5 rounded-full bg-white/80 dark:bg-plum-deep/60 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 text-[11px] font-bold">
+                  {isAr ? 'يناسب جميع الحالات' : 'All Lifestyles'}
+                </span>
               </div>
+              <p className="text-[11px] text-plum-deep/80 dark:text-zinc-300 mt-0.5">
+                {isAr
+                  ? 'يسألك عن طبيعة عملك، مدة المواصلات، إعداد الطعام، والرياضة، ويقترح جدولاً متناسقاً مع الفجر!'
+                  : 'Asks about work, commute, cooking, and workout, suggesting ideal wake-up time.'}
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsWizardOpen(true)}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-solar-gold hover:bg-solar-gold/90 active:scale-95 text-plum-deep text-xs font-bold shadow-sm transition-all cursor-pointer shrink-0"
-            >
-              {isAr ? 'بدء الاستبيان الذكي 🚀' : 'Start Wizard 🚀'}
-            </button>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsWizardOpen(true)}
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-solar-gold hover:bg-solar-gold/90 active:scale-95 text-plum-deep text-xs font-bold shadow-sm transition-all cursor-pointer shrink-0"
+          >
+            {isAr ? 'بدء الاستبيان الذكي 🚀' : 'Start Wizard 🚀'}
+          </button>
+        </div>
 
           {/* Lifestyle Personas Selection */}
           <div className="space-y-2.5">
@@ -417,34 +417,7 @@ export const LifestyleStationCustomizerModal: React.FC<LifestyleStationCustomize
               </form>
             )}
           </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-plum-border dark:border-white/10 shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-2 bg-white/90 dark:bg-zinc-900/90">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-            <Sparkles className="w-4 h-4 text-emerald-jewel dark:text-solar-gold shrink-0" />
-            <span className="text-[11px] sm:text-xs">{isAr ? 'تنعكس التسميات فوراً على كامل التطبيق' : 'Instantly updates your navigation'}</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer"
-            >
-              {isAr ? 'إلغاء' : 'Cancel'}
-            </button>
-            <button
-              type="button"
-              onClick={handleSaveAll}
-              className="flex-1 sm:flex-initial min-h-[44px] flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
-            >
-              <Check className="w-4 h-4" />
-              <span>{isAr ? 'اعتماد وحفظ النمط' : 'Apply Persona'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      </PageScreen>
 
       {/* Interactive Smart Routine Wizard Modal */}
       <SmartRoutineWizardModal
@@ -453,6 +426,6 @@ export const LifestyleStationCustomizerModal: React.FC<LifestyleStationCustomize
         userState={userState}
         onRewardToast={onRewardToast}
       />
-    </div>
+    </>
   );
 };

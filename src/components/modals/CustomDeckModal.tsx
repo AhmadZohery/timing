@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Upload, CheckCircle2, AlertTriangle, ShieldCheck, Download, Sparkles } from 'lucide-react';
+import { Upload, CheckCircle2, AlertTriangle, ShieldCheck, Download, Sparkles } from 'lucide-react';
 import { useTranslation } from '../../i18n/LanguageContext';
 import {
   parseDelimitedText,
@@ -11,6 +11,7 @@ import {
 } from '../../services/customDeckService';
 import { spacedRepetition } from '../../services/spacedRepetitionService';
 import { notify } from '../../ui/toast';
+import { AdaptiveSheetModal } from '../../ui/AdaptiveSheetModal';
 
 interface CustomDeckModalProps {
   isOpen: boolean;
@@ -30,8 +31,6 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
   const [targetLevel, setTargetLevel] = useState<'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'>('A1');
   const [report, setReport] = useState<ImportValidationReport | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-
-  if (!isOpen) return null;
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -122,53 +121,68 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in"
-      role="dialog"
-      aria-modal="true"
-      dir={isRTL ? 'rtl' : 'ltr'}
-    >
-      <div
-        className="fixed inset-0 bg-plum-deep/70 backdrop-blur-sm cursor-pointer"
-        onClick={onClose}
-      />
-
-      <div className="relative z-10 w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 shadow-2xl overflow-hidden">
-        {/* Modal Header */}
-        <div className="p-6 plum-cockpit border-b border-white/10 flex items-center justify-between text-white">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-2xl bg-emerald-jewel/35 text-emerald-mist border border-emerald-mist/30">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-white">
-                استيراد وتخصيص حزم البطاقات (CEFR / Anki)
-              </h3>
-              <p className="text-xs text-plum-soft/90 mt-0.5">
-                توسيع حصيلتك اللغوية باستيراد ملفات CSV، TSV، أو حزم Anki مع تطهير فوري للبيانات
-              </p>
-            </div>
-          </div>
+    <AdaptiveSheetModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="استيراد وتخصيص حزم البطاقات (CEFR / Anki)"
+      subtitle="توسيع حصيلتك اللغوية باستيراد ملفات CSV، TSV، أو حزم Anki"
+      variant="light"
+      backHandlerId="app-custom-deck"
+      maxWidthClassName="max-w-2xl"
+      closeLabel={isRTL ? 'إغلاق' : 'Close'}
+      contentClassName="space-y-4 bg-opaline-canvas dark:bg-zinc-950"
+      footer={
+        <div dir={isRTL ? 'rtl' : 'ltr'} className="flex items-center justify-between gap-2">
           <button
+            type="button"
             onClick={onClose}
-            aria-label={isRTL ? 'إغلاق' : 'Close'}
-            className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/10 text-plum-soft hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:bg-plum-soft dark:hover:bg-zinc-800 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            إلغاء
           </button>
+
+          {report && report.validCards.length > 0 && (
+            <button
+              type="button"
+              onClick={handleSaveCards}
+              disabled={isProcessing}
+              className="min-h-[44px] px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-jewel hover:bg-emerald-jewel/90 text-white transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span className="tabular-nums">استيراد {report.validCards.length} بطاقة إلى بنكي</span>
+            </button>
+          )}
+        </div>
+      }
+    >
+      <div dir={isRTL ? 'rtl' : 'ltr'} className="space-y-4">
+        {/* Plum Cockpit Hero */}
+        <div className="plum-cockpit rounded-3xl p-4 text-white flex items-center gap-3">
+          <div className="p-3 rounded-2xl bg-emerald-jewel/35 text-emerald-mist border border-emerald-mist/30 shrink-0">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm sm:text-base font-bold text-white">
+              استيراد وتخصيص حزم البطاقات (CEFR / Anki)
+            </p>
+            <p className="text-xs text-plum-soft/90 mt-0.5 leading-relaxed">
+              توسيع حصيلتك اللغوية باستيراد ملفات CSV، TSV، أو حزم Anki مع تطهير فوري للبيانات
+            </p>
+          </div>
         </div>
 
         {/* Security Badge */}
-        <div className="px-6 py-2.5 bg-emerald-mist dark:bg-emerald-jewel/15 border-b border-emerald-jewel/15 flex items-center gap-2 text-xs text-emerald-jewel dark:text-emerald-300 font-medium">
+        <div className="px-4 py-2.5 rounded-2xl bg-emerald-mist dark:bg-emerald-jewel/15 border border-emerald-jewel/15 flex items-center gap-2 text-xs text-emerald-jewel dark:text-emerald-300 font-medium">
           <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-jewel dark:text-emerald-300" />
           <span>🔒 سيادة بيانات كاملة: معالجة الملفات تتم محلياً 100% داخل متصفحك دون رفع أي بيانات لأي خادم.</span>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-plum-border dark:border-white/10 px-6 pt-3 gap-2">
+        <div className="flex border-b border-plum-border dark:border-white/10 gap-2 overflow-x-auto no-scrollbar">
           <button
+            type="button"
             onClick={() => setActiveTab('upload')}
-            className={`min-h-[44px] pb-3 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer ${
+            className={`min-h-[44px] pb-3 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer shrink-0 ${
               activeTab === 'upload'
                 ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300'
                 : 'border-transparent text-zinc-500 hover:text-plum-royal dark:text-zinc-400 dark:hover:text-zinc-200'
@@ -177,8 +191,9 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
             استيراد ملف (CSV / TSV / JSON)
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('paste')}
-            className={`min-h-[44px] pb-3 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer ${
+            className={`min-h-[44px] pb-3 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer shrink-0 ${
               activeTab === 'paste'
                 ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300'
                 : 'border-transparent text-zinc-500 hover:text-plum-royal dark:text-zinc-400 dark:hover:text-zinc-200'
@@ -187,8 +202,9 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
             لصق مباشر
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('export')}
-            className={`min-h-[44px] pb-3 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer ${
+            className={`min-h-[44px] pb-3 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer shrink-0 ${
               activeTab === 'export'
                 ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300'
                 : 'border-transparent text-zinc-500 hover:text-plum-royal dark:text-zinc-400 dark:hover:text-zinc-200'
@@ -198,8 +214,8 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-5 flex-1">
+        {/* Tab Body */}
+        <div className="space-y-5">
           {activeTab === 'upload' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -350,28 +366,7 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
             </div>
           )}
         </div>
-
-        {/* Modal Footer */}
-        <div className="p-6 border-t border-plum-border dark:border-white/10 flex items-center justify-between bg-plum-soft/30 dark:bg-zinc-900/50">
-          <button
-            onClick={onClose}
-            className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:bg-plum-soft dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-          >
-            إلغاء
-          </button>
-
-          {report && report.validCards.length > 0 && (
-            <button
-              onClick={handleSaveCards}
-              disabled={isProcessing}
-              className="min-h-[44px] px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-jewel hover:bg-emerald-jewel/90 text-white transition-all shadow-md flex items-center gap-2 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span className="tabular-nums">استيراد {report.validCards.length} بطاقة إلى بنكي</span>
-            </button>
-          )}
-        </div>
       </div>
-    </div>
+    </AdaptiveSheetModal>
   );
 };

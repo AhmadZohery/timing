@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  X,
   Volume2,
   Play,
   Pause,
@@ -17,7 +16,7 @@ import {
   Headphones,
 } from 'lucide-react';
 import { db } from '../../db/db';
-import { useOverlayBackHandler } from '../../services/modalStore';
+import { PageScreen } from '../../ui/PageScreen';
 import type { UserState, NotificationTonesConfig, NotificationSoundCategory } from '../../types';
 import { MUADHIN_OPTIONS } from '../../utils/prayerCalculator';
 import { soundSynth } from '../../services/soundSynthesizer';
@@ -66,8 +65,6 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
   userState,
   onUpdateUserState,
 }) => {
-  // Android Back closes this nested modal first (not the Settings modal underneath).
-  useOverlayBackHandler('notification-sounds', isOpen, onClose);
   const [config, setConfig] = useState<NotificationTonesConfig>(() => {
     return userState?.settings?.notificationTones || soundSynth.getNotificationTonesConfig();
   });
@@ -468,200 +465,178 @@ export const NotificationSoundsModal: React.FC<NotificationSoundsModalProps> = (
     },
   ];
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+    stopAnyPlayingPreview();
+    onClose();
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl bg-slate-900 border border-slate-700/80 text-white shadow-2xl overflow-hidden font-sans"
-        onClick={(e) => e.stopPropagation()}
-        dir="rtl"
-      >
-        {/* Top Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
-              <Headphones className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-white">
-                  نظام التمييز الصوتي الإدراكي
-                </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                  Acoustic Identity
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                نغمة وهوية صوتية مميزة لكل حدث لتعرف ما يجري بدقة دون الحاجة للنظر للشاشة
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleResetDefaults}
-              title="استعادة النغمات الافتراضية الموصى بها"
-              aria-label="استعادة النغمات الافتراضية الموصى بها"
-              className="touch-target p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">افتراضي</span>
-            </button>
-
-            <button
-              onClick={onClose}
-              aria-label="إغلاق"
-              className="touch-target p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Scrollable Categories List */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 sm:space-y-5 custom-scrollbar">
-          {/* Quick Logic Explainer Banner */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-950/40 via-indigo-950/30 to-slate-900 border border-amber-500/30 flex items-start gap-3">
-            <span className="text-2xl mt-0.5">💡</span>
-            <div className="text-xs space-y-1">
-              <p className="font-bold text-amber-200">
-                كيف يعزز التمييز الصوتي إنتاجيتك واستقرارك الذهني؟
-              </p>
-              <p className="text-slate-300 leading-relaxed text-[11px]">
-                في مضمار، لكل نوع من التنبيهات تردد وبناء هارموني فريد. فالصلاة تمتاز بنغمات المئذنة والأذان، والاستراحة بصوت وعاء التبت العميق، والماء بقطرة الندى، والسبرنت بالصعود الهارموني. انقر على «استماع» لتجربة أي صوت، واختر ما يلائمك.
-              </p>
-            </div>
-          </div>
-
-          {/* Categories Grid / Cards */}
-          {CATEGORIES.map((cat) => {
-            const selectedTone = (config[cat.configKey] as string) || (DEFAULT_CONFIG[cat.configKey] as string);
-
-            return (
-              <div
-                key={cat.category}
-                className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 hover:border-slate-600 transition-all space-y-3"
-              >
-                {/* Category Header */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`p-2 rounded-xl border ${cat.accentColor}`}>
-                      {cat.icon}
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                        {cat.titleAr}
-                      </h3>
-                      <p className="text-[11px] text-slate-400 leading-tight mt-0.5">
-                        {cat.subtitleAr}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Options List */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  {cat.options.map((opt) => {
-                    const isSelected = selectedTone === opt.id;
-                    const previewKey = `${cat.category}:${opt.id}`;
-                    const isPlaying = activePreviewKey === previewKey;
-
-                    return (
-                      <div
-                        key={opt.id}
-                        onClick={() => handleSelectTone(cat.configKey, opt.id)}
-                        className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
-                          isSelected
-                            ? 'bg-amber-500/10 border-amber-500/70 shadow-xs'
-                            : 'bg-slate-900/50 border-slate-700/60 hover:border-slate-600 hover:bg-slate-900/80'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                              isSelected
-                                ? 'border-amber-400 bg-amber-400 text-black'
-                                : 'border-slate-600 bg-transparent'
-                            }`}
-                          >
-                            {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                          </div>
-
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span
-                                className={`text-xs font-bold truncate ${
-                                  isSelected ? 'text-amber-200' : 'text-slate-200'
-                                }`}
-                              >
-                                {opt.nameAr}
-                              </span>
-                              {opt.isDefault && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0 font-medium">
-                                  موصى به
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">
-                              {opt.descAr}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Preview Audio Button */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePreviewTone(cat.category, opt.id);
-                          }}
-                          title={isPlaying ? 'إيقاف الاستماع' : 'استماع للنغمة'}
-                          className={`p-2 rounded-lg border flex items-center gap-1 text-[10px] font-bold shrink-0 transition-all cursor-pointer ${
-                            isPlaying
-                              ? 'bg-amber-500 text-black border-amber-400 shadow-md shadow-amber-500/30 animate-pulse'
-                              : 'bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-700'
-                          }`}
-                        >
-                          {isPlaying ? (
-                            <>
-                              <Pause className="w-3.5 h-3.5 fill-current" />
-                              <span>إيقاف</span>
-                            </>
-                          ) : (
-                            <>
-                              <Play className="w-3.5 h-3.5 fill-current" />
-                              <span>استماع</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-900/90 backdrop-blur-md flex items-center justify-between shrink-0">
-          <div className="text-xs text-slate-400 flex items-center gap-2">
-            <Volume2 className="w-4 h-4 text-amber-400" />
-            <span>يتم الحفظ التلقائي والفوري مع كل اختيار بنقرة واحدة</span>
+    <PageScreen
+      isOpen={isOpen}
+      onClose={handleClose}
+      pageId="notification-sounds"
+      title="نظام التمييز الصوتي الإدراكي"
+      subtitle="نغمة وهوية صوتية مميزة لكل حدث لتعرف ما يجري بدقة دون الحاجة للنظر للشاشة"
+      icon={<Headphones className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-5 space-y-4 sm:space-y-5"
+      headerActions={
+        <button
+          type="button"
+          onClick={handleResetDefaults}
+          title="استعادة النغمات الافتراضية الموصى بها"
+          aria-label="استعادة النغمات الافتراضية الموصى بها"
+          className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-4 h-4" />
+        </button>
+      }
+      footer={
+        <div className="flex items-center justify-between gap-3" dir="rtl">
+          <div className="text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-2 min-w-0">
+            <Volume2 className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
+            <span className="truncate">يتم الحفظ التلقائي والفوري مع كل اختيار بنقرة واحدة</span>
           </div>
 
           <button
-            onClick={onClose}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-black text-xs shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+            type="button"
+            onClick={handleClose}
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-xs shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
           >
             تم وإغلاق النافذة
           </button>
         </div>
+      }
+    >
+      <div className="space-y-4 sm:space-y-5" dir="rtl">
+        {/* Quick Logic Explainer Banner */}
+        <div className="p-3.5 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 dark:border-solar-gold/40 flex items-start gap-3">
+          <span className="text-2xl mt-0.5 shrink-0" aria-hidden="true">💡</span>
+          <div className="text-xs space-y-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="font-bold text-plum-deep dark:text-solar-gold-soft">
+                كيف يعزز التمييز الصوتي إنتاجيتك واستقرارك الذهني؟
+              </p>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-plum-deep/60 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/30">
+                Acoustic Identity
+              </span>
+            </div>
+            <p className="text-plum-deep/85 dark:text-zinc-300 leading-relaxed text-[11px]">
+              في مضمار، لكل نوع من التنبيهات تردد وبناء هارموني فريد. فالصلاة تمتاز بنغمات المئذنة والأذان، والاستراحة بصوت وعاء التبت العميق، والماء بقطرة الندى، والسبرنت بالصعود الهارموني. انقر على «استماع» لتجربة أي صوت، واختر ما يلائمك.
+            </p>
+          </div>
+        </div>
+
+        {/* Categories Grid / Cards */}
+        {CATEGORIES.map((cat) => {
+          const selectedTone = (config[cat.configKey] as string) || (DEFAULT_CONFIG[cat.configKey] as string);
+
+          return (
+            <div
+              key={cat.category}
+              className="p-4 rounded-2xl opaline-glass transition-all space-y-3"
+            >
+              {/* Category Header */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className={`p-2 rounded-xl border ${cat.accentColor}`}>
+                    {cat.icon}
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-plum-deep dark:text-white flex items-center gap-2">
+                      {cat.titleAr}
+                    </h3>
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed mt-0.5">
+                      {cat.subtitleAr}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Options List */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                {cat.options.map((opt) => {
+                  const isSelected = selectedTone === opt.id;
+                  const previewKey = `${cat.category}:${opt.id}`;
+                  const isPlaying = activePreviewKey === previewKey;
+
+                  return (
+                    <div
+                      key={opt.id}
+                      onClick={() => handleSelectTone(cat.configKey, opt.id)}
+                      className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-2.5 cursor-pointer min-h-[44px] ${
+                        isSelected
+                          ? 'bg-solar-gold-soft dark:bg-solar-gold/15 border-solar-gold/60 shadow-2xs'
+                          : 'bg-white/75 dark:bg-zinc-900/50 border-plum-border/70 dark:border-white/10 hover:border-plum-royal/40 dark:hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected
+                              ? 'border-solar-gold bg-solar-gold text-plum-deep'
+                              : 'border-plum-border dark:border-zinc-600 bg-transparent'
+                          }`}
+                        >
+                          {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span
+                              className={`text-xs font-bold truncate ${
+                                isSelected ? 'text-plum-deep dark:text-solar-gold-soft' : 'text-plum-deep dark:text-zinc-200'
+                              }`}
+                            >
+                              {opt.nameAr}
+                            </span>
+                            {opt.isDefault && (
+                              <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/30 shrink-0 font-medium">
+                                موصى به
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-1 mt-0.5">
+                            {opt.descAr}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Preview Audio Button */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePreviewTone(cat.category, opt.id);
+                        }}
+                        title={isPlaying ? 'إيقاف الاستماع' : 'استماع للنغمة'}
+                        aria-label={isPlaying ? `إيقاف ${opt.nameAr}` : `استماع إلى ${opt.nameAr}`}
+                        className={`min-h-[44px] px-2.5 py-2 rounded-lg border flex items-center gap-1 text-[11px] font-bold shrink-0 transition-all cursor-pointer ${
+                          isPlaying
+                            ? 'bg-solar-gold text-plum-deep border-solar-gold shadow-sm animate-pulse'
+                            : 'bg-plum-soft dark:bg-zinc-800 hover:bg-plum-border/70 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 border-plum-border dark:border-white/10'
+                        }`}
+                      >
+                        {isPlaying ? (
+                          <>
+                            <Pause className="w-3.5 h-3.5 fill-current" />
+                            <span>إيقاف</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            <span>استماع</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </div>
-    </div>
+    </PageScreen>
   );
 };

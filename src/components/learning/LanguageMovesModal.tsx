@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import {
-  X,
   Volume2,
   Mic,
   Sparkles,
@@ -26,6 +24,7 @@ import { speechService } from '../../services/speechService';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { triggerCelebrationConfetti } from '../../utils/gamification';
+import { PageScreen } from '../../ui/PageScreen';
 
 export type MoveType = 'flashcards' | 'shadowing' | 'syntax_scramble' | 'speed_sprint' | 'cloze_dictation' | 'idiom_pearls';
 
@@ -189,15 +188,6 @@ export const LanguageMovesModal: React.FC<LanguageMovesModalProps> = ({
     }
   }, [activeMove, currentIndex, currentWord]);
 
-  // Handle ESC
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
   // Clean up speech when modal is closed or unmounted
   useEffect(() => {
     if (!isOpen) {
@@ -312,7 +302,7 @@ export const LanguageMovesModal: React.FC<LanguageMovesModalProps> = ({
     return () => window.removeEventListener('keydown', handleClozeKey);
   }, [activeMove, isOpen, clozeSubmitted, clozeAnswer, clozeOptions, currentWord, effectiveWords.length]);
 
-  if (!isOpen || !currentWord) return null;
+  if (!currentWord) return null;
 
   // --- Move 1: Auditory Shadowing Execution ---
   const handleStartShadowLoop = async () => {
@@ -427,50 +417,56 @@ export const LanguageMovesModal: React.FC<LanguageMovesModalProps> = ({
   const idiomsDeck = effectiveWords.filter((w) => w.isIdiom || w.partOfSpeech === 'idiom');
   const activeIdiom = idiomsDeck[currentIndex % (idiomsDeck.length || 1)] || currentWord;
 
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in"
-      onClick={onClose}
+  return (
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="language-moves"
+      title={isAr ? 'مختبر البطاقات والتدريب اللغوي' : 'Language Deck & Moves Lab'}
+      subtitle={
+        <>
+          <span className="font-mono">{languageName}</span> •{' '}
+          {isAr
+            ? 'بطاقات فلاش 3D، مستويات CEFR، ترديد صوتي، وخطافات الذاكرة'
+            : '3D flashcards, CEFR levels, shadowing & mnemonic hooks'}
+        </>
+      }
+      icon={<Layers className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-6 space-y-4"
     >
-      <div
-        className="w-full max-w-2xl max-h-[92vh] rounded-3xl modal-surface border border-slate-200 dark:border-white/[0.08] p-5 sm:p-7 space-y-4 animate-scale-in text-slate-900 dark:text-white overflow-y-auto cursor-default"
-        onClick={(e) => e.stopPropagation()}
-        dir={isAr ? 'rtl' : 'ltr'}
-      >
-        {/* Top Header */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-zinc-800">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-amber-500 text-white flex items-center justify-center shadow-md">
-              <Layers className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-black text-slate-950 dark:text-white">
-                  {isAr ? 'مختبر البطاقات والتدريب اللغوي' : 'Language Deck & Moves Lab'}
-                </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800">
-                  {languageName}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
-                {isAr ? 'بطاقات فلاش 3D، مستويات CEFR، ترديد صوتي، وخطافات الذاكرة' : '3D flashcards, CEFR levels, shadowing & mnemonic hooks'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+      {/* Sticky Move Selector Tabs */}
+      <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-2 bg-opaline-canvas/95 dark:bg-zinc-950/95 border-b border-plum-border/70 dark:border-white/10">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-6 p-1 bg-plum-soft/70 dark:bg-zinc-900/80 rounded-2xl border border-plum-border/70 dark:border-zinc-800">
+          {[
+            { id: 'flashcards', label: isAr ? '🎴 بطاقات 3D' : '🎴 3D Cards' },
+            { id: 'shadowing', label: isAr ? '🎙️ الترديد الظلي' : '🎙️ Shadowing' },
+            { id: 'syntax_scramble', label: isAr ? '🧩 باني الجمل' : '🧩 Scramble' },
+            { id: 'speed_sprint', label: isAr ? '⚡ سبرنت 60ث' : '⚡ Speed 60s' },
+            { id: 'cloze_dictation', label: isAr ? '🎧 فجوات الاستماع' : '🎧 Dictation' },
+            { id: 'idiom_pearls', label: isAr ? '🎭 الأمثال' : '🎭 Idioms' },
+          ].map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setActiveMove(m.id as MoveType);
+              }}
+              className={`min-h-[44px] sm:min-h-[36px] py-2 px-2.5 sm:px-1.5 rounded-xl text-xs sm:text-[11px] font-bold text-center transition-all cursor-pointer whitespace-nowrap shrink-0 sm:truncate ${
+                activeMove === m.id
+                  ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                  : 'text-plum-deep/80 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
         </div>
+      </div>
 
-        {/* CEFR Interactive Level Progression Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+      {/* CEFR Interactive Level Progression Pills */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           <button
             type="button"
             onClick={() => {
@@ -515,34 +511,6 @@ export const LanguageMovesModal: React.FC<LanguageMovesModalProps> = ({
               </button>
             );
           })}
-        </div>
-
-        {/* Move Selector Pills */}
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5 p-1 bg-slate-100 dark:bg-zinc-900/80 rounded-2xl border border-slate-200 dark:border-zinc-800">
-          {[
-            { id: 'flashcards', label: isAr ? '🎴 بطاقات 3D' : '🎴 3D Cards' },
-            { id: 'shadowing', label: isAr ? '🎙️ الترديد الظلي' : '🎙️ Shadowing' },
-            { id: 'syntax_scramble', label: isAr ? '🧩 باني الجمل' : '🧩 Scramble' },
-            { id: 'speed_sprint', label: isAr ? '⚡ سبرنت 60ث' : '⚡ Speed 60s' },
-            { id: 'cloze_dictation', label: isAr ? '🎧 فجوات الاستماع' : '🎧 Dictation' },
-            { id: 'idiom_pearls', label: isAr ? '🎭 الأمثال' : '🎭 Idioms' },
-          ].map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                setActiveMove(m.id as MoveType);
-              }}
-              className={`py-2 px-1.5 rounded-xl text-[11px] font-bold text-center transition-all cursor-pointer truncate ${
-                activeMove === m.id
-                  ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
         </div>
 
         {/* ================= MOVE 0: 3D FLIP FLASHCARD DECK ================= */}
@@ -1440,8 +1408,6 @@ export const LanguageMovesModal: React.FC<LanguageMovesModalProps> = ({
             </div>
           </div>
         )}
-      </div>
-    </div>,
-    document.body
+    </PageScreen>
   );
 };

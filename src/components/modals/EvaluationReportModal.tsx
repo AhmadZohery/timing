@@ -15,6 +15,7 @@ import {
   Target,
 } from 'lucide-react';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { PageScreen } from '../../ui/PageScreen';
 import type { DailyLog, UserState, UserProfile, PrimaryStruggleId } from '../../types';
 import { db } from '../../db/db';
 import { soundSynth } from '../../services/soundSynthesizer';
@@ -89,6 +90,7 @@ export const EvaluationReportModal: React.FC<EvaluationReportModalProps> = (prop
 };
 
 const EvaluationReportModalContent: React.FC<EvaluationReportModalProps> = ({
+  isOpen,
   onClose,
   userState,
   todayLog,
@@ -473,80 +475,56 @@ ${actionText}`;
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 animate-fade-in">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-2xl modal-surface border border-plum-border dark:border-white/10 rounded-3xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Top Header */}
-        <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between plum-cockpit text-white">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-emerald-jewel/25 text-emerald-mist border border-emerald-jewel/40 shadow-inner">
-              <Trophy className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-white">
-                {isAr ? 'لوحة التقييم الدوري والتحفيز' : 'Midmar Scorecard & Motivation'}
-              </h2>
-              <p className="text-[11px] text-plum-soft/85">
-                {isAr ? 'مؤشر توازن الحياة الحقيقي، تقارير الأسبوع والشهر، والتوجيه الذكي' : 'Daily, weekly & monthly holistic performance'}
-              </p>
-            </div>
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="evaluation-report"
+      title={isAr ? 'لوحة التقييم الدوري والتحفيز' : 'Midmar Scorecard & Motivation'}
+      subtitle={
+        isAr
+          ? 'مؤشر توازن الحياة الحقيقي، تقارير الأسبوع والشهر، والتوجيه الذكي'
+          : 'Daily, weekly & monthly holistic performance'
+      }
+      icon={<Trophy className="w-5 h-5" />}
+      headerActions={
+        userState ? (
+          <div className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-solar-gold/20 border border-solar-gold/35 text-xs font-bold text-solar-gold-soft tabular-nums">
+            <Flame className="w-3.5 h-3.5 fill-solar-gold text-solar-gold" />
+            <span>{userState.streakDays || 0} {isAr ? 'أيام تتابع' : 'days'}</span>
+            <span className="text-solar-gold/50">|</span>
+            <Star className="w-3.5 h-3.5 text-solar-gold fill-solar-gold/40" />
+            <span>{userState.totalPoints || 0} {isAr ? 'نقطة' : 'pts'}</span>
           </div>
-          <div className="flex items-center gap-2">
-            {userState && (
-              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-solar-gold/20 border border-solar-gold/35 text-xs font-bold text-solar-gold-soft tabular-nums">
-                <Flame className="w-3.5 h-3.5 fill-solar-gold text-solar-gold" />
-                <span>{userState.streakDays || 0} {isAr ? 'أيام تتابع' : 'days'}</span>
-                <span className="text-solar-gold/50">|</span>
-                <Star className="w-3.5 h-3.5 text-solar-gold fill-solar-gold/40" />
-                <span>{userState.totalPoints || 0} {isAr ? 'نقطة' : 'pts'}</span>
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-white/10 text-white/75 hover:text-white cursor-pointer transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
+        ) : undefined
+      }
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-5 space-y-4"
+    >
+      {/* 4 Tabs Bar: 100% visible on mobile with 0 horizontal scroll */}
+      <div className="sticky top-0 z-10 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 px-2 sm:px-4 pt-2 bg-opaline-canvas/95 dark:bg-zinc-950/95 backdrop-blur-sm border-b border-plum-border/70 dark:border-white/10 grid grid-cols-4 gap-1 text-center">
+        {[
+          { id: 'daily' as const, shortLabel: isAr ? 'اليومي' : 'Daily', label: isAr ? 'التقييم اليومي الشامل' : 'Daily Balance' },
+          { id: 'weekly' as const, shortLabel: isAr ? 'الأسبوعي' : 'Weekly', label: isAr ? 'التقرير الأسبوعي (7 أيام)' : 'Weekly (7 Days)' },
+          { id: 'monthly' as const, shortLabel: isAr ? 'الشهري' : 'Monthly', label: isAr ? 'المسار الشهري (30 يوماً)' : 'Monthly' },
+          { id: 'motivation' as const, shortLabel: isAr ? 'حِكم' : 'Wisdom', label: isAr ? 'أنوار نبوية وحِكم' : 'Wisdom' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id)}
+            className={`min-h-[44px] py-2 px-1 rounded-t-xl text-xs font-bold transition-all cursor-pointer select-none text-center truncate ${
+              activeTab === tab.id
+                ? 'bg-white dark:bg-plum-deep border-t border-x border-plum-border dark:border-white/10 text-emerald-jewel dark:text-emerald-mist shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
+            }`}
+          >
+            <span className="sm:hidden">{tab.shortLabel}</span>
+            <span className="hidden sm:inline">{tab.label}</span>
+          </button>
+        ))}
+      </div>
 
-        {/* 4 Tabs Bar: 100% visible on mobile with 0 horizontal scroll */}
-        <div className="grid grid-cols-4 border-b border-plum-border dark:border-white/10 bg-opaline-canvas dark:bg-plum-deep/60 px-2 pt-2 gap-1 text-center">
-          {[
-            { id: 'daily' as const, shortLabel: isAr ? 'اليومي' : 'Daily', label: isAr ? 'التقييم اليومي الشامل' : 'Daily Balance' },
-            { id: 'weekly' as const, shortLabel: isAr ? 'الأسبوعي' : 'Weekly', label: isAr ? 'التقرير الأسبوعي (7 أيام)' : 'Weekly (7 Days)' },
-            { id: 'monthly' as const, shortLabel: isAr ? 'الشهري' : 'Monthly', label: isAr ? 'المسار الشهري (30 يوماً)' : 'Monthly' },
-            { id: 'motivation' as const, shortLabel: isAr ? 'حِكم' : 'Wisdom', label: isAr ? 'أنوار نبوية وحِكم' : 'Wisdom' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[44px] py-2 px-1 rounded-t-xl text-xs font-bold transition-all cursor-pointer select-none text-center truncate ${
-                activeTab === tab.id
-                  ? 'bg-white dark:bg-plum-deep border-t border-x border-plum-border dark:border-white/10 text-emerald-jewel dark:text-emerald-mist shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
-              }`}
-            >
-              <span className="sm:hidden">{tab.shortLabel}</span>
-              <span className="hidden sm:inline">{tab.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          {/* TAB 1: DAILY EVALUATION */}
+      {/* TAB 1: DAILY EVALUATION */}
           {activeTab === 'daily' && (
             <div className="space-y-4 animate-fade-in">
               {/* Daily Balance Score Banner */}
@@ -1087,8 +1065,6 @@ ${actionText}`;
               ))}
             </div>
           )}
-        </div>
-      </div>
-    </div>
+    </PageScreen>
   );
 };

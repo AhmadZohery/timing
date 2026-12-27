@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  X,
   Lightbulb,
   RotateCcw,
   ChevronLeft,
@@ -12,9 +11,11 @@ import {
   Flame,
   Shield,
   Swords,
+  Crown,
 } from 'lucide-react';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface ChessTacticalLabModalProps {
   isOpen: boolean;
@@ -35,6 +36,71 @@ type BoardGrid = PieceCode[][]; // 8x8 [row 0..7 (rank 8..1)][col 0..7 (file a..
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
 
+// Tournament board square & frame palette (physical chess colors — intentional hex exception)
+const BOARD_THEMES: Record<
+  BoardTheme,
+  {
+    frame: string;
+    light: string;
+    dark: string;
+    coordLight: string;
+    coordDark: string;
+    lastLight: string;
+    lastDark: string;
+  }
+> = {
+  walnut: {
+    frame: 'bg-gradient-to-br from-[#3d2616] via-[#2b1a0e] to-[#1a0f07] border-[#b4834b]/50',
+    light: 'bg-[#f0d9b5] hover:bg-[#e8ce9f]',
+    dark: 'bg-[#b58863] hover:bg-[#a67853]',
+    coordLight: 'text-[#b58863]',
+    coordDark: 'text-[#f0d9b5]',
+    lastLight: 'bg-[#f5f682]',
+    lastDark: 'bg-[#b9ca43]',
+  },
+  tournament: {
+    frame: 'bg-gradient-to-br from-[#1f2e22] via-[#162219] to-[#0f1711] border-emerald-500/40',
+    light: 'bg-[#ebecd0] hover:bg-[#dfe2b8]',
+    dark: 'bg-[#739552] hover:bg-[#668746]',
+    coordLight: 'text-[#739552]',
+    coordDark: 'text-[#ebecd0]',
+    lastLight: 'bg-[#f5f682]',
+    lastDark: 'bg-[#b9ca43]',
+  },
+  obsidian: {
+    frame: 'bg-gradient-to-br from-[#232733] via-[#161922] to-[#0d0f15] border-amber-400/40',
+    light: 'bg-[#d8dee9] hover:bg-[#c8d0df]',
+    dark: 'bg-[#4c566a] hover:bg-[#414b5e]',
+    coordLight: 'text-[#4c566a]',
+    coordDark: 'text-[#d8dee9]',
+    lastLight: 'bg-[#f5f682]',
+    lastDark: 'bg-[#b9ca43]',
+  },
+};
+
+/** Shared gradients rendered once per board (avoids 32 duplicate <defs> nodes & per-piece filters). */
+const StauntonSharedDefs: React.FC = () => (
+  <svg
+    width="0"
+    height="0"
+    className="absolute w-0 h-0 overflow-hidden pointer-events-none"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="stauntonWhiteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="55%" stopColor="#f8f5eb" />
+        <stop offset="100%" stopColor="#d9d2c0" />
+      </linearGradient>
+      <linearGradient id="stauntonBlackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#3b4254" />
+        <stop offset="45%" stopColor="#1f2430" />
+        <stop offset="100%" stopColor="#0f1219" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
 /**
  * Staunton Tournament SVG Piece Renderer
  * Renders crisp, 3D-shaded Staunton chess pieces (never flat system emojis)
@@ -54,21 +120,9 @@ const StauntonPieceSvg: React.FC<{ piece: Exclude<PieceCode, null>; className?: 
   return (
     <svg
       viewBox="0 0 45 45"
-      className={`${className} select-none pointer-events-none drop-shadow-[0_3px_3px_rgba(0,0,0,0.55)]`}
+      className={`${className} select-none pointer-events-none`}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="stauntonWhiteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="55%" stopColor="#f8f5eb" />
-          <stop offset="100%" stopColor="#d9d2c0" />
-        </linearGradient>
-        <linearGradient id="stauntonBlackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#3b4254" />
-          <stop offset="45%" stopColor="#1f2430" />
-          <stop offset="100%" stopColor="#0f1219" />
-        </linearGradient>
-      </defs>
 
       {type === 'P' && (
         <g fill={fillId} stroke={strokeColor} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -1030,117 +1084,76 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
   const colOrder = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
 
   // Theme colors for realistic tournament board
-  const themeSquareClasses = {
-    walnut: {
-      frame: 'bg-gradient-to-br from-[#3d2616] via-[#2b1a0e] to-[#1a0f07] border-[#b4834b]/50',
-      light: 'bg-[#f0d9b5] hover:bg-[#e8ce9f]',
-      dark: 'bg-[#b58863] hover:bg-[#a67853]',
-      coordLight: 'text-[#b58863]',
-      coordDark: 'text-[#f0d9b5]',
-    },
-    tournament: {
-      frame: 'bg-gradient-to-br from-[#1f2e22] via-[#162219] to-[#0f1711] border-emerald-500/40',
-      light: 'bg-[#ebecd0] hover:bg-[#dfe2b8]',
-      dark: 'bg-[#739552] hover:bg-[#668746]',
-      coordLight: 'text-[#739552]',
-      coordDark: 'text-[#ebecd0]',
-    },
-    obsidian: {
-      frame: 'bg-gradient-to-br from-[#232733] via-[#161922] to-[#0d0f15] border-amber-400/40',
-      light: 'bg-[#d8dee9] hover:bg-[#c8d0df]',
-      dark: 'bg-[#4c566a] hover:bg-[#414b5e]',
-      coordLight: 'text-[#4c566a]',
-      coordDark: 'text-[#d8dee9]',
-    },
-  }[boardTheme];
+  const themeSquareClasses = BOARD_THEMES[boardTheme];
 
   const evalWhiteHeightPercent = puzzleSolved ? 96 : currentStepIdx > 0 ? 82 : 68;
 
   return (
-    <div
-      className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="chess-tactical-lab"
+      tone="sanctuary"
+      title={isAr ? 'مختبر الشطرنج' : 'Chess Lab'}
+      subtitle={
+        isAr
+          ? 'تكتيكات متتابعة • 5 محاولات و5 جولات يومية'
+          : 'Multi-move combinations • 5 daily attempts & 5 rounds'
+      }
+      icon={<Crown className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-4xl"
+      contentClassName="p-0"
     >
-      <div className="w-full max-w-4xl rounded-[32px] bg-[#101218] text-white border border-white/15 shadow-2xl overflow-hidden my-auto max-h-[95vh] flex flex-col">
-        {/* Modal Header with 5-Round Daily Gauntlet & 5 Daily Attempts */}
-        <div className="p-3.5 sm:p-5 bg-gradient-to-r from-[#171a24] via-[#1e1b4b] to-[#132620] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/40 text-amber-300 flex items-center justify-center text-2xl shrink-0 shadow-inner">
-              ♟️
+      <div className="flex flex-col relative">
+        <StauntonSharedDefs />
+        {/* Compact Status Strip: ELO + 5 Daily Attempts + 5 Daily Gauntlet */}
+        <div className="px-2.5 sm:px-4 pt-2.5 pb-2 bg-habit-obsidian border-b border-white/10 flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-solar-gold/20 border border-solar-gold/40 text-solar-gold-soft text-[11px] font-mono font-bold tabular-nums">
+            ELO {currentPuzzle.eloRating}
+          </span>
+
+          {/* 5 Daily Attempts Bar */}
+          <div
+            className="px-2.5 py-1 rounded-full bg-zinc-900 border border-white/10 flex items-center gap-1.5"
+            title={isAr ? 'محاولاتك التكتيكية اليومية (5 محاولات)' : 'Daily Tactical Attempts (5)'}
+          >
+            <Shield className="w-3.5 h-3.5 text-solar-gold shrink-0" />
+            <span className="text-[11px] font-bold text-white/80">
+              {isAr ? 'المحاولات:' : 'Attempts:'}
+            </span>
+            <div className="flex items-center gap-0.5">
+              {Array.from({ length: MAX_DAILY_ATTEMPTS }).map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`w-2.5 h-2.5 rounded-full transition-all ${
+                    idx < attemptsLeft
+                      ? 'bg-emerald-400'
+                      : 'bg-rose-500/35 border border-rose-400/40'
+                  }`}
+                />
+              ))}
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-lg font-bold text-white truncate">
-                  {isAr ? 'مختبر الشطرنج الاحترافي وتحدي الـ 5 جولات' : 'Pro Chess Tactical Lab & 5-Round Gauntlet'}
-                </h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[10px] font-mono font-bold">
-                  ELO {currentPuzzle.eloRating}
-                </span>
-              </div>
-              <p className="text-[11px] text-zinc-300 truncate">
-                {isAr
-                  ? 'قطع ستونتون واقعية • تكتيكات متتابعة يرد فيها الخصم • ٥ محاولات و٥ ألغاز يومية'
-                  : 'Realistic Staunton SVG • Multi-move combinations • 5 daily attempts & 5 daily rounds'}
-              </p>
-            </div>
+            <span className="text-[11px] font-mono font-bold text-white tabular-nums ms-0.5">
+              {attemptsLeft}/{MAX_DAILY_ATTEMPTS}
+            </span>
           </div>
 
-          {/* Right Header Badges: 5 Daily Attempts + 5 Daily Rounds + Close */}
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* 5 Daily Attempts Bar */}
-            <div
-              className="px-3 py-1.5 rounded-2xl bg-black/35 border border-white/10 flex items-center gap-1.5"
-              title={isAr ? 'محاولاتك التكتيكية اليومية (٥ محاولات)' : 'Daily Tactical Attempts (5)'}
-            >
-              <Shield className="w-3.5 h-3.5 text-amber-400" />
-              <span className="text-[10px] font-bold text-zinc-300">
-                {isAr ? 'المحاولات:' : 'Attempts:'}
-              </span>
-              <div className="flex items-center gap-0.5">
-                {Array.from({ length: MAX_DAILY_ATTEMPTS }).map((_, idx) => (
-                  <span
-                    key={idx}
-                    className={`w-2.5 h-2.5 rounded-full transition-all ${
-                      idx < attemptsLeft
-                        ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]'
-                        : 'bg-rose-500/35 border border-rose-400/40'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-[11px] font-mono font-bold text-white ms-0.5">
-                {attemptsLeft}/{MAX_DAILY_ATTEMPTS}
-              </span>
-            </div>
-
-            {/* 5 Daily Gauntlet Progress */}
-            <div className="px-3 py-1.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-[10px] font-bold text-emerald-200">
-                {isAr
-                  ? `تحدي اليوم: ${Math.min(todaySolvedCount, DAILY_GAUNTLET_TARGET)}/${DAILY_GAUNTLET_TARGET}`
-                  : `Daily 5: ${Math.min(todaySolvedCount, DAILY_GAUNTLET_TARGET)}/${DAILY_GAUNTLET_TARGET}`}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
+          {/* 5 Daily Gauntlet Progress */}
+          <div className="px-2.5 py-1 rounded-full bg-emerald-jewel/30 border border-emerald-400/35 flex items-center gap-1.5">
+            <Flame className="w-3.5 h-3.5 text-emerald-mist shrink-0" />
+            <span className="text-[11px] font-bold text-emerald-mist tabular-nums">
+              {isAr
+                ? `تحدي اليوم: ${Math.min(todaySolvedCount, DAILY_GAUNTLET_TARGET)}/${DAILY_GAUNTLET_TARGET}`
+                : `Daily 5: ${Math.min(todaySolvedCount, DAILY_GAUNTLET_TARGET)}/${DAILY_GAUNTLET_TARGET}`}
+            </span>
           </div>
         </div>
 
-        {/* Mode Switcher & Level Filter Bar */}
-        <div className="px-4 py-2.5 bg-[#151821] border-b border-white/10 flex items-center justify-between gap-2 flex-wrap shrink-0">
-          <div className="flex items-center gap-1.5 flex-wrap">
+        {/* Sticky Mode Switcher & Level Filter Bar */}
+        <div className="sticky top-0 z-10 px-2.5 sm:px-4 py-2 bg-plum-deep border-b border-white/10 space-y-1.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {[
-              { id: 'puzzles' as const, labelAr: '⚔️ تكتيكات الأساتذة (٥ جولات)', labelEn: '⚔️ Master Puzzles (5 Rounds)' },
+              { id: 'puzzles' as const, labelAr: '⚔️ تكتيكات الأساتذة (5 جولات)', labelEn: '⚔️ Master Puzzles (5 Rounds)' },
               { id: 'openings' as const, labelAr: '📖 ملف خطط الافتتاحيات', labelEn: '📖 Opening Plans' },
               { id: 'sandbox' as const, labelAr: '🧪 رقعة التحليل الحرة', labelEn: '🧪 Analysis Board' },
             ].map((tb) => (
@@ -1151,10 +1164,10 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                   soundSynth.playTactileClick();
                   setActiveTab(tb.id);
                 }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   activeTab === tb.id
-                    ? 'bg-amber-400 text-zinc-950 shadow-sm'
-                    : 'bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10'
+                    ? 'bg-solar-gold text-plum-deep shadow-sm'
+                    : 'bg-zinc-900 hover:bg-zinc-850 text-white/80 border border-white/10'
                 }`}
               >
                 {isAr ? tb.labelAr : tb.labelEn}
@@ -1162,8 +1175,8 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
             ))}
           </div>
 
-          {/* Difficulty & Board Wood Theme Selector */}
-          <div className="flex items-center gap-1.5 flex-wrap">
+          {/* Difficulty Selector */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {[
               { id: 'all' as const, labelAr: 'الكل (10)', labelEn: 'All' },
               { id: 'beginner' as const, labelAr: '⚡ تكتيكي (1750+)', labelEn: '1750+' },
@@ -1178,10 +1191,10 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                   setLevelFilter(lvl.id);
                   setPuzzleIdx(0);
                 }}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all cursor-pointer ${
+                className={`min-h-11 px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer tabular-nums ${
                   levelFilter === lvl.id
-                    ? 'bg-indigo-500 text-white'
-                    : 'bg-white/5 hover:bg-white/10 text-zinc-400'
+                    ? 'bg-solar-gold text-plum-deep'
+                    : 'bg-zinc-900 hover:bg-zinc-850 text-white/75 border border-white/10'
                 }`}
               >
                 {isAr ? lvl.labelAr : lvl.labelEn}
@@ -1191,17 +1204,17 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
         </div>
 
         {/* Main Interactive Content Grid */}
-        <div className="p-3.5 sm:p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="px-2 py-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
           {/* LEFT / START COLUMN: Realistic Evaluation Bar + 8x8 Staunton Board */}
-          <div className="lg:col-span-6 flex flex-col items-center space-y-3">
-            <div className="w-full max-w-[405px] flex items-stretch gap-2" dir="ltr">
+          <div className="lg:col-span-6 w-full min-w-0 flex flex-col items-center space-y-3">
+            <div className="w-full max-w-[405px] flex items-stretch gap-1.5 sm:gap-2" dir="ltr">
               {/* Live Engine Evaluation Bar (Lichess / Chess.com style) */}
-              <div className="w-6 rounded-xl overflow-hidden bg-[#1e222d] border border-white/15 flex flex-col justify-end relative shadow-inner shrink-0">
+              <div className="w-5 sm:w-6 rounded-xl overflow-hidden bg-zinc-850 border border-white/15 flex flex-col justify-end relative shadow-inner shrink-0">
                 <div
-                  className="w-full bg-gradient-to-t from-[#f8f5eb] to-[#ffffff] transition-all duration-500"
+                  className="w-full bg-gradient-to-t from-zinc-200 to-white transition-all duration-500"
                   style={{ height: `${evalWhiteHeightPercent}%` }}
                 />
-                <span className="absolute top-1.5 inset-x-0 text-center text-[8px] font-mono font-bold text-zinc-300">
+                <span className="absolute top-1.5 inset-x-0 text-center text-[8px] font-mono font-bold text-white/80">
                   b
                 </span>
                 <span className="absolute bottom-1.5 inset-x-0 text-center text-[8px] font-mono font-bold text-zinc-900">
@@ -1211,7 +1224,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
 
               {/* 8x8 Realistic Tournament Board */}
               <div
-                className={`flex-1 aspect-square rounded-2xl p-2 sm:p-2.5 border-2 shadow-[0_18px_40px_rgba(0,0,0,0.75)] ${themeSquareClasses.frame}`}
+                className={`flex-1 min-w-0 aspect-square rounded-2xl p-1.5 sm:p-2.5 border-2 shadow-[0_18px_40px_rgba(0,0,0,0.6)] ${themeSquareClasses.frame}`}
               >
                 <div className="w-full h-full grid grid-cols-8 grid-rows-8 rounded-xl overflow-hidden border border-black/40">
                   {rowOrder.map((r) =>
@@ -1251,7 +1264,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                             if (activeTab === 'puzzles') handleSquareClickPuzzle(sq);
                             else if (activeTab === 'sandbox') handleSquareClickSandbox(sq);
                           }}
-                          className={`relative flex items-center justify-center select-none transition-colors cursor-pointer ${
+                          className={`relative min-w-0 min-h-0 flex items-center justify-center select-none transition-colors cursor-pointer ${
                             isWrong
                               ? 'bg-rose-600/85'
                               : isSelected
@@ -1262,8 +1275,8 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                               ? 'bg-amber-300/85 ring-2 ring-inset ring-amber-600'
                               : isLastMoveSq
                               ? isLight
-                                ? 'bg-[#f5f682]'
-                                : 'bg-[#b9ca43]'
+                                ? themeSquareClasses.lastLight
+                                : themeSquareClasses.lastDark
                               : isLight
                               ? themeSquareClasses.light
                               : themeSquareClasses.dark
@@ -1317,7 +1330,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
 
             {/* Board Controls & Theme Switcher */}
             <div className="flex items-center justify-between w-full max-w-[405px] gap-1.5 flex-wrap">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 flex-wrap">
                 {(
                   [
                     { id: 'walnut', label: isAr ? '🪵 خشب الجوز' : '🪵 Walnut' },
@@ -1332,10 +1345,10 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                       soundSynth.playTactileClick();
                       setBoardTheme(th.id);
                     }}
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer border ${
+                    className={`min-h-11 px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer border ${
                       boardTheme === th.id
-                        ? 'bg-amber-400 text-zinc-950 border-amber-300'
-                        : 'bg-white/5 text-zinc-300 border-white/10'
+                        ? 'bg-solar-gold text-plum-deep border-solar-gold'
+                        : 'bg-zinc-900 text-white/80 border-white/10 hover:bg-zinc-850'
                     }`}
                   >
                     {th.label}
@@ -1350,9 +1363,9 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                     soundSynth.playTactileClick();
                     setFlipped((f) => !f);
                   }}
-                  className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[10px] font-bold text-zinc-200 flex items-center gap-1 cursor-pointer"
+                  className="min-h-11 px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-850 border border-white/10 text-[11px] font-bold text-white/85 flex items-center gap-1 cursor-pointer"
                 >
-                  <FlipVertical className="w-3 h-3 text-amber-300" />
+                  <FlipVertical className="w-3.5 h-3.5 text-solar-gold" />
                   <span>{isAr ? 'قلب الرقعة' : 'Flip'}</span>
                 </button>
 
@@ -1374,9 +1387,9 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                           : null
                       );
                     }}
-                    className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[10px] font-bold text-zinc-200 flex items-center gap-1 cursor-pointer"
+                    className="min-h-11 px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-850 border border-white/10 text-[11px] font-bold text-white/85 flex items-center gap-1 cursor-pointer"
                   >
-                    <RotateCcw className="w-3 h-3 text-emerald-300" />
+                    <RotateCcw className="w-3.5 h-3.5 text-emerald-mist" />
                     <span>{isAr ? 'إعادة التكتيك' : 'Reset'}</span>
                   </button>
                 )}
@@ -1390,9 +1403,9 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                       setSandboxSelectedSq(null);
                       setSandboxLastMove(null);
                     }}
-                    className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[10px] font-bold text-zinc-200 flex items-center gap-1 cursor-pointer"
+                    className="min-h-11 px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-850 border border-white/10 text-[11px] font-bold text-white/85 flex items-center gap-1 cursor-pointer"
                   >
-                    <RotateCcw className="w-3 h-3 text-emerald-300" />
+                    <RotateCcw className="w-3.5 h-3.5 text-emerald-mist" />
                     <span>{isAr ? 'ترتيب البداية' : 'Reset'}</span>
                   </button>
                 )}
@@ -1405,17 +1418,17 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
             {activeTab === 'puzzles' && (
               <div className="space-y-3.5">
                 {/* 5-Puzzle Daily Gauntlet Selector Strip */}
-                <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                      <Swords className="w-3.5 h-3.5" />
+                <div className="p-3 rounded-2xl bg-zinc-900 border border-white/10 space-y-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[11px] font-bold text-solar-gold-soft flex items-center gap-1.5">
+                      <Swords className="w-3.5 h-3.5 text-solar-gold" />
                       <span>
                         {isAr
                           ? 'سلسلة التحديات التكتيكية اليومية (اختر أي جولة من ١ إلى ١٠):'
                           : 'Daily Tactical Gauntlet (Select Round 1-10):'}
                       </span>
                     </span>
-                    <span className="text-[10px] font-mono text-emerald-300 font-bold">
+                    <span className="text-[11px] font-mono tabular-nums text-emerald-mist font-bold">
                       {isAr
                         ? `محلول الكل: ${solvedIds.length}/${TACTICAL_PUZZLES.length}`
                         : `Solved: ${solvedIds.length}/${TACTICAL_PUZZLES.length}`}
@@ -1434,12 +1447,12 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                             soundSynth.playTactileClick();
                             setPuzzleIdx(idx);
                           }}
-                          className={`py-1.5 rounded-xl font-mono text-xs font-bold transition-all cursor-pointer border ${
+                          className={`min-h-11 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums transition-all cursor-pointer border ${
                             isCurrent
-                              ? 'bg-amber-400 text-zinc-950 border-amber-300 shadow-sm scale-105'
+                              ? 'bg-solar-gold text-plum-deep border-solar-gold shadow-sm'
                               : isDone
-                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                              : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'
+                              ? 'bg-emerald-jewel/35 text-emerald-mist border-emerald-400/40'
+                              : 'bg-zinc-850 text-white/80 border-white/10 hover:bg-zinc-800'
                           }`}
                         >
                           {isDone ? `${idx + 1}✓` : idx + 1}
@@ -1450,12 +1463,12 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                 </div>
 
                 {/* Current Puzzle Header & Opponent Last Move Context */}
-                <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+                <div className="p-4 rounded-2xl bg-zinc-900 border border-white/10 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[11px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-solar-gold/20 border border-solar-gold/40 text-solar-gold-soft text-[11px] font-bold">
                       {currentPuzzle.motifAr}
                     </span>
-                    <span className="text-xs font-mono font-bold text-indigo-300">
+                    <span className="text-xs font-mono font-bold tabular-nums text-solar-gold-soft">
                       {isAr
                         ? `النقلة ${currentStepIdx + 1} من ${currentPuzzle.steps.length} • تقييم ${currentPuzzle.eloRating}`
                         : `Move ${currentStepIdx + 1} of ${currentPuzzle.steps.length} • ELO ${currentPuzzle.eloRating}`}
@@ -1467,15 +1480,15 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                   </h3>
 
                   {currentPuzzle.opponentLastMove && (
-                    <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 text-[11px] text-zinc-300">
-                      ♟️ <strong>{isAr ? 'آخر نقلة للخصم:' : 'Opponent played:'}</strong>{' '}
+                    <div className="p-2.5 rounded-xl bg-habit-obsidian border border-white/10 text-[11px] text-white/80">
+                      <strong className="text-solar-gold-soft">{isAr ? 'آخر نقلة للخصم:' : 'Opponent played:'}</strong>{' '}
                       {currentPuzzle.opponentLastMove.descAr}
                     </div>
                   )}
 
                   {/* Live Move Sequence Status */}
                   <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
-                    <span className="text-xs font-bold text-emerald-300">
+                    <span className="text-xs font-bold text-emerald-mist">
                       {isOpponentThinking
                         ? isAr
                           ? '⏳ نقلة أولى صحيحة! الأسود يرد بالنقلة الدفاعية الإجبارية...'
@@ -1494,7 +1507,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                         {moveHistoryLog.map((mv, i) => (
                           <span
                             key={i}
-                            className="px-2 py-0.5 rounded-md bg-white/10 text-amber-300 font-mono text-[11px] font-bold"
+                            className="px-2 py-0.5 rounded-md bg-zinc-850 border border-white/10 text-solar-gold-soft font-mono text-[11px] font-bold"
                           >
                             {mv}
                           </span>
@@ -1515,7 +1528,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                     <button
                       type="button"
                       onClick={handleRefillAttempts}
-                      className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs cursor-pointer shadow-md"
+                      className="min-h-11 px-4 py-2 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs cursor-pointer shadow-md"
                     >
                       {isAr ? '🔄 تجديد 5 محاولات جديدة فوراً ومتابعة التحدي' : '🔄 Restore 5 Attempts Now'}
                     </button>
@@ -1524,7 +1537,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
 
                 {/* Wrong Attempt Feedback */}
                 {wrongAttemptSq && !puzzleSolved && attemptsLeft > 0 && (
-                  <div className="p-3.5 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold flex items-center justify-between gap-2">
+                  <div className="p-3.5 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold flex items-center justify-between gap-2 flex-wrap">
                     <span>
                       {isAr
                         ? `❌ نقلة غير دقيقة! الخصم يستطيع الدفاع ضدها. بقي لديك ${attemptsLeft} من 5 محاولات.`
@@ -1533,7 +1546,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                     <button
                       type="button"
                       onClick={handleRefillAttempts}
-                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] text-white shrink-0 cursor-pointer"
+                      className="min-h-11 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-850 border border-white/10 text-[11px] text-white shrink-0 cursor-pointer"
                     >
                       {isAr ? 'إعادة شحن الـ 5 محاولات' : 'Refill 5'}
                     </button>
@@ -1551,7 +1564,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                           haptic.vibrateLight();
                           setHintStage((prev) => (prev === 0 ? 1 : 2));
                         }}
-                        className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-zinc-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform shadow-md"
+                        className="min-h-11 px-4 py-2.5 rounded-2xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform shadow-md"
                       >
                         <Lightbulb className="w-4 h-4" />
                         <span>
@@ -1582,19 +1595,19 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                           setMoveHistoryLog((prev) => [...prev, activeStep.playerNotation]);
                           setPuzzleSolved(true);
                         }}
-                        className="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-zinc-200 cursor-pointer"
+                        className="min-h-11 px-3.5 py-2.5 rounded-2xl bg-zinc-900 hover:bg-zinc-850 border border-white/15 text-xs font-bold text-white cursor-pointer"
                       >
                         {isAr ? '👁️ تنفيذ الحل على الرقعة' : '👁️ Show Solution'}
                       </button>
                     </div>
 
                     {hintStage >= 1 && (
-                      <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-100 text-xs leading-relaxed">
+                      <div className="p-3.5 rounded-2xl bg-solar-gold/15 border border-solar-gold/35 text-solar-gold-soft text-xs leading-relaxed">
                         {currentPuzzle.hint1Ar}
                       </div>
                     )}
                     {hintStage >= 2 && (
-                      <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-100 text-xs leading-relaxed">
+                      <div className="p-3.5 rounded-2xl bg-emerald-jewel/25 border border-emerald-400/35 text-emerald-mist text-xs leading-relaxed">
                         {currentPuzzle.hint2Ar}
                       </div>
                     )}
@@ -1603,9 +1616,9 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
 
                 {/* Solved Celebration & Tactical Explanation */}
                 {puzzleSolved && (
-                  <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/45 space-y-3 animate-fade-in">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-emerald-300 font-bold text-sm">
+                  <div className="p-4 rounded-2xl bg-emerald-jewel/25 border border-emerald-400/45 space-y-3 animate-fade-in">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 text-emerald-mist font-bold text-sm">
                         <CheckCircle2 className="w-5 h-5" />
                         <span>
                           {isAr
@@ -1613,11 +1626,11 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                             : `Combination Solved! (${moveHistoryLog.join(' ')})`}
                         </span>
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-400 text-zinc-950 text-[11px] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-jewel text-white text-[11px] font-bold">
                         +25 XP
                       </span>
                     </div>
-                    <p className="text-xs text-emerald-50 leading-relaxed">
+                    <p className="text-xs text-white/90 leading-relaxed">
                       {currentPuzzle.explanationAr}
                     </p>
                   </div>
@@ -1633,9 +1646,9 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                         (prev) => (prev - 1 + filteredPuzzles.length) % filteredPuzzles.length
                       );
                     }}
-                    className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-11 px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-850 border border-white/10 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4 ltr:rotate-180" />
                     <span>{isAr ? 'التكتيك السابق' : 'Previous'}</span>
                   </button>
 
@@ -1645,10 +1658,10 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                       soundSynth.playTactileClick();
                       setPuzzleIdx((prev) => (prev + 1) % filteredPuzzles.length);
                     }}
-                    className="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-lg"
+                    className="min-h-11 px-5 py-2.5 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-lg"
                   >
                     <span>{isAr ? 'التحدي التكتيكي التالي ⚔️' : 'Next Tactical Challenge ⚔️'}</span>
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4 ltr:rotate-180" />
                   </button>
                 </div>
               </div>
@@ -1669,10 +1682,10 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                       key={s.id}
                       type="button"
                       onClick={() => setOpeningSideFilter(s.id)}
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
+                      className={`min-h-11 px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer border ${
                         openingSideFilter === s.id
-                          ? 'bg-white text-zinc-950'
-                          : 'bg-white/10 text-zinc-300'
+                          ? 'bg-solar-gold text-plum-deep border-solar-gold'
+                          : 'bg-zinc-900 text-white/80 border-white/10'
                       }`}
                     >
                       {s.label}
@@ -1680,7 +1693,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                   ))}
                 </div>
 
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                   {filteredOpenings.map((op) => (
                     <button
                       key={op.id}
@@ -1691,10 +1704,10 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                         setOpeningStepIdx(op.steps.length);
                         setFlipped(op.side === 'black');
                       }}
-                      className={`px-3 py-2 rounded-2xl text-xs font-bold shrink-0 border transition-all cursor-pointer ${
+                      className={`min-h-11 px-3 py-2 rounded-2xl text-xs font-bold shrink-0 border transition-all cursor-pointer ${
                         currentOpening.id === op.id
-                          ? 'bg-amber-400/25 border-amber-300 text-amber-200'
-                          : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10'
+                          ? 'bg-solar-gold/25 border-solar-gold/60 text-solar-gold-soft'
+                          : 'bg-zinc-900 border-white/10 text-white/80 hover:bg-zinc-850'
                       }`}
                     >
                       {op.side === 'white' ? '⚪ ' : '⚫ '}
@@ -1703,10 +1716,10 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                   ))}
                 </div>
 
-                <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="p-4 rounded-2xl bg-zinc-900 border border-white/10 space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div>
-                      <span className="text-[10px] font-mono text-amber-300 font-bold">
+                      <span className="text-[11px] font-mono text-solar-gold-soft font-bold">
                         ECO {currentOpening.ecoCode} •{' '}
                         {currentOpening.side === 'white'
                           ? isAr
@@ -1728,8 +1741,9 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                           soundSynth.playTactileClick();
                           setOpeningStepIdx(0);
                         }}
-                        className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold cursor-pointer"
+                        className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-xl bg-zinc-850 hover:bg-zinc-800 border border-white/10 text-[11px] font-bold cursor-pointer"
                         title={isAr ? 'بداية الدور' : 'Start'}
+                        aria-label={isAr ? 'بداية الدور' : 'Start'}
                       >
                         ⏮
                       </button>
@@ -1739,7 +1753,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                           soundSynth.playTactileClick();
                           setOpeningStepIdx((i) => Math.max(0, i - 1));
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer"
+                        className="min-h-11 px-3 py-1.5 rounded-xl bg-zinc-850 hover:bg-zinc-800 border border-white/10 text-xs font-bold cursor-pointer"
                       >
                         {isAr ? '◀ السابقة' : '◀ Prev'}
                       </button>
@@ -1749,7 +1763,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                           soundSynth.playTactileClick();
                           setOpeningStepIdx((i) => Math.min(currentOpening.steps.length, i + 1));
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-amber-400 text-zinc-950 text-xs font-bold cursor-pointer"
+                        className="min-h-11 px-3 py-1.5 rounded-xl bg-solar-gold text-plum-deep text-xs font-bold cursor-pointer"
                       >
                         {isAr ? 'النقلة التالية ▶' : 'Next ▶'}
                       </button>
@@ -1765,12 +1779,12 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                           soundSynth.playTactileClick();
                           setOpeningStepIdx(idx + 1);
                         }}
-                        className={`px-2.5 py-1 rounded-lg font-mono text-xs font-bold cursor-pointer ${
+                        className={`min-h-11 px-3 py-1.5 rounded-xl font-mono text-xs font-bold cursor-pointer ${
                           openingStepIdx === idx + 1
-                            ? 'bg-emerald-400 text-zinc-950'
+                            ? 'bg-emerald-jewel text-white'
                             : idx < openingStepIdx
-                            ? 'bg-white/15 text-white'
-                            : 'bg-white/5 text-zinc-500'
+                            ? 'bg-zinc-850 text-white border border-white/15'
+                            : 'bg-habit-obsidian text-white/60 border border-white/10'
                         }`}
                       >
                         {st.notation}
@@ -1778,7 +1792,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                     ))}
                   </div>
 
-                  <div className="p-3 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-xs text-indigo-100 leading-relaxed">
+                  <div className="p-3 rounded-xl bg-plum-royal/45 border border-solar-gold/30 text-xs text-white/90 leading-relaxed">
                     {openingStepIdx === 0
                       ? isAr
                         ? 'اضغط على «النقلة التالية ▶» لمشاهدة تسلسل خطة الافتتاح خطوة بخطوة على الرقعة.'
@@ -1787,13 +1801,13 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                   </div>
 
                   <div className="space-y-1.5 pt-1">
-                    <span className="text-xs font-bold text-amber-300 block">
+                    <span className="text-xs font-bold text-solar-gold-soft block">
                       🎯 {isAr ? 'الخطة الاستراتيجية في وسط اللعب:' : 'Middlegame Strategic Plan:'}
                     </span>
-                    <p className="text-xs text-zinc-300 leading-relaxed">
+                    <p className="text-xs text-white/80 leading-relaxed">
                       {currentOpening.coreIdeaAr}
                     </p>
-                    <ul className="space-y-1 text-[11px] text-zinc-200 list-disc list-inside">
+                    <ul className="space-y-1 text-[11px] text-white/85 list-disc list-inside">
                       {currentOpening.keyGoalsAr.map((g, i) => (
                         <li key={i}>{g}</li>
                       ))}
@@ -1805,8 +1819,8 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-                  <label className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                <div className="p-3.5 rounded-2xl bg-zinc-900 border border-white/10 space-y-2">
+                  <label className="text-xs font-bold text-emerald-mist flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>
                       {isAr
@@ -1826,7 +1840,7 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
                         ? 'سجّل هنا تفريعاتك المفضلة، أو الأخطاء التي تريد تجنبها في مبارياتك القادمة...'
                         : 'Write your favorite variations or opening notes here...'
                     }
-                    className="w-full p-2.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-amber-400"
+                    className="w-full p-2.5 rounded-xl bg-habit-obsidian border border-white/15 text-xs text-white placeholder-white/45 focus:border-solar-gold"
                   />
                 </div>
               </div>
@@ -1836,12 +1850,12 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
             {/* MODE 3: FREE SANDBOX BOARD                                   */}
             {/* ============================================================ */}
             {activeTab === 'sandbox' && (
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+              <div className="p-4 rounded-2xl bg-zinc-900 border border-white/10 space-y-3">
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkles className="w-4 h-4 text-solar-gold" />
                   <span>{isAr ? 'رقعة التحليل والتجربة الحرة' : 'Free Analysis & Sandbox Board'}</span>
                 </h3>
-                <p className="text-xs text-zinc-300 leading-relaxed">
+                <p className="text-xs text-white/80 leading-relaxed">
                   {isAr
                     ? 'اضغط على أي قطعة ستونتون ثم اضغط على أي مربع على الرقعة لتحريكها بحرية وتجربة الخطط والتفريعات التي تدور في ذهنك.'
                     : 'Tap any Staunton piece and tap any target square to freely test variations and plans.'}
@@ -1851,6 +1865,6 @@ export const ChessTacticalLabModal: React.FC<ChessTacticalLabModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };

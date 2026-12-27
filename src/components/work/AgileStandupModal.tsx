@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  X,
   Volume2,
   Copy,
   Check,
@@ -9,6 +8,7 @@ import {
   Briefcase,
   Shuffle,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -148,201 +148,25 @@ export const AgileStandupModal: React.FC<AgileStandupModalProps> = ({
     }
   };
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    onClose();
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 animate-fade-in"
-      dir={isAr ? 'rtl' : 'ltr'}
-    >
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-md cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl modal-surface border border-slate-200 dark:border-white/[0.09] overflow-hidden">
-        {/* Top Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between shrink-0 bg-slate-50/80 dark:bg-white/[0.02]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
-              <Briefcase className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
-                  Agile PM Ritual
-                </span>
-                <span className="text-xs text-slate-400 font-mono">{todayStr}</span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
-                {isAr ? 'الوقفة اليومية وتكتيكات إدارة المشاريع' : 'Daily Standup & Executive PM Phrases'}
-              </h2>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 scrollbar-thin">
-          {/* Section 1: The 3 Core Standup Questions */}
-          <div className="space-y-4">
-            {/* Question 1: Yesterday */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <span className="text-emerald-500 font-mono font-black">1.</span>
-                <span>{isAr ? 'ما تم إنجازه وشحنه بالأمس (Yesterday’s Shipped):' : 'What did you ship yesterday?'}</span>
-              </label>
-              <textarea
-                rows={2}
-                value={yesterdayText}
-                onChange={(e) => {
-                  setYesterdayText(e.target.value);
-                  saveDraft(e.target.value, todayText, blockersText);
-                }}
-                placeholder={
-                  isAr
-                    ? 'مثال: إتمام واجهة المستخدم وتكامل الـ API، حل مشكلة التأخير...'
-                    : 'e.g. Shipped authentication endpoint, closed QA bug tickets...'
-                }
-                className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-sky-500 leading-relaxed resize-none shadow-2xs"
-              />
-            </div>
-
-            {/* Question 2: Today (North Star) */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <span className="text-sky-500 font-mono font-black">2.</span>
-                <span>{isAr ? 'هدف اليوم المحوري (Today’s North Star Focus):' : 'Today’s core high-leverage priority?'}</span>
-              </label>
-              <textarea
-                rows={2}
-                value={todayText}
-                onChange={(e) => {
-                  setTodayText(e.target.value);
-                  saveDraft(yesterdayText, e.target.value, blockersText);
-                }}
-                placeholder={
-                  isAr
-                    ? 'مثال: التركيز على شوطي عمل عميق لإطلاق ميزة التقارير، مراجعة الكود...'
-                    : 'e.g. 2 deep work sprints on core report architecture, zero context switching...'
-                }
-                className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-sky-500 leading-relaxed resize-none shadow-2xs"
-              />
-            </div>
-
-            {/* Question 3: Blockers & Scope Creep */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <span className="text-rose-500 font-mono font-black">3.</span>
-                <span>{isAr ? 'العوائق ومخاطر زحف النطاق (Blockers & Scope Risks):' : 'Any blockers or scope risks?'}</span>
-              </label>
-              <textarea
-                rows={2}
-                value={blockersText}
-                onChange={(e) => {
-                  setBlockersText(e.target.value);
-                  saveDraft(yesterdayText, todayText, e.target.value);
-                }}
-                placeholder={
-                  isAr
-                    ? 'مثال: انتظار موافقة العميل، استهلاك الطاقة في اجتماعات متتابعة...'
-                    : 'e.g. Waiting on backend contract approval, meeting fatigue...'
-                }
-                className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-rose-500 leading-relaxed resize-none shadow-2xs"
-              />
-            </div>
-          </div>
-
-          {/* Section 2: Executive PM English Power Phrase Card of the Day */}
-          {activePhrase && (
-            <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-indigo-50/80 via-white to-sky-50/60 dark:from-indigo-950/30 dark:via-[#141527] dark:to-sky-950/20 border border-indigo-200/80 dark:border-indigo-500/20 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                    <Sparkles className="w-4 h-4" />
-                  </span>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
-                    {isAr ? 'تكتيك لغوي إداري بالإنجليزية (Executive PM Phrase)' : 'PM Power Phrase of the Day'}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={handleNextPhrase}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-white/80 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                    title={isAr ? 'عبارة إدارية أخرى' : 'Next phrase'}
-                  >
-                    <Shuffle className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSpeakPhrase}
-                    className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors cursor-pointer"
-                    title={isAr ? 'استماع للنطق الصحيح' : 'Listen pronunciation'}
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Phrase Details */}
-              <div className="space-y-1">
-                <div className="flex items-baseline gap-2 flex-wrap">
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-sans tracking-tight">
-                    {activePhrase.word}
-                  </h3>
-                  <span className="text-xs font-mono text-indigo-600 dark:text-indigo-300">
-                    {activePhrase.phonetic}
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200">
-                    {activePhrase.level}
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  {activePhrase.translationAr}
-                </p>
-              </div>
-
-              {/* Context Sentence */}
-              <div className="p-3 rounded-xl bg-white/80 dark:bg-black/30 border border-indigo-100 dark:border-white/[0.06] text-xs space-y-1">
-                <p className="font-sans font-medium text-slate-800 dark:text-slate-200 italic leading-relaxed">
-                  "{activePhrase.contextSentence}"
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                  {activePhrase.contextSentenceAr}
-                </p>
-              </div>
-
-              {/* Copy Phrase Button */}
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={handleCopyPhrase}
-                  className="flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer"
-                >
-                  {copiedPhrase ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedPhrase ? (isAr ? 'تم النسخ!' : 'Copied!') : (isAr ? 'نسخ العبارة' : 'Copy Phrase')}</span>
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-3 shrink-0 bg-slate-50/80 dark:bg-white/[0.02]">
-          <span className="text-[11px] text-slate-400 hidden sm:inline">
+    <PageScreen
+      isOpen={isOpen}
+      onClose={handleClose}
+      pageId="agile-standup"
+      title={isAr ? 'الوقفة اليومية وتكتيكات إدارة المشاريع' : 'Daily Standup & Executive PM Phrases'}
+      subtitle={`Agile PM Ritual • ${todayStr}`}
+      icon={<Briefcase className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-6 space-y-5"
+      footer={
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[11px] text-zinc-500 dark:text-zinc-400 hidden sm:inline">
             {isAr ? 'يتم حفظ المسودة تلقائياً في جهازك' : 'Draft auto-saved locally'}
           </span>
 
@@ -350,7 +174,7 @@ export const AgileStandupModal: React.FC<AgileStandupModalProps> = ({
             <button
               type="button"
               onClick={handleCopyFullStandup}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-sky-600/25 transition-transform active:scale-95 cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-plum-royal hover:bg-plum-deep text-white font-bold text-xs shadow-md transition-transform active:scale-95 cursor-pointer"
             >
               {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
               <span>
@@ -362,14 +186,160 @@ export const AgileStandupModal: React.FC<AgileStandupModalProps> = ({
 
             <button
               type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer"
+              onClick={handleClose}
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-plum-soft dark:bg-zinc-800 hover:bg-plum-border/70 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 font-bold text-xs transition-colors cursor-pointer"
             >
               {isAr ? 'إغلاق' : 'Close'}
             </button>
           </div>
         </div>
+      }
+    >
+      {/* Section 1: The 3 Core Standup Questions */}
+      <div className="space-y-4">
+        {/* Question 1: Yesterday */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-plum-deep dark:text-zinc-200 flex items-center gap-1.5">
+            <span className="text-emerald-jewel dark:text-emerald-mist font-mono tabular-nums font-bold">1.</span>
+            <span>{isAr ? 'ما تم إنجازه وشحنه بالأمس (Yesterday’s Shipped):' : 'What did you ship yesterday?'}</span>
+          </label>
+          <textarea
+            rows={2}
+            value={yesterdayText}
+            onChange={(e) => {
+              setYesterdayText(e.target.value);
+              saveDraft(e.target.value, todayText, blockersText);
+            }}
+            placeholder={
+              isAr
+                ? 'مثال: إتمام واجهة المستخدم وتكامل الـ API، حل مشكلة التأخير...'
+                : 'e.g. Shipped authentication endpoint, closed QA bug tickets...'
+            }
+            className="w-full p-3 rounded-2xl bg-white dark:bg-zinc-900/70 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-jewel/30 leading-relaxed resize-none shadow-2xs"
+          />
+        </div>
+
+        {/* Question 2: Today (North Star) */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-plum-deep dark:text-zinc-200 flex items-center gap-1.5">
+            <span className="text-plum-royal dark:text-solar-gold font-mono tabular-nums font-bold">2.</span>
+            <span>{isAr ? 'هدف اليوم المحوري (Today’s North Star Focus):' : 'Today’s core high-leverage priority?'}</span>
+          </label>
+          <textarea
+            rows={2}
+            value={todayText}
+            onChange={(e) => {
+              setTodayText(e.target.value);
+              saveDraft(yesterdayText, e.target.value, blockersText);
+            }}
+            placeholder={
+              isAr
+                ? 'مثال: التركيز على شوطي عمل عميق لإطلاق ميزة التقارير، مراجعة الكود...'
+                : 'e.g. 2 deep work sprints on core report architecture, zero context switching...'
+            }
+            className="w-full p-3 rounded-2xl bg-white dark:bg-zinc-900/70 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-plum-royal/30 leading-relaxed resize-none shadow-2xs"
+          />
+        </div>
+
+        {/* Question 3: Blockers & Scope Creep */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-plum-deep dark:text-zinc-200 flex items-center gap-1.5">
+            <span className="text-rose-600 dark:text-rose-400 font-mono tabular-nums font-bold">3.</span>
+            <span>{isAr ? 'العوائق ومخاطر زحف النطاق (Blockers & Scope Risks):' : 'Any blockers or scope risks?'}</span>
+          </label>
+          <textarea
+            rows={2}
+            value={blockersText}
+            onChange={(e) => {
+              setBlockersText(e.target.value);
+              saveDraft(yesterdayText, todayText, e.target.value);
+            }}
+            placeholder={
+              isAr
+                ? 'مثال: انتظار موافقة العميل، استهلاك الطاقة في اجتماعات متتابعة...'
+                : 'e.g. Waiting on backend contract approval, meeting fatigue...'
+            }
+            className="w-full p-3 rounded-2xl bg-white dark:bg-zinc-900/70 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-rose-500/30 leading-relaxed resize-none shadow-2xs"
+          />
+        </div>
       </div>
-    </div>
+
+      {/* Section 2: Executive PM English Power Phrase Card of the Day */}
+      {activePhrase && (
+        <div className="rounded-2xl p-4 sm:p-5 opaline-glass space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="p-1.5 rounded-lg bg-plum-soft dark:bg-plum-royal/40 text-plum-royal dark:text-solar-gold shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </span>
+              <span className="text-[11px] font-bold text-plum-royal dark:text-solar-gold-soft truncate">
+                {isAr ? 'تكتيك لغوي إداري بالإنجليزية (Executive PM Phrase)' : 'PM Power Phrase of the Day'}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={handleNextPhrase}
+                aria-label={isAr ? 'عبارة إدارية أخرى' : 'Next phrase'}
+                title={isAr ? 'عبارة إدارية أخرى' : 'Next phrase'}
+                className="w-11 h-11 rounded-xl text-zinc-600 hover:text-plum-deep dark:text-zinc-300 dark:hover:text-white hover:bg-plum-soft dark:hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Shuffle className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleSpeakPhrase}
+                aria-label={isAr ? 'استماع للنطق الصحيح' : 'Listen pronunciation'}
+                title={isAr ? 'استماع للنطق الصحيح' : 'Listen pronunciation'}
+                className="w-11 h-11 rounded-xl text-plum-royal dark:text-solar-gold hover:bg-plum-soft dark:hover:bg-plum-royal/30 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Volume2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Phrase Details */}
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <h3 className="text-base sm:text-lg font-bold text-plum-deep dark:text-white font-sans">
+                {activePhrase.word}
+              </h3>
+              <span className="text-xs font-mono text-plum-royal dark:text-solar-gold">
+                {activePhrase.phonetic}
+              </span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-plum-soft dark:bg-plum-royal/35 text-plum-royal dark:text-plum-soft">
+                {activePhrase.level}
+              </span>
+            </div>
+            <p className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
+              {activePhrase.translationAr}
+            </p>
+          </div>
+
+          {/* Context Sentence */}
+          <div className="p-3 rounded-xl bg-white/80 dark:bg-zinc-900/60 border border-plum-border/70 dark:border-white/10 text-xs space-y-1">
+            <p className="font-sans font-medium text-plum-deep dark:text-zinc-200 italic leading-relaxed" dir="ltr">
+              "{activePhrase.contextSentence}"
+            </p>
+            <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              {activePhrase.contextSentenceAr}
+            </p>
+          </div>
+
+          {/* Copy Phrase Button */}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleCopyPhrase}
+              className="min-h-[44px] sm:min-h-[36px] px-2 flex items-center gap-1.5 text-[11px] font-bold text-plum-royal dark:text-solar-gold hover:underline cursor-pointer"
+            >
+              {copiedPhrase ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedPhrase ? (isAr ? 'تم النسخ!' : 'Copied!') : (isAr ? 'نسخ العبارة' : 'Copy Phrase')}</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </PageScreen>
   );
 };

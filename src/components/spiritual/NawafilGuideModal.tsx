@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
-  X,
   Sun,
   Moon,
   Sparkles,
@@ -19,6 +17,7 @@ import {
   Heart,
   Flame,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -70,8 +69,6 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
   const [wuduDone, setWuduDone] = useState(Boolean(todayLog?.wuduSunnahDone));
   const [tahiyyahDone, setTahiyyahDone] = useState(Boolean(todayLog?.tahiyyatMasjidDone));
   const [ishraqDone, setIshraqDone] = useState(Boolean(todayLog?.ishraqDone));
-
-  if (!isOpen) return null;
 
   const handleCopy = (text: string, id: string) => {
     soundSynth.playTactileClick();
@@ -145,138 +142,114 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
 
   const visibleTabs = tabs.filter((t) => t.category === activeCategory);
 
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-[110] flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in"
-      onClick={onClose}
+  return (
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="nawafil-guide"
+      title={isAr ? 'موسوعة السنن والنوافل النبوية' : 'Prophetic Sunan & Nawafil Encyclopedia'}
+      subtitle={isAr ? 'صحيح الأحاديث' : 'Authentic Sunnah'}
+      icon="🕊️"
+      desktopMaxWidthClassName="max-w-3xl"
+      contentClassName="p-4 sm:p-5 space-y-4"
     >
-      <div
-        className="w-full max-w-3xl max-h-[88dvh] rounded-3xl modal-surface border border-slate-200 dark:border-white/[0.12] flex flex-col overflow-hidden cursor-default animate-scale-in shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-        dir={isAr ? 'rtl' : 'ltr'}
-      >
-        {/* Header */}
-        <div className="p-3.5 sm:p-5 border-b border-slate-100 dark:border-white/[0.08] bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-indigo-500/10 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center text-xl shrink-0 shadow-inner">
-              🕊️
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base md:text-lg font-black text-slate-900 dark:text-white">
-                  {isAr ? 'مَوْسُوعَةُ السُّنَنِ وَالنَّوَافِلِ النَّبَوِيَّةِ' : 'Prophetic Sunan & Nawafil Encyclopedia'}
-                </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
-                  {isAr ? 'صحيح الأحاديث' : 'Authentic Sunnah'}
-                </span>
-              </div>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
-                {isAr
-                  ? '«مَا يَزَالُ عَبْدِي يَتَقَرَّبُ إِلَيَّ بِالنَّوَافِلِ حَتَّى أُحِبَّهُ» (صحيح البخاري: 6502)'
-                  : '«My servant continues to draw near to Me with nawafil until I love him» (Sahih al-Bukhari: 6502)'}
-              </p>
-            </div>
+      <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-4">
+        {/* Sticky Category Switcher & Tab Navigation Ribbon */}
+        <div className="sticky top-0 z-10 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-opaline-canvas/95 dark:bg-zinc-950/95 border-b border-plum-border/70 dark:border-white/10">
+          <div className="px-3 sm:px-5 pt-2.5 pb-2 border-b border-plum-border/40 dark:border-white/[0.06] flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setActiveCategory('daily');
+                setActiveTab('qiyam');
+              }}
+              className={`min-h-[40px] touch-target-y px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                activeCategory === 'daily'
+                  ? 'bg-solar-gold text-plum-deep shadow-xs'
+                  : 'bg-white dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08]'
+              }`}
+            >
+              <span>🌌</span>
+              <span>{isAr ? 'السنن اليومية والرواتب' : 'Daily Core & Rawatib'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setActiveCategory('occasions');
+                setActiveTab('istikhara');
+              }}
+              className={`min-h-[40px] touch-target-y px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                activeCategory === 'occasions'
+                  ? 'bg-emerald-jewel text-white shadow-xs'
+                  : 'bg-white dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08]'
+              }`}
+            >
+              <span>🧭</span>
+              <span>{isAr ? 'صلوات الأسباب والحاجة' : 'Occasions & Needs'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setActiveCategory('special');
+                setActiveTab('tahiyyah');
+              }}
+              className={`min-h-[40px] touch-target-y px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                activeCategory === 'special'
+                  ? 'bg-plum-royal text-white shadow-xs'
+                  : 'bg-white dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08]'
+              }`}
+            >
+              <span>💎</span>
+              <span>{isAr ? 'المأثورات والسجدات الخاصة' : 'Special Prophetic Sunan'}</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="px-3 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+            {visibleTabs.map((t) => {
+              const Icon = t.icon;
+              const isActive = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    soundSynth.playTactileClick();
+                    haptic.vibrateLight();
+                    setActiveTab(t.id);
+                  }}
+                  className={`min-h-[40px] touch-target-y px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'bg-plum-deep text-white dark:bg-white dark:text-plum-deep shadow-sm'
+                      : 'bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.08]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{isAr ? t.labelAr : t.labelEn}</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-solar-gold text-plum-deep font-bold' : 'opacity-75'}`}>
+                    {isAr ? t.badgeAr : t.badgeEn}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Category Switcher Tabs */}
-        <div className="px-3 sm:px-5 pt-2.5 pb-2 border-b border-slate-100 dark:border-white/[0.06] bg-slate-50/50 dark:bg-black/20 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              setActiveCategory('daily');
-              setActiveTab('qiyam');
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
-              activeCategory === 'daily'
-                ? 'bg-amber-500 text-slate-950 shadow-xs'
-                : 'bg-white dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08]'
-            }`}
-          >
-            <span>🌌</span>
-            <span>{isAr ? 'السنن اليومية والرواتب' : 'Daily Core & Rawatib'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              setActiveCategory('occasions');
-              setActiveTab('istikhara');
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
-              activeCategory === 'occasions'
-                ? 'bg-emerald-500 text-slate-950 shadow-xs'
-                : 'bg-white dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08]'
-            }`}
-          >
-            <span>🧭</span>
-            <span>{isAr ? 'صلوات الأسباب والحاجة' : 'Occasions & Needs'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              setActiveCategory('special');
-              setActiveTab('tahiyyah');
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
-              activeCategory === 'special'
-                ? 'bg-indigo-500 text-white shadow-xs'
-                : 'bg-white dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08]'
-            }`}
-          >
-            <span>💎</span>
-            <span>{isAr ? 'المأثورات والسجدات الخاصة' : 'Special Prophetic Sunan'}</span>
-          </button>
-        </div>
-
-        {/* Tab Navigation Ribbon */}
-        <div className="px-3 sm:px-5 py-2 border-b border-slate-100 dark:border-white/[0.06] flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
-          {visibleTabs.map((t) => {
-            const Icon = t.icon;
-            const isActive = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  setActiveTab(t.id);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-black shadow-sm'
-                    : 'bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/[0.08]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{isAr ? t.labelAr : t.labelEn}</span>
-                <span className={`text-[9px] px-1.5 py-0.2 rounded-md ${isActive ? 'bg-amber-400 text-slate-950 font-black' : 'opacity-70'}`}>
-                  {isAr ? t.badgeAr : t.badgeEn}
-                </span>
-              </button>
-            );
-          })}
+        {/* Hero Hadith Banner */}
+        <div className="plum-cockpit rounded-3xl p-4 text-white text-center">
+          <p dir={isAr ? 'rtl' : 'ltr'} lang={isAr ? 'ar' : 'en'} className="text-xs sm:text-sm text-white/90 font-quran leading-[2.2] tashkeel-text">
+            {isAr
+              ? '«مَا يَزَالُ عَبْدِي يَتَقَرَّبُ إِلَيَّ بِالنَّوَافِلِ حَتَّى أُحِبَّهُ» (صحيح البخاري: 6502)'
+              : '«My servant continues to draw near to Me with nawafil until I love him» (Sahih al-Bukhari: 6502)'}
+          </p>
         </div>
 
         {/* Tab Content Body */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4 scrollbar-thin">
+        <div className="space-y-4">
           {/* TAB: QIYAM AL-LAYL & HADITH OF AYAT RANKS (10, 100, 1000 AYAT) */}
           {activeTab === 'qiyam' && (
             <div className="space-y-4">
@@ -316,7 +289,7 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
                   <span>الحديث النبوي الصريح في مراتب قيام الليل بالآيات:</span>
                 </div>
 
-                <blockquote className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm text-slate-900 dark:text-zinc-100 font-serif leading-loose tracking-wide">
+                <blockquote className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm text-slate-900 dark:text-zinc-100 font-serif leading-[2.2] tashkeel-text">
                   عَنْ عَبْدِ اللَّهِ بْنِ عَمْرِو بْنِ الْعَاصِ رَضِيَ اللَّهُ عَنْهُمَا، قَالَ: قَالَ رَسُولُ اللَّهِ ﷺ:
                   <br />
                   «<strong className="text-amber-700 dark:text-amber-300">مَنْ قَامَ بِعَشْرِ آيَاتٍ لَمْ يُكْتَبْ مِنَ الْغَافِلِينَ</strong>،
@@ -445,7 +418,7 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-indigo-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-loose tracking-wide">
+                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-indigo-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-[2.2] tashkeel-text">
                   «اللَّهُمَّ لَكَ الحَمْدُ أَنْتَ نُورُ السَّمَاوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الحَمْدُ أَنْتَ قَيِّمُ السَّمَاوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الحَمْدُ أَنْتَ الحَقُّ، وَوَعْدُكَ الحَقُّ، وَقَوْلُكَ الحَقُّ، وَلِقَاؤُكَ حَقٌّ، وَالجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالنَّبِيُّونَ حَقٌّ، وَمُحَمَّدٌ حَقٌّ، وَالسَّاعَةُ حَقٌّ... اللَّهُمَّ لَكَ أَسْلَمْتُ، وَبِكَ آمَنْتُ، وَعَلَيْكَ تَوَكَّلْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خَاصَمْتُ، وَإِلَيْكَ حَاكَمْتُ، فَاغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ المُقَدِّمُ وَأَنْتَ المُؤَخِّرُ، لاَ إِلَهَ إِلَّا أَنْتَ»
                   <span className="block text-[10px] text-indigo-400 font-sans mt-2">
                     (صحيح البخاري: 1120، وصحيح مسلم: 769)
@@ -629,7 +602,7 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-purple-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-loose tracking-wide">
+                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-purple-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-[2.2] tashkeel-text">
                   «اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ»
                   <span className="block text-[10px] text-purple-400 font-sans mt-1">
                     (رواه أبو داود والترمذي والنسائي، وصححه الألباني)
@@ -809,7 +782,7 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-teal-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-loose tracking-wide">
+                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-teal-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-[2.2] tashkeel-text">
                   «اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ»
                   <span className="block text-[10px] text-teal-400 font-sans mt-2">
                     (صحيح البخاري: 6306)
@@ -996,7 +969,7 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-emerald-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-loose tracking-wide">
+                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-emerald-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-[2.2] tashkeel-text">
                   «اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ.<br /><br />
                   اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ <span className="text-amber-400 font-sans font-bold px-1.5 py-0.5 rounded bg-amber-400/10 border border-amber-400/20">[وتُسمّي حاجتك هنا]</span> خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي -أَوْ قَالَ: عَاجِلِ أَمْرِي وَآجِلِهِ- فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ.<br /><br />
                   وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي -أَوْ قَالَ: فِي عَاجِلِ أَمْرِي وَآجِلِهِ- فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ»
@@ -1050,7 +1023,7 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-rose-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-loose tracking-wide">
+                <div className="p-3.5 rounded-xl bg-slate-900/80 border border-rose-500/20 text-xs sm:text-sm text-slate-100 font-serif leading-[2.2] tashkeel-text">
                   «لَا إِلَهَ إِلَّا اللَّهُ الْحَلِيمُ الْكَرِيمُ، سُبْحَانَ اللَّهِ رَبِّ الْعَرْشِ الْعَظِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ.<br /><br />
                   أَسْأَلُكَ مُوجِبَاتِ رَحْمَتِكَ، وَعَزَائِمَ مَغْفِرَتِكَ، وَالْغَنِيمَةَ مِنْ كُلِّ بِرٍّ، وَالسَّلَامَةَ مِنْ كُلِّ إِثْمٍ.<br /><br />
                   لَا تَدَعْ لِي ذَنْبًا إِلَّا غَفَرْتَهُ، وَلَا هَمًّا إِلَّا فَرَّجْتَهُ، وَلَا حَاجَةً هِيَ لَكَ رِضًا إِلَّا قَضَيْتَهَا يَا أَرْحَمَ الرَّاحِمِينَ»
@@ -1160,7 +1133,7 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
                       <span>نسخ</span>
                     </button>
                   </div>
-                  <p className="leading-loose">
+                  <p className="leading-[2.2] tashkeel-text">
                     «سَجَدَ وَجْهِي لِلَّذِي خَلَقَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ، بِحَوْلِهِ وَقُوَّتِهِ، فَتَبَارَكَ اللَّهُ أَحْسَنُ الْخَالِقِينَ» (أبو داود والترمذي وصححه).
                   </p>
                 </div>
@@ -1237,7 +1210,6 @@ export const NawafilGuideModal: React.FC<NawafilGuideModalProps> = ({
           )}
         </div>
       </div>
-    </div>,
-    document.body
+    </PageScreen>
   );
 };

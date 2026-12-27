@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
-  X,
   Volume2,
   CheckCircle2,
   Briefcase,
@@ -14,6 +12,7 @@ import { spacedRepetition } from '../../services/spacedRepetitionService';
 import { speechService } from '../../services/speechService';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
+import { PageScreen } from '../../ui/PageScreen';
 
 export interface EnglishPlacementDiagnosticModalProps {
   isOpen: boolean;
@@ -467,8 +466,6 @@ export const EnglishPlacementDiagnosticModal: React.FC<EnglishPlacementDiagnosti
   const [isAnswerSubmitted, setIsAnswerSubmitted] = useState(false);
   const [calculatedLevel, setCalculatedLevel] = useState<CefrLevel>('B1');
 
-  if (!isOpen) return null;
-
   const currentQuestions = DIAGNOSTIC_QUESTIONS[selectedCareer] || DIAGNOSTIC_QUESTIONS.tech;
   const currentQ = currentQuestions[currentQIndex] || currentQuestions[0];
 
@@ -576,38 +573,76 @@ export const EnglishPlacementDiagnosticModal: React.FC<EnglishPlacementDiagnosti
     speechService.speak(text, 'en');
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-md">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-        className="w-full max-w-lg rounded-3xl bg-slate-900/98 dark:bg-black/98 text-white border border-white/15 shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto"
+  const diagnosticFooter =
+    step === 'profile' ? (
+      <button
+        type="button"
+        onClick={handleStartTest}
+        className="tap-spring w-full min-h-[44px] py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-emerald-500 to-indigo-500 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 cursor-pointer flex items-center justify-center gap-2"
       >
-        {/* Top Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-500 flex items-center justify-center text-base shadow-sm">
-              🎯
-            </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-black text-white">
-                {isAr ? 'اختبار تحديد المستوى والتشخيص المهني' : 'Career English Diagnostic'}
-              </h2>
-              <span className="text-[10px] text-amber-300 font-mono block">
-                {isAr ? 'ذكاء اصطناعي تكيفي • مخصص لوظيفتك ومكانك' : 'Adaptive Placement Test'}
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        <span>{isAr ? 'بدء اختبار التشخيص التفاعلي' : 'Start Adaptive Diagnostic'}</span>
+        <ArrowLeft className={`w-4 h-4 ${!isAr ? 'rotate-180' : ''}`} />
+      </button>
+    ) : step === 'test' ? (
+      !isAnswerSubmitted ? (
+        <button
+          type="button"
+          onClick={handleSubmitAnswer}
+          disabled={!selectedOptId}
+          className="tap-spring w-full min-h-[44px] py-3 rounded-2xl bg-amber-500 text-slate-950 font-black text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-400 transition-colors shadow-md cursor-pointer"
+        >
+          {isAr ? 'تأكيد الإجابة' : 'Submit Answer'}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={handleNextQuestion}
+          className="tap-spring w-full min-h-[44px] py-3 rounded-2xl bg-emerald-500 text-slate-950 font-black text-sm hover:bg-emerald-400 transition-colors shadow-md cursor-pointer flex items-center justify-center gap-1.5"
+        >
+          <span>
+            {currentQIndex + 1 < currentQuestions.length
+              ? isAr
+                ? 'السؤال التالي'
+                : 'Next Question'
+              : isAr
+              ? 'عرض نتيجة التشخيص'
+              : 'View Diagnostic Result'}
+          </span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      )
+    ) : (
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={handleStartTest}
+          className="tap-spring flex-1 min-h-[44px] py-3 rounded-2xl bg-plum-soft hover:bg-plum-border/60 dark:bg-white/10 dark:hover:bg-white/15 text-plum-deep dark:text-white font-bold text-xs transition-colors cursor-pointer"
+        >
+          {isAr ? 'إعادة الاختبار' : 'Retake'}
+        </button>
+        <button
+          type="button"
+          onClick={handleApplyPlacement}
+          className="tap-spring flex-[2] min-h-[44px] py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 font-black text-xs sm:text-sm hover:brightness-110 shadow-lg shadow-emerald-500/20 cursor-pointer"
+        >
+          {isAr ? 'تطبيق المستوى وتخصيص المنهج' : 'Apply & Activate Plan'}
+        </button>
+      </div>
+    );
+
+  return (
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="english-placement-diagnostic"
+      title={isAr ? 'اختبار تحديد المستوى والتشخيص المهني' : 'Career English Diagnostic'}
+      subtitle={isAr ? 'ذكاء اصطناعي تكيفي • مخصص لوظيفتك ومكانك' : 'Adaptive Placement Test'}
+      icon="🎯"
+      footer={diagnosticFooter}
+      desktopMaxWidthClassName="max-w-lg"
+      contentClassName="p-4 sm:p-6 space-y-4"
+    >
+      <div className="plum-cockpit rounded-3xl p-4 sm:p-6 space-y-4 text-white">
 
         {/* STEP 1: Personalization Setup */}
         {step === 'profile' && (
@@ -686,15 +721,6 @@ export const EnglishPlacementDiagnosticModal: React.FC<EnglishPlacementDiagnosti
                 })}
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={handleStartTest}
-              className="tap-spring w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-emerald-500 to-indigo-500 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 cursor-pointer flex items-center justify-center gap-2 mt-4"
-            >
-              <span>{isAr ? 'بدء اختبار التشخيص التفاعلي' : 'Start Adaptive Diagnostic'}</span>
-              <ArrowLeft className={`w-4 h-4 ${!isAr ? 'rotate-180' : ''}`} />
-            </button>
           </div>
         )}
 
@@ -786,37 +812,6 @@ export const EnglishPlacementDiagnosticModal: React.FC<EnglishPlacementDiagnosti
                 );
               })}
             </div>
-
-            {/* Action Bar */}
-            <div className="pt-2">
-              {!isAnswerSubmitted ? (
-                <button
-                  type="button"
-                  onClick={handleSubmitAnswer}
-                  disabled={!selectedOptId}
-                  className="tap-spring w-full py-3 rounded-2xl bg-amber-500 text-slate-950 font-black text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-400 transition-colors shadow-md cursor-pointer"
-                >
-                  {isAr ? 'تأكيد الإجابة' : 'Submit Answer'}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleNextQuestion}
-                  className="tap-spring w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 font-black text-sm hover:bg-emerald-400 transition-colors shadow-md cursor-pointer flex items-center justify-center gap-1.5"
-                >
-                  <span>
-                    {currentQIndex + 1 < currentQuestions.length
-                      ? isAr
-                        ? 'السؤال التالي'
-                        : 'Next Question'
-                      : isAr
-                      ? 'عرض نتيجة التشخيص'
-                      : 'View Diagnostic Result'}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
-            </div>
           </div>
         )}
 
@@ -868,26 +863,9 @@ export const EnglishPlacementDiagnosticModal: React.FC<EnglishPlacementDiagnosti
                 <li>{isAr ? 'حفظ إعداداتك لتعمل دائماً دون حاجة لإعادة الاختبار.' : 'Save preferences permanently.'}</li>
               </ul>
             </div>
-
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={handleStartTest}
-                className="tap-spring flex-1 py-3 rounded-2xl bg-white/10 text-white font-bold text-xs hover:bg-white/15 transition-colors cursor-pointer"
-              >
-                {isAr ? 'إعادة الاختبار' : 'Retake'}
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyPlacement}
-                className="tap-spring flex-[2] py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 font-black text-xs sm:text-sm hover:brightness-110 shadow-lg shadow-emerald-500/20 cursor-pointer"
-              >
-                {isAr ? 'تطبيق المستوى وتخصيص المنهج' : 'Apply & Activate Plan'}
-              </button>
-            </div>
           </div>
         )}
-      </motion.div>
-    </div>
+      </div>
+    </PageScreen>
   );
 };

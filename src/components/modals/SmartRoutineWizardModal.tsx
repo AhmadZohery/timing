@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Sparkles,
-  X,
   Check,
   Dumbbell,
   ArrowLeft,
@@ -15,6 +14,7 @@ import { db } from '../../db/db';
 import { calculateSmartDailySchedule } from '../../utils/lifestyleEngine';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface SmartRoutineWizardModalProps {
   isOpen: boolean;
@@ -81,64 +81,83 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-plum-deep/75 backdrop-blur-sm cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-2xl rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 flex flex-col max-h-[92dvh] overflow-hidden shadow-2xl">
-        {/* Header — Opaline Plum Cockpit */}
-        <div className="plum-cockpit text-white p-4 sm:p-5 border-b border-white/10 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-solar-gold/20 border border-solar-gold/35 text-solar-gold flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-white">
-                ضبط مواعيد العمل والرياضة والروتين اليومي 🧭
-              </h2>
-              <p className="text-[11px] text-plum-soft/90">
-                صمّم جدول يومك حسب مواعيد دوامك وراحتك ليتكيف التطبيق معك تلقائياً
-              </p>
-            </div>
-          </div>
+    <PageScreen
+      isOpen={isOpen}
+      onClose={() => {
+        soundSynth.playTactileClick();
+        haptic.vibrateLight();
+        onClose();
+      }}
+      pageId="smart-routine-wizard"
+      title="ضبط الروتين اليومي"
+      subtitle="صمّم جدول يومك حسب مواعيد دوامك وراحتك ليتكيف التطبيق معك تلقائياً"
+      icon={<Sparkles className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-0"
+      footer={
+        <div className="flex items-center justify-between gap-2">
+          {step > 1 ? (
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setStep(step - 1);
+              }}
+              className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-plum-deep dark:text-zinc-200 text-xs font-bold hover:bg-plum-soft dark:hover:bg-white/10 cursor-pointer"
+            >
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <span>السابق</span>
+            </button>
+          ) : (
+            <div />
+          )}
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق"
-            className="touch-target min-w-11 min-h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {step < 5 ? (
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setStep(step + 1);
+              }}
+              className="min-h-[44px] flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-solar-gold hover:bg-solar-gold/90 active:scale-95 text-plum-deep text-xs font-bold shadow-md cursor-pointer"
+            >
+              <span>التالي</span>
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleApplySchedule}
+              className="min-h-[44px] flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 active:scale-95 text-white text-xs font-bold shadow-lg cursor-pointer"
+            >
+              <Check className="w-4 h-4" aria-hidden="true" />
+              <span>اعتماد وتطبيق هذا الروتين فوراً</span>
+            </button>
+          )}
         </div>
-
-        {/* Wizard Steps Indicator */}
-        <div className="px-5 py-2.5 bg-plum-soft/60 dark:bg-zinc-900/70 border-b border-plum-border dark:border-white/10 flex items-center justify-between text-[11px] font-bold text-plum-royal dark:text-plum-border shrink-0">
-          <span className="tabular-nums">الخطوة {step} من 5</span>
-          <div className="flex items-center gap-1.5">
-            {[1, 2, 3, 4, 5].map((s) => (
-              <div
-                key={s}
-                className={`h-1.5 rounded-full transition-all ${
-                  s === step
-                    ? 'w-6 bg-solar-gold'
-                    : s < step
-                    ? 'w-3 bg-emerald-jewel'
-                    : 'w-2 bg-plum-border dark:bg-zinc-700'
-                }`}
-              />
-            ))}
-          </div>
+      }
+    >
+      {/* Wizard Steps Indicator */}
+      <div className="sticky top-0 z-10 px-5 py-2.5 bg-plum-soft dark:bg-plum-night border-b border-plum-border dark:border-white/10 flex items-center justify-between text-[11px] font-bold text-plum-royal dark:text-plum-border">
+        <span className="tabular-nums">الخطوة {step} من 5</span>
+        <div className="flex items-center gap-1.5">
+          {[1, 2, 3, 4, 5].map((s) => (
+            <div
+              key={s}
+              className={`h-1.5 rounded-full transition-all ${
+                s === step
+                  ? 'w-6 bg-solar-gold'
+                  : s < step
+                  ? 'w-3 bg-emerald-jewel'
+                  : 'w-2 bg-plum-border dark:bg-zinc-700'
+              }`}
+            />
+          ))}
         </div>
+      </div>
 
-        {/* Content Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+      {/* Content Body */}
+      <div className="p-5 sm:p-6 space-y-6">
           {/* STEP 1: Activity & Life Nature + Work Start/End Hours */}
           {step === 1 && (
             <div className="space-y-4 animate-fade-in">
@@ -714,50 +733,7 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
               </div>
             </div>
           )}
-        </div>
-
-        {/* Wizard Footer Controls */}
-        <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-plum-border dark:border-white/10 flex items-center justify-between bg-plum-soft/40 dark:bg-zinc-900/60 shrink-0">
-          {step > 1 ? (
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                setStep(step - 1);
-              }}
-              className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-plum-deep dark:text-zinc-200 text-xs font-bold hover:bg-plum-soft dark:hover:bg-zinc-800 cursor-pointer"
-            >
-              <ArrowRight className="w-4 h-4" />
-              <span>السابق</span>
-            </button>
-          ) : (
-            <div />
-          )}
-
-          {step < 5 ? (
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                setStep(step + 1);
-              }}
-              className="min-h-[44px] flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-solar-gold hover:bg-solar-gold/90 active:scale-95 text-plum-deep text-xs font-bold shadow-md cursor-pointer"
-            >
-              <span>التالي</span>
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleApplySchedule}
-              className="min-h-[44px] flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 active:scale-95 text-white text-xs font-bold shadow-lg cursor-pointer"
-            >
-              <Check className="w-4 h-4" />
-              <span>اعتماد وتطبيق هذا الروتين فوراً ✅</span>
-            </button>
-          )}
-        </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };

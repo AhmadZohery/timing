@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  X,
   Target,
   CheckCircle,
   Zap,
@@ -10,6 +9,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import type { Goal, GoalCategory, MicroStep } from '../../types';
 import { db } from '../../db/db';
 import { soundSynth } from '../../services/soundSynthesizer';
@@ -45,7 +45,11 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
   const [newMicroTitle, setNewMicroTitle] = useState('');
   const [addingMicroForGoalId, setAddingMicroForGoalId] = useState<string | null>(null);
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    onClose();
+  };
 
   const handleToggleMilestone = async (goalId: string, milestoneId: string) => {
     soundSynth.playTactileClick();
@@ -180,54 +184,29 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in transition-colors duration-200">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-4xl xl:max-w-5xl rounded-3xl modal-surface border border-plum-border dark:border-white/10 max-h-[92dvh] overflow-hidden flex flex-col">
-        {/* Modal Header */}
-        <div className="p-4 sm:p-6 plum-cockpit border-b border-white/10 flex items-center justify-between text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-emerald-jewel/25 text-emerald-mist border border-emerald-jewel/40 shrink-0 shadow-inner">
-              <Target className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white">
-                {t('goals_modal_title')}
-              </h3>
-              <p className="text-xs text-emerald-mist/90">
-                {t('goals_modal_sub')}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowAddGoal(!showAddGoal)}
-              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-jewel/25 hover:bg-emerald-jewel/35 text-emerald-mist text-xs font-bold flex items-center gap-1 border border-emerald-jewel/40 cursor-pointer shadow-inner transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{t('add_goal_btn')}</span>
-            </button>
-
-            <button
-              onClick={onClose}
-              className="touch-target w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
-              aria-label={t('close')}
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        <div className="p-4 sm:p-6 md:p-8 space-y-6 overflow-y-auto flex-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          {/* Add Goal Form */}
+    <PageScreen
+      isOpen={isOpen}
+      onClose={handleClose}
+      pageId="goal-velocity"
+      title={t('goals_modal_title')}
+      subtitle={t('goals_modal_sub')}
+      icon={<Target className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-4xl xl:max-w-5xl"
+      contentClassName="p-4 sm:p-6 md:p-8 space-y-6"
+      headerActions={
+        <button
+          type="button"
+          onClick={() => setShowAddGoal(!showAddGoal)}
+          aria-label={t('add_goal_btn')}
+          title={t('add_goal_btn')}
+          className="h-11 px-3 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span className="hidden sm:inline">{t('add_goal_btn')}</span>
+        </button>
+      }
+    >
+      {/* Add Goal Form */}
           {showAddGoal && (
             <form
               onSubmit={handleAddGoal}
@@ -540,8 +519,6 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
             );
           })}
         </div>
-        </div>
-      </div>
-    </div>
+    </PageScreen>
   );
 };

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  X,
   BookOpen,
   Plus,
   Check,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
+import { PageScreen } from '../../ui/PageScreen';
 
 export type BookCategory = 'tazkiyah' | 'productivity' | 'history' | 'mindset';
 export type BookStatus = 'reading' | 'wishlist' | 'completed';
@@ -547,199 +547,182 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
   const dailyGoalPct = Math.min(100, Math.round((stats.pagesReadToday / Math.max(1, stats.dailyGoalPages)) * 100));
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={isAr ? 'مكتبة القراءة ورف الكتب التفاعلي' : 'Interactive Book Reading Sanctuary'}
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-plum-deep/70 backdrop-blur-md animate-fade-in"
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="book-reading-sanctuary"
+      title={isAr ? 'محراب القراءة ورف الكتب التفاعلي' : 'Book Reading Sanctuary & Tracker'}
+      subtitle={
+        isAr
+          ? 'تتبع وردك القرائي بالصفحات، مؤقت قراءة هادئ، ودفتر لتدوين الفوائد والاقتباسات'
+          : 'Track daily pages, quiet reading focus timer, and book quotes vault'
+      }
+      icon="📚"
+      desktopMaxWidthClassName="max-w-4xl"
+      contentClassName="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 space-y-4"
     >
-      <div className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-[30px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/12 shadow-2xl overflow-hidden">
-        {/* 1. Header Stage (Edition 3 Plum Cockpit) */}
-        <div className="plum-cockpit p-4 sm:p-5 border-0 border-b border-solar-gold/25 text-white flex items-center justify-between gap-3 shrink-0 relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full bg-solar-gold/18 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 -start-12 w-40 h-40 rounded-full bg-emerald-jewel/25 blur-2xl" />
-
-          <div className="flex items-center gap-3 relative z-10 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-solar-gold-soft text-plum-deep border border-solar-gold/40 flex items-center justify-center text-2xl shrink-0 shadow-md font-bold">
-              📚
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-lg font-bold text-white truncate">
-                  {isAr ? 'محراب القراءة ورف الكتب التفاعلي' : 'Book Reading Sanctuary & Tracker'}
-                </h2>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-mist text-emerald-jewel tabular-nums">
-                  {isAr ? `${readingBooks.length} قيد القراءة • ${completedCount} مكتملة` : `${readingBooks.length} Reading`}
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-white/75 mt-0.5 truncate">
-                {isAr
-                  ? 'تتبع وردك القرائي بالصفحات، مؤقت قراءة هادئ، ودفتر لتدوين الفوائد والاقتباسات'
-                  : 'Track daily pages, quiet reading focus timer, and book quotes vault'}
-              </p>
-            </div>
+      {/* 1. Daily Reading Goal Bar & Built-in Quiet Reading Timer */}
+      <div className="pt-4">
+        <div className="p-3.5 sm:p-4 rounded-3xl bg-plum-soft/45 dark:bg-plum-deep/40 border border-plum-border/70 dark:border-white/10 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-mist text-emerald-jewel tabular-nums">
+              {isAr
+                ? `${readingBooks.length} قيد القراءة • ${completedCount} مكتملة`
+                : `${readingBooks.length} Reading • ${completedCount} Done`}
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 relative z-10"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Left: Daily Pages Progress */}
+            <div className="flex-1 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-bold text-plum-deep dark:text-white flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" />
+                    <span>{isAr ? 'ورد القراءة اليومي:' : 'Daily Reading Goal:'}</span>
+                  </span>
+                  <span className="font-mono font-bold tabular-nums text-emerald-jewel dark:text-emerald-mist">
+                    <bdi dir="ltr">{stats.pagesReadToday} / {stats.dailyGoalPages}</bdi> {isAr ? 'صفحة' : 'pages'} (<bdi dir="ltr">{dailyGoalPct}%</bdi>)
+                  </span>
+                </div>
 
-        {/* 2. Daily Reading Goal Bar & Built-in Quiet Reading Timer */}
-        <div className="p-3.5 sm:px-5 bg-plum-soft/45 dark:bg-plum-deep/40 border-b border-plum-border/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-          {/* Left: Daily Pages Progress */}
-          <div className="flex-1 space-y-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-plum-deep dark:text-white flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" />
-                  <span>{isAr ? 'ورد القراءة اليومي:' : 'Daily Reading Goal:'}</span>
-                </span>
-                <span className="font-mono font-bold tabular-nums text-emerald-jewel dark:text-emerald-mist">
-                  <bdi dir="ltr">{stats.pagesReadToday} / {stats.dailyGoalPages}</bdi> {isAr ? 'صفحة' : 'pages'} (<bdi dir="ltr">{dailyGoalPct}%</bdi>)
-                </span>
+                {/* Goal Selector Pills */}
+                <div className="flex items-center gap-1">
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {isAr ? 'الهدف:' : 'Goal:'}
+                  </span>
+                  {[10, 20, 30, 50].map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => {
+                        soundSynth.playTactileClick();
+                        setStats((prev) => ({ ...prev, dailyGoalPages: g }));
+                      }}
+                      className={`touch-target-y px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tabular-nums transition-colors cursor-pointer ${
+                        stats.dailyGoalPages === g
+                          ? 'bg-plum-royal text-white dark:bg-emerald-mist dark:text-plum-deep'
+                          : 'bg-white/80 dark:bg-white/10 border border-plum-border/60 dark:border-white/10 text-plum-deep dark:text-zinc-300'
+                      }`}
+                    >
+                      {g}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* Goal Selector Pills */}
-              <div className="flex items-center gap-1">
-                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  {isAr ? 'الهدف:' : 'Goal:'}
-                </span>
-                {[10, 20, 30, 50].map((g) => (
+              <div className="w-full h-2 rounded-full bg-plum-border/60 dark:bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-jewel to-solar-gold transition-all duration-300"
+                  style={{ width: `${dailyGoalPct}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Right: Quiet Reading Session Timer */}
+            <div className="flex items-center gap-1.5 sm:border-s sm:border-plum-border/70 dark:sm:border-white/10 sm:ps-3 shrink-0">
+              <Timer className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
+              {timerSecondsLeft !== null ? (
+                <div className="flex items-center gap-1.5 plum-cockpit text-white px-3 py-1.5 rounded-full text-xs font-mono font-bold tabular-nums">
+                  <span className="text-solar-gold"><bdi dir="ltr">{formatTimer(timerSecondsLeft)}</bdi></span>
                   <button
-                    key={g}
+                    type="button"
+                    onClick={() => setIsTimerRunning((r) => !r)}
+                    className="touch-target p-1 rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
+                    title={isTimerRunning ? 'إيقاف مؤقت' : 'استئناف'}
+                    aria-label={isTimerRunning ? 'إيقاف مؤقت' : 'استئناف'}
+                  >
+                    {isTimerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                  </button>
+                  <button
                     type="button"
                     onClick={() => {
-                      soundSynth.playTactileClick();
-                      setStats((prev) => ({ ...prev, dailyGoalPages: g }));
+                      setIsTimerRunning(false);
+                      setTimerSecondsLeft(null);
                     }}
-                    className={`touch-target-y px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tabular-nums transition-colors cursor-pointer ${
-                      stats.dailyGoalPages === g
-                        ? 'bg-plum-royal text-white dark:bg-emerald-mist dark:text-plum-deep'
-                        : 'bg-white/80 dark:bg-white/10 border border-plum-border/60 dark:border-white/10 text-plum-deep dark:text-zinc-300'
-                    }`}
+                    className="touch-target p-1 rounded-full bg-white/10 hover:bg-rose-500/40 cursor-pointer"
+                    title="إلغاء المؤقت"
+                    aria-label="إلغاء المؤقت"
                   >
-                    {g}
+                    <RotateCcw className="w-3 h-3" />
                   </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="w-full h-2 rounded-full bg-plum-border/60 dark:bg-white/10 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-jewel to-solar-gold transition-all duration-300"
-                style={{ width: `${dailyGoalPct}%` }}
-              />
+                </div>
+              ) : (
+                <div className="flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-300 me-1">
+                    {isAr ? 'مؤقت قراءة:' : 'Focus Timer:'}
+                  </span>
+                  {[15, 25, 45].map((mins) => (
+                    <button
+                      key={mins}
+                      type="button"
+                      onClick={() => {
+                        soundSynth.playTactileClick();
+                        haptic.vibrateLight();
+                        setTimerSecondsLeft(mins * 60);
+                        setIsTimerRunning(true);
+                        onRewardToast?.(
+                          isAr
+                            ? `⏱️ بدأت جلسة قراءة هادئة لمدة ${mins} دقيقة`
+                            : `⏱️ Started ${mins}m reading focus timer`
+                        );
+                      }}
+                      className="touch-target-y px-2.5 py-1 rounded-full bg-solar-gold-soft hover:bg-solar-gold/25 border border-solar-gold/30 text-plum-deep dark:bg-solar-gold/20 dark:text-solar-gold text-[11px] font-bold tabular-nums cursor-pointer active:scale-95 transition-all"
+                    >
+                      {mins}{isAr ? 'د' : 'm'}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
-
-          {/* Right: Quiet Reading Session Timer */}
-          <div className="flex items-center gap-1.5 sm:border-s sm:border-plum-border/70 dark:sm:border-white/10 sm:ps-3 shrink-0">
-            <Timer className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
-            {timerSecondsLeft !== null ? (
-              <div className="flex items-center gap-1.5 plum-cockpit text-white px-3 py-1.5 rounded-full text-xs font-mono font-bold tabular-nums">
-                <span className="text-solar-gold"><bdi dir="ltr">{formatTimer(timerSecondsLeft)}</bdi></span>
-                <button
-                  type="button"
-                  onClick={() => setIsTimerRunning((r) => !r)}
-                  className="touch-target p-1 rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
-                  title={isTimerRunning ? 'إيقاف مؤقت' : 'استئناف'}
-                  aria-label={isTimerRunning ? 'إيقاف مؤقت' : 'استئناف'}
-                >
-                  {isTimerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsTimerRunning(false);
-                    setTimerSecondsLeft(null);
-                  }}
-                  className="touch-target p-1 rounded-full bg-white/10 hover:bg-rose-500/40 cursor-pointer"
-                  title="إلغاء المؤقت"
-                  aria-label="إلغاء المؤقت"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1">
-                <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-300 me-1">
-                  {isAr ? 'مؤقت قراءة:' : 'Focus Timer:'}
-                </span>
-                {[15, 25, 45].map((mins) => (
-                  <button
-                    key={mins}
-                    type="button"
-                    onClick={() => {
-                      soundSynth.playTactileClick();
-                      haptic.vibrateLight();
-                      setTimerSecondsLeft(mins * 60);
-                      setIsTimerRunning(true);
-                      onRewardToast?.(
-                        isAr
-                          ? `⏱️ بدأت جلسة قراءة هادئة لمدة ${mins} دقيقة`
-                          : `⏱️ Started ${mins}m reading focus timer`
-                      );
-                    }}
-                    className="touch-target-y px-2.5 py-1 rounded-full bg-solar-gold-soft hover:bg-solar-gold/25 border border-solar-gold/30 text-plum-deep dark:bg-solar-gold/20 dark:text-solar-gold text-[11px] font-bold tabular-nums cursor-pointer active:scale-95 transition-all"
-                  >
-                    {mins}{isAr ? 'د' : 'm'}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
+      </div>
 
-        {/* 3. Navigation Tabs */}
-        <div className="px-3.5 sm:px-5 py-2.5 bg-opaline-canvas dark:bg-zinc-950 border-b border-plum-border/70 dark:border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-          {[
-            {
-              id: 'reading',
-              label: isAr ? `📖 قيد القراءة الآن (${readingBooks.length})` : `📖 Reading (${readingBooks.length})`,
-            },
-            {
-              id: 'library',
-              label: isAr ? `🏛️ المكتبة الشاملة (${books.length})` : `🏛️ Library (${books.length})`,
-            },
-            {
-              id: 'quotes',
-              label: isAr ? `💡 دفتر الفوائد والاقتباسات (${quotes.length})` : `💡 Quotes (${quotes.length})`,
-            },
-            {
-              id: 'add',
-              label: isAr ? '➕ إضافة كتاب خاص' : '➕ Add Book',
-            },
-          ].map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  haptic.vibrateLight();
-                  setActiveTab(tab.id as any);
-                }}
-                className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 tabular-nums ${
-                  active
-                    ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
-                    : 'bg-plum-soft/65 dark:bg-white/[0.06] text-plum-deep dark:text-zinc-300 hover:bg-plum-soft'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+      {/* 2. Sticky Navigation Tabs */}
+      <div className="sticky top-0 z-10 -mx-4 sm:-mx-5 px-4 sm:px-5 py-2 bg-opaline-canvas/95 dark:bg-zinc-950/95 backdrop-blur-xs border-b border-plum-border/70 dark:border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {[
+          {
+            id: 'reading',
+            label: isAr ? `📖 قيد القراءة الآن (${readingBooks.length})` : `📖 Reading (${readingBooks.length})`,
+          },
+          {
+            id: 'library',
+            label: isAr ? `🏛️ المكتبة الشاملة (${books.length})` : `🏛️ Library (${books.length})`,
+          },
+          {
+            id: 'quotes',
+            label: isAr ? `💡 دفتر الفوائد والاقتباسات (${quotes.length})` : `💡 Quotes (${quotes.length})`,
+          },
+          {
+            id: 'add',
+            label: isAr ? '➕ إضافة كتاب خاص' : '➕ Add Book',
+          },
+        ].map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                haptic.vibrateLight();
+                setActiveTab(tab.id as any);
+              }}
+              className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 tabular-nums ${
+                active
+                  ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                  : 'bg-plum-soft/65 dark:bg-white/[0.06] text-plum-deep dark:text-zinc-300 hover:bg-plum-soft'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
 
-        {/* 4. Scrollable Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+      {/* 3. Tab Body Content */}
+      <div className="space-y-4">
           {/* TAB 1: CURRENTLY READING */}
           {activeTab === 'reading' && (
             <div className="space-y-4">
@@ -1282,8 +1265,7 @@ export const BookReadingSanctuaryModal: React.FC<BookReadingSanctuaryModalProps>
               </button>
             </form>
           )}
-        </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };

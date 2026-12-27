@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import {
-  X,
   Flame,
   Copy,
   ShieldCheck,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -132,8 +132,6 @@ export const WeeklyBarakahReportModal: React.FC<WeeklyBarakahReportModalProps> =
     };
   }, [sortedLogs]);
 
-  if (!isOpen) return null;
-
   const personaId = userState?.settings?.lifestylePersona || 'builder_exec';
   const persona = PERSONA_CONFIGS[personaId] || PERSONA_CONFIGS.builder_exec;
   const streakDays = userState?.streakDays || 1;
@@ -190,59 +188,51 @@ ${worshipTxt}
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-plum-deep/70 backdrop-blur-xs animate-fade-in"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={isAr ? 'تقرير حصاد البركة والسرعة الأسبوعي' : 'Weekly Barakah & Velocity Harvest Report'}
-        className="w-full max-w-2xl max-h-[92dvh] rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 flex flex-col overflow-hidden shadow-2xl animate-scale-in"
-        onClick={(e) => e.stopPropagation()}
-        dir={isAr ? 'rtl' : 'ltr'}
-      >
-        {/* Header */}
-        <div className="p-4 sm:p-5 plum-cockpit border-0 border-b border-solar-gold/25 text-white flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-solar-gold/20 text-solar-gold flex items-center justify-center text-xl shadow-inner font-bold shrink-0 border border-solar-gold/35">
-              📊
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-base sm:text-lg font-bold text-white">
-                  {isAr ? 'تقرير حصاد البركة والسرعة الأسبوعي' : 'Weekly Barakah & Velocity Harvest Report'}
-                </h3>
-                <span className="text-[11px] font-mono tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35">
-                  {isAr ? 'آخر 7 أيام' : 'Last 7 Days'}
-                </span>
-              </div>
-              <p className="text-xs text-white/75 mt-0.5">
-                {isAr
-                  ? 'رؤية شمولية تزن الإيمان والعمل العميق والجسد دون لوم أو إجهاد'
-                  : 'Holistic evaluation synthesizing Deen, Deep Work, and Physical Vitality'}
-              </p>
-            </div>
-          </div>
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="weekly-barakah-report"
+      title={isAr ? 'تقرير حصاد البركة والسرعة الأسبوعي' : 'Weekly Barakah & Velocity Harvest Report'}
+      subtitle={
+        isAr
+          ? 'رؤية شمولية تزن الإيمان والعمل العميق والجسد دون لوم أو إجهاد'
+          : 'Holistic evaluation synthesizing Deen, Deep Work, and Physical Vitality'
+      }
+      icon="📊"
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-6 space-y-5"
+      footer={
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={copyWeeklyTicket}
+            className="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-plum-royal hover:bg-plum-deep text-white text-xs font-bold shadow-md cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-2"
+          >
+            <Copy className="w-4 h-4" />
+            <span>{isAr ? 'نسخ بطاقة حصاد الأسبوع 📋' : 'Copy Weekly Pride Ticket 📋'}</span>
+          </button>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target w-11 h-11 rounded-full bg-white/10 text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="min-h-[44px] py-2.5 px-5 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            {isAr ? 'إغلاق' : 'Close'}
           </button>
         </div>
-
-        {/* Scrollable Content Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 scrollbar-thin">
-          {/* Top Hero: Weekly Barakah Index Score */}
-          <div className="p-5 rounded-3xl plum-cockpit border border-solar-gold/30 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md relative overflow-hidden">
-            <div className="space-y-1.5 z-10">
-              <span className="text-[11px] font-mono text-solar-gold font-bold uppercase block">
-                {isAr ? 'مؤشر التزكية وبركة الأسبوع' : 'Weekly Barakah Velocity Score'}
-              </span>
+      }
+    >
+      {/* Top Hero: Weekly Barakah Index Score */}
+      <div className="p-5 rounded-3xl plum-cockpit border border-solar-gold/30 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md relative overflow-hidden">
+        <div className="space-y-1.5 z-10">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[11px] font-mono text-solar-gold font-bold uppercase">
+              {isAr ? 'مؤشر التزكية وبركة الأسبوع' : 'Weekly Barakah Velocity Score'}
+            </span>
+            <span className="text-[11px] font-mono tabular-nums font-bold px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35">
+              {isAr ? 'آخر 7 أيام' : 'Last 7 Days'}
+            </span>
+          </div>
               <h4 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2 flex-wrap tabular-nums">
                 <span><bdi dir="ltr">{weeklyData.barakahIndex}%</bdi></span>
                 <span className="text-sm font-bold text-emerald-mist">
@@ -430,28 +420,6 @@ ${worshipTxt}
               {hideWorshipDetails ? (isAr ? 'مُفعّل 🔒' : 'Active 🔒') : (isAr ? 'عرض الكل' : 'Show All')}
             </button>
           </div>
-        </div>
-
-        {/* Modal Footer Actions */}
-        <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-plum-border dark:border-white/10 flex items-center justify-between gap-3 bg-white/90 dark:bg-zinc-900/90 shrink-0">
-          <button
-            type="button"
-            onClick={copyWeeklyTicket}
-            className="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-plum-royal hover:bg-plum-deep text-white text-xs font-bold shadow-md cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-2"
-          >
-            <Copy className="w-4 h-4" />
-            <span>{isAr ? 'نسخ بطاقة حصاد الأسبوع 📋' : 'Copy Weekly Pride Ticket 📋'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[44px] py-2.5 px-5 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer"
-          >
-            {isAr ? 'إغلاق' : 'Close'}
-          </button>
-        </div>
-      </div>
-    </div>
+    </PageScreen>
   );
 };

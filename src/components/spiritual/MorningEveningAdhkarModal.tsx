@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  X,
   Sun,
   Moon,
   Sparkles,
@@ -9,6 +8,7 @@ import {
   BookOpen,
   Check,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { awardSpiritualHabitPoints } from '../../utils/gamification';
@@ -252,146 +252,135 @@ export const MorningEveningAdhkarModal: React.FC<MorningEveningAdhkarModalProps>
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-plum-deep/70 dark:bg-black/80 backdrop-blur-md animate-fade-in"
-      onClick={onClose}
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="morning-evening-adhkar"
+      title={timeMode === 'morning' ? 'أذكار الصباح' : 'أذكار المساء'}
+      subtitle={timeMode === 'morning' ? 'حصن المسلم الصباحي' : 'حصن المسلم المسائي'}
+      icon={timeMode === 'morning' ? <Sun className="w-5 h-5 text-solar-gold" /> : <Moon className="w-5 h-5 text-solar-gold-soft" />}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-5 space-y-3"
+      headerActions={
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              soundSynth.playTactileClick();
+              setTimeMode('morning');
+            }}
+            className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+              timeMode === 'morning'
+                ? 'bg-solar-gold text-plum-deep border-solar-gold shadow-xs'
+                : 'bg-white/10 hover:bg-white/18 border-white/15 text-white'
+            }`}
+            title="أذكار الصباح"
+            aria-label="أذكار الصباح"
+          >
+            <Sun className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              soundSynth.playTactileClick();
+              setTimeMode('evening');
+            }}
+            className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+              timeMode === 'evening'
+                ? 'bg-emerald-jewel text-white border-emerald-jewel shadow-xs'
+                : 'bg-white/10 hover:bg-white/18 border-white/15 text-white'
+            }`}
+            title="أذكار المساء"
+            aria-label="أذكار المساء"
+          >
+            <Moon className="w-4 h-4" />
+          </button>
+        </div>
+      }
+      footer={
+        <div dir="rtl" className="flex items-center justify-between gap-2.5">
+          <span className="flex items-center gap-1.5 text-[11px] sm:text-xs text-solar-gold-ink dark:text-solar-gold font-bold shrink-0 tabular-nums">
+            <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">+20 XP</span>
+            <span className="hidden sm:inline">مكافأة الحصن: +20 نقطة طمأنينة وإيمان</span>
+          </span>
+
+          <button
+            type="button"
+            onClick={handleFinishSession}
+            className="flex-1 sm:flex-initial min-h-[44px] px-4 sm:px-6 py-2.5 rounded-full bg-emerald-jewel hover:brightness-110 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer active:scale-95"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="leading-snug">{done ? 'تم إنجاز الأذكار بنجاح اليوم' : 'أتممت قراءة الأذكار كاملة 🤍 (+20 XP)'}</span>
+          </button>
+        </div>
+      }
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="أذكار الصباح والمساء"
-        className="w-full max-w-2xl h-[90dvh] sm:h-auto sm:max-h-[92dvh] rounded-[28px] opaline-glass bg-opaline-canvas dark:bg-plum-deep border border-plum-border dark:border-white/15 shadow-2xl flex flex-col overflow-hidden text-start cursor-default animate-scale-in"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="plum-cockpit text-white p-4 sm:p-5 border-0 border-b border-solar-gold/25 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3">
+      <div dir="rtl" className="space-y-3 text-start">
+        {/* Sticky View Mode Switcher & Progress */}
+        <div className="sticky top-0 z-10 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-opaline-canvas/95 dark:bg-zinc-950/95 border-b border-plum-border/70 dark:border-white/10">
+          <div className="px-4 sm:px-5 py-2 flex items-center justify-between gap-2 flex-wrap text-xs">
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-mist text-emerald-jewel tabular-nums">
+              <bdi dir="ltr">{completedCount}/{filteredAdhkar.length}</bdi> مكتمل
+            </span>
+            <div className="flex items-center gap-1.5 bg-plum-soft/80 dark:bg-white/5 p-1 rounded-full border border-plum-border dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  setViewMode('concise');
+                }}
+                className={`min-h-[40px] sm:min-h-[36px] touch-target-y px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === 'concise'
+                    ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                    : 'text-plum-royal/75 dark:text-zinc-300'
+                }`}
+              >
+                <Zap className="w-3.5 h-3.5 text-solar-gold" />
+                <span>مختصر للحافظ ⚡</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundSynth.playTactileClick();
+                  setViewMode('full');
+                }}
+                className={`min-h-[40px] sm:min-h-[36px] touch-target-y px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === 'full'
+                    ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                    : 'text-plum-royal/75 dark:text-zinc-300'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300" />
+                <span>النص الكامل للتدبر 📖</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="w-full bg-plum-soft dark:bg-white/10 h-1.5">
             <div
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 border ${
-                timeMode === 'morning'
-                  ? 'bg-solar-gold/20 text-solar-gold border-solar-gold/35'
-                  : 'bg-white/10 text-solar-gold-soft border-white/20'
-              }`}
-            >
-              {timeMode === 'morning' ? <Sun className="w-5 h-5 text-solar-gold" /> : <Moon className="w-5 h-5 text-solar-gold-soft" />}
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 dir="rtl" lang="ar" className="text-base sm:text-lg font-bold text-white tashkeel-text">
-                  {timeMode === 'morning' ? 'أَذْكَارُ الصَّبَاحِ الْمُبَارَكَةُ' : 'أَذْكَارُ الْمَسَاءِ وَحِصْنُ الْمُسْلِمِ'}
-                </h3>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-mist text-emerald-jewel tabular-nums">
-                  <bdi dir="ltr">{completedCount}/{filteredAdhkar.length}</bdi> مكتمل
-                </span>
-              </div>
-              <p dir="rtl" lang="ar" className="text-[11px] text-plum-soft/85 tashkeel-text mt-0.5">
-                {timeMode === 'morning'
-                  ? '«مَنْ قَالَهَا حِينَ يُصْبِحُ أُجِيرَ مِنَ الْجِنِّ حَتَّى يُمْسِيَ»'
-                  : '«مَنْ قَالَهَا حِينَ يُمْسِي كَانَ فِي حِفْظِ اللَّهِ حَتَّى يُصْبِحَ»'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* Morning / Evening Switcher */}
-            <div className="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
-              <button
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  setTimeMode('morning');
-                }}
-                className={`min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] touch-target flex items-center justify-center p-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  timeMode === 'morning'
-                    ? 'bg-solar-gold text-plum-deep shadow-xs'
-                    : 'text-white/75 hover:text-white'
-                }`}
-                title="أذكار الصباح"
-                aria-label="أذكار الصباح"
-              >
-                <Sun className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  setTimeMode('evening');
-                }}
-                className={`min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] touch-target flex items-center justify-center p-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  timeMode === 'evening'
-                    ? 'bg-emerald-jewel text-white shadow-xs'
-                    : 'text-white/75 hover:text-white'
-                }`}
-                title="أذكار المساء"
-                aria-label="أذكار المساء"
-              >
-                <Moon className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Close */}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="إغلاق"
-              className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+              className="bg-gradient-to-r from-plum-royal via-solar-gold to-emerald-jewel h-1.5 transition-all duration-300"
+              style={{ width: `${filteredAdhkar.length > 0 ? Math.min(100, Math.round((completedCount / filteredAdhkar.length) * 100)) : 0}%` }}
+            />
           </div>
         </div>
 
-        {/* View Mode Switcher: Concise vs Full */}
-        <div className="px-4 py-2.5 bg-white/85 dark:bg-plum-deep/90 border-b border-plum-border dark:border-white/10 flex items-center justify-between gap-3 text-xs">
-          <span className="text-[11px] text-plum-royal dark:text-zinc-300 font-bold">نمط القراءة:</span>
-          <div className="flex items-center gap-1.5 bg-plum-soft/80 dark:bg-white/5 p-1 rounded-full border border-plum-border dark:border-white/10">
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                setViewMode('concise');
-              }}
-              className={`min-h-[44px] sm:min-h-[36px] touch-target-y px-3.5 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === 'concise'
-                  ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
-                  : 'text-plum-royal/75 dark:text-zinc-300'
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5 text-solar-gold" />
-              <span>مختصر للحافظ ⚡</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                setViewMode('full');
-              }}
-              className={`min-h-[44px] sm:min-h-[36px] touch-target-y px-3.5 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === 'full'
-                  ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
-                  : 'text-plum-royal/75 dark:text-zinc-300'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300" />
-              <span>النص الكامل للتدبر 📖</span>
-            </button>
-          </div>
+        {/* Hero Hadith Card */}
+        <div className="plum-cockpit rounded-3xl p-4 text-white space-y-1.5">
+          <h3 dir="rtl" lang="ar" className="text-base sm:text-lg font-bold text-white leading-[2.2] tashkeel-text">
+            {timeMode === 'morning' ? 'أَذْكَارُ الصَّبَاحِ الْمُبَارَكَةُ' : 'أَذْكَارُ الْمَسَاءِ وَحِصْنُ الْمُسْلِمِ'}
+          </h3>
+          <p dir="rtl" lang="ar" className="text-lg sm:text-xl text-plum-soft/90 leading-[2.2] tashkeel-text font-quran">
+            {timeMode === 'morning'
+              ? '«مَنْ قَالَهَا حِينَ يُصْبِحُ أُجِيرَ مِنَ الْجِنِّ حَتَّى يُمْسِيَ»'
+              : '«مَنْ قَالَهَا حِينَ يُمْسِي كَانَ فِي حِفْظِ اللَّهِ حَتَّى يُصْبِحَ»'}
+          </p>
         </div>
 
-        {/* Progress Bar */}
-        <div className="w-full bg-plum-soft dark:bg-white/10 h-1.5">
-          <div
-            className="bg-gradient-to-r from-plum-royal via-solar-gold to-emerald-jewel h-1.5 transition-all duration-300"
-            style={{ width: `${filteredAdhkar.length > 0 ? Math.min(100, Math.round((completedCount / filteredAdhkar.length) * 100)) : 0}%` }}
-          />
-        </div>
-
-        {/* Adhkar List Container */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 scrollbar-thin">
+        {/* Adhkar List */}
+        <div className="space-y-3">
           {filteredAdhkar.map((item, idx) => {
             const currentCount = counters[item.id] || 0;
             const isItemDone = currentCount >= item.target || done;
@@ -407,17 +396,19 @@ export const MorningEveningAdhkarModal: React.FC<MorningEveningAdhkarModalProps>
                 }`}
               >
                 {/* Title & Counter Controls */}
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-6 h-6 rounded-full bg-plum-royal dark:bg-solar-gold/20 text-white dark:text-solar-gold text-[11px] font-mono tabular-nums font-bold flex items-center justify-center shrink-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2 min-w-0 flex-1">
+                    <span className="w-6 h-6 rounded-full bg-plum-royal dark:bg-solar-gold/20 text-white dark:text-solar-gold text-[11px] font-mono tabular-nums font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
-                    <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white truncate">
-                      {item.title}
-                    </h4>
-                    <span className="text-[11px] font-mono tabular-nums font-bold px-2 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/30 shrink-0">
-                      {item.target > 1 ? `${item.target} مرات` : 'مرة واحدة'}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
+                      <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-white leading-snug line-clamp-2">
+                        {item.title}
+                      </h4>
+                      <span className="text-[11px] font-mono tabular-nums font-bold px-2 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/30 shrink-0">
+                        {item.target > 1 ? `${item.target} مرات` : 'مرة واحدة'}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -430,7 +421,7 @@ export const MorningEveningAdhkarModal: React.FC<MorningEveningAdhkarModalProps>
                           : 'bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:hover:bg-solar-gold/90 text-white dark:text-plum-deep shadow-sm'
                       }`}
                     >
-                      {isItemDone ? <Check className="w-3.5 h-3.5" /> : null}
+                      {isItemDone ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : null}
                       <bdi dir="ltr">{currentCount} / {item.target}</bdi>
                     </button>
 
@@ -442,7 +433,7 @@ export const MorningEveningAdhkarModal: React.FC<MorningEveningAdhkarModalProps>
                         title="إتمام سريع"
                         aria-label="إتمام سريع"
                       >
-                        ✔
+                        <Check className="w-4 h-4" aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -450,11 +441,11 @@ export const MorningEveningAdhkarModal: React.FC<MorningEveningAdhkarModalProps>
 
                 {/* Text Display: Concise vs Full */}
                 {viewMode === 'concise' ? (
-                  <p dir="rtl" lang="ar" className="text-xs sm:text-sm tashkeel-text leading-[2.2] text-plum-deep/90 dark:text-zinc-200 font-quran select-text ps-7">
+                  <p dir="rtl" lang="ar" className="text-lg sm:text-xl tashkeel-text leading-[2.2] text-plum-deep/90 dark:text-zinc-200 font-quran select-text ps-7">
                     {item.shortSnippet}
                   </p>
                 ) : (
-                  <p dir="rtl" lang="ar" className="text-xs sm:text-sm tashkeel-text leading-[2.2] text-plum-deep dark:text-zinc-100 font-quran select-text ps-7 whitespace-pre-line bg-white/90 dark:bg-plum-deep/65 p-3.5 rounded-2xl border border-plum-border dark:border-white/10">
+                  <p dir="rtl" lang="ar" className="text-lg sm:text-xl tashkeel-text leading-[2.2] text-plum-deep dark:text-zinc-100 font-quran select-text ps-7 whitespace-pre-line bg-white/90 dark:bg-plum-deep/65 p-3.5 rounded-2xl border border-plum-border dark:border-white/10">
                     {item.fullText}
                   </p>
                 )}
@@ -468,36 +459,7 @@ export const MorningEveningAdhkarModal: React.FC<MorningEveningAdhkarModalProps>
             );
           })}
         </div>
-
-        {/* Footer */}
-        <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white/90 dark:bg-plum-deep/95 border-t border-plum-border dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2 text-xs text-plum-royal/80 dark:text-zinc-400 w-full sm:w-auto justify-between sm:justify-start">
-            <span className="flex items-center gap-1.5 text-solar-gold-ink dark:text-solar-gold font-bold">
-              <Sparkles className="w-4 h-4 shrink-0" />
-              <span>مكافأة الحصن: +20 نقطة طمأنينة وإيمان</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={handleFinishSession}
-              className="flex-1 sm:flex-initial min-h-[44px] px-6 py-2.5 rounded-full bg-emerald-jewel hover:brightness-110 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer active:scale-95"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{done ? 'تم إنجاز الأذكار بنجاح اليوم ✔' : 'أتممت قراءة الأذكار كاملة 🤍 (+20 XP)'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[44px] px-4 py-2.5 rounded-full bg-plum-soft dark:bg-white/10 hover:bg-plum-border/60 dark:hover:bg-white/15 text-plum-royal dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer"
-            >
-              إغلاق
-            </button>
-          </div>
-        </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };

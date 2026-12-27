@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import {
-  X,
   Volume2,
   CheckCircle2,
   XCircle,
@@ -28,6 +26,7 @@ import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { RootDeconstructorCard } from './RootDeconstructorCard';
 import { triggerCelebrationConfetti } from '../../utils/gamification';
+import { PageScreen } from '../../ui/PageScreen';
 
 export type QuizMode = 'multiple_choice' | 'reverse_recall' | 'cloze_sentence' | 'listening';
 
@@ -261,11 +260,6 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-        return;
-      }
-
       if (isFinished) {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -304,105 +298,151 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
   const progressPercentage = Math.round(((currentIndex + 1) / effectiveWords.length) * 100);
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
 
-  if (!isOpen || !currentWord || typeof document === 'undefined') return null;
+  if (!currentWord) return null;
 
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={isAr ? 'اختبار المفردات التفاعلي' : 'Interactive Vocabulary Quiz'}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-plum-deep/75 backdrop-blur-md animate-fade-in"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-lg max-h-[92vh] rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col animate-scale-in text-zinc-900 dark:text-white cursor-default"
-        onClick={(e) => e.stopPropagation()}
-        dir={isAr ? 'rtl' : 'ltr'}
+  const quizFooter = !isFinished ? (
+    <div className="space-y-2">
+      {!isAnswerSubmitted ? (
+        <button
+          type="button"
+          disabled={!selectedOption}
+          onClick={handleSubmitAnswer}
+          className="w-full min-h-[44px] py-3.5 rounded-2xl bg-plum-royal hover:bg-plum-deep disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md active:scale-95 transition-all cursor-pointer"
+        >
+          {isAr ? 'تأكيد الإجابة (Enter ↵)' : 'Check Answer (Enter ↵)'}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={handleNextQuestion}
+          className="w-full min-h-[44px] py-3.5 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+        >
+          <span>{isAr ? 'السؤال التالي (Enter ↵)' : 'Next Question (Enter ↵)'}</span>
+          <ArrowIcon className="w-4 h-4" />
+        </button>
+      )}
+      <div className="text-center">
+        <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+          {isAr ? '⌨️ [اضغط 1-4 للاختيار السريع • Enter للتأكيد والتقدم]' : '⌨️ [Press 1-4 to select • Enter to submit & next]'}
+        </span>
+      </div>
+    </div>
+  ) : (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={() => {
+          soundSynth.playTactileClick();
+          setCurrentIndex(0);
+          setSelectedOption(null);
+          setIsAnswerSubmitted(false);
+          setScore(0);
+          setQuizStreak(0);
+          setMaxQuizStreak(0);
+          setIsFinished(false);
+          setShowHint(false);
+        }}
+        className="flex-1 min-h-[44px] py-3 rounded-2xl bg-plum-soft hover:bg-plum-border/60 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 font-bold text-xs cursor-pointer transition-colors"
       >
-        {/* Top Bar: Mode Switcher & Close (Edition 3 Plum Cockpit) */}
-        <div className="flex items-center justify-between gap-2 p-4 sm:p-5 border-0 border-b border-solar-gold/25 plum-cockpit text-white shrink-0">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                setActiveQuizMode('multiple_choice');
-                setSelectedOption(null);
-                setIsAnswerSubmitted(false);
-              }}
-              className={`touch-target-y px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
-                activeQuizMode === 'multiple_choice'
-                  ? 'bg-solar-gold text-plum-deep shadow-xs'
-                  : 'bg-white/10 text-white/80 hover:bg-white/15'
-              }`}
-            >
-              <Repeat className="w-3 h-3" />
-              <span>{isAr ? 'ترجمة' : 'Meaning'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                setActiveQuizMode('reverse_recall');
-                setSelectedOption(null);
-                setIsAnswerSubmitted(false);
-              }}
-              className={`touch-target-y px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
-                activeQuizMode === 'reverse_recall'
-                  ? 'bg-solar-gold text-plum-deep shadow-xs'
-                  : 'bg-white/10 text-white/80 hover:bg-white/15'
-              }`}
-            >
-              <Sparkles className="w-3 h-3" />
-              <span>{isAr ? 'استدعاء عكسي' : 'Reverse'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                setActiveQuizMode('cloze_sentence');
-                setSelectedOption(null);
-                setIsAnswerSubmitted(false);
-              }}
-              className={`touch-target-y px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
-                activeQuizMode === 'cloze_sentence'
-                  ? 'bg-solar-gold text-plum-deep shadow-xs'
-                  : 'bg-white/10 text-white/80 hover:bg-white/15'
-              }`}
-            >
-              <FileEdit className="w-3 h-3" />
-              <span>{isAr ? 'فراغ السياق' : 'Cloze'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                setActiveQuizMode('listening');
-                setSelectedOption(null);
-                setIsAnswerSubmitted(false);
-              }}
-              className={`touch-target-y px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 ${
-                activeQuizMode === 'listening'
-                  ? 'bg-solar-gold text-plum-deep shadow-xs'
-                  : 'bg-white/10 text-white/80 hover:bg-white/15'
-              }`}
-            >
-              <Headphones className="w-3 h-3" />
-              <span>{isAr ? 'استماع' : 'Audio'}</span>
-            </button>
-          </div>
+        {isAr ? 'إعادة الاختبار 🔄' : 'Retake Quiz 🔄'}
+      </button>
+      <button
+        type="button"
+        onClick={onClose}
+        className="flex-1 min-h-[44px] py-3 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs shadow-md cursor-pointer transition-all active:scale-95"
+      >
+        {isAr ? 'تم، متابعة اليوم ✔' : 'Done & Continue ✔'}
+      </button>
+    </div>
+  );
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target w-11 h-11 rounded-full bg-white/10 text-white/85 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
+  return (
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="language-quiz"
+      title={isAr ? 'اختبار المفردات التفاعلي' : 'Interactive Vocabulary Quiz'}
+      subtitle={
+        isAr
+          ? `اختبار تكيفي • ${effectiveWords.length} كلمة`
+          : `Adaptive Quiz • ${effectiveWords.length} words`
+      }
+      icon={<Sparkles className="w-5 h-5" />}
+      footer={quizFooter}
+      desktopMaxWidthClassName="max-w-lg"
+      contentClassName="p-4 sm:p-6 space-y-4"
+    >
+      {/* Sticky Mode Switcher Tabs */}
+      <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-2 bg-opaline-canvas/95 dark:bg-zinc-950/95 border-b border-plum-border/70 dark:border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          onClick={() => {
+            soundSynth.playTactileClick();
+            setActiveQuizMode('multiple_choice');
+            setSelectedOption(null);
+            setIsAnswerSubmitted(false);
+          }}
+          className={`min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap ${
+            activeQuizMode === 'multiple_choice'
+              ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+              : 'opaline-glass text-plum-deep dark:text-zinc-300 hover:border-plum-royal/50'
+          }`}
+        >
+          <Repeat className="w-3.5 h-3.5" />
+          <span>{isAr ? 'ترجمة' : 'Meaning'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            soundSynth.playTactileClick();
+            setActiveQuizMode('reverse_recall');
+            setSelectedOption(null);
+            setIsAnswerSubmitted(false);
+          }}
+          className={`min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap ${
+            activeQuizMode === 'reverse_recall'
+              ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+              : 'opaline-glass text-plum-deep dark:text-zinc-300 hover:border-plum-royal/50'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>{isAr ? 'استدعاء عكسي' : 'Reverse'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            soundSynth.playTactileClick();
+            setActiveQuizMode('cloze_sentence');
+            setSelectedOption(null);
+            setIsAnswerSubmitted(false);
+          }}
+          className={`min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap ${
+            activeQuizMode === 'cloze_sentence'
+              ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+              : 'opaline-glass text-plum-deep dark:text-zinc-300 hover:border-plum-royal/50'
+          }`}
+        >
+          <FileEdit className="w-3.5 h-3.5" />
+          <span>{isAr ? 'فراغ السياق' : 'Cloze'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            soundSynth.playTactileClick();
+            setActiveQuizMode('listening');
+            setSelectedOption(null);
+            setIsAnswerSubmitted(false);
+          }}
+          className={`min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap ${
+            activeQuizMode === 'listening'
+              ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+              : 'opaline-glass text-plum-deep dark:text-zinc-300 hover:border-plum-royal/50'
+          }`}
+        >
+          <Headphones className="w-3.5 h-3.5" />
+          <span>{isAr ? 'استماع' : 'Audio'}</span>
+        </button>
+      </div>
         {/* CEFR Level Selector Filter */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           <button
@@ -706,34 +746,6 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 />
               </div>
             )}
-
-            {/* Action Bar & Keyboard Hint */}
-            <div className="pt-2 space-y-2">
-              {!isAnswerSubmitted ? (
-                <button
-                  type="button"
-                  disabled={!selectedOption}
-                  onClick={handleSubmitAnswer}
-                  className="w-full min-h-[44px] py-3.5 rounded-2xl bg-plum-royal hover:bg-plum-deep disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md active:scale-95 transition-all cursor-pointer"
-                >
-                  {isAr ? 'تأكيد الإجابة (Enter ↵)' : 'Check Answer (Enter ↵)'}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleNextQuestion}
-                  className="w-full min-h-[44px] py-3.5 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
-                >
-                  <span>{isAr ? 'السؤال التالي (Enter ↵)' : 'Next Question (Enter ↵)'}</span>
-                  <ArrowIcon className="w-4 h-4" />
-                </button>
-              )}
-              <div className="text-center">
-                <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
-                  {isAr ? '⌨️ [اضغط 1-4 للاختيار السريع • Enter للتأكيد والتقدم]' : '⌨️ [Press 1-4 to select • Enter to submit & next]'}
-                </span>
-              </div>
-            </div>
           </div>
         ) : (
           /* Finished Screen with Royal CEFR Certificate Seal */
@@ -815,38 +827,8 @@ export const LanguageQuizModal: React.FC<LanguageQuizModalProps> = ({
                 </div>
               </div>
             )}
-
-            <div className="flex items-center gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  setCurrentIndex(0);
-                  setSelectedOption(null);
-                  setIsAnswerSubmitted(false);
-                  setScore(0);
-                  setQuizStreak(0);
-                  setMaxQuizStreak(0);
-                  setIsFinished(false);
-                  setShowHint(false);
-                }}
-                className="flex-1 min-h-[44px] py-3 rounded-2xl bg-plum-soft hover:bg-plum-border/60 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 font-bold text-xs cursor-pointer transition-colors"
-              >
-                {isAr ? 'إعادة الاختبار 🔄' : 'Retake Quiz 🔄'}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex-1 min-h-[44px] py-3 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs shadow-md cursor-pointer transition-all active:scale-95"
-              >
-                {isAr ? 'تم، متابعة اليوم ✔' : 'Done & Continue ✔'}
-              </button>
-            </div>
           </div>
         )}
-        </div>
-      </div>
-    </div>,
-    document.body
+    </PageScreen>
   );
 };

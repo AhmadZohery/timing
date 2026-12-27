@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  X,
   Play,
   Pause,
   SkipForward,
@@ -12,6 +11,7 @@ import type { VocabularyWord } from '../../data/languages/languageMeta';
 import { speechService } from '../../services/speechService';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface HandsFreeImmersionModalProps {
   isOpen: boolean;
@@ -93,9 +93,7 @@ export const HandsFreeImmersionModal: React.FC<HandsFreeImmersionModalProps> = (
         return;
       }
 
-      if (e.key === 'Escape') {
-        handleClose();
-      } else if (e.code === 'Space') {
+      if (e.code === 'Space') {
         e.preventDefault();
         togglePlay();
       } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -175,44 +173,132 @@ export const HandsFreeImmersionModal: React.FC<HandsFreeImmersionModalProps> = (
     };
   }, [isOpen, isPlaying, currentIndex, speechCode, speechRate, words.length]);
 
-  if (!isOpen || words.length === 0) return null;
+  if (words.length === 0) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 bg-[#050507]/95 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-10 select-none animate-in fade-in duration-300 text-white">
-      {/* Top Header */}
-      <div className="flex items-center justify-between gap-4 border-b border-zinc-800 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center">
-            <Headphones className="w-5 h-5 animate-pulse" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-black tracking-wide text-zinc-100">
-                {isAr ? 'الانغماس الصوتي المتواصل (Hands-Free)' : 'Hands-Free Audio Immersion'}
-              </h3>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                {languageName}
-              </span>
-            </div>
-            <p className="text-xs text-zinc-400">
-              {isAr
-                ? 'تعلم ذاتي مستمر أثناء المشي أو الجيم أو التنقل دون لمس الشاشة'
-                : 'Continuous loop of words, recall silence & context sentences'}
-            </p>
-          </div>
-        </div>
-
+  const controlsFooter = (
+    <div className="space-y-3 max-w-xl mx-auto w-full select-none">
+      <div className="flex items-center justify-center gap-3 sm:gap-6">
+        {/* Prev */}
         <button
           type="button"
-          onClick={handleClose}
-          className="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+          onClick={handlePrev}
+          aria-label={isAr ? 'الكلمة السابقة' : 'Previous Word'}
+          className="min-h-[44px] min-w-[44px] p-3 rounded-2xl bg-plum-soft dark:bg-zinc-900 border border-plum-border dark:border-zinc-800 text-plum-deep dark:text-zinc-300 hover:bg-plum-border/60 dark:hover:bg-zinc-800 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+          title={isAr ? 'الكلمة السابقة (←)' : 'Previous Word (←)'}
         >
-          <X className="w-5 h-5" />
+          <SkipBack className="w-5 h-5" />
+          <kbd className="hidden sm:inline-block font-mono text-[10px] text-zinc-500 dark:text-zinc-400 bg-white/80 dark:bg-zinc-800 px-1 py-0.5 rounded border border-plum-border dark:border-zinc-700">←</kbd>
+        </button>
+
+        {/* Big Play / Pause */}
+        <button
+          type="button"
+          onClick={togglePlay}
+          className={`min-h-[48px] py-3 px-6 sm:px-8 rounded-3xl font-bold text-sm sm:text-base flex items-center gap-2.5 shadow-lg transition-all active:scale-95 cursor-pointer ${
+            isPlaying
+              ? 'bg-solar-gold hover:bg-solar-gold/90 text-plum-deep shadow-solar-gold/25'
+              : 'bg-plum-royal hover:bg-plum-deep text-white shadow-plum-royal/30'
+          }`}
+        >
+          {isPlaying ? (
+            <>
+              <Pause className="w-5 h-5 fill-current" />
+              <span>{isAr ? 'إيقاف مؤقت' : 'Pause'}</span>
+            </>
+          ) : (
+            <>
+              <Play className="w-5 h-5 fill-current" />
+              <span>{isAr ? 'بدء الاستماع المتواصل ⚡' : 'Start Immersion ⚡'}</span>
+            </>
+          )}
+          <kbd
+            className={`hidden sm:inline-block font-mono text-[10px] px-2 py-0.5 rounded-md ${
+              isPlaying
+                ? 'bg-plum-deep/15 text-plum-deep border border-plum-deep/20'
+                : 'bg-white/15 text-white border border-white/25'
+            }`}
+          >
+            Space
+          </kbd>
+        </button>
+
+        {/* Next */}
+        <button
+          type="button"
+          onClick={handleNext}
+          aria-label={isAr ? 'الكلمة التالية' : 'Next Word'}
+          className="min-h-[44px] min-w-[44px] p-3 rounded-2xl bg-plum-soft dark:bg-zinc-900 border border-plum-border dark:border-zinc-800 text-plum-deep dark:text-zinc-300 hover:bg-plum-border/60 dark:hover:bg-zinc-800 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+          title={isAr ? 'الكلمة التالية (→)' : 'Next Word (→)'}
+        >
+          <kbd className="hidden sm:inline-block font-mono text-[10px] text-zinc-500 dark:text-zinc-400 bg-white/80 dark:bg-zinc-800 px-1 py-0.5 rounded border border-plum-border dark:border-zinc-700">→</kbd>
+          <SkipForward className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Main Center Stage */}
-      <div className="flex flex-col items-center justify-center my-auto space-y-8 text-center max-w-2xl mx-auto w-full">
+      {/* Speed Selector */}
+      <div className="flex items-center justify-center gap-2 flex-wrap">
+        <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+          <Gauge className="w-3.5 h-3.5" />
+          <span>{isAr ? 'سرعة الإلقاء:' : 'Playback Speed:'}</span>
+        </span>
+        {[
+          { rate: 0.75, key: '1' },
+          { rate: 0.9, key: '2' },
+          { rate: 1.0, key: '3' },
+          { rate: 1.2, key: '4' },
+        ].map(({ rate, key }) => (
+          <button
+            key={rate}
+            type="button"
+            onClick={() => {
+              soundSynth.playTactileClick();
+              haptic.vibrateLight();
+              setSpeechRate(rate);
+            }}
+            className={`min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl text-xs font-mono font-bold tabular-nums transition-colors cursor-pointer flex items-center gap-1 ${
+              speechRate === rate
+                ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                : 'bg-plum-soft dark:bg-zinc-900 text-plum-deep dark:text-zinc-400 hover:bg-plum-border/60 dark:hover:text-zinc-200 border border-plum-border dark:border-zinc-800'
+            }`}
+          >
+            <span>{rate}x</span>
+            <kbd className="text-[9px] opacity-60">[{key}]</kbd>
+          </button>
+        ))}
+      </div>
+
+      {/* Keyboard Helper Hint */}
+      <div className="text-center pt-1 border-t border-plum-border/60 dark:border-zinc-800">
+        <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+          {isAr
+            ? '⌨️ [Space: تشغيل/إيقاف مؤقت • ←/→: الكلمة السابقة/التالية • 1-4: السرعة • Esc: إغلاق]'
+            : '⌨️ [Space: Play/Pause • ←/→: Prev/Next • 1-4: Speed • Esc: Close]'}
+        </p>
+      </div>
+    </div>
+  );
+
+  return (
+    <PageScreen
+      isOpen={isOpen}
+      onClose={handleClose}
+      pageId="hands-free-immersion"
+      title={isAr ? 'الانغماس الصوتي المتواصل (Hands-Free)' : 'Hands-Free Audio Immersion'}
+      subtitle={
+        <>
+          <span className="font-mono">{languageName}</span> •{' '}
+          {isAr
+            ? 'تعلم ذاتي مستمر أثناء المشي أو الجيم أو التنقل دون لمس الشاشة'
+            : 'Continuous loop of words, recall silence & context sentences'}
+        </>
+      }
+      icon={<Headphones className="w-5 h-5 animate-pulse" />}
+      footer={controlsFooter}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-6 flex flex-col"
+    >
+      {/* Main Center Stage (Plum Cockpit Hero) */}
+      <div className="plum-cockpit rounded-3xl p-5 sm:p-8 flex flex-col items-center justify-center my-auto space-y-8 text-center max-w-2xl mx-auto w-full select-none text-white">
         {/* Counter & Level Badge */}
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs font-black text-indigo-300 bg-indigo-950/80 px-3 py-1 rounded-full border border-indigo-800/60">
@@ -300,100 +386,6 @@ export const HandsFreeImmersionModal: React.FC<HandsFreeImmersionModalProps> = (
           )}
         </div>
       </div>
-
-      {/* Bottom Controls Bar */}
-      <div className="border-t border-zinc-800 pt-6 space-y-4 max-w-xl mx-auto w-full">
-        <div className="flex items-center justify-center gap-6">
-          {/* Prev */}
-          <button
-            type="button"
-            onClick={handlePrev}
-            className="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
-            title={isAr ? 'الكلمة السابقة (←)' : 'Previous Word (←)'}
-          >
-            <SkipBack className="w-5 h-5" />
-            <kbd className="hidden sm:inline-block font-mono text-[10px] text-zinc-500 bg-zinc-800 px-1 py-0.5 rounded border border-zinc-700">←</kbd>
-          </button>
-
-          {/* Big Play / Pause */}
-          <button
-            type="button"
-            onClick={togglePlay}
-            className={`py-4 px-8 rounded-3xl font-black text-sm sm:text-base flex items-center gap-3 shadow-xl transition-all active:scale-95 cursor-pointer ${
-              isPlaying
-                ? 'bg-amber-500 hover:bg-amber-400 text-black shadow-amber-500/20'
-                : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/30'
-            }`}
-          >
-            {isPlaying ? (
-              <>
-                <Pause className="w-5 h-5 fill-current" />
-                <span>{isAr ? 'إيقاف مؤقت' : 'Pause'}</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-5 h-5 fill-current" />
-                <span>{isAr ? 'بدء الاستماع المتواصل ⚡' : 'Start Immersion ⚡'}</span>
-              </>
-            )}
-            <kbd className={`font-mono text-[10px] px-2 py-0.5 rounded-md ${isPlaying ? 'bg-amber-600/30 text-amber-950 border border-amber-600/40' : 'bg-indigo-800/80 text-indigo-200 border border-indigo-700'}`}>
-              Space
-            </kbd>
-          </button>
-
-          {/* Next */}
-          <button
-            type="button"
-            onClick={handleNext}
-            className="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
-            title={isAr ? 'الكلمة التالية (→)' : 'Next Word (→)'}
-          >
-            <kbd className="hidden sm:inline-block font-mono text-[10px] text-zinc-500 bg-zinc-800 px-1 py-0.5 rounded border border-zinc-700">→</kbd>
-            <SkipForward className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Speed Selector */}
-        <div className="flex items-center justify-center gap-2 pt-1">
-          <span className="text-[11px] font-bold text-zinc-500 flex items-center gap-1">
-            <Gauge className="w-3.5 h-3.5" />
-            <span>{isAr ? 'سرعة الإلقاء:' : 'Playback Speed:'}</span>
-          </span>
-          {[
-            { rate: 0.75, key: '1' },
-            { rate: 0.9, key: '2' },
-            { rate: 1.0, key: '3' },
-            { rate: 1.2, key: '4' },
-          ].map(({ rate, key }) => (
-            <button
-              key={rate}
-              type="button"
-              onClick={() => {
-                soundSynth.playTactileClick();
-                haptic.vibrateLight();
-                setSpeechRate(rate);
-              }}
-              className={`px-2.5 py-1 rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer flex items-center gap-1 ${
-                speechRate === rate
-                  ? 'bg-indigo-500 text-white shadow-xs'
-                  : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
-              }`}
-            >
-              <span>{rate}x</span>
-              <kbd className="text-[9px] opacity-60">[{key}]</kbd>
-            </button>
-          ))}
-        </div>
-
-        {/* Keyboard Helper Hint */}
-        <div className="text-center pt-1 border-t border-zinc-900">
-          <p className="text-[10px] font-mono text-zinc-500">
-            {isAr
-              ? '⌨️ [Space: تشغيل/إيقاف مؤقت • ←/→: الكلمة السابقة/التالية • 1-4: السرعة • Esc: إغلاق]'
-              : '⌨️ [Space: Play/Pause • ←/→: Prev/Next • 1-4: Speed • Esc: Close]'}
-          </p>
-        </div>
-      </div>
-    </div>
+    </PageScreen>
   );
 };

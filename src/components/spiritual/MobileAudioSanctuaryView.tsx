@@ -1763,11 +1763,13 @@ const SanctuaryZenScrubber: React.FC = () => {
 interface MobileAudioSanctuaryViewProps {
   onClose: () => void;
   onRewardToast?: (msg: string) => void;
+  embeddedInPage?: boolean;
 }
 
 export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> = ({
   onClose,
   onRewardToast,
+  embeddedInPage = false,
 }) => {
   const { language } = useTranslation();
   const isAr = language === 'ar';
@@ -3174,7 +3176,13 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
   };
 
   return (
-    <div className="flex flex-col h-[93dvh] sm:h-[88dvh] max-h-[880px] w-full min-w-0 bg-opaline-canvas dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 rounded-[28px] overflow-hidden isolate shadow-[0_24px_80px_rgba(42,22,51,0.3)] border border-plum-border dark:border-plum-royal/45 relative">
+    <div
+      className={
+        embeddedInPage
+          ? 'flex flex-col h-full md:h-[calc(90vh-64px)] md:max-h-[820px] w-full min-h-0 min-w-0 bg-opaline-canvas dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 overflow-hidden isolate relative'
+          : 'flex flex-col h-[93dvh] sm:h-[88dvh] max-h-[880px] w-full min-w-0 bg-opaline-canvas dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 rounded-[28px] overflow-hidden isolate shadow-[0_24px_80px_rgba(42,22,51,0.3)] border border-plum-border dark:border-plum-royal/45 relative'
+      }
+    >
       {/* Subtle Mamluk Geometric Watermark */}
       <div className="pointer-events-none absolute inset-0 bg-islamic-pattern opacity-[0.035] dark:opacity-[0.03]" />
 
@@ -3367,14 +3375,16 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={isAr ? 'إغلاق مَسمَع' : 'Close Masma‘'}
-              className="touch-target w-9 h-9 rounded-full opaline-glass hover:bg-rose-50 dark:hover:bg-rose-950/50 text-zinc-700 dark:text-zinc-200 hover:text-rose-700 border border-plum-border dark:border-white/15 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            {!embeddedInPage && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={isAr ? 'إغلاق مَسمَع' : 'Close Masma‘'}
+                className="touch-target w-9 h-9 rounded-full opaline-glass hover:bg-rose-50 dark:hover:bg-rose-950/50 text-zinc-700 dark:text-zinc-200 hover:text-rose-700 border border-plum-border dark:border-white/15 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -6045,7 +6055,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
               <div
                 role="dialog"
                 aria-modal="true"
-                className="fixed inset-0 z-[90] flex flex-col items-center justify-between p-5 bg-gradient-to-b from-[#042f2e] via-[#064e3b] to-[#1e1b4b] text-white animate-in fade-in duration-200 overflow-y-auto"
+                className="fixed inset-0 z-[90] flex flex-col items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-gradient-to-b from-[#042f2e] via-[#064e3b] to-[#1e1b4b] text-white animate-in fade-in duration-200 overflow-y-auto"
               >
           <div className="pointer-events-none absolute inset-0 bg-islamic-pattern opacity-10" />
 
@@ -6267,7 +6277,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
           role="dialog"
           aria-modal="true"
           onClick={() => setManuscriptPreviewTrack(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-xs animate-in fade-in duration-150"
+          className={`fixed inset-0 ${embeddedInPage ? 'z-[100]' : 'z-50'} flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-zinc-950/75 backdrop-blur-xs animate-in fade-in duration-150`}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -6420,7 +6430,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
             role="dialog"
             aria-modal="true"
             onClick={() => setIjazahPreviewPath(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-xs animate-in fade-in duration-150"
+            className={`fixed inset-0 ${embeddedInPage ? 'z-[100]' : 'z-50'} flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-zinc-950/75 backdrop-blur-xs animate-in fade-in duration-150`}
           >
             <div
               onClick={(e) => e.stopPropagation()}
@@ -6522,7 +6532,7 @@ export const MobileAudioSanctuaryView: React.FC<MobileAudioSanctuaryViewProps> =
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-[100] flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-zinc-950/60 backdrop-blur-xs animate-fade-in"
         >
           <div className="w-full max-w-xs rounded-[28px] bg-[#faf7f0] dark:bg-zinc-900 border-2 border-indigo-300 dark:border-indigo-500/40 shadow-2xl p-5 space-y-4 text-center">
             <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-sm">

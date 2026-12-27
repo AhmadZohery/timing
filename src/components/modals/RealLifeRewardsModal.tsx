@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
-  X,
   Gift,
   Sparkles,
   ShoppingBag,
@@ -23,6 +23,7 @@ import {
   deleteCustomReward,
   triggerCelebrationConfetti,
 } from '../../utils/gamification';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface RealLifeRewardsModalProps {
   isOpen: boolean;
@@ -91,8 +92,6 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
   const spendablePoints = getSpendablePoints(currentUser);
   const lifetimePoints = currentUser?.totalPoints || 0;
 
-  if (!isOpen) return null;
-
   // Filter rewards by category
   const filteredRewards = (customRewards || []).filter((item) => {
     if (selectedCategory === 'all') return true;
@@ -148,75 +147,51 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in overflow-y-auto">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div
-        className="relative z-10 w-full max-w-3xl max-h-[92vh] flex flex-col modal-surface rounded-3xl border border-plum-border dark:border-white/10 overflow-hidden text-plum-deep dark:text-zinc-100"
-        dir={isRTL ? 'rtl' : 'ltr'}
-      >
-        {/* Top Floating Accent */}
-        <div className="absolute -top-10 inset-x-0 h-20 bg-gradient-to-b from-emerald-jewel/10 to-transparent pointer-events-none" />
-
-        {/* Modal Header */}
-        <div className="p-4 sm:p-5 plum-cockpit border-b border-white/10 flex items-start justify-between gap-3 relative z-10 text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-jewel text-white flex items-center justify-center shadow-lg shadow-emerald-jewel/25 shrink-0 border border-emerald-mist/30">
-              <Gift className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-bold text-white">
-                  {isAr ? 'متجر المكافآت الواقعية (اشتري لنفسك كذا 🎁)' : 'Real-Life Reward Marketplace 🎁'}
-                </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-jewel/30 text-emerald-mist border border-emerald-mist/30">
-                  {isAr ? 'مكافآت ملموسة' : 'Dopamine Store'}
-                </span>
-              </div>
-              <p className="text-xs text-plum-soft/85 mt-0.5">
-                {isAr
-                  ? 'كافئ نفسك بوجبة، ملابس جديدة، قهوة، أو أجهزة دون أدنى تأنيب ضمير!'
-                  : 'Treat yourself to cheat meals, clothes, coffee, or gadgets without guilt!'}
-              </p>
-            </div>
+    <>
+      <PageScreen
+        isOpen={isOpen}
+        onClose={onClose}
+        pageId="real-life-rewards"
+        title={isAr ? 'متجر المكافآت الواقعية (اشتري لنفسك كذا 🎁)' : 'Real-Life Reward Marketplace 🎁'}
+        subtitle={
+          isAr
+            ? 'كافئ نفسك بوجبة، ملابس جديدة، قهوة، أو أجهزة دون أدنى تأنيب ضمير!'
+            : 'Treat yourself to cheat meals, clothes, coffee, or gadgets without guilt!'
+        }
+        icon={<Gift className="w-5 h-5" />}
+        desktopMaxWidthClassName="max-w-3xl"
+        contentClassName="p-4 sm:p-6 space-y-4"
+        footer={
+          <div className="flex items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <span>{isAr ? 'نظام الحوافز الواقعية — مِضمار' : 'Midmar Real-Life Rewards'}</span>
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                onClose();
+              }}
+              className="min-h-[44px] px-4 py-1.5 rounded-xl bg-plum-soft hover:bg-plum-border dark:bg-plum-royal/30 dark:hover:bg-plum-royal/50 text-plum-deep dark:text-zinc-200 font-bold transition-colors cursor-pointer"
+            >
+              {isAr ? 'إغلاق' : 'Close'}
+            </button>
           </div>
-
-          <button
-            onClick={() => {
-              soundSynth.playTactileClick();
-              haptic.vibrateLight();
-              onClose();
-            }}
-            className="touch-target w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer shrink-0"
-            title={isAr ? 'إغلاق' : 'Close'}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Spendable Points Wallet Summary Bar */}
-        <div className="px-4 sm:px-6 py-3 bg-emerald-mist dark:bg-emerald-jewel/15 border-b border-emerald-jewel/15 dark:border-emerald-jewel/30 flex flex-wrap items-center justify-between gap-3">
+        }
+      >
+        {/* Spendable Points Wallet Summary Hero */}
+        <div className="plum-cockpit rounded-3xl p-4 text-white flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-emerald-jewel/15 text-emerald-jewel dark:text-emerald-mist">
+            <div className="p-2.5 rounded-2xl bg-emerald-jewel/30 border border-emerald-mist/30 text-emerald-mist">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 block">
+              <span className="text-[11px] font-bold text-white/80 block">
                 {isAr ? 'رصيد المكافآت المتاح للصرف الآن' : 'Available Spendable Balance'}
               </span>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-bold font-mono text-emerald-jewel dark:text-emerald-mist tabular-nums">
+                <span className="text-xl sm:text-2xl font-bold font-mono text-emerald-mist tabular-nums">
                   {spendablePoints}
                 </span>
-                <span className="text-xs font-bold text-emerald-jewel dark:text-emerald-mist">
+                <span className="text-xs font-bold text-emerald-mist">
                   {isAr ? 'نقطة جاهزة للصرف 💎' : 'pts ready to spend'}
                 </span>
               </div>
@@ -225,18 +200,22 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
 
           {/* Reassurance Badge */}
           <div className="text-start sm:text-end">
-            <span className="text-[11px] text-zinc-600 dark:text-zinc-300 block">
-              {isAr ? 'إجمالي فخرك التراكمي:' : 'Lifetime Total:'} <strong className="text-plum-deep dark:text-zinc-100 font-mono tabular-nums">{lifetimePoints} {isAr ? 'نقطة' : 'pts'}</strong>
+            <span className="text-[11px] text-white/80 block">
+              {isAr ? 'إجمالي فخرك التراكمي:' : 'Lifetime Total:'}{' '}
+              <strong className="text-white font-mono tabular-nums">
+                {lifetimePoints} {isAr ? 'نقطة' : 'pts'}
+              </strong>
             </span>
-            <span className="text-[11px] text-emerald-jewel dark:text-emerald-mist font-medium">
+            <span className="text-[11px] text-solar-gold-soft font-medium">
               🛡️ {isAr ? 'صرف النقاط لا ينقص رصيدك التراكمي أو الشعلة أبداً' : 'Spending never reduces lifetime score or streaks'}
             </span>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex items-center px-4 sm:px-6 border-b border-plum-border dark:border-white/10 bg-opaline-canvas dark:bg-plum-deep/50 overflow-x-auto no-scrollbar">
+        {/* Sticky Navigation Tabs */}
+        <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-opaline-canvas/95 dark:bg-zinc-950/95 backdrop-blur-sm border-b border-plum-border/70 dark:border-white/10 flex items-center overflow-x-auto no-scrollbar">
           <button
+            type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('available');
@@ -255,6 +234,7 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('history');
@@ -275,6 +255,7 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('add');
@@ -290,8 +271,8 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
           </button>
         </div>
 
-        {/* Modal Body Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        {/* Body Content */}
+        <div className="space-y-4">
           {/* TAB 1: Available Rewards */}
           {activeTab === 'available' && (
             <div className="space-y-4">
@@ -666,27 +647,12 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
             </form>
           )}
         </div>
-
-        {/* Modal Footer */}
-        <div className="p-3 sm:p-4 border-t border-plum-border dark:border-white/10 bg-opaline-canvas dark:bg-plum-deep/60 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
-          <span>
-            {isAr ? 'نظام الحوافز الواقعية — مِضمار' : 'Midmar Real-Life Rewards'}
-          </span>
-          <button
-            onClick={() => {
-              soundSynth.playTactileClick();
-              onClose();
-            }}
-            className="min-h-[44px] px-4 py-1.5 rounded-xl bg-plum-soft hover:bg-plum-border dark:bg-plum-royal/30 dark:hover:bg-plum-royal/50 text-plum-deep dark:text-zinc-200 font-bold transition-colors cursor-pointer"
-          >
-            {isAr ? 'إغلاق' : 'Close'}
-          </button>
-        </div>
-      </div>
+      </PageScreen>
 
       {/* CONFIRMATION POPUP FOR REDEMPTION */}
-      {redeemingReward && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
+      {isOpen && redeemingReward && typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
           <div
             className="w-full max-w-md modal-surface rounded-3xl border border-emerald-jewel/35 dark:border-emerald-jewel/40 p-6 space-y-4 text-center"
             dir={isRTL ? 'rtl' : 'ltr'}
@@ -742,12 +708,14 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* CELEBRATORY VOUCHER / PSYCHOLOGICAL PERMISSION SLIP DIALOG */}
-      {voucherRecord && (
-        <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
+      {isOpen && voucherRecord && typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
           <div
             className="w-full max-w-lg bg-solar-gold-soft dark:bg-plum-deep rounded-3xl border-2 border-solar-gold p-6 sm:p-8 shadow-2xl space-y-6 text-center relative overflow-hidden"
             dir={isRTL ? 'rtl' : 'ltr'}
@@ -830,8 +798,9 @@ export const RealLifeRewardsModal: React.FC<RealLifeRewardsModalProps> = ({
               </button>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        </div>,
+          document.body
+        )}
+    </>
   );
 };

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  X,
   Calendar,
   ShieldAlert,
   ShieldCheck,
@@ -12,6 +11,7 @@ import {
   Trash2,
   FileText,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { db } from '../../db/db';
@@ -142,7 +142,11 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
     return buffers.length * (bufferBefore + bufferAfter);
   }, [buffers, bufferBefore, bufferAfter]);
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    onClose();
+  };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -243,95 +247,62 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={isAr ? 'درع الصلوات ومزامنة التقويم' : 'Calendar Prayer Shield'}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in transition-colors"
+    <PageScreen
+      isOpen={isOpen}
+      onClose={handleClose}
+      pageId="calendar-prayer-shield"
+      title={isAr ? 'درع الصلوات ومزامنة التقويم' : 'Calendar Prayer Shield'}
+      subtitle={
+        isAr
+          ? 'حماية أوقات الصلوات والسنن من تعارضات اجتماعات العمل عبر استيراد ملفات التقويم .ics محلياً 100%'
+          : 'Zero-cloud RFC 5545 iCalendar parser guarding sacred prayer buffers against meeting clashes'
+      }
+      icon={<ShieldAlert className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-3xl"
+      contentClassName="p-5 sm:p-6 space-y-5"
     >
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-plum-deep/65 backdrop-blur-xs cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-
-      {/* Modal Dialog */}
-      <div className="relative z-10 w-full max-w-3xl rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 max-h-[92dvh] overflow-hidden flex flex-col shadow-2xl animate-scale-in">
-        {/* Header */}
-        <div className="p-5 sm:p-6 plum-cockpit border-0 border-b border-solar-gold/25 flex items-center justify-between text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 shrink-0 shadow-inner">
-              <ShieldAlert className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap">
-                <span>{isAr ? 'درع الصلوات ومزامنة التقويم' : 'Calendar Prayer Shield'}</span>
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35 font-mono font-bold">
-                  OPP-0104
-                </span>
-              </h3>
-              <p className="text-xs text-white/75 mt-0.5">
-                {isAr
-                  ? 'حماية أوقات الصلوات والسنن من تعارضات اجتماعات العمل عبر استيراد ملفات التقويم .ics محلياً 100%'
-                  : 'Zero-cloud RFC 5545 iCalendar parser guarding sacred prayer buffers against meeting clashes'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="touch-target w-11 h-11 rounded-full bg-white/10 text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
-          {/* Tab Navigation */}
-          <div className="flex items-center gap-2 border-b border-plum-border dark:border-white/10 pb-2.5 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setActiveTab('upload')}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'upload'
-                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft dark:hover:bg-zinc-800'
-              }`}
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>{isAr ? 'رفع ملف .ics' : 'Upload .ics'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('paste')}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'paste'
-                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft dark:hover:bg-zinc-800'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>{isAr ? 'لصق نص التقويم' : 'Paste Raw iCal'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('schedule')}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 tabular-nums ${
-                activeTab === 'schedule'
-                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft dark:hover:bg-zinc-800'
-              }`}
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>{isAr ? `الجدول والتعارضات (${parsedEvents.length})` : `Schedule (${parsedEvents.length})`}</span>
-            </button>
-          </div>
+      {/* Tab Navigation */}
+      <div className="sticky top-0 z-10 -mx-5 sm:-mx-6 -mt-5 sm:-mt-6 px-5 sm:px-6 py-2.5 bg-opaline-canvas/95 dark:bg-zinc-950/95 border-b border-plum-border/70 dark:border-white/10 flex items-center gap-2 flex-wrap">
+        <button
+          type="button"
+          onClick={() => setActiveTab('upload')}
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'upload'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+              : 'text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft dark:hover:bg-zinc-800'
+          }`}
+        >
+          <Upload className="w-3.5 h-3.5" />
+          <span>{isAr ? 'رفع ملف .ics' : 'Upload .ics'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('paste')}
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'paste'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+              : 'text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft dark:hover:bg-zinc-800'
+          }`}
+        >
+          <FileText className="w-3.5 h-3.5" />
+          <span>{isAr ? 'لصق نص التقويم' : 'Paste Raw iCal'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('schedule')}
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 tabular-nums ${
+            activeTab === 'schedule'
+              ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+              : 'text-zinc-600 dark:text-zinc-400 hover:bg-plum-soft dark:hover:bg-zinc-800'
+          }`}
+        >
+          <Calendar className="w-3.5 h-3.5" />
+          <span>{isAr ? `الجدول والتعارضات (${parsedEvents.length})` : `Schedule (${parsedEvents.length})`}</span>
+        </button>
+        <span className="ms-auto hidden sm:inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 font-mono font-bold">
+          OPP-0104
+        </span>
+      </div>
 
           {/* Tab 1: Upload */}
           {activeTab === 'upload' && (
@@ -546,8 +517,6 @@ export const CalendarPrayerShieldModal: React.FC<CalendarPrayerShieldModalProps>
               )}
             </div>
           )}
-        </div>
-      </div>
-    </div>
+    </PageScreen>
   );
 };

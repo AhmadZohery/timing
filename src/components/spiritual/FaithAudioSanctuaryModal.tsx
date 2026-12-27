@@ -1,5 +1,7 @@
 import React from 'react';
 import { MobileAudioSanctuaryView } from './MobileAudioSanctuaryView';
+import { PageScreen } from '../../ui/PageScreen';
+import { useTranslation } from '../../i18n/LanguageContext';
 
 interface FaithAudioSanctuaryModalProps {
   isOpen: boolean;
@@ -12,26 +14,24 @@ export const FaithAudioSanctuaryModal: React.FC<FaithAudioSanctuaryModalProps> =
   onClose,
   onRewardToast,
 }) => {
-  if (!isOpen) return null;
+  const { language } = useTranslation();
+  const isAr = language === 'ar';
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="مَسمَع — الصوتيات وإذاعات العالم"
-      className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-4 bg-zinc-950/80 overflow-hidden"
-      onClick={onClose}
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="masma"
+      title={isAr ? 'مَسمَع' : 'Masma‘'}
+      subtitle={isAr ? 'الصوتيات وإذاعات العالم' : 'Audio & World Radio'}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-0"
     >
-      <div
-        className="w-full max-w-2xl max-h-[94dvh] min-w-0 rounded-[28px] shadow-[0_28px_80px_-12px_rgba(42,22,51,0.45)] relative my-auto overflow-hidden isolate transform-gpu"
-        onClick={(e) => e.stopPropagation()}
-        data-no-swipe="true"
-      >
-        <MobileAudioSanctuaryView
-          onClose={onClose}
-          onRewardToast={onRewardToast}
-        />
-      </div>
-    </div>
+      <MobileAudioSanctuaryView
+        onClose={onClose}
+        onRewardToast={onRewardToast}
+        embeddedInPage
+      />
+    </PageScreen>
   );
 };

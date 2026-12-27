@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, RefreshCw, Plus, Sparkles, Eye, Dumbbell, ShieldAlert, Play, Pause } from 'lucide-react';
+import { Check, RefreshCw, Plus, Sparkles, Eye, Dumbbell, ShieldAlert, Play, Pause } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import {
   VISUAL_EXERCISE_ATLAS,
   MUSCLE_GROUP_LABELS,
@@ -549,8 +550,6 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
     }
   }, [isOpen, initialExerciseName, initialTab]);
 
-  if (!isOpen) return null;
-
   const alternatives = getAlternativeExercisesFor(inspectedExercise.nameAr);
 
   const filteredLibrary =
@@ -577,43 +576,29 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={isAr ? 'الأطلس المصور للحركات والبدائل الذكية' : 'Visual Exercise Atlas & Smart Swapper'}
-      className="fixed inset-0 z-50 bg-plum-deep/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
-      onClick={onClose}
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="visual-exercise-guide"
+      title={isAr ? 'الأطلس المصور للحركات والبدائل الذكية' : 'Visual Exercise Atlas & Smart Swapper'}
+      subtitle={inspectedExercise.nameAr}
+      icon={<Dumbbell className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-3xl"
+      contentClassName="p-4 sm:p-6 space-y-4"
     >
-      <div
-        dir={isAr ? 'rtl' : 'ltr'}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[30px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border/80 dark:border-white/10 shadow-2xl p-4 sm:p-6 space-y-4"
-      >
-        {/* Header + Male/Female Profile Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-plum-border/70 dark:border-white/10">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl plum-cockpit text-solar-gold flex items-center justify-center shrink-0">
-              <Dumbbell className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-white truncate">
-                {isAr
-                  ? 'الأطلس المصور للحركات والبدائل الذكية'
-                  : 'Visual Exercise Atlas & Smart Swapper'}
-              </h3>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                {inspectedExercise.nameAr}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 ms-auto sm:ms-0">
+      <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-4">
+        {/* Sticky Gender Switcher + 3 Mode Tabs */}
+        <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-2.5 bg-opaline-canvas/95 dark:bg-zinc-950/95 border-b border-plum-border/70 dark:border-white/10 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
+              {isAr ? 'تخصيص الإرشاد التدريبي:' : 'Coaching Profile:'}
+            </span>
             {/* Male vs Female Quick Switcher */}
             <div className="inline-flex items-center p-1 rounded-full bg-plum-soft/75 dark:bg-zinc-900 border border-plum-border dark:border-white/10 text-[11px] font-bold">
               <button
                 type="button"
                 onClick={() => handleSelectGender('male')}
-                className={`touch-target-y px-3 py-1 rounded-full cursor-pointer transition-all ${
+                className={`min-h-[36px] px-3 py-1 rounded-full cursor-pointer transition-all ${
                   localGender === 'male'
                     ? 'bg-plum-royal dark:bg-emerald-jewel text-white shadow-2xs'
                     : 'text-plum-deep dark:text-zinc-400'
@@ -624,7 +609,7 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
               <button
                 type="button"
                 onClick={() => handleSelectGender('female')}
-                className={`touch-target-y px-3 py-1 rounded-full cursor-pointer transition-all ${
+                className={`min-h-[36px] px-3 py-1 rounded-full cursor-pointer transition-all ${
                   localGender === 'female'
                     ? 'bg-rose-600 text-white shadow-2xs'
                     : 'text-plum-deep dark:text-zinc-400'
@@ -633,67 +618,58 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
                 🌸 امرأة
               </button>
             </div>
+          </div>
+
+          {/* 3 Mode Tabs */}
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-plum-soft/75 dark:bg-zinc-900 border border-plum-border/70 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setActiveTab('guide');
+              }}
+              className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                activeTab === 'guide'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                  : 'text-plum-deep dark:text-zinc-400'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span className="truncate">{isAr ? 'صور الحركة والأداء' : 'Photos & Form'}</span>
+            </button>
 
             <button
               type="button"
-              onClick={onClose}
-              aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target w-11 h-11 rounded-full bg-plum-soft/75 dark:bg-zinc-900 hover:bg-plum-soft dark:hover:bg-zinc-800 text-plum-deep dark:text-zinc-300 flex items-center justify-center cursor-pointer"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setActiveTab('swap');
+              }}
+              className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                activeTab === 'swap'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                  : 'text-plum-deep dark:text-zinc-400'
+              }`}
             >
-              <X className="w-4 h-4" />
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span className="truncate">{isAr ? 'استبدال التمرين ببديل' : 'Swap Exercise'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setActiveTab('library');
+              }}
+              className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                activeTab === 'library'
+                  ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
+                  : 'text-plum-deep dark:text-zinc-400'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="truncate">{isAr ? 'اختر تمارين اليوم' : 'Pick Exercises'}</span>
             </button>
           </div>
-        </div>
-
-        {/* 3 Mode Tabs */}
-        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-plum-soft/75 dark:bg-zinc-900 border border-plum-border/70 dark:border-white/10">
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              setActiveTab('guide');
-            }}
-            className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-              activeTab === 'guide'
-                ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
-                : 'text-plum-deep dark:text-zinc-400'
-            }`}
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span className="truncate">{isAr ? 'صور الحركة والأداء' : 'Photos & Form'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              setActiveTab('swap');
-            }}
-            className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-              activeTab === 'swap'
-                ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
-                : 'text-plum-deep dark:text-zinc-400'
-            }`}
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span className="truncate">{isAr ? 'استبدال التمرين ببديل' : 'Swap Exercise'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              setActiveTab('library');
-            }}
-            className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-              activeTab === 'library'
-                ? 'bg-plum-royal dark:bg-solar-gold text-white dark:text-plum-deep shadow-xs'
-                : 'text-plum-deep dark:text-zinc-400'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span className="truncate">{isAr ? 'اختر تمارين اليوم' : 'Pick Exercises'}</span>
-          </button>
         </div>
 
         {/* TAB 1: REAL PHOTOS & BIOMECHANICAL FORM GUIDE */}
@@ -905,7 +881,7 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[52vh] overflow-y-auto pe-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {filteredLibrary.map((item) => {
                 const isAdded = currentExercisesNames.some(
                   (n) =>
@@ -983,6 +959,6 @@ export const VisualExerciseGuideModal: React.FC<VisualExerciseGuideModalProps> =
           </div>
         )}
       </div>
-    </div>
+    </PageScreen>
   );
 };

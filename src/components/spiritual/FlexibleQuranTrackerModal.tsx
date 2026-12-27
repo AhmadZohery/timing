@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
-  X,
   BookOpen,
   Search,
   Bookmark,
@@ -13,6 +12,7 @@ import {
   Volume2,
   RotateCcw,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import {
   QURAN_SURAHS,
   POPULAR_WIRD_SURAHS,
@@ -386,8 +386,6 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
   // Tab 3: Preset selection
   const [selectedPresetKey, setSelectedPresetKey] = useState<string>('baqarah');
 
-  if (!isOpen) return null;
-
   const currentSurah = getSurahByNumber(selectedSurahNumber) || initialSurah || defaultSurah;
   const hifzSurahMeta = getSurahByNumber(hifzSurahNumber) || getSurahByNumber(67) || currentSurah;
   const activeHifzAyahSlice = hifzAyahs.filter(
@@ -699,61 +697,49 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-plum-deep/70 dark:bg-black/85 backdrop-blur-md animate-fade-in"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={isAr ? 'الورد القرآني واستوديو الحفظ والتسميع' : 'Quran Wird & Interactive Hifz Studio'}
-        className="w-full max-w-2xl bg-opaline-canvas dark:bg-plum-deep rounded-[28px] border border-plum-border dark:border-solar-gold/30 shadow-[0_24px_80px_rgba(42,22,51,0.34)] flex flex-col h-[90dvh] sm:h-auto sm:max-h-[92dvh] overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header Bar — Edition 3 Royal Plum Cockpit with Solar Gold Trim */}
-        <div className="p-4 sm:p-5 plum-cockpit border-0 border-b border-solar-gold/30 flex items-center justify-between relative overflow-hidden text-white">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-jewel via-solar-gold to-plum-royal" />
-          <div className="flex items-center gap-3 relative z-10">
-            <div className="p-2.5 rounded-2xl bg-emerald-jewel text-white border border-solar-gold/45 shadow-sm shrink-0">
-              <BookOpen className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/40">
-                  {isAr ? '۞ مِحراب القرآن والحفظ المتقن' : '۞ Quran & Hifz Sanctuary'}
-                </span>
-                {hifzMasteryLog.length > 0 && (
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-jewel/35 text-emerald-mist border border-emerald-jewel/55 tabular-nums">
-                    {isAr ? `📜 ${hifzMasteryLog.length} أنصبة محفوظة` : `${hifzMasteryLog.length} Saved Ranges`}
-                  </span>
-                )}
-              </div>
-              <h2 className="text-base sm:text-lg font-bold text-white mt-0.5">
-                {isAr ? 'الورد القرآني واستوديو الحفظ والتسميع' : 'Quran Wird & Interactive Hifz Studio'}
-              </h2>
-              <p className="text-xs font-semibold text-solar-gold-soft/90">
-                {isAr
-                  ? 'حفظ تلقائي للموضع • تكرار متسلسل للربط • إخفاء تدريجي للكلمات'
-                  : 'Auto-saved position • Sequential audio loop • Progressive word masking'}
-              </p>
-            </div>
-          </div>
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="quran-tracker"
+      title={isAr ? 'الورد القرآني واستوديو الحفظ والتسميع' : 'Quran Wird & Interactive Hifz Studio'}
+      subtitle={isAr ? 'حفظ تلقائي للموضع • تكرار متسلسل • إخفاء تدريجي' : 'Auto-saved position • Sequential audio loop • Progressive masking'}
+      icon={<BookOpen className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-5 space-y-5"
+      footer={
+        <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-col sm:flex-row items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => handleSaveProgress(false)}
+            className="w-full sm:flex-1 min-h-[48px] py-3 px-4 rounded-2xl bg-emerald-jewel hover:brightness-110 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            <span>
+              {activeTab === 'hifz'
+                ? isAr
+                  ? 'تأكيد إتقان وتسميع آيات اليوم (+30 XP) 🧠'
+                  : 'Confirm Today Hifz Mastery (+30 XP) 🧠'
+                : isAr
+                ? 'حفظ الورد وتسجيل قراءة اليوم 🌿'
+                : "Save Wird & Log Today's Reading 🌿"}
+            </span>
+          </button>
 
           <button
             type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              onClose();
-            }}
-            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer relative z-10 shrink-0"
-            aria-label="Close"
+            onClick={() => handleSaveProgress(true)}
+            className="w-full sm:w-auto min-h-[48px] py-3 px-4 rounded-2xl bg-plum-soft dark:bg-white/10 hover:bg-plum-border/60 dark:hover:bg-white/15 text-plum-royal dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            title={isAr ? 'حفظ موضع التوقف دون إضافة نقاط لليوم' : 'Save current bookmark position'}
           >
-            <X className="w-5 h-5" />
+            <Bookmark className="w-4 h-4 text-emerald-jewel dark:text-solar-gold" />
+            <span>{isAr ? 'تثبيت كعلامة مصحف 📌' : 'Set as Bookmark 📌'}</span>
           </button>
         </div>
-
-        {/* Tab Navigation (4 Flexible Modes including Interactive Hifz Studio) */}
-        <div className="px-4 sm:px-5 pt-2.5 bg-white/85 dark:bg-plum-deep/90 border-b border-plum-border dark:border-white/10 flex gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
+      }
+    >
+      <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-5">
+        {/* Sticky Tab Navigation (4 Flexible Modes including Interactive Hifz Studio) */}
+        <div className="sticky top-0 z-10 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 px-4 sm:px-5 pt-2 bg-opaline-canvas/95 dark:bg-zinc-950/95 border-b border-plum-border/70 dark:border-white/10 flex gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
           <button
             type="button"
             onClick={() => {
@@ -815,8 +801,27 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
           </button>
         </div>
 
-        {/* Modal Body (Scrollable) */}
-        <div className="p-4 sm:p-5 space-y-5 flex-1 min-h-0 overflow-y-auto">
+        {/* Hero Summary Strip */}
+        <div className="plum-cockpit rounded-3xl p-4 text-white flex items-center justify-between gap-2 flex-wrap">
+          <div className="space-y-0.5">
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/40 inline-block">
+              {isAr ? '۞ مِحراب القرآن والحفظ المتقن' : '۞ Quran & Hifz Sanctuary'}
+            </span>
+            <p className="text-xs font-semibold text-white/85 pt-1">
+              {isAr
+                ? 'حفظ تلقائي للموضع • تكرار متسلسل للربط • إخفاء تدريجي للكلمات'
+                : 'Auto-saved position • Sequential audio loop • Progressive word masking'}
+            </p>
+          </div>
+          {hifzMasteryLog.length > 0 && (
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-jewel/35 text-emerald-mist border border-emerald-jewel/55 tabular-nums shrink-0">
+              {isAr ? `📜 ${hifzMasteryLog.length} أنصبة محفوظة` : `${hifzMasteryLog.length} Saved Ranges`}
+            </span>
+          )}
+        </div>
+
+        {/* Tab Body */}
+        <div className="space-y-5">
           {/* TAB 1: SURAH & AYAH */}
           {activeTab === 'surah_ayah' && (
             <div className="space-y-4">
@@ -1634,37 +1639,7 @@ export const FlexibleQuranTrackerModal: React.FC<FlexibleQuranTrackerModalProps>
             </div>
           )}
         </div>
-
-        {/* Modal Footer / Actions */}
-        <div className="p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-plum-border dark:border-white/10 bg-white/90 dark:bg-plum-deep/95 flex flex-col sm:flex-row items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => handleSaveProgress(false)}
-            className="w-full sm:flex-1 min-h-[48px] py-3 px-4 rounded-2xl bg-emerald-jewel hover:brightness-110 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>
-              {activeTab === 'hifz'
-                ? isAr
-                  ? 'تأكيد إتقان وتسميع آيات اليوم (+30 XP) 🧠'
-                  : 'Confirm Today Hifz Mastery (+30 XP) 🧠'
-                : isAr
-                ? 'حفظ الورد وتسجيل قراءة اليوم 🌿'
-                : "Save Wird & Log Today's Reading 🌿"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleSaveProgress(true)}
-            className="w-full sm:w-auto min-h-[48px] py-3 px-4 rounded-2xl bg-plum-soft dark:bg-white/10 hover:bg-plum-border/60 dark:hover:bg-white/15 text-plum-royal dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-            title={isAr ? 'حفظ موضع التوقف دون إضافة نقاط لليوم' : 'Save current bookmark position'}
-          >
-            <Bookmark className="w-4 h-4 text-emerald-jewel dark:text-solar-gold" />
-            <span>{isAr ? 'تثبيت كعلامة مصحف 📌' : 'Set as Bookmark 📌'}</span>
-          </button>
-        </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };

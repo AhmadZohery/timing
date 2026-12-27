@@ -5,11 +5,11 @@ import {
   Bookmark,
   Copy,
   Check,
-  X,
   ChevronDown,
   ChevronUp,
   Lightbulb,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { LIFE_WISDOM_ITEMS, type LifeWisdomItem } from '../../data/lifeWisdomData';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -89,98 +89,69 @@ export const LifeWisdomModal: React.FC<LifeWisdomModalProps> = ({
     setTimeout(() => setCopiedId(null), 2500);
   };
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    onClose();
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 animate-fade-in">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-md cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={isAr ? 'خزانة النماذج الفكرية والمعارف الحياتية' : 'Mental Models & Life Wisdom Vault'}
-        className="relative z-10 modal-surface border border-plum-border dark:border-white/10 w-full max-w-3xl max-h-[90vh] rounded-3xl flex flex-col overflow-hidden"
-      >
-        {/* Header */}
-        <div className="p-4 sm:p-6 plum-cockpit border-b border-white/10 flex items-center justify-between text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-plum-soft/15 text-solar-gold border border-solar-gold/30 flex items-center justify-center font-bold text-lg shadow-inner shrink-0">
-              <Brain className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-bold text-white">
-                  {isAr ? 'خزانة النماذج الفكرية والمعارف الحياتية' : 'Mental Models & Life Wisdom Vault'}
-                </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-plum-soft/15 text-plum-soft border border-white/20 tabular-nums">
-                  {filteredItems.length} {isAr ? 'مبدأ ونموذج' : 'Models'}
-                </span>
-              </div>
-              <p className="text-xs text-plum-soft/85">
-                {isAr
-                  ? 'قوانين التفكير، إدارة الوقت، علوم الجسد، والإسعافات الأولية التي تفيدك في حياتك اليومية'
-                  : 'Actionable mental models, time laws, and practical life hacks'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              onClose();
-            }}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Search & Category Filter */}
-        <div className="p-3 sm:p-4 border-b border-plum-border dark:border-white/10 space-y-3 bg-opaline-canvas/70 dark:bg-plum-deep/40">
-          <div className="relative">
+    <PageScreen
+      isOpen={isOpen}
+      onClose={handleClose}
+      pageId="life-wisdom"
+      title={isAr ? 'خزانة النماذج الفكرية والمعارف الحياتية' : 'Mental Models & Life Wisdom Vault'}
+      subtitle={
+        isAr
+          ? 'قوانين التفكير، إدارة الوقت، علوم الجسد، والإسعافات الأولية التي تفيدك في حياتك اليومية'
+          : 'Actionable mental models, time laws, and practical life hacks'
+      }
+      icon={<Brain className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-3xl"
+      contentClassName="p-4 sm:p-6 space-y-4"
+    >
+      {/* Search & Category Filter */}
+      <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-3 border-b border-plum-border/70 dark:border-white/10 space-y-2.5 bg-opaline-canvas/95 dark:bg-zinc-950/95">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isAr ? 'ابحث عن نموذج (باريتو، باركنسون، تنفس، نوم، قرار)...' : 'Search models, rules, or health hacks...'}
-              className="w-full ps-9 pe-4 py-2 text-xs rounded-xl bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-plum-royal/30"
+              className="w-full ps-9 pe-4 py-2.5 min-h-[44px] text-xs rounded-xl bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-plum-royal/30"
             />
           </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => {
-                  soundSynth.playTactileClick();
-                  setSelectedCategory(cat.id);
-                }}
-                className={`touch-target-y px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer active:scale-95 ${
-                  selectedCategory === cat.id
-                    ? 'bg-plum-royal text-white shadow-xs'
-                    : 'bg-white dark:bg-plum-deep text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/15 hover:border-plum-royal'
-                }`}
-              >
-                <span>{cat.icon}</span>
-                <span>{cat.label}</span>
-              </button>
-            ))}
-          </div>
+          <span className="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-plum-soft dark:bg-plum-royal/30 text-plum-royal dark:text-plum-soft border border-plum-border dark:border-white/15 tabular-nums">
+            {filteredItems.length} {isAr ? 'مبدأ ونموذج' : 'Models'}
+          </span>
         </div>
 
-        {/* Items List */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setSelectedCategory(cat.id);
+              }}
+              className={`min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer active:scale-95 ${
+                selectedCategory === cat.id
+                  ? 'bg-plum-royal text-white shadow-xs'
+                  : 'bg-white dark:bg-plum-deep text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/15 hover:border-plum-royal'
+              }`}
+            >
+              <span>{cat.icon}</span>
+              <span>{cat.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Items List */}
+      <div className="space-y-4">
           {filteredItems.length === 0 ? (
             <div className="py-12 text-center text-zinc-400 dark:text-zinc-500">
               <Brain className="w-10 h-10 mx-auto mb-2 opacity-50" />
@@ -305,8 +276,7 @@ export const LifeWisdomModal: React.FC<LifeWisdomModalProps> = ({
               );
             })
           )}
-        </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };

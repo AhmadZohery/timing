@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import {
-  X,
   Plus,
   Trash2,
   Check,
@@ -27,6 +26,7 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { formatLocalDate } from '../../utils/gamification';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface SmartAppointmentsModalProps {
   isOpen: boolean;
@@ -281,59 +281,36 @@ export const SmartAppointmentsModal: React.FC<SmartAppointmentsModalProps> = ({
     return { avg, count: rated.length, byCat };
   }, [allReminders]);
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="مفكرة المواعيد والمناسبات الذكية وحصاد الرضا"
-      className="fixed inset-0 z-[90] flex items-center justify-center p-2.5 sm:p-4 bg-zinc-950/65 backdrop-blur-md overflow-hidden animate-in fade-in duration-200"
-      onClick={onClose}
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="smart-appointments"
+      title={
+        isAr
+          ? 'مفكرة المواعيد، الخروجات، تذكير الهدايا، ونسبة الرضا'
+          : 'Daily Appointments, Gift Prep & Satisfaction Tracker'
+      }
+      subtitle={
+        <span className="tabular-nums">
+          {isAr ? 'مساعد المواعيد والمناسبات الذكي' : 'Smart Appointments & Occasions'}
+          {satisfactionStats.avg !== null
+            ? isAr
+              ? ` · متوسط الرضا: ${satisfactionStats.avg}%`
+              : ` · Avg Satisfaction: ${satisfactionStats.avg}%`
+            : ''}
+        </span>
+      }
+      icon="📅"
+      ariaLabel={
+        isAr
+          ? 'مفكرة المواعيد والمناسبات الذكية وحصاد الرضا'
+          : 'Smart Appointments & Occasions'
+      }
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-3.5 sm:p-4 space-y-4"
     >
-      <div
-        className="w-full max-w-2xl max-h-[90dvh] flex flex-col bg-[#faf7f0] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 rounded-[32px] border-2 border-amber-300/80 dark:border-amber-500/30 shadow-[0_24px_80px_rgba(6,78,59,0.28)] overflow-hidden relative"
-        onClick={(e) => e.stopPropagation()}
-        data-no-swipe="true"
-      >
-        {/* Top Luminous Mihrab Header */}
-        <div className="bg-gradient-to-br from-[#ecfdf5] via-[#fef9c3]/75 to-[#fce7f3]/70 dark:from-emerald-950/90 dark:via-zinc-900 dark:to-rose-950/70 px-4 py-3.5 border-b-2 border-amber-300/70 dark:border-amber-500/25 shrink-0 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm border border-amber-300">
-              📅
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 border border-amber-300">
-                  {isAr ? '🎁 مساعد المواعيد والمناسبات الذكي' : 'Smart Appointments & Occasions'}
-                </span>
-                {satisfactionStats.avg !== null && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-950 dark:text-emerald-200 border border-emerald-300">
-                    🌟 {isAr ? `متوسط الرضا: ${satisfactionStats.avg}%` : `Avg Satisfaction: ${satisfactionStats.avg}%`}
-                  </span>
-                )}
-              </div>
-              <h2 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-white truncate mt-0.5">
-                {isAr
-                  ? 'مفكرة المواعيد، الخروجات، تذكير الهدايا، ونسبة الرضا'
-                  : 'Daily Appointments, Gift Prep & Satisfaction Tracker'}
-              </h2>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target w-9 h-9 rounded-full bg-white/90 dark:bg-zinc-800 hover:bg-rose-50 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 flex items-center justify-center cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-4 overscroll-contain">
-          {/* 1. Collapsible Add New Appointment / Occasion Studio */}
+      {/* 1. Collapsible Add New Appointment / Occasion Studio */}
           <div className="rounded-[26px] bg-white dark:bg-zinc-900 border-2 border-amber-300/80 dark:border-zinc-800 shadow-sm overflow-hidden">
             <button
               type="button"
@@ -749,7 +726,7 @@ export const SmartAppointmentsModal: React.FC<SmartAppointmentsModalProps> = ({
                           type="button"
                           onClick={() => handleDelete(item.id)}
                           aria-label={isAr ? 'حذف الموعد' : 'Delete'}
-                          className="touch-target w-8 h-8 rounded-full bg-white/80 dark:bg-zinc-800 hover:bg-rose-100 text-zinc-500 hover:text-rose-600 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center cursor-pointer"
+                          className="touch-target w-11 h-11 rounded-full bg-white/80 dark:bg-zinc-800 hover:bg-rose-100 text-zinc-500 hover:text-rose-600 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -842,7 +819,7 @@ export const SmartAppointmentsModal: React.FC<SmartAppointmentsModalProps> = ({
                           <span className="text-xs font-bold text-zinc-900 dark:text-white">
                             {isAr ? `تحديد نسبة الرضا عن "${item.title}":` : 'Satisfaction Score:'}
                           </span>
-                          <span className="text-sm font-mono font-black text-emerald-700 dark:text-emerald-400">
+                          <span className="text-sm font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                             {tempScore}%
                           </span>
                         </div>
@@ -891,8 +868,6 @@ export const SmartAppointmentsModal: React.FC<SmartAppointmentsModalProps> = ({
               })
             )}
           </div>
-        </div>
-      </div>
-    </div>
+    </PageScreen>
   );
 };

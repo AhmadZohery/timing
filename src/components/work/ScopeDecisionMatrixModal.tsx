@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import {
-  X,
   ShieldAlert,
   Sparkles,
   Copy,
@@ -9,6 +8,7 @@ import {
   Sliders,
   Scale,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -168,225 +168,28 @@ export const ScopeDecisionMatrixModal: React.FC<ScopeDecisionMatrixModalProps> =
     onClose();
   };
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+    soundSynth.playTactileClick();
+    haptic.vibrateLight();
+    onClose();
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 animate-fade-in"
-      dir={isAr ? 'rtl' : 'ltr'}
-    >
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-md cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl modal-surface border border-slate-200 dark:border-white/[0.09] overflow-hidden">
-        {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between shrink-0 bg-slate-50/80 dark:bg-white/[0.02]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-rose-500/20">
-              <Scale className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
-                  RICE + Barakah
-                </span>
-                <span className="text-xs text-slate-400 font-mono">Scope Creep Radar</span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
-                {isAr ? 'مصفوفة حماية النطاق والقرارات الإدارية' : 'Scope Creep Radar & Decision Matrix'}
-              </h2>
-            </div>
-          </div>
-
+    <PageScreen
+      isOpen={isOpen}
+      onClose={handleClose}
+      pageId="scope-decision-matrix"
+      title={isAr ? 'مصفوفة حماية النطاق والقرارات الإدارية' : 'Scope Creep Radar & Decision Matrix'}
+      subtitle="RICE + Barakah • Scope Creep Radar"
+      icon={<Scale className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-6 space-y-5"
+      footer={
+        <div className="flex items-center justify-between gap-2.5 flex-wrap">
           <button
             type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 scrollbar-thin">
-          {/* Section 1: Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1 sm:col-span-2">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {isAr ? 'عنوان المهمة أو المقترح الطارئ:' : 'Proposed Task / Request:'}
-              </label>
-              <input
-                type="text"
-                value={requestTitle}
-                onChange={(e) => setRequestTitle(e.target.value)}
-                placeholder={
-                  isAr
-                    ? 'مثال: إضافة زر تصدير PDF إضافي قبل تسليم الشوط...'
-                    : 'e.g. Add custom export to PDF before sprint release...'
-                }
-                className="w-full p-3 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div className="space-y-1 sm:col-span-2">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {isAr ? 'الجهة الطالبة (أصحاب المصلحة / المدير / العميل):' : 'Requested By (Stakeholder / Client):'}
-              </label>
-              <input
-                type="text"
-                value={stakeholder}
-                onChange={(e) => setStakeholder(e.target.value)}
-                placeholder={isAr ? 'مثال: مدير المنتج، العميل الفلاني...' : 'e.g. Lead Client, Product Owner...'}
-                className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-          </div>
-
-          {/* Section 2: The 4 Sliders */}
-          <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-zinc-900/60 border border-slate-200 dark:border-white/[0.06] space-y-4">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Sliders className="w-3.5 h-3.5" />
-              <span>{isAr ? 'معايير التقييم الذكي (وزن المؤشرات):' : 'Decision Weighting Sliders:'}</span>
-            </h3>
-
-            {/* Slider 1: Reach / Impact */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-700 dark:text-slate-300">
-                  {isAr ? '1. حجم الأثر والقيمة (Impact):' : '1. Impact & Leverage:'}
-                </span>
-                <span className="font-mono font-black text-indigo-600 dark:text-indigo-400">{impact} / 10</span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="10"
-                value={impact}
-                onChange={(e) => setImpact(Number(e.target.value))}
-                className="w-full accent-indigo-600 cursor-pointer"
-              />
-            </div>
-
-            {/* Slider 2: Confidence */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-700 dark:text-slate-300">
-                  {isAr ? '2. وضوح الرؤية واليقين (Confidence):' : '2. Confidence & Clarity:'}
-                </span>
-                <span className="font-mono font-black text-sky-600 dark:text-sky-400">{confidence} / 10</span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="10"
-                value={confidence}
-                onChange={(e) => setConfidence(Number(e.target.value))}
-                className="w-full accent-sky-600 cursor-pointer"
-              />
-            </div>
-
-            {/* Slider 3: Effort / Complexity */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-700 dark:text-slate-300">
-                  {isAr ? '3. الجهد والتكلفة الزمنية (Effort / Lift):' : '3. Effort / Time Cost:'}
-                </span>
-                <span className="font-mono font-black text-rose-600 dark:text-rose-400">{effort} / 10</span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="10"
-                value={effort}
-                onChange={(e) => setEffort(Number(e.target.value))}
-                className="w-full accent-rose-600 cursor-pointer"
-              />
-              <span className="text-[10px] text-slate-400 block">
-                {isAr ? '(1 = سهل وسريع جداً • 10 = تغيير معماري مستنزف)' : '(1 = trivial quick fix • 10 = massive refactor)'}
-              </span>
-            </div>
-
-            {/* Slider 4: Barakah Multiplier */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  <span>{isAr ? '4. معامل البركة والقيمة الأخلاقية (Barakah Index):' : '4. Barakah & Moral Value:'}</span>
-                </span>
-                <span className="font-mono font-black text-amber-600 dark:text-amber-400">{barakah} / 10</span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="10"
-                value={barakah}
-                onChange={(e) => setBarakah(Number(e.target.value))}
-                className="w-full accent-amber-500 cursor-pointer"
-              />
-            </div>
-          </div>
-
-          {/* Section 3: Live Priority Score & Verdict Card */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/50 dark:from-indigo-950/30 dark:via-[#141527] dark:to-sky-950/20 border border-indigo-200/80 dark:border-indigo-500/20 shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                  {isAr ? 'نتيجة التحليل التنفيذي' : 'Executive Decision Score'}
-                </span>
-                <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                  {isAr ? verdict.titleAr : verdict.titleEn}
-                </h4>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <div className="w-14 h-14 rounded-2xl bg-white dark:bg-black/40 border border-indigo-200 dark:border-indigo-800/40 flex flex-col items-center justify-center shadow-xs">
-                  <span className="text-xl font-mono font-black text-slate-900 dark:text-white">{score}</span>
-                  <span className="text-[9px] font-mono text-slate-400">/ 100</span>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans font-medium">
-              {isAr ? verdict.descAr : verdict.descEn}
-            </p>
-
-            {/* Diplomatic Pushback Preview if score is not P1 */}
-            {score < 75 && (
-              <div className="pt-2 border-t border-indigo-100 dark:border-white/[0.06] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                    <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
-                    <span>{isAr ? 'صيغة الرفض الدبلوماسي الجاهزة للمشاركة:' : 'Diplomatic Pushback Script:'}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyPushback}
-                    className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-                  >
-                    {copiedPushback ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedPushback ? (isAr ? 'تم النسخ!' : 'Copied!') : (isAr ? 'نسخ الرد' : 'Copy Script')}</span>
-                  </button>
-                </div>
-                <div className="p-3 rounded-xl bg-white/90 dark:bg-black/40 border border-slate-200 dark:border-white/[0.06] text-xs text-slate-700 dark:text-slate-300 font-mono leading-relaxed whitespace-pre-wrap select-all">
-                  {pushbackMessage}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-2.5 shrink-0 bg-slate-50/80 dark:bg-white/[0.02] flex-wrap">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer"
+            onClick={handleClose}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-plum-soft dark:bg-zinc-800 hover:bg-plum-border/70 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 font-bold text-xs transition-colors cursor-pointer"
           >
             {isAr ? 'إغلاق' : 'Close'}
           </button>
@@ -396,9 +199,9 @@ export const ScopeDecisionMatrixModal: React.FC<ScopeDecisionMatrixModalProps> =
               <button
                 type="button"
                 onClick={handleDeferToBufferQueue}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="min-h-[44px] flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-solar-gold-soft hover:bg-solar-gold/25 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/35 font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-xs"
               >
-                <span>🛡️</span>
+                <span aria-hidden="true">🛡️</span>
                 <span>{isAr ? 'إيداع بمخزن السبت' : 'Defer to Saturday Buffer'}</span>
               </button>
             )}
@@ -406,14 +209,177 @@ export const ScopeDecisionMatrixModal: React.FC<ScopeDecisionMatrixModalProps> =
             <button
               type="button"
               onClick={handleAddToSprint}
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white font-bold text-xs shadow-md shadow-indigo-600/25 transition-transform active:scale-95 cursor-pointer"
+              className="min-h-[44px] flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-plum-royal hover:bg-plum-deep text-white font-bold text-xs shadow-md transition-transform active:scale-95 cursor-pointer"
             >
               <Zap className="w-4 h-4 fill-white" />
               <span>{isAr ? 'اعتماد كأولوية في الشوط' : 'Commit to Current Sprint'}</span>
             </button>
           </div>
         </div>
+      }
+    >
+      {/* Section 1: Inputs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="space-y-1 sm:col-span-2">
+          <label className="text-xs font-bold text-plum-deep dark:text-zinc-200">
+            {isAr ? 'عنوان المهمة أو المقترح الطارئ:' : 'Proposed Task / Request:'}
+          </label>
+          <input
+            type="text"
+            value={requestTitle}
+            onChange={(e) => setRequestTitle(e.target.value)}
+            placeholder={
+              isAr
+                ? 'مثال: إضافة زر تصدير PDF إضافي قبل تسليم الشوط...'
+                : 'e.g. Add custom export to PDF before sprint release...'
+            }
+            className="w-full min-h-[44px] p-3 rounded-xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-200 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-plum-royal/30"
+          />
+        </div>
+
+        <div className="space-y-1 sm:col-span-2">
+          <label className="text-xs font-bold text-plum-deep dark:text-zinc-200">
+            {isAr ? 'الجهة الطالبة (أصحاب المصلحة / المدير / العميل):' : 'Requested By (Stakeholder / Client):'}
+          </label>
+          <input
+            type="text"
+            value={stakeholder}
+            onChange={(e) => setStakeholder(e.target.value)}
+            placeholder={isAr ? 'مثال: مدير المنتج، العميل الفلاني...' : 'e.g. Lead Client, Product Owner...'}
+            className="w-full min-h-[44px] p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-200 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-plum-royal/30"
+          />
+        </div>
       </div>
-    </div>
+
+      {/* Section 2: The 4 Sliders */}
+      <div className="p-4 rounded-2xl opaline-glass space-y-4">
+        <h3 className="text-xs font-bold text-plum-deep dark:text-zinc-300 flex items-center gap-1.5">
+          <Sliders className="w-3.5 h-3.5" />
+          <span>{isAr ? 'معايير التقييم الذكي (وزن المؤشرات):' : 'Decision Weighting Sliders:'}</span>
+        </h3>
+
+        {/* Slider 1: Reach / Impact */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-plum-deep dark:text-zinc-200">
+              {isAr ? '1. حجم الأثر والقيمة (Impact):' : '1. Impact & Leverage:'}
+            </span>
+            <span className="font-mono tabular-nums font-bold text-plum-royal dark:text-solar-gold"><bdi dir="ltr">{impact} / 10</bdi></span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="10"
+            value={impact}
+            onChange={(e) => setImpact(Number(e.target.value))}
+            className="w-full accent-plum-royal cursor-pointer"
+          />
+        </div>
+
+        {/* Slider 2: Confidence */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-plum-deep dark:text-zinc-200">
+              {isAr ? '2. وضوح الرؤية واليقين (Confidence):' : '2. Confidence & Clarity:'}
+            </span>
+            <span className="font-mono tabular-nums font-bold text-emerald-jewel dark:text-emerald-mist"><bdi dir="ltr">{confidence} / 10</bdi></span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="10"
+            value={confidence}
+            onChange={(e) => setConfidence(Number(e.target.value))}
+            className="w-full accent-emerald-jewel cursor-pointer"
+          />
+        </div>
+
+        {/* Slider 3: Effort / Complexity */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-plum-deep dark:text-zinc-200">
+              {isAr ? '3. الجهد والتكلفة الزمنية (Effort / Lift):' : '3. Effort / Time Cost:'}
+            </span>
+            <span className="font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400"><bdi dir="ltr">{effort} / 10</bdi></span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="10"
+            value={effort}
+            onChange={(e) => setEffort(Number(e.target.value))}
+            className="w-full accent-rose-600 cursor-pointer"
+          />
+          <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block">
+            {isAr ? '(1 = سهل وسريع جداً • 10 = تغيير معماري مستنزف)' : '(1 = trivial quick fix • 10 = massive refactor)'}
+          </span>
+        </div>
+
+        {/* Slider 4: Barakah Multiplier */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-plum-deep dark:text-zinc-200 flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
+              <span>{isAr ? '4. معامل البركة والقيمة الأخلاقية (Barakah Index):' : '4. Barakah & Moral Value:'}</span>
+            </span>
+            <span className="font-mono tabular-nums font-bold text-solar-gold-ink dark:text-solar-gold"><bdi dir="ltr">{barakah} / 10</bdi></span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="10"
+            value={barakah}
+            onChange={(e) => setBarakah(Number(e.target.value))}
+            className="w-full accent-solar-gold cursor-pointer"
+          />
+        </div>
+      </div>
+
+      {/* Section 3: Live Priority Score & Verdict Card */}
+      <div className="p-4 sm:p-5 rounded-3xl plum-cockpit border border-solar-gold/30 text-white shadow-md space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
+            <span className="text-[11px] font-mono font-bold text-solar-gold">
+              {isAr ? 'نتيجة التحليل التنفيذي' : 'Executive Decision Score'}
+            </span>
+            <h4 className="text-sm sm:text-base font-bold text-white">
+              {isAr ? verdict.titleAr : verdict.titleEn}
+            </h4>
+          </div>
+
+          <div className="w-16 h-16 shrink-0 rounded-2xl bg-white/10 border border-solar-gold/35 flex flex-col items-center justify-center">
+            <span className="text-xl font-mono tabular-nums font-bold text-white">{score}</span>
+            <span className="text-[11px] font-mono text-white/70">/ 100</span>
+          </div>
+        </div>
+
+        <p className="text-xs text-white/85 leading-relaxed font-medium">
+          {isAr ? verdict.descAr : verdict.descEn}
+        </p>
+
+        {/* Diplomatic Pushback Preview if score is not P1 */}
+        {score < 75 && (
+          <div className="pt-3 border-t border-white/15 space-y-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[11px] font-bold text-solar-gold-soft flex items-center gap-1">
+                <ShieldAlert className="w-3.5 h-3.5 text-solar-gold" />
+                <span>{isAr ? 'صيغة الرفض الدبلوماسي الجاهزة للمشاركة:' : 'Diplomatic Pushback Script:'}</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyPushback}
+                className="min-h-[44px] sm:min-h-[36px] px-2.5 flex items-center gap-1 text-[11px] font-bold text-solar-gold hover:text-solar-gold-soft cursor-pointer"
+              >
+                {copiedPushback ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedPushback ? (isAr ? 'تم النسخ!' : 'Copied!') : (isAr ? 'نسخ الرد' : 'Copy Script')}</span>
+              </button>
+            </div>
+            <div className="p-3 rounded-xl bg-black/30 border border-white/15 text-xs text-white/90 font-sans leading-relaxed whitespace-pre-wrap select-all">
+              {pushbackMessage}
+            </div>
+          </div>
+        )}
+      </div>
+    </PageScreen>
   );
 };

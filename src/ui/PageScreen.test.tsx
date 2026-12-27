@@ -69,6 +69,8 @@ describe('PageScreen primitive', () => {
     expect(page?.getAttribute('aria-modal')).toBe('true');
     expect(page?.getAttribute('data-page-screen')).toBe('true');
     expect(page?.className).toContain('fixed inset-0');
+    expect(page?.className).toContain('bg-opaline-canvas');
+    expect(page?.getAttribute('data-page-tone')).toBe('light');
     expect(page?.className).not.toContain('rounded-[28px]');
     expect(document.body.style.overflow).toBe('hidden');
 
@@ -142,6 +144,35 @@ describe('PageScreen primitive', () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders the sanctuary tone as one seamless plum night surface (body + footer)', async () => {
+    mockViewport(true);
+
+    await act(async () => {
+      root.render(
+        <LanguageProvider>
+          <PageScreen
+            isOpen
+            onClose={() => {}}
+            pageId="tasbih"
+            title="السبحة"
+            tone="sanctuary"
+            footer={<button type="button">+1</button>}
+          >
+            <p>سبحان الله</p>
+          </PageScreen>
+        </LanguageProvider>
+      );
+      await flushMicrotasks();
+    });
+
+    const page = document.body.querySelector('[data-testid="page-screen"]') as HTMLElement | null;
+    expect(page?.getAttribute('data-page-tone')).toBe('sanctuary');
+    expect(page?.className).toContain('bg-plum-deep');
+    const footerBtn = Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent === '+1');
+    expect(footerBtn?.parentElement?.className).toContain('bg-plum-deep');
+    expect(footerBtn?.parentElement?.className).not.toContain('bg-white');
   });
 
   it('renders nothing and touches no history when closed', async () => {

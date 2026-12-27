@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  X,
   Volume2,
   ArrowLeft,
   GraduationCap,
@@ -18,6 +17,7 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { triggerCelebrationConfetti } from '../../utils/gamification';
 import { notify } from '../../ui/toast';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface CefrAdvancementModalProps {
   isOpen: boolean;
@@ -192,11 +192,6 @@ export const CefrAdvancementModal: React.FC<CefrAdvancementModalProps> = ({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-        return;
-      }
-
       if (isFinished) {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -229,47 +224,67 @@ export const CefrAdvancementModal: React.FC<CefrAdvancementModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isFinished, isAnswerSubmitted, selectedAnswer, currentQ, onClose, handleSelectOption, handleSubmitAnswer, handleNextQuestion]);
 
-  if (!isOpen) return null;
-
   const passRatio = score / (questions.length || 1);
   const isPassed = passRatio >= 0.75;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/75 backdrop-blur-md cursor-pointer" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-xl rounded-3xl modal-surface border border-slate-200 dark:border-white/[0.08] p-6 sm:p-8 space-y-6 animate-scale-up text-slate-900 dark:text-white max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-zinc-800">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-black text-slate-950 dark:text-white">
-                  {isAr ? `امتحان ارتقاء المستوى (${level})` : `CEFR Advancement Exam (${level})`}
-                </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-300 dark:border-indigo-800/60">
-                  {languageName}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
-                {levelInfo.titleAr} • {levelInfo.descriptionAr}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+  const examFooter =
+    !isFinished && currentQ ? (
+      <div className="space-y-2">
+        <div className="flex justify-end">
+          {!isAnswerSubmitted ? (
+            <button
+              type="button"
+              disabled={!selectedAnswer}
+              onClick={handleSubmitAnswer}
+              className="w-full sm:w-auto min-h-[44px] py-3 px-6 rounded-2xl bg-plum-royal hover:bg-plum-deep text-white font-bold text-xs sm:text-sm disabled:opacity-40 shadow-sm cursor-pointer transition-colors"
+            >
+              {isAr ? 'تأكيد الإجابة (Enter ↵)' : 'Submit Answer (Enter ↵)'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleNextQuestion}
+              className="w-full sm:w-auto min-h-[44px] py-3 px-6 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
+            >
+              <span>
+                {currentQIndex + 1 >= questions.length
+                  ? isAr
+                    ? 'عرض النتيجة (Enter ↵)'
+                    : 'View Results (Enter ↵)'
+                  : isAr
+                  ? 'السؤال التالي (Enter ↵)'
+                  : 'Next Question (Enter ↵)'}
+              </span>
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          )}
         </div>
+        <div className="text-center">
+          <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            {isAr ? '⌨️ [اضغط 1-4 للاختيار السريع • Enter للتأكيد والتقدم]' : '⌨️ [Press 1-4 to select • Enter to submit & next]'}
+          </span>
+        </div>
+      </div>
+    ) : undefined;
 
-        {!isFinished && currentQ ? (
-          <div className="space-y-6">
+  return (
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="cefr-advancement"
+      title={isAr ? `امتحان ارتقاء المستوى (${level})` : `CEFR Advancement Exam (${level})`}
+      subtitle={
+        <>
+          <span className="font-mono">{languageName}</span> • {levelInfo.titleAr} • {levelInfo.descriptionAr}
+        </>
+      }
+      icon={<GraduationCap className="w-5 h-5" />}
+      footer={examFooter}
+      desktopMaxWidthClassName="max-w-xl"
+      contentClassName="p-4 sm:p-6 space-y-6"
+    >
+      {!isFinished && currentQ ? (
+        <div className="space-y-6">
             {/* Progress Bar & Counter */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-500 dark:text-zinc-400">
@@ -347,44 +362,6 @@ export const CefrAdvancementModal: React.FC<CefrAdvancementModalProps> = ({
                   </button>
                 );
               })}
-            </div>
-
-            {/* Action Bar */}
-            <div className="pt-2 space-y-2">
-              <div className="flex justify-end">
-                {!isAnswerSubmitted ? (
-                  <button
-                    type="button"
-                    disabled={!selectedAnswer}
-                    onClick={handleSubmitAnswer}
-                    className="py-3 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm disabled:opacity-40 shadow-sm cursor-pointer"
-                  >
-                    {isAr ? 'تأكيد الإجابة (Enter ↵)' : 'Submit Answer (Enter ↵)'}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleNextQuestion}
-                    className="py-3 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer"
-                  >
-                    <span>
-                      {currentQIndex + 1 >= questions.length
-                        ? isAr
-                          ? 'عرض النتيجة (Enter ↵)'
-                          : 'View Results (Enter ↵)'
-                        : isAr
-                        ? 'السؤال التالي (Enter ↵)'
-                        : 'Next Question (Enter ↵)'}
-                    </span>
-                    <ArrowLeft className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-              <div className="text-center">
-                <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-500">
-                  {isAr ? '⌨️ [اضغط 1-4 للاختيار السريع • Enter للتأكيد والتقدم]' : '⌨️ [Press 1-4 to select • Enter to submit & next]'}
-                </span>
-              </div>
             </div>
           </div>
         ) : (
@@ -475,7 +452,6 @@ export const CefrAdvancementModal: React.FC<CefrAdvancementModalProps> = ({
             )}
           </div>
         )}
-      </div>
-    </div>
+    </PageScreen>
   );
 };

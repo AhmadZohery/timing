@@ -1,4 +1,5 @@
 import React, { Suspense, useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 
 const QiblaGlobe = lazyWithRetry(
@@ -10,7 +11,6 @@ import {
   Compass,
   Search,
   Check,
-  X,
   Info,
   Globe2,
   Volume2,
@@ -35,6 +35,7 @@ import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { NotificationSoundsModal } from './NotificationSoundsModal';
 import { notify } from '../../ui/toast';
+import { PageScreen } from '../../ui/PageScreen';
 
 export { MUADHIN_OPTIONS };
 
@@ -163,8 +164,6 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
   const currentLng = currentLoc?.longitude ?? fallbackCity.lng;
   const qiblaAngle = useMemo(() => calculateQiblaDirection(currentLat, currentLng), [currentLat, currentLng]);
 
-  if (!isOpen) return null;
-
   const filteredCities = PRESET_CITIES.filter(
     (c) =>
       c.nameAr.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -247,91 +246,69 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="إعدادات القبلة، المواقيت وصوت الأذان"
-      className="fixed inset-0 z-[90] flex items-center justify-center p-2.5 sm:p-4 animate-fade-in"
-    >
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-plum-deep/65 backdrop-blur-sm cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div
-        className="relative z-10 w-full sm:max-w-xl bg-opaline-canvas dark:bg-zinc-950 rounded-[28px] shadow-2xl border border-plum-border/80 dark:border-white/10 overflow-hidden max-h-[90dvh] flex flex-col"
-        dir="rtl"
-      >
-        {/* Mobile Pull Handle */}
-        <div className="w-full flex justify-center pt-3 pb-1 sm:hidden plum-cockpit border-0">
-          <div className="w-12 h-1.5 bg-white/30 rounded-full" />
-        </div>
-
-        {/* Modal Header (Edition 3 Plum Cockpit) */}
-        <div className="px-6 py-4 plum-cockpit border-0 border-b border-solar-gold/25 flex items-center justify-between text-white">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 shadow-inner">
-              <MapPin className="w-4.5 h-4.5" />
+    <>
+      <PageScreen
+        isOpen={isOpen}
+        onClose={onClose}
+        pageId="prayer-location"
+        title="إعدادات القبلة، المواقيت وصوت الأذان"
+        subtitle="حساب فلكي دقيق وخيارات التنبيهات والأذان لمختلف المؤذنين"
+        icon={<MapPin className="w-5 h-5" />}
+        ariaLabel="إعدادات القبلة، المواقيت وصوت الأذان"
+        desktopMaxWidthClassName="max-w-xl"
+        contentClassName="p-4 sm:p-6 space-y-5"
+        footer={
+          <div dir="rtl" className="flex items-center justify-between gap-2">
+            <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
+              {currentLoc?.city
+                ? `الموقع المعتمد: ${PRESET_CITIES.find((c) => c.id === currentLoc.city)?.nameAr || currentLoc.city}`
+                : `الموقع الافتراضي (حسب المنطقة الزمنية): ${fallbackCity.nameAr}`}
             </div>
-            <div>
-              <h3 className="font-bold text-sm text-white">
-                إعدادات القبلة، المواقيت وصوت الأذان
-              </h3>
-              <p className="text-[11px] text-white/75">
-                حساب فلكي دقيق وخيارات التنبيهات والأذان لمختلف المؤذنين
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-white/10 dark:hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+            >
+              إغلاق
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق"
-            className="touch-target w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X className="w-4.5 h-4.5" />
-          </button>
-        </div>
+        }
+      >
+        <div dir="rtl" className="space-y-5">
+          {/* Sticky Tab Switcher */}
+          <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-2 bg-opaline-canvas/95 dark:bg-zinc-950/95 backdrop-blur-sm border-b border-plum-border/70 dark:border-white/10 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setActiveTab('location');
+              }}
+              className={`min-h-[44px] flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                activeTab === 'location'
+                  ? 'bg-emerald-jewel text-white shadow-sm'
+                  : 'text-plum-deep dark:text-zinc-300 hover:bg-plum-soft dark:hover:bg-white/10'
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span>الموقع والقبلة</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundSynth.playTactileClick();
+                setActiveTab('adhan');
+              }}
+              className={`min-h-[44px] flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                activeTab === 'adhan'
+                  ? 'bg-plum-royal text-white shadow-sm'
+                  : 'text-plum-deep dark:text-zinc-300 hover:bg-plum-soft dark:hover:bg-white/10'
+              }`}
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>صوت الأذان والتنبيه المسبق</span>
+            </button>
+          </div>
 
-        {/* Tab Switcher */}
-        <div className="px-6 pt-3 pb-2.5 border-b border-plum-border/70 dark:border-white/10 flex items-center gap-2 bg-plum-soft/45 dark:bg-plum-deep/40">
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              setActiveTab('location');
-            }}
-            className={`min-h-[44px] flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'location'
-                ? 'bg-emerald-jewel text-white shadow-sm'
-                : 'text-plum-deep dark:text-zinc-300 hover:bg-plum-soft dark:hover:bg-white/10'
-            }`}
-          >
-            <MapPin className="w-3.5 h-3.5" />
-            <span>الموقع والقبلة</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              soundSynth.playTactileClick();
-              setActiveTab('adhan');
-            }}
-            className={`min-h-[44px] flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'adhan'
-                ? 'bg-plum-royal text-white shadow-sm'
-                : 'text-plum-deep dark:text-zinc-300 hover:bg-plum-soft dark:hover:bg-white/10'
-            }`}
-          >
-            <Volume2 className="w-3.5 h-3.5" />
-            <span>صوت الأذان والتنبيه المسبق</span>
-          </button>
-        </div>
-
-        {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-5 flex-1">
           {activeTab === 'adhan' ? (
             /* ADHAN & PRE-PRAYER NOTIFICATION SETTINGS */
             <div className="space-y-5 animate-fade-in">
@@ -776,30 +753,19 @@ export const PrayerLocationModal: React.FC<PrayerLocationModalProps> = ({
             </>
           )}
         </div>
+      </PageScreen>
 
-        {/* Modal Footer */}
-        <div className="px-6 py-3 bg-plum-soft/45 dark:bg-plum-deep/40 border-t border-plum-border/70 dark:border-white/10 flex items-center justify-between gap-2">
-          <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
-            {currentLoc?.city
-              ? `الموقع المعتمد: ${PRESET_CITIES.find((c) => c.id === currentLoc.city)?.nameAr || currentLoc.city}`
-              : `الموقع الافتراضي (حسب المنطقة الزمنية): ${fallbackCity.nameAr}`}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-white/10 dark:hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
-          >
-            إغلاق
-          </button>
-        </div>
-
-        {/* Cognitive Notification Tones Customization Modal */}
-        <NotificationSoundsModal
-          isOpen={isSoundTonesModalOpen}
-          onClose={() => setIsSoundTonesModalOpen(false)}
-          userState={userState}
-        />
-      </div>
-    </div>
+      {/* Cognitive Notification Tones Customization Modal */}
+      {isOpen && isSoundTonesModalOpen && typeof document !== 'undefined'
+        ? createPortal(
+            <NotificationSoundsModal
+              isOpen={isSoundTonesModalOpen}
+              onClose={() => setIsSoundTonesModalOpen(false)}
+              userState={userState}
+            />,
+            document.body
+          )
+        : null}
+    </>
   );
 };

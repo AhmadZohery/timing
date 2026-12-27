@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
-  X,
   Settings,
   Download,
   Upload,
@@ -52,6 +52,7 @@ import { autonomousNotificationScheduler } from '../../services/autonomousNotifi
 import { serverSync, type ServerSyncStatus } from '../../services/serverSyncService';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { aiCoach } from '../../services/aiCoachService';
+import { PageScreen } from '../../ui/PageScreen';
 import {
   WEEKEND_PRESETS_INFO,
   WEEKEND_PRESET_MAPS,
@@ -547,41 +548,17 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in transition-colors duration-200">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-plum-deep/70 backdrop-blur-sm cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-3xl rounded-3xl bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 shadow-2xl max-h-[92dvh] overflow-hidden flex flex-col">
-        {/* Modal Header */}
-        <div className="p-5 sm:p-6 plum-cockpit border-b border-white/10 flex items-center justify-between text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 shrink-0">
-              <Settings className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white">
-                {t('settings_modal_title')}
-              </h3>
-              <p className="text-xs text-plum-soft/90 font-medium">{t('settings_modal_sub')}</p>
-            </div>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/10 text-plum-soft hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
-            aria-label={t('close')}
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="p-4 sm:p-6 md:p-8 space-y-6 overflow-y-auto flex-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <>
+      <PageScreen
+        isOpen={isOpen}
+        onClose={onClose}
+        pageId="settings-backup"
+        title={t('settings_modal_title')}
+        subtitle={t('settings_modal_sub')}
+        icon={<Settings className="w-5 h-5" />}
+        desktopMaxWidthClassName="max-w-3xl"
+        contentClassName="p-4 sm:p-6 md:p-8 space-y-6"
+      >
           {/* Behavioral & Hardware Controls */}
           <div className="p-4 rounded-2xl opaline-glass space-y-3">
             <h4 className="text-xs font-bold text-plum-deep dark:text-zinc-200">{t('settings_haptics_title')}</h4>
@@ -1669,19 +1646,21 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
         >
           {t('close')}
         </button>
+      </PageScreen>
 
-        {/* Cognitive Notification Tones Customization Modal */}
-        {isSoundTonesModalOpen && (
+      {/* Cognitive Notification Tones Customization Modal */}
+      {isSoundTonesModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <React.Suspense fallback={null}>
             <NotificationSoundsModal
               isOpen={isSoundTonesModalOpen}
               onClose={() => setIsSoundTonesModalOpen(false)}
               userState={userState}
             />
-          </React.Suspense>
+          </React.Suspense>,
+          document.body
         )}
-        </div>
-      </div>
-    </div>
+    </>
   );
 };

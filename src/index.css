@@ -59,6 +59,11 @@
   --color-solar-gold: #d49b35;
   --color-solar-gold-ink: #80580f;
   --color-solar-gold-soft: #fbf3e2;
+  /* Plum-tinted night canvas for dark mode pages (matches .dark .opaline-glass) */
+  --color-plum-night: #18121e;
+  /* Paper reader surfaces (Tadabbur sepia theme) */
+  --color-paper-sepia: #fbf7ee;
+  --color-paper-ink: #2c2214;
 
   /* Motion signature */
   --ease-signature: cubic-bezier(0.16, 1, 0.3, 1);

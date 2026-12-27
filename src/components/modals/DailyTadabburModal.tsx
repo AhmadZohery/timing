@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  X,
   BookOpen,
   Scroll,
   BookMarked,
@@ -26,6 +25,7 @@ import { InkHighlight } from '../../ui/InkHighlight';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { PageScreen } from '../../ui/PageScreen';
 
 interface DailyTadabburModalProps {
   isOpen: boolean;
@@ -74,19 +74,6 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
       }
     }
   }, [isOpen, initialTab, initialItem]);
-
-  // Handle ESC key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   const currentItem = getDailyTadabburItem(dayOffset);
   const { quran, hadith } = currentItem;
@@ -194,192 +181,104 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
     xl: 'text-lg sm:text-xl leading-relaxed',
   }[fontSize];
 
-  // Theme container classes
+  // Theme container classes applied to the body content area
   const themeClasses = {
-    default:
-      'modal-surface text-plum-deep dark:text-zinc-100 border-plum-border dark:border-white/10',
-    sepia:
-      'bg-[#fbf7ee] text-[#2c2214] border-[#e8ddc9]',
-    dark:
-      'bg-zinc-950 text-zinc-100 border-zinc-800',
+    default: 'bg-opaline-canvas dark:bg-plum-night text-plum-deep dark:text-zinc-100',
+    sepia: 'bg-paper-sepia text-paper-ink',
+    dark: 'bg-plum-deep text-zinc-100',
+  }[readerTheme];
+
+  const stickyTabSurfaceClasses = {
+    default: 'bg-opaline-canvas dark:bg-plum-night border-plum-border/70 dark:border-white/10',
+    sepia: 'bg-paper-sepia border-paper-ink/15',
+    dark: 'bg-plum-deep border-white/10',
+  }[readerTheme];
+
+  const controlChipSurfaceClasses = {
+    default: 'bg-white/80 dark:bg-plum-deep/60 border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-100',
+    sepia: 'bg-solar-gold-soft border-paper-ink/15 text-paper-ink',
+    dark: 'bg-plum-night border-white/15 text-zinc-100',
   }[readerTheme];
 
   const cardSurfaceClasses = {
     default: 'opaline-glass',
-    sepia: 'bg-[#f4edd9] border border-[#e2d5bd]',
-    dark: 'bg-zinc-900 border border-zinc-800',
+    sepia: 'bg-solar-gold-soft border border-paper-ink/15',
+    dark: 'bg-plum-night border border-white/10',
   }[readerTheme];
 
+  const footerSecondaryBtnClass =
+    readerTheme === 'dark'
+      ? 'bg-white/10 border-white/15 text-white hover:bg-white/18'
+      : 'bg-white dark:bg-plum-deep border-plum-border dark:border-white/15 text-zinc-700 dark:text-zinc-300 hover:bg-plum-soft/50 dark:hover:bg-plum-royal/30';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <motion.div
-        role="dialog"
-        aria-modal="true"
-        aria-label={isAr ? 'روضة التدبر والحديث النبوي الشريف' : 'Daily Quran & Hadith Sanctuary'}
-        initial={{ opacity: 0, scale: 0.95, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 12 }}
-        transition={{ duration: 0.22, ease: 'easeOut' }}
-        className={`relative z-10 w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden transition-colors ${themeClasses}`}
-      >
-        {/* ============================================================ */}
-        {/* MODAL HEADER & CONTROLS                                      */}
-        {/* ============================================================ */}
-        <div className="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 plum-cockpit text-white shrink-0">
-          {/* Title & Badge */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-jewel flex items-center justify-center text-white shadow-md shadow-emerald-jewel/30 border border-emerald-mist/30 shrink-0">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-bold text-white">
-                  {isAr ? 'روضة التدبر والحديث النبوي الشريف' : 'Daily Quran & Hadith Sanctuary'}
-                </h2>
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-jewel/30 text-emerald-mist font-bold border border-emerald-mist/30">
-                  {isAr ? 'مصادر أصلية موثقة' : 'Authentic'}
-                </span>
-              </div>
-              <p className="text-xs text-plum-soft/85 mt-0.5 font-medium">
-                {currentItem.dayTitleAr}
-              </p>
-            </div>
-          </div>
-
-          {/* Right Tools: Day Navigator, Reader Themes, Font Sizes, Close */}
-          <div className="flex items-center gap-2">
-            {/* Day Switcher */}
-            <div className="flex items-center gap-1 bg-white/10 p-1 rounded-2xl border border-white/15 text-white">
-              <button
-                type="button"
-                onClick={handlePrevDay}
-                title={isAr ? 'اليوم السابق' : 'Previous Day'}
-                aria-label={isAr ? 'اليوم السابق' : 'Previous Day'}
-                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-xl hover:bg-white/15 transition-colors cursor-pointer"
-              >
-                {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-              </button>
-              <span className="text-xs font-mono font-bold px-2 tabular-nums">
-                {isAr ? `يوم #${currentItem.dayNumber}` : `Day #${currentItem.dayNumber}`}
-              </span>
-              <button
-                type="button"
-                onClick={handleNextDay}
-                title={isAr ? 'اليوم التالي' : 'Next Day'}
-                aria-label={isAr ? 'اليوم التالي' : 'Next Day'}
-                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-xl hover:bg-white/15 transition-colors cursor-pointer"
-              >
-                {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-              </button>
-            </div>
-
-            {/* Font Size Adjuster */}
-            <div className="hidden sm:flex items-center gap-1 bg-white/10 p-1 rounded-2xl border border-white/15 text-white">
-              <button
-                type="button"
-                onClick={() => setFontSize('sm')}
-                className={`px-2 py-1 text-xs rounded-xl font-bold cursor-pointer transition-all ${
-                  fontSize === 'sm' ? 'bg-white/25 text-white shadow-xs' : 'opacity-60'
-                }`}
-                title="حجم خط صغير"
-              >
-                A-
-              </button>
-              <button
-                type="button"
-                onClick={() => setFontSize('md')}
-                className={`px-2 py-1 text-xs rounded-xl font-bold cursor-pointer transition-all ${
-                  fontSize === 'md' ? 'bg-white/25 text-white shadow-xs' : 'opacity-60'
-                }`}
-                title="حجم خط متوسط"
-              >
-                A
-              </button>
-              <button
-                type="button"
-                onClick={() => setFontSize('lg')}
-                className={`px-2 py-1 text-xs rounded-xl font-bold cursor-pointer transition-all ${
-                  fontSize === 'lg' ? 'bg-white/25 text-white shadow-xs' : 'opacity-60'
-                }`}
-                title="حجم خط كبير"
-              >
-                A+
-              </button>
-              <button
-                type="button"
-                onClick={() => setFontSize('xl')}
-                className={`px-2 py-1 text-xs rounded-xl font-bold cursor-pointer transition-all ${
-                  fontSize === 'xl' ? 'bg-white/25 text-white shadow-xs' : 'opacity-60'
-                }`}
-                title="حجم خط ضخم"
-              >
-                A++
-              </button>
-            </div>
-
-            {/* Theme switcher (Default / Sepia / Dark) */}
-            <div className="hidden sm:flex items-center gap-1 bg-white/10 p-1 rounded-2xl border border-white/15">
-              <button
-                type="button"
-                onClick={() => setReaderTheme('default')}
-                className={`touch-target p-1.5 rounded-xl cursor-pointer transition-all ${
-                  readerTheme === 'default' ? 'bg-white/25 shadow-xs' : 'opacity-60'
-                }`}
-                title={isAr ? 'المظهر التلقائي' : 'Default Theme'}
-                aria-label={isAr ? 'المظهر التلقائي' : 'Default Theme'}
-              >
-                <Sun className="w-3.5 h-3.5 text-solar-gold" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setReaderTheme('sepia')}
-                className={`touch-target p-1.5 rounded-xl cursor-pointer transition-all ${
-                  readerTheme === 'sepia' ? 'bg-solar-gold/25 text-solar-gold-soft shadow-xs' : 'opacity-60'
-                }`}
-                title={isAr ? 'ورق المصحف الدافئ (Sepia)' : 'Sepia Paper'}
-                aria-label={isAr ? 'ورق المصحف الدافئ (Sepia)' : 'Sepia Paper'}
-              >
-                <Feather className="w-3.5 h-3.5 text-solar-gold-soft" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setReaderTheme('dark')}
-                className={`touch-target p-1.5 rounded-xl cursor-pointer transition-all ${
-                  readerTheme === 'dark' ? 'bg-white/25 text-zinc-100 shadow-xs' : 'opacity-60'
-                }`}
-                title={isAr ? 'المظهر الليلي الهادئ' : 'Night Velvet'}
-                aria-label={isAr ? 'المظهر الليلي الهادئ' : 'Night Velvet'}
-              >
-                <Moon className="w-3.5 h-3.5 text-plum-soft" />
-              </button>
-            </div>
-
-            {/* Close Button */}
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="daily-tadabbur"
+      tone={readerTheme === 'dark' ? 'sanctuary' : 'light'}
+      title={isAr ? 'روضة التدبر' : 'Daily Tadabbur'}
+      subtitle={
+        isAr
+          ? `الحديث النبوي • ${currentItem.dayTitleAr}`
+          : `Quran & Hadith • ${currentItem.dayTitleAr}`
+      }
+      icon={<BookOpen className="w-5 h-5" />}
+      ariaLabel={isAr ? 'روضة التدبر والحديث النبوي الشريف' : 'Daily Quran & Hadith Sanctuary'}
+      headerActions={
+        <button
+          type="button"
+          onClick={handleBookmarkToggle}
+          title={isBookmarked ? (isAr ? 'في المفضلة ⭐' : 'Bookmarked') : (isAr ? 'حفظ في المفضلة' : 'Bookmark')}
+          aria-label={isBookmarked ? (isAr ? 'إزالة من المفضلة' : 'Remove bookmark') : (isAr ? 'حفظ في المفضلة' : 'Bookmark')}
+          className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer active:scale-95 ${
+            isBookmarked
+              ? 'bg-solar-gold/25 border-solar-gold/50 text-solar-gold-soft hover:bg-solar-gold/35'
+              : 'bg-white/10 hover:bg-white/18 border-white/15 text-white'
+          }`}
+        >
+          <Bookmark className={`w-5 h-5 ${isBookmarked ? 'fill-current' : ''}`} />
+        </button>
+      }
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
-              onClick={onClose}
-              aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors cursor-pointer"
-              title={isAr ? 'إغلاق' : 'Close'}
+              onClick={handleCopyText}
+              className={`min-h-[44px] py-2 px-3 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs ${footerSecondaryBtnClass}`}
             >
-              <X className="w-5 h-5" />
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ النص والشرح' : 'Copy Text')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className={`min-h-[44px] py-2 px-3 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs ${footerSecondaryBtnClass}`}
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>{isAr ? 'مشاركة' : 'Share'}</span>
             </button>
           </div>
-        </div>
 
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-[44px] py-2.5 px-6 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-jewel/20 active:scale-95 transition-all cursor-pointer"
+          >
+            {isAr ? 'تم التدبر والحمد لله' : 'Done & Close'}
+          </button>
+        </div>
+      }
+      desktopMaxWidthClassName="max-w-4xl"
+      contentClassName="p-0"
+    >
+      <div className={`min-h-full transition-colors ${themeClasses}`}>
         {/* ============================================================ */}
-        {/* PRIMARY TAB SWITCHER                                         */}
+        {/* PRIMARY TAB SWITCHER (STICKY)                                */}
         {/* ============================================================ */}
-        <div className="px-4 sm:px-6 pt-3 pb-2 border-b border-inherit bg-opaline-canvas/70 dark:bg-plum-deep/50 shrink-0">
+        <div className={`sticky top-0 z-10 px-4 sm:px-6 pt-3 pb-2 border-b transition-colors ${stickyTabSurfaceClasses}`}>
           <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-plum-soft/80 dark:bg-plum-royal/25 border border-plum-border dark:border-white/10">
             <button
               type="button"
@@ -418,9 +317,101 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
         </div>
 
         {/* ============================================================ */}
-        {/* SCROLLABLE MAIN CONTENT BODY                                 */}
+        {/* MAIN CONTENT BODY (THEMED)                                   */}
         {/* ============================================================ */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 space-y-6">
+        <div className="p-4 sm:p-6 md:p-8 space-y-6">
+          {/* Compact Reader Toolbar: Day Switcher, Font Size, 3 Reader Themes */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Day Switcher */}
+            <div className={`flex items-center gap-1 p-1 rounded-2xl border ${controlChipSurfaceClasses}`}>
+              <button
+                type="button"
+                onClick={handlePrevDay}
+                title={isAr ? 'اليوم السابق' : 'Previous Day'}
+                aria-label={isAr ? 'اليوم السابق' : 'Previous Day'}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+              </button>
+              <span className="text-xs font-mono font-bold px-2 tabular-nums">
+                {isAr ? `يوم #${currentItem.dayNumber}` : `Day #${currentItem.dayNumber}`}
+              </span>
+              <button
+                type="button"
+                onClick={handleNextDay}
+                title={isAr ? 'اليوم التالي' : 'Next Day'}
+                aria-label={isAr ? 'اليوم التالي' : 'Next Day'}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Font Size Adjuster */}
+              <div className={`flex items-center gap-0.5 p-1 rounded-2xl border ${controlChipSurfaceClasses}`}>
+                {(['sm', 'md', 'lg', 'xl'] as const).map((sz) => {
+                  const labels: Record<FontSize, { text: string; title: string }> = {
+                    sm: { text: 'A-', title: 'حجم خط صغير' },
+                    md: { text: 'A', title: 'حجم خط متوسط' },
+                    lg: { text: 'A+', title: 'حجم خط كبير' },
+                    xl: { text: 'A++', title: 'حجم خط ضخم' },
+                  };
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => setFontSize(sz)}
+                      className={`min-w-11 min-h-11 px-2 text-xs rounded-xl font-bold cursor-pointer transition-all ${
+                        fontSize === sz ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs' : 'opacity-65 hover:opacity-100'
+                      }`}
+                      title={labels[sz].title}
+                    >
+                      {labels[sz].text}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Theme switcher (Default / Sepia / Dark) */}
+              <div className={`flex items-center gap-1 p-1 rounded-2xl border ${controlChipSurfaceClasses}`}>
+                <button
+                  type="button"
+                  onClick={() => setReaderTheme('default')}
+                  className={`min-w-11 min-h-11 flex items-center justify-center rounded-xl cursor-pointer transition-all ${
+                    readerTheme === 'default' ? 'bg-solar-gold/25 ring-1 ring-solar-gold/40 shadow-xs' : 'opacity-60 hover:opacity-100'
+                  }`}
+                  title={isAr ? 'المظهر التلقائي' : 'Default Theme'}
+                  aria-label={isAr ? 'المظهر التلقائي' : 'Default Theme'}
+                >
+                  <Sun className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReaderTheme('sepia')}
+                  className={`min-w-11 min-h-11 flex items-center justify-center rounded-xl cursor-pointer transition-all ${
+                    readerTheme === 'sepia' ? 'bg-solar-gold/30 ring-1 ring-solar-gold/50 shadow-xs' : 'opacity-60 hover:opacity-100'
+                  }`}
+                  title={isAr ? 'ورق المصحف الدافئ (Sepia)' : 'Sepia Paper'}
+                  aria-label={isAr ? 'ورق المصحف الدافئ (Sepia)' : 'Sepia Paper'}
+                >
+                  <Feather className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold-soft" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReaderTheme('dark')}
+                  className={`min-w-11 min-h-11 flex items-center justify-center rounded-xl cursor-pointer transition-all ${
+                    readerTheme === 'dark' ? 'bg-plum-royal text-white ring-1 ring-white/20 shadow-xs' : 'opacity-60 hover:opacity-100'
+                  }`}
+                  title={isAr ? 'المظهر الليلي الهادئ' : 'Night Velvet'}
+                  aria-label={isAr ? 'المظهر الليلي الهادئ' : 'Night Velvet'}
+                >
+                  <Moon className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
           <AnimatePresence mode="wait">
             {activeTab === 'quran' ? (
               <motion.div
@@ -672,53 +663,7 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
             )}
           </AnimatePresence>
         </div>
-
-        {/* ============================================================ */}
-        {/* MODAL FOOTER ACTIONS                                         */}
-        {/* ============================================================ */}
-        <div className="p-4 sm:p-5 border-t flex flex-wrap items-center justify-between gap-3 border-inherit bg-opaline-canvas/80 dark:bg-plum-deep/60 shrink-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              type="button"
-              onClick={handleBookmarkToggle}
-              className={`min-h-[44px] py-2 px-3 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
-                isBookmarked
-                  ? 'bg-solar-gold-soft dark:bg-solar-gold/15 border-solar-gold/40 text-solar-gold-ink dark:text-solar-gold shadow-2xs'
-                  : 'bg-white dark:bg-plum-deep border-plum-border dark:border-white/15 text-zinc-700 dark:text-zinc-300 hover:bg-plum-soft/50 dark:hover:bg-plum-royal/30'
-              }`}
-            >
-              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
-              <span>{isBookmarked ? (isAr ? 'في المفضلة ⭐' : 'Bookmarked') : (isAr ? 'حفظ في المفضلة' : 'Bookmark')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopyText}
-              className="min-h-[44px] py-2 px-3 rounded-xl bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-zinc-700 dark:text-zinc-300 hover:bg-plum-soft/50 dark:hover:bg-plum-royal/30 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ النص والشرح' : 'Copy Text')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleShare}
-              className="min-h-[44px] py-2 px-3 rounded-xl bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-zinc-700 dark:text-zinc-300 hover:bg-plum-soft/50 dark:hover:bg-plum-royal/30 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>{isAr ? 'مشاركة' : 'Share'}</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[44px] py-2.5 px-6 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-jewel/20 active:scale-95 transition-all cursor-pointer"
-          >
-            {isAr ? 'تم التدبر والحمد لله' : 'Done & Close'}
-          </button>
-        </div>
-      </motion.div>
-    </div>
+      </div>
+    </PageScreen>
   );
 };

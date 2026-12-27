@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  X,
   Sparkles,
   BookOpen,
   Check,
@@ -9,6 +8,7 @@ import {
   BookmarkCheck,
   Flame,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import type {
   SpiritualPresetId,
   SpiritualWirdConfig,
@@ -62,8 +62,6 @@ export const WirdCustomizerModal: React.FC<WirdCustomizerModalProps> = ({
   const [newWirdName, setNewWirdName] = useState('');
   const [newWirdPages, setNewWirdPages] = useState(20);
   const [newWirdPoints, setNewWirdPoints] = useState(25);
-
-  if (!isOpen) return null;
 
   const handleSelectPreset = (presetId: SpiritualPresetId) => {
     soundSynth.playTactileClick();
@@ -130,56 +128,48 @@ export const WirdCustomizerModal: React.FC<WirdCustomizerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in">
-      {/* Backdrop - Click outside to close */}
-      <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md cursor-pointer"
-        onClick={() => {
-          soundSynth.playTactileClick();
-          haptic.vibrateLight();
-          onClose();
-        }}
-      />
-      <div className="relative z-10 w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl modal-surface border border-slate-200 dark:border-zinc-800 overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800 shrink-0 bg-gradient-to-r from-emerald-50/50 via-transparent to-amber-50/30 dark:from-emerald-950/20 dark:to-amber-950/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/30 shrink-0">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-zinc-100">
-                  {isAr ? 'تخصيص الورد القرآني والروحي' : 'Custom Spiritual & Quran Wird'}
-                </h2>
-                <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
-                  {isAr ? 'مرونة مطلقة' : 'Flexible'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
-                {isAr
-                  ? 'اختر باقة الورد التي تناسب همتك ويومك (الزهراوان، البقرة، أو ورد مخصص).'
-                  : 'Select your preferred Quran recitation routine or craft your own bespoke wird.'}
-              </p>
-            </div>
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="wird-customizer"
+      title={isAr ? 'تخصيص الورد القرآني والروحي' : 'Custom Spiritual & Quran Wird'}
+      subtitle={isAr ? 'اختر باقة الورد التي تناسب همتك ويومك' : 'Select your preferred Quran recitation routine or craft your own.'}
+      icon={<BookOpen className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-2xl"
+      contentClassName="p-4 sm:p-5 space-y-4"
+      footer={
+        <div dir={isAr ? 'rtl' : 'ltr'} className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+            <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
+            <span>{isAr ? 'يحفظ الورد استمراريتك وشعلتك' : 'Saves your streak & momentum'}</span>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-bold hover:bg-slate-300 transition-colors cursor-pointer"
+            >
+              {isAr ? 'إلغاء' : 'Cancel'}
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              className="min-h-[44px] flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-jewel hover:brightness-110 text-white text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
+            >
+              <Check className="w-4 h-4" />
+              <span>{isAr ? 'اعتماد وحفظ الورد' : 'Save Routine'}</span>
+            </button>
+          </div>
         </div>
-
-        {/* Scrollable Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
-          {/* Presets Grid */}
-          <div className="space-y-2.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 font-mono block">
-              {isAr ? 'اختر نظام الورد المعتمد لديك:' : 'Choose Your Active Routine:'}
-            </label>
+      }
+    >
+      <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-4">
+        {/* Presets Grid */}
+        <div className="space-y-2.5">
+          <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 block">
+            {isAr ? 'اختر نظام الورد المعتمد لديك:' : 'Choose Your Active Routine:'}
+          </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {(
@@ -209,7 +199,7 @@ export const WirdCustomizerModal: React.FC<WirdCustomizerModalProps> = ({
                   >
                     <div>
                       <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="text-xs font-black text-slate-900 dark:text-zinc-100">
+                        <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">
                           {isAr ? preset.titleAr : preset.titleEn}
                         </span>
                         {isSelected && (
@@ -359,34 +349,7 @@ export const WirdCustomizerModal: React.FC<WirdCustomizerModalProps> = ({
               </div>
             </div>
           )}
-        </div>
-
-        {/* Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-zinc-800 shrink-0 flex items-center justify-between bg-slate-50/50 dark:bg-zinc-900/50">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-            <span>{isAr ? 'يحفظ الورد استمراريتك وشعلتك' : 'Saves your streak & momentum'}</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-bold hover:bg-slate-300 transition-colors cursor-pointer"
-            >
-              {isAr ? 'إلغاء' : 'Cancel'}
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-600/30 transition-all active:scale-95 cursor-pointer"
-            >
-              <Check className="w-4 h-4" />
-              <span>{isAr ? 'اعتماد وحفظ الورد' : 'Save Routine'}</span>
-            </button>
-          </div>
-        </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };

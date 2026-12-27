@@ -51,6 +51,8 @@ function useCompactPresentation(): boolean {
   return compact;
 }
 
+export type PageScreenTone = 'light' | 'sanctuary';
+
 export interface PageScreenProps {
   isOpen: boolean;
   onClose: () => void;
@@ -74,6 +76,11 @@ export interface PageScreenProps {
   contentClassName?: string;
   /** Optional ref to the scrolling body (for virtualized lists). */
   bodyRef?: React.Ref<HTMLDivElement>;
+  /**
+   * Surface tone. `light` (default) = opaline canvas; `sanctuary` = deep plum night surface for
+   * immersive pages (sleep, tasbih, chess, dark reader) so body, sticky rows and footer never seam.
+   */
+  tone?: PageScreenTone;
   children: React.ReactNode;
 }
 
@@ -90,6 +97,7 @@ export const PageScreen: React.FC<PageScreenProps> = ({
   desktopMaxWidthClassName = 'max-w-3xl',
   contentClassName = 'p-4 sm:p-6 space-y-4',
   bodyRef,
+  tone = 'light',
   children,
 }) => {
   const reactId = useId();
@@ -128,6 +136,7 @@ export const PageScreen: React.FC<PageScreenProps> = ({
           desktopMaxWidthClassName={desktopMaxWidthClassName}
           contentClassName={contentClassName}
           bodyRef={bodyRef}
+          tone={tone}
         >
           {children}
         </PageScreenBody>
@@ -154,6 +163,7 @@ interface PageScreenBodyProps {
   desktopMaxWidthClassName: string;
   contentClassName: string;
   bodyRef?: React.Ref<HTMLDivElement>;
+  tone: PageScreenTone;
   children: React.ReactNode;
 }
 
@@ -174,6 +184,7 @@ const PageScreenBody: React.FC<PageScreenBodyProps> = ({
   desktopMaxWidthClassName,
   contentClassName,
   bodyRef,
+  tone,
   children,
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -251,6 +262,13 @@ const PageScreenBody: React.FC<PageScreenBodyProps> = ({
   }, []);
 
   const closeLabel = compact ? (isAr ? 'رجوع' : 'Back') : isAr ? 'إغلاق' : 'Close';
+  const isSanctuary = tone === 'sanctuary';
+  const surfaceClass = isSanctuary
+    ? 'bg-plum-deep text-white'
+    : 'bg-opaline-canvas dark:bg-plum-night text-zinc-900 dark:text-zinc-100';
+  const footerSurfaceClass = isSanctuary
+    ? 'bg-plum-deep border-white/10 text-white'
+    : 'bg-white dark:bg-plum-night border-plum-border/80 dark:border-white/10';
 
   const header = (
     <header
@@ -278,7 +296,9 @@ const PageScreenBody: React.FC<PageScreenBodyProps> = ({
         <div className="flex-1 min-w-0 flex items-center gap-2.5">
           {icon && (
             <span
-              className="w-9 h-9 shrink-0 rounded-xl bg-solar-gold/20 border border-solar-gold/30 text-solar-gold-soft flex items-center justify-center text-base"
+              className={`w-9 h-9 shrink-0 rounded-xl bg-solar-gold/20 border border-solar-gold/30 text-solar-gold-soft items-center justify-center text-base ${
+                compact && headerActions ? 'hidden min-[400px]:flex' : 'flex'
+              }`}
               aria-hidden="true"
             >
               {icon}
@@ -312,7 +332,7 @@ const PageScreenBody: React.FC<PageScreenBodyProps> = ({
 
   const footerNode = footer ? (
     <div
-      className={`shrink-0 border-t border-plum-border/80 dark:border-white/10 bg-white/85 dark:bg-zinc-950/90 px-4 pt-3 ${
+      className={`shrink-0 border-t ${footerSurfaceClass} px-4 pt-3 ${
         compact ? 'pb-[calc(env(safe-area-inset-bottom)+0.75rem)]' : 'pb-3'
       }`}
     >
@@ -332,7 +352,8 @@ const PageScreenBody: React.FC<PageScreenBodyProps> = ({
         data-page-screen="true"
         data-no-swipe="true"
         data-testid="page-screen"
-        className="fixed inset-0 z-50 flex flex-col bg-opaline-canvas dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 outline-none"
+        data-page-tone={tone}
+        className={`fixed inset-0 z-50 flex flex-col ${surfaceClass} outline-none`}
         initial={{ opacity: 0, x: pushOffset }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: pushOffset }}
@@ -370,7 +391,10 @@ const PageScreenBody: React.FC<PageScreenBodyProps> = ({
         data-page-screen="true"
         data-no-swipe="true"
         data-testid="page-screen"
-        className={`relative w-full ${desktopMaxWidthClassName} max-h-[90vh] flex flex-col rounded-[28px] overflow-hidden modal-surface border border-plum-border/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100 shadow-[0_28px_80px_-16px_rgba(42,22,51,0.45)] outline-none`}
+        data-page-tone={tone}
+        className={`relative w-full ${desktopMaxWidthClassName} max-h-[90vh] flex flex-col rounded-[28px] overflow-hidden ${
+          isSanctuary ? 'bg-plum-deep text-white border border-white/10' : 'modal-surface border border-plum-border/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100'
+        } shadow-[0_28px_80px_-16px_rgba(42,22,51,0.45)] outline-none`}
         initial={{ opacity: 0, y: 16, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 12, scale: 0.985 }}

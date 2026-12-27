@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  X,
   BookOpen,
   Sparkles,
   CheckCircle2,
@@ -8,6 +7,7 @@ import {
   RotateCcw,
   Compass,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
@@ -48,15 +48,6 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
   useEffect(() => {
     setCompleted(isCompleted);
   }, [isCompleted]);
-
-  // Handle ESC
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   const handleIncrementSalawat = () => {
     soundSynth.playTactileClick();
@@ -103,62 +94,68 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
     } catch {}
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md animate-fade-in"
-      dir={isAr ? 'rtl' : 'ltr'}
-    >
-      <div className="fixed inset-0 cursor-pointer" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-3xl max-h-[92vh] flex flex-col rounded-3xl modal-surface border border-slate-200 dark:border-white/[0.09] overflow-hidden">
-        {/* Top Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between shrink-0 bg-slate-50/80 dark:bg-white/[0.02]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-emerald-600 flex items-center justify-center text-white shadow-md shadow-amber-500/20">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
-                  {isAr ? 'بركة الجمعة' : 'Friday Barakah'}
-                </span>
-                <span className="text-xs text-slate-400 font-mono">110 {isAr ? 'آية' : 'verses'}</span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
-                {isAr ? 'سورة الكهف والصلاة على النبي ﷺ' : 'Surah Al-Kahf & Friday Salawat'}
-              </h2>
-            </div>
-          </div>
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="friday-kahf"
+      title={isAr ? 'سورة الكهف والصلاة على النبي ﷺ' : 'Surah Al-Kahf & Friday Salawat'}
+      subtitle={isAr ? 'بركة الجمعة • 110 آيات' : 'Friday Barakah • 110 verses'}
+      icon={<Sparkles className="w-5 h-5" />}
+      desktopMaxWidthClassName="max-w-3xl"
+      contentClassName="p-4 sm:p-6 space-y-4"
+      headerActions={
+        completed ? (
+          <span className="hidden sm:flex items-center gap-1 text-xs font-bold text-emerald-mist bg-emerald-jewel/35 px-2.5 py-1 rounded-full border border-emerald-jewel/50">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>{isAr ? 'تمت القراءة' : 'Read'}</span>
+          </span>
+        ) : undefined
+      }
+      footer={
+        activeTab === 'reader' ? (
+          <div dir={isAr ? 'rtl' : 'ltr'} className="flex items-center justify-between gap-3">
+            <span className="text-xs text-slate-500 font-mono tabular-nums">
+              {isAr ? 'أجر القراءة: +30 XP في مضمار' : 'Completion reward: +30 XP'}
+            </span>
 
-          <div className="flex items-center gap-2">
-            {completed && (
-              <span className="hidden sm:flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/40">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{isAr ? 'تمت القراءة' : 'Read'}</span>
-              </span>
-            )}
             <button
               type="button"
-              onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              onClick={handleMarkCompleted}
+              disabled={completed}
+              className={`min-h-[44px] flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer ${
+                completed
+                  ? 'bg-emerald-jewel text-white cursor-default opacity-90'
+                  : 'bg-emerald-jewel hover:brightness-110 text-white shadow-emerald-jewel/25'
+              }`}
             >
-              <X className="w-5 h-5" />
+              <CheckCircle2 className="w-4 h-4" />
+              <span>
+                {completed
+                  ? isAr
+                    ? 'تمت القراءة بنجاح ✓'
+                    : 'Completed ✓'
+                  : isAr
+                  ? 'تأكيد إتمام السورة (+30 XP)'
+                  : 'Mark Surah as Read (+30 XP)'}
+              </span>
             </button>
           </div>
-        </div>
-
-        {/* Tab Navigation */}
-        <div className="flex items-center gap-1 p-2 bg-slate-100/80 dark:bg-black/30 border-b border-slate-200/80 dark:border-white/[0.06] shrink-0">
+        ) : undefined
+      }
+    >
+      <div dir={isAr ? 'rtl' : 'ltr'} className="space-y-4">
+        {/* Sticky Tab Navigation */}
+        <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-2 bg-opaline-canvas/95 dark:bg-zinc-950/95 border-b border-plum-border/70 dark:border-white/10 flex items-center gap-1">
           <button
             type="button"
             onClick={() => {
               soundSynth.playTactileClick();
               setActiveTab('reader');
             }}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'reader'
-                ? 'bg-white dark:bg-[#1A1C2E] text-amber-700 dark:text-amber-300 shadow-xs'
+                ? 'bg-white dark:bg-[#1A1C2E] text-solar-gold-ink dark:text-solar-gold shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -172,9 +169,9 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
               soundSynth.playTactileClick();
               setActiveTab('lessons');
             }}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'lessons'
-                ? 'bg-white dark:bg-[#1A1C2E] text-indigo-700 dark:text-indigo-300 shadow-xs'
+                ? 'bg-white dark:bg-[#1A1C2E] text-plum-royal dark:text-solar-gold-soft shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -188,9 +185,9 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
               soundSynth.playTactileClick();
               setActiveTab('salawat');
             }}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer tabular-nums ${
               activeTab === 'salawat'
-                ? 'bg-white dark:bg-[#1A1C2E] text-emerald-700 dark:text-emerald-300 shadow-xs'
+                ? 'bg-white dark:bg-[#1A1C2E] text-emerald-jewel dark:text-emerald-300 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -201,10 +198,10 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
 
         {/* Tab 1: Complete Surah Reader */}
         {activeTab === 'reader' && (
-          <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="space-y-4">
             {/* Font Zoom Controls & Virtues Bar */}
-            <div className="p-3 bg-amber-50/60 dark:bg-amber-950/20 border-b border-amber-200/50 dark:border-amber-900/30 flex items-center justify-between gap-2 shrink-0">
-              <span className="text-[11px] text-amber-900 dark:text-amber-200 font-medium">
+            <div className="p-3.5 rounded-2xl bg-solar-gold-soft/70 dark:bg-solar-gold/10 border border-solar-gold/30 flex items-center justify-between gap-2">
+              <span dir="rtl" lang="ar" className="text-xs text-plum-deep dark:text-solar-gold-soft font-medium leading-[2.2] tashkeel-text">
                 {isAr
                   ? '«مَنْ قَرَأَ سُورَةَ الْكَهْفِ فِي يَوْمِ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»'
                   : '"Whoever reads Surah Al-Kahf on Friday will have a light shining between the two Fridays."'}
@@ -214,74 +211,49 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setFontSize((prev) => Math.max(16, prev - 2))}
-                  className="px-2 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] px-2 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
                   A-
                 </button>
                 <button
                   type="button"
                   onClick={() => setFontSize((prev) => Math.min(32, prev + 2))}
-                  className="px-2 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] px-2 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
                   A+
                 </button>
               </div>
             </div>
 
-            {/* Verses Scroll Area */}
+            {/* Verses Area */}
             <div
               ref={scrollContainerRef}
-              className="flex-1 overflow-y-auto p-5 sm:p-8 space-y-4 scrollbar-thin bg-amber-50/20 dark:bg-black/20"
+              className="p-4 sm:p-7 rounded-3xl space-y-4 bg-solar-gold-soft/25 dark:bg-black/20 border border-solar-gold/20"
               style={{ fontSize: `${fontSize}px` }}
             >
               {/* Basmalah */}
-              <div className="text-center py-4 text-emerald-700 dark:text-emerald-400 font-serif font-black tracking-wide">
+              <div dir="rtl" lang="ar" className="text-center py-4 text-emerald-jewel dark:text-emerald-400 font-quran font-bold leading-[2.2] tashkeel-text">
                 بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
               </div>
 
               {/* Quranic Text Flow */}
-              <div className="leading-[2.4] font-serif text-slate-900 dark:text-zinc-100 text-justify tracking-wide selection:bg-amber-200 dark:selection:bg-amber-900/50">
+              <div dir="rtl" lang="ar" className="leading-[2.4] font-quran text-slate-900 dark:text-zinc-100 text-justify tashkeel-text selection:bg-amber-200 dark:selection:bg-amber-900/50">
                 {SURAH_KAHF_VERSES.map((v) => (
                   <span key={v.number} className="inline">
                     {v.text}{' '}
-                    <span className="inline-flex items-center justify-center w-7 h-7 mx-1 text-xs font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/60 rounded-full border border-amber-300 dark:border-amber-800 align-middle">
+                    <span className="inline-flex items-center justify-center w-7 h-7 mx-1 text-xs font-mono tabular-nums font-bold text-solar-gold-ink dark:text-solar-gold bg-solar-gold-soft dark:bg-amber-950/60 rounded-full border border-solar-gold/40 align-middle">
                       {v.number}
                     </span>{' '}
                   </span>
                 ))}
               </div>
             </div>
-
-            {/* Reader Footer: Mark Complete Action */}
-            <div className="p-4 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-3 shrink-0 bg-slate-50/80 dark:bg-white/[0.02]">
-              <span className="text-xs text-slate-500 font-mono">
-                {isAr ? 'أجر القراءة: +30 XP في مضمار' : 'Completion reward: +30 XP'}
-              </span>
-
-              <button
-                type="button"
-                onClick={handleMarkCompleted}
-                disabled={completed}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer ${
-                  completed
-                    ? 'bg-emerald-600 text-white cursor-default opacity-90'
-                    : 'bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-400 hover:to-emerald-500 text-white shadow-emerald-600/20'
-                }`}
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>
-                  {completed
-                    ? (isAr ? 'تمت القراءة بنجاح ✓' : 'Completed ✓')
-                    : (isAr ? 'تأكيد إتمام السورة (+30 XP)' : 'Mark Surah as Read (+30 XP)')}
-                </span>
-              </button>
-            </div>
           </div>
         )}
 
         {/* Tab 2: The 4 Life Lessons & Executive Leadership */}
         {activeTab === 'lessons' && (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 scrollbar-thin">
+          <div className="space-y-4">
             <div className="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40 text-xs text-indigo-900 dark:text-indigo-200">
               💡 {isAr
                 ? 'سورة الكهف هي درع المسلم ضد فتن الزمان الأربع: فتنة الدين، فتنة المال، فتنة العلم، وفتنة السلطة.'
@@ -328,12 +300,12 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
 
         {/* Tab 3: Salawat Counter */}
         {activeTab === 'salawat' && (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-6">
+          <div className="flex flex-col items-center justify-center py-6 sm:py-10 text-center space-y-6">
             <div className="space-y-2 max-w-md">
-              <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/40">
+              <span className="text-xs font-bold text-emerald-jewel dark:text-emerald-400 bg-emerald-mist dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-jewel/25 dark:border-emerald-800/40">
                 {isAr ? 'سيد الأيام والبركة' : 'Friday Master of Days'}
               </span>
-              <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+              <h3 dir="rtl" lang="ar" className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-[2.2] tashkeel-text">
                 «أَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ يَوْمَ الْجُمُعَةِ وَلَيْلَةَ الْجُمُعَةِ»
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -350,7 +322,7 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
               className="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-xl shadow-emerald-600/30 flex flex-col items-center justify-center gap-1 transition-transform active:scale-90 cursor-pointer border-4 border-white/20 select-none group"
             >
               <Heart className="w-8 h-8 fill-white/80 group-hover:scale-125 transition-transform" />
-              <span className="text-3xl sm:text-4xl font-mono font-black">{salawatCount}</span>
+              <span className="text-3xl sm:text-4xl font-mono tabular-nums font-bold">{salawatCount}</span>
               <span className="text-[11px] font-sans font-bold opacity-90">
                 {isAr ? 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ' : 'Tap to Count'}
               </span>
@@ -365,7 +337,7 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
                 <button
                   type="button"
                   onClick={handleResetSalawat}
-                  className="flex items-center gap-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-3 flex items-center gap-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{isAr ? 'تصفير العداد' : 'Reset'}</span>
@@ -375,6 +347,6 @@ export const FridayKahfModal: React.FC<FridayKahfModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </PageScreen>
   );
 };

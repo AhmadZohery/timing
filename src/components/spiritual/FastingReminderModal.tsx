@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
-  X,
   Calendar,
   CheckCircle2,
   ShieldCheck,
 } from 'lucide-react';
+import { PageScreen } from '../../ui/PageScreen';
 import { soundSynth } from '../../services/soundSynthesizer';
 import { haptic } from '../../services/vibrationService';
 import { awardSpiritualHabitPoints, upsertDailyLog, getBiologicalDate } from '../../utils/gamification';
@@ -94,55 +94,46 @@ export const FastingReminderModal: React.FC<FastingReminderModalProps> = ({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-plum-deep/70 dark:bg-black/80 backdrop-blur-md animate-fade-in"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="سنن الصيام وفضائله"
-        dir="rtl"
-        className="w-full max-w-xl max-h-[92dvh] rounded-[28px] opaline-glass bg-opaline-canvas dark:bg-plum-deep border border-plum-border dark:border-white/15 shadow-2xl flex flex-col overflow-hidden text-start cursor-default animate-scale-in"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="plum-cockpit text-white p-4 sm:p-5 border-0 border-b border-solar-gold/25 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-solar-gold/15 border border-solar-gold/35 text-solar-gold flex items-center justify-center text-xl shrink-0">
-              🌙
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 dir="rtl" lang="ar" className="text-base sm:text-lg font-bold text-white tashkeel-text">
-                  سُنَنُ الصِّيَامِ وَفَضَائِلُهُ الْمُبَارَكَةُ
-                </h3>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-mist text-emerald-jewel">
-                  باب الريان
-                </span>
-              </div>
-              <p dir="rtl" lang="ar" className="text-[11px] text-plum-soft/85 tashkeel-text mt-0.5">
-                «كُلُّ عَمَلِ ابْنِ آدَمَ لَهُ إِلَّا الصِّيَامَ فَإِنَّهُ لِي وَأَنَا أَجْزِي بِهِ»
-              </p>
-            </div>
-          </div>
-
+    <PageScreen
+      isOpen={isOpen}
+      onClose={onClose}
+      pageId="fasting-reminder"
+      title="سنن الصيام وفضائله"
+      subtitle="باب الريان • الإثنين والخميس والأيام البيض"
+      icon="🌙"
+      desktopMaxWidthClassName="max-w-xl"
+      contentClassName="p-4 sm:p-5 space-y-4"
+      footer={
+        <div dir="rtl" className="flex items-center justify-between text-xs text-plum-royal/75 dark:text-zinc-400">
+          <span className="font-semibold">فضل الصيام • مضمار</span>
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق"
-            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="min-h-[44px] px-5 py-2 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:hover:bg-solar-gold/90 text-white dark:text-plum-deep text-xs font-bold transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            إغلاق
           </button>
         </div>
+      }
+    >
+      <div dir="rtl" className="space-y-4 text-start">
+        {/* Hero Card with vocalized Hadith */}
+        <div className="plum-cockpit rounded-3xl p-4 text-white space-y-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 dir="rtl" lang="ar" className="text-sm sm:text-base font-bold text-white leading-[2.2] tashkeel-text">
+              سُنَنُ الصِّيَامِ وَفَضَائِلُهُ الْمُبَارَكَةُ
+            </h3>
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-mist text-emerald-jewel">
+              باب الريان
+            </span>
+          </div>
+          <p dir="rtl" lang="ar" className="text-xs sm:text-sm text-plum-soft/90 leading-[2.2] tashkeel-text font-quran">
+            «كُلُّ عَمَلِ ابْنِ آدَمَ لَهُ إِلَّا الصِّيَامَ فَإِنَّهُ لِي وَأَنَا أَجْزِي بِهِ»
+          </p>
+        </div>
 
-        {/* Content Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 scrollbar-thin">
-          {/* Status / Quick Action Card */}
+        {/* Status / Quick Action Card */}
           <div className="p-4 rounded-[24px] bg-emerald-mist/85 dark:bg-emerald-jewel/15 border border-emerald-jewel/30 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="space-y-0.5">
@@ -286,20 +277,7 @@ export const FastingReminderModal: React.FC<FastingReminderModalProps> = ({
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white/90 dark:bg-plum-deep/95 border-t border-plum-border dark:border-white/10 flex items-center justify-between text-xs text-plum-royal/75 dark:text-zinc-400 shrink-0">
-          <span className="font-semibold">فضل الصيام • مضمار</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[44px] px-5 py-2 rounded-full bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:hover:bg-solar-gold/90 text-white dark:text-plum-deep text-xs font-bold transition-colors cursor-pointer"
-          >
-            إغلاق
-          </button>
-        </div>
       </div>
-    </div>
+    </PageScreen>
   );
 };
