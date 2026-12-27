@@ -117,20 +117,20 @@ export const SmartAmbientNudgeCard: React.FC<SmartAmbientNudgeCardProps> = ({
   const renderCategoryIcon = () => {
     switch (currentNudge.category) {
       case 'focus_optimization':
-        return <Zap className="w-4 h-4 text-sky-500" />;
+        return <Zap className="w-4 h-4 text-solar-gold" aria-hidden="true" />;
       case 'prayer_harmony':
-        return <BookOpen className="w-4 h-4 text-emerald-500" />;
+        return <BookOpen className="w-4 h-4 text-emerald-mist" aria-hidden="true" />;
       case 'recovery_rest':
-        return <Coffee className="w-4 h-4 text-amber-500" />;
+        return <Coffee className="w-4 h-4 text-solar-gold-soft" aria-hidden="true" />;
       default:
-        return <Sparkles className="w-4 h-4 text-indigo-500" />;
+        return <Sparkles className="w-4 h-4 text-solar-gold" aria-hidden="true" />;
     }
   };
 
   return (
     <div
       dir="rtl"
-      className={`relative overflow-hidden rounded-[24px] celestial-obsidian-stage text-white p-3.5 sm:p-4 border border-white/15 shadow-lg transition-all duration-300 animate-fade-in ${className}`}
+      className={`relative overflow-hidden rounded-[24px] plum-cockpit text-white p-3.5 sm:p-4 transition-all duration-300 animate-fade-in ${className}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
         {/* Content Info */}
@@ -141,14 +141,14 @@ export const SmartAmbientNudgeCard: React.FC<SmartAmbientNudgeCardProps> = ({
 
           <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#bce8c2] text-emerald-950">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-solar-gold-soft text-plum-deep">
                 {currentNudge.wittyTag}
               </span>
               <h4 className="text-xs sm:text-sm font-bold text-white truncate">
                 {currentNudge.headline}
               </h4>
             </div>
-            <p className="text-xs text-zinc-300 leading-relaxed max-w-2xl">
+            <p className="text-xs text-white/80 leading-relaxed max-w-2xl">
               {currentNudge.message}
             </p>
           </div>
@@ -160,13 +160,13 @@ export const SmartAmbientNudgeCard: React.FC<SmartAmbientNudgeCardProps> = ({
             <button
               type="button"
               onClick={handleApply}
-              className="px-4 py-2 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-solar-gold hover:brightness-105 text-plum-deep text-xs font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0"
             >
               <span>{currentNudge.actionLabel}</span>
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5 ltr:-scale-x-100" aria-hidden="true" />
             </button>
           ) : isApplied ? (
-            <span className="px-4 py-2 rounded-full bg-[#22c55e] text-zinc-950 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+            <span className="min-h-[44px] px-4 py-2 rounded-full bg-emerald-jewel text-white text-xs font-bold flex items-center gap-1.5">
               <Check className="w-3.5 h-3.5" />
               <span>تم التطبيق بنجاح!</span>
             </span>
@@ -176,9 +176,10 @@ export const SmartAmbientNudgeCard: React.FC<SmartAmbientNudgeCardProps> = ({
             type="button"
             onClick={handleDismiss}
             title="مش وقته (تخطي دون إزعاج)"
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-white/10"
+            aria-label="مش وقته — تخطي الاقتراح"
+            className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white/75 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-white/15"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>

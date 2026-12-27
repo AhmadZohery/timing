@@ -28,20 +28,20 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in transition-colors" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
       {/* Backdrop - Click outside to close */}
       <div
-        className="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm cursor-pointer"
+        className="fixed inset-0 bg-plum-deep/70 backdrop-blur-sm cursor-pointer"
         onClick={onClose}
       />
-      <div className="relative z-10 w-full max-w-md rounded-3xl modal-surface border border-slate-200 dark:border-zinc-800 overflow-hidden flex flex-col">
-        <div className="p-5 celestial-obsidian-stage border-b border-white/10 flex items-center justify-between text-white">
+      <div className="relative z-10 w-full max-w-md rounded-3xl bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 shadow-2xl overflow-hidden flex flex-col">
+        <div className="p-5 plum-cockpit border-b border-white/10 flex items-center justify-between text-white">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0 shadow-inner">
+            <div className="p-2.5 rounded-xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 shrink-0">
               <Command className="w-5 h-5" />
             </div>
             <div>
               <h3 id="shortcuts-modal-title" className="text-base font-bold text-white">
                 {t('shortcuts_modal_title')}
               </h3>
-              <p className="text-xs text-indigo-200 font-medium">
+              <p className="text-xs text-plum-soft/90 font-medium">
                 {t('shortcuts_modal_sub')}
               </p>
             </div>
@@ -49,7 +49,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
 
           <button
             onClick={onClose}
-            className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/10 text-plum-soft hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
             aria-label={t('close')}
           >
             <X className="w-4 h-4" />
@@ -61,14 +61,14 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
             {shortcuts.map((item, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between p-2.5 rounded-xl surface-card-3d text-xs text-slate-700 dark:text-zinc-300"
+                className="flex items-center justify-between p-2.5 rounded-xl opaline-glass text-xs text-zinc-700 dark:text-zinc-200"
               >
                 <span>{item.label}</span>
                 <div className="flex items-center gap-1">
                   {item.keys.map((k, kIdx) => (
                     <kbd
                       key={kIdx}
-                      className="min-w-[24px] px-2 py-1 text-center text-[11px] font-mono font-bold bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md shadow-2xs text-slate-900 dark:text-zinc-100"
+                      className="min-w-[24px] px-2 py-1 text-center text-[11px] font-mono font-bold tabular-nums bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/15 rounded-md shadow-2xs text-plum-deep dark:text-zinc-100"
                     >
                       {k}
                     </kbd>
@@ -78,8 +78,8 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
             ))}
           </div>
 
-          <div className="pt-2 text-center text-[11px] text-slate-400 dark:text-zinc-500 flex items-center justify-center gap-1.5">
-            <Keyboard className="w-3.5 h-3.5" />
+          <div className="pt-2 text-center text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center justify-center gap-1.5">
+            <Keyboard className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border" />
             <span>{isRTL ? 'تعمل الاختصارات فورياً أثناء عدم الكتابة في الحقول' : 'Shortcuts are active when not typing inside input fields'}</span>
           </div>
         </div>

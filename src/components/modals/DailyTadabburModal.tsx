@@ -197,7 +197,7 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
   // Theme container classes
   const themeClasses = {
     default:
-      'modal-surface text-slate-900 dark:text-zinc-100 border-slate-200 dark:border-zinc-800',
+      'modal-surface text-plum-deep dark:text-zinc-100 border-plum-border dark:border-white/10',
     sepia:
       'bg-[#fbf7ee] text-[#2c2214] border-[#e8ddc9]',
     dark:
@@ -205,9 +205,9 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
   }[readerTheme];
 
   const cardSurfaceClasses = {
-    default: 'surface-card-3d',
-    sepia: 'bg-[#f4edd9] border-[#e2d5bd]',
-    dark: 'bg-zinc-900 border-zinc-800',
+    default: 'opaline-glass',
+    sepia: 'bg-[#f4edd9] border border-[#e2d5bd]',
+    dark: 'bg-zinc-900 border border-zinc-800',
   }[readerTheme];
 
   return (
@@ -234,22 +234,22 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
         {/* ============================================================ */}
         {/* MODAL HEADER & CONTROLS                                      */}
         {/* ============================================================ */}
-        <div className="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 celestial-obsidian-stage text-white shrink-0">
+        <div className="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 plum-cockpit text-white shrink-0">
           {/* Title & Badge */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/30 border border-emerald-400/30">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-jewel flex items-center justify-center text-white shadow-md shadow-emerald-jewel/30 border border-emerald-mist/30 shrink-0">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-bold tracking-tight text-white">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-base sm:text-lg font-bold text-white">
                   {isAr ? 'روضة التدبر والحديث النبوي الشريف' : 'Daily Quran & Hadith Sanctuary'}
                 </h2>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-400/30">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-jewel/30 text-emerald-mist font-bold border border-emerald-mist/30">
                   {isAr ? 'مصادر أصلية موثقة' : 'Authentic'}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-0.5 font-medium">
+              <p className="text-xs text-plum-soft/85 mt-0.5 font-medium">
                 {currentItem.dayTitleAr}
               </p>
             </div>
@@ -264,11 +264,11 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                 onClick={handlePrevDay}
                 title={isAr ? 'اليوم السابق' : 'Previous Day'}
                 aria-label={isAr ? 'اليوم السابق' : 'Previous Day'}
-                className="min-w-[38px] min-h-[38px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center p-1.5 rounded-xl hover:bg-white/15 transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-xl hover:bg-white/15 transition-colors cursor-pointer"
               >
                 {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
               </button>
-              <span className="text-xs font-mono font-bold px-2">
+              <span className="text-xs font-mono font-bold px-2 tabular-nums">
                 {isAr ? `يوم #${currentItem.dayNumber}` : `Day #${currentItem.dayNumber}`}
               </span>
               <button
@@ -276,7 +276,7 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                 onClick={handleNextDay}
                 title={isAr ? 'اليوم التالي' : 'Next Day'}
                 aria-label={isAr ? 'اليوم التالي' : 'Next Day'}
-                className="min-w-[38px] min-h-[38px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center p-1.5 rounded-xl hover:bg-white/15 transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-xl hover:bg-white/15 transition-colors cursor-pointer"
               >
                 {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
               </button>
@@ -337,18 +337,18 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                 title={isAr ? 'المظهر التلقائي' : 'Default Theme'}
                 aria-label={isAr ? 'المظهر التلقائي' : 'Default Theme'}
               >
-                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                <Sun className="w-3.5 h-3.5 text-solar-gold" />
               </button>
               <button
                 type="button"
                 onClick={() => setReaderTheme('sepia')}
                 className={`touch-target p-1.5 rounded-xl cursor-pointer transition-all ${
-                  readerTheme === 'sepia' ? 'bg-amber-200/30 text-amber-300 shadow-xs' : 'opacity-60'
+                  readerTheme === 'sepia' ? 'bg-solar-gold/25 text-solar-gold-soft shadow-xs' : 'opacity-60'
                 }`}
                 title={isAr ? 'ورق المصحف الدافئ (Sepia)' : 'Sepia Paper'}
                 aria-label={isAr ? 'ورق المصحف الدافئ (Sepia)' : 'Sepia Paper'}
               >
-                <Feather className="w-3.5 h-3.5 text-amber-300" />
+                <Feather className="w-3.5 h-3.5 text-solar-gold-soft" />
               </button>
               <button
                 type="button"
@@ -359,7 +359,7 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                 title={isAr ? 'المظهر الليلي الهادئ' : 'Night Velvet'}
                 aria-label={isAr ? 'المظهر الليلي الهادئ' : 'Night Velvet'}
               >
-                <Moon className="w-3.5 h-3.5 text-indigo-300" />
+                <Moon className="w-3.5 h-3.5 text-plum-soft" />
               </button>
             </div>
 
@@ -368,7 +368,7 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center p-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors cursor-pointer"
+              className="touch-target w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors cursor-pointer"
               title={isAr ? 'إغلاق' : 'Close'}
             >
               <X className="w-5 h-5" />
@@ -379,8 +379,8 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
         {/* ============================================================ */}
         {/* PRIMARY TAB SWITCHER                                         */}
         {/* ============================================================ */}
-        <div className="px-4 sm:px-6 pt-3 pb-2 border-b border-inherit bg-slate-50/50 dark:bg-zinc-900/50 shrink-0">
-          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-zinc-800/80 border border-slate-300/50 dark:border-zinc-700/50">
+        <div className="px-4 sm:px-6 pt-3 pb-2 border-b border-inherit bg-opaline-canvas/70 dark:bg-plum-deep/50 shrink-0">
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-plum-soft/80 dark:bg-plum-royal/25 border border-plum-border dark:border-white/10">
             <button
               type="button"
               onClick={() => {
@@ -390,11 +390,11 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
               }}
               className={`min-h-[44px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'quran'
-                  ? 'bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-md ring-1 ring-emerald-500/25'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                  ? 'bg-white dark:bg-plum-deep text-emerald-jewel dark:text-emerald-mist shadow-sm ring-1 ring-emerald-jewel/25'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
               }`}
             >
-              <BookMarked className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <BookMarked className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist shrink-0" />
               <span>{isAr ? 'الآية الكريمة وتفسير ابن كثير' : 'Ayah & Tafsir Ibn Kathir'}</span>
             </button>
 
@@ -407,11 +407,11 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
               }}
               className={`min-h-[44px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'hadith'
-                  ? 'bg-white dark:bg-zinc-900 text-teal-700 dark:text-teal-400 shadow-md ring-1 ring-teal-500/25'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                  ? 'bg-white dark:bg-plum-deep text-plum-royal dark:text-solar-gold shadow-sm ring-1 ring-plum-royal/25'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
               }`}
             >
-              <Scroll className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+              <Scroll className="w-4 h-4 text-plum-royal dark:text-solar-gold shrink-0" />
               <span>{isAr ? 'الحديث الشريف وصحيح السنة' : 'Sahih Hadith & Sunnah'}</span>
             </button>
           </div>
@@ -432,15 +432,15 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                 className="space-y-6"
               >
                 {/* Surah Header Banner */}
-                <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bento-3d-mint">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-base sm:text-lg font-bold text-emerald-800 dark:text-emerald-300">
+                    <span className="text-base sm:text-lg font-bold text-emerald-jewel dark:text-emerald-mist">
                       {quran.surahName}
                     </span>
-                    <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-300/40 dark:border-emerald-700/40">
+                    <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-white/80 dark:bg-plum-deep/70 text-emerald-jewel dark:text-emerald-mist border border-emerald-jewel/20 tabular-nums">
                       {quran.ayahRange}
                     </span>
-                    <span className="text-xs px-2.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 font-bold border border-amber-300/40 dark:border-amber-700/40">
+                    <span className="text-xs px-2.5 py-0.5 rounded-lg bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold font-bold border border-solar-gold/25">
                       سورة {quran.revelationType}
                     </span>
                   </div>
@@ -452,33 +452,33 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                       surahName={quran.surahName}
                       variant="compact"
                     />
-                    <span className="text-xs text-slate-500 dark:text-zinc-400 font-mono hidden sm:inline">
+                    <span className="text-xs text-zinc-600 dark:text-zinc-400 font-mono hidden sm:inline tabular-nums">
                       ترتيب السورة: #{quran.surahNumber}
                     </span>
                   </div>
                 </div>
 
                 {/* Sacred Text with Full Tashkeel and Illuminated Frame */}
-                <div className="relative p-6 sm:p-8 rounded-2xl bento-3d-amber">
-                  <IslamicRubElHizb className="absolute top-3.5 start-3.5 w-4 h-4 text-amber-500/50" />
-                  <IslamicRubElHizb className="absolute top-3.5 end-3.5 w-4 h-4 text-amber-500/50" />
+                <div className="relative p-6 sm:p-8 rounded-2xl bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 dark:border-solar-gold/25">
+                  <IslamicRubElHizb className="absolute top-3.5 start-3.5 w-4 h-4 text-solar-gold/70" />
+                  <IslamicRubElHizb className="absolute top-3.5 end-3.5 w-4 h-4 text-solar-gold/70" />
                   <p
                     dir="rtl"
                     lang="ar"
-                    className={`${ayahFontClasses} tashkeel-text text-center font-quran text-slate-950 dark:text-amber-100 font-normal px-2 sm:px-6 select-text`}
+                    className={`${ayahFontClasses} tashkeel-text text-center font-quran text-plum-deep dark:text-solar-gold-soft font-normal px-2 sm:px-6 select-text`}
                   >
                     {quran.arabicText}
                   </p>
-                  <IslamicRubElHizb className="absolute bottom-3.5 start-3.5 w-4 h-4 text-amber-500/50" />
-                  <IslamicRubElHizb className="absolute bottom-3.5 end-3.5 w-4 h-4 text-amber-500/50" />
+                  <IslamicRubElHizb className="absolute bottom-3.5 start-3.5 w-4 h-4 text-solar-gold/70" />
+                  <IslamicRubElHizb className="absolute bottom-3.5 end-3.5 w-4 h-4 text-solar-gold/70" />
                 </div>
 
                 {/* Section 1: معاني المفردات والكلمات */}
                 {quran.wordMeanings.length > 0 && (
-                  <div className={`p-5 rounded-2xl border space-y-3 ${cardSurfaceClasses}`}>
+                  <div className={`p-5 rounded-2xl space-y-3 ${cardSurfaceClasses}`}>
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-4 rounded-full bg-emerald-500" />
-                      <h3 className="text-sm sm:text-base font-black text-slate-950 dark:text-zinc-50">
+                      <div className="w-2 h-4 rounded-full bg-emerald-jewel" />
+                      <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-50">
                         {isAr ? 'معاني الكلمات والمفردات الغريبة' : 'Vocabulary & Word Meanings'}
                       </h3>
                     </div>
@@ -486,12 +486,12 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                       {quran.wordMeanings.map((wm, idx) => (
                         <div
                           key={idx}
-                          className="p-3.5 rounded-xl bg-white/90 dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-700/80 flex items-start gap-2.5 shadow-2xs"
+                          className="p-3.5 rounded-xl bg-white/90 dark:bg-plum-deep/60 border border-plum-border dark:border-white/10 flex items-start gap-2.5 shadow-2xs"
                         >
-                          <span className="font-quran font-bold text-base text-emerald-800 dark:text-emerald-400 shrink-0">
+                          <span className="font-quran font-bold text-base text-emerald-jewel dark:text-emerald-mist shrink-0">
                             {wm.word}:
                           </span>
-                          <span className="text-xs sm:text-sm text-slate-700 dark:text-zinc-300 font-sans font-medium leading-relaxed select-text">
+                          <span className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 font-sans font-medium leading-relaxed select-text">
                             {wm.meaning}
                           </span>
                         </div>
@@ -501,19 +501,19 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                 )}
 
                 {/* Section 2: تفسير الحافظ ابن كثير (رحمه الله) */}
-                <div className={`p-5 rounded-2xl border space-y-3 ${cardSurfaceClasses}`}>
+                <div className={`p-5 rounded-2xl space-y-3 ${cardSurfaceClasses}`}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-4 rounded-full bg-amber-500" />
-                      <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-zinc-100">
+                      <div className="w-2 h-4 rounded-full bg-solar-gold" />
+                      <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                         {isAr ? 'تفسير الحافظ ابن كثير (تفسير القرآن العظيم)' : 'Tafsir Ibn Kathir'}
                       </h3>
                     </div>
-                    <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-500">
+                    <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                       مرجع معتمد
                     </span>
                   </div>
-                  <div className={`text-slate-800 dark:text-zinc-200 font-sans leading-relaxed space-y-3 select-text ${bodyFontClasses}`}>
+                  <div className={`text-zinc-800 dark:text-zinc-200 font-sans leading-relaxed space-y-3 select-text ${bodyFontClasses}`}>
                     {quran.tafsirIbnKathir.split('\n\n').map((paragraph, pIdx) => (
                       <p key={pIdx} className="leading-relaxed">
                         {paragraph}
@@ -524,14 +524,14 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
 
                 {/* Section 3: أسباب النزول (إن وجدت) */}
                 {quran.asbabNuzul && (
-                  <div className={`p-5 rounded-2xl border space-y-3 ${cardSurfaceClasses}`}>
+                  <div className={`p-5 rounded-2xl space-y-3 ${cardSurfaceClasses}`}>
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-4 rounded-full bg-indigo-500" />
-                      <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-zinc-100">
+                      <div className="w-2 h-4 rounded-full bg-plum-royal dark:bg-solar-gold" />
+                      <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                         {isAr ? 'أسباب النزول المعتمدة والصحيحة' : 'Context & Asbab al-Nuzul'}
                       </h3>
                     </div>
-                    <p className={`text-slate-700 dark:text-zinc-300 font-sans leading-relaxed select-text ${bodyFontClasses}`}>
+                    <p className={`text-zinc-700 dark:text-zinc-300 font-sans leading-relaxed select-text ${bodyFontClasses}`}>
                       {quran.asbabNuzul}
                     </p>
                   </div>
@@ -539,20 +539,20 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
 
                 {/* Section 4: ثمرات وتطبيقات عملية بمقتضى الآية */}
                 {quran.practicalTakeaways.length > 0 && (
-                  <div className="p-5 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-3">
+                  <div className="p-5 rounded-2xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30 space-y-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-4 rounded-full bg-emerald-600" />
-                      <h3 className="text-sm sm:text-base font-black text-emerald-900 dark:text-emerald-200">
+                      <div className="w-2 h-4 rounded-full bg-emerald-jewel" />
+                      <h3 className="text-sm sm:text-base font-bold text-emerald-jewel dark:text-emerald-mist">
                         {isAr ? 'فوائد ولطائف وعمل بمقتضى الآيات' : 'Actionable Spiritual Takeaways'}
                       </h3>
                     </div>
                     <ul className="space-y-2 pt-1">
                       {quran.practicalTakeaways.map((takeaway, tIdx) => (
-                        <li key={tIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-zinc-200 font-sans">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                        <li key={tIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-plum-deep dark:text-zinc-200 font-sans">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist shrink-0 mt-0.5" />
                           <span>
                             {tIdx === 0 ? (
-                              <InkHighlight type="underline" color="var(--color-habit-gold, #f59e0b)">
+                              <InkHighlight type="underline" color="var(--color-solar-gold)">
                                 {takeaway}
                               </InkHighlight>
                             ) : (
@@ -566,9 +566,9 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                 )}
 
                 {/* Footer Citation */}
-                <div className="p-3 rounded-xl bg-slate-100/60 dark:bg-zinc-800/40 text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-plum-soft/60 dark:bg-plum-royal/20 text-[11px] text-zinc-600 dark:text-zinc-400 flex items-center justify-between gap-2">
                   <span>📚 {quran.referenceCitation}</span>
-                  <span className="font-mono">اليوم #{currentItem.dayNumber} من مسيرة التدبر</span>
+                  <span className="font-mono tabular-nums">اليوم #{currentItem.dayNumber} من مسيرة التدبر</span>
                 </div>
               </motion.div>
             ) : (
@@ -581,52 +581,52 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                 className="space-y-6"
               >
                 {/* Hadith Header Banner */}
-                <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-base sm:text-lg font-black text-teal-800 dark:text-teal-300">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="text-base sm:text-lg font-bold text-plum-royal dark:text-plum-soft">
                       {hadith.title}
                     </span>
-                    <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200 border border-teal-300/40 dark:border-teal-700/40">
+                    <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-white/80 dark:bg-plum-deep/70 text-plum-royal dark:text-solar-gold border border-plum-border dark:border-white/15">
                       {hadith.sourceBook}
                     </span>
                   </div>
 
-                  <span className="text-xs text-slate-500 dark:text-zinc-400 font-mono">
+                  <span className="text-xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums">
                     حديث رقم: #{hadith.hadithNumber}
                   </span>
                 </div>
 
                 {/* Hadith Matn with Framing */}
-                <div className="relative p-6 sm:p-8 rounded-2xl bg-teal-50/30 dark:bg-zinc-950/80 border border-teal-300/60 dark:border-teal-500/30 shadow-2xs space-y-3">
-                  <div className="text-xs sm:text-sm font-bold text-teal-900 dark:text-teal-300">
+                <div className="relative p-6 sm:p-8 rounded-2xl bg-solar-gold-soft/70 border border-solar-gold/25 dark:bg-solar-gold/10 dark:border-solar-gold/25 shadow-2xs space-y-3">
+                  <div className="text-xs sm:text-sm font-bold text-solar-gold-ink dark:text-solar-gold">
                     عن {hadith.narrator} رضي الله عنه قال: قال رسول الله ﷺ:
                   </div>
                   <p
                     dir="rtl"
                     lang="ar"
-                    className={`${ayahFontClasses} tashkeel-text text-center font-quran text-slate-950 dark:text-teal-50 font-normal px-2 sm:px-6 select-text`}
+                    className={`${ayahFontClasses} tashkeel-text text-center font-quran text-plum-deep dark:text-solar-gold-soft font-normal px-2 sm:px-6 select-text`}
                   >
                     «{hadith.matn}»
                   </p>
-                  <div className="text-xs text-center font-mono text-slate-600 dark:text-zinc-400 pt-2 border-t border-teal-500/20 font-medium">
+                  <div className="text-xs text-center font-mono text-zinc-700 dark:text-zinc-300 pt-2 border-t border-solar-gold/20 font-medium tabular-nums">
                     {hadith.sourceBook} ({hadith.hadithNumber}) — {hadith.chapterName}
                   </div>
                 </div>
 
                 {/* Section 1: شرح الحديث الشريف المعتمد */}
-                <div className={`p-5 rounded-2xl border space-y-3 ${cardSurfaceClasses}`}>
+                <div className={`p-5 rounded-2xl space-y-3 ${cardSurfaceClasses}`}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-4 rounded-full bg-teal-500" />
-                      <h3 className="text-sm sm:text-base font-black text-slate-950 dark:text-zinc-50">
+                      <div className="w-2 h-4 rounded-full bg-plum-royal dark:bg-solar-gold" />
+                      <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-50">
                         {isAr ? 'شرح الحديث النبوي الشريف' : 'Hadith Commentary & Analysis'}
                       </h3>
                     </div>
-                    <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-500">
+                    <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                       فتح الباري / شرح النووي
                     </span>
                   </div>
-                  <div className={`text-slate-800 dark:text-zinc-200 font-sans leading-relaxed space-y-3 select-text ${bodyFontClasses}`}>
+                  <div className={`text-zinc-800 dark:text-zinc-200 font-sans leading-relaxed space-y-3 select-text ${bodyFontClasses}`}>
                     {hadith.sharhSummary.split('\n\n').map((paragraph, pIdx) => (
                       <p key={pIdx} className="leading-relaxed">
                         {paragraph}
@@ -637,20 +637,20 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
 
                 {/* Section 2: هدايات نبوية وتطبيق عملي */}
                 {hadith.practicalTakeaways.length > 0 && (
-                  <div className="p-5 rounded-2xl border border-teal-500/30 bg-teal-50/40 dark:bg-teal-950/20 space-y-3">
+                  <div className="p-5 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-4 rounded-full bg-teal-600" />
-                      <h3 className="text-sm sm:text-base font-black text-teal-900 dark:text-teal-200">
+                      <div className="w-2 h-4 rounded-full bg-emerald-jewel" />
+                      <h3 className="text-sm sm:text-base font-bold text-plum-royal dark:text-plum-soft">
                         {isAr ? 'هدايات الحديث والعمل به في يومك' : 'Prophetic Guidance in Daily Life'}
                       </h3>
                     </div>
                     <ul className="space-y-2 pt-1">
                       {hadith.practicalTakeaways.map((takeaway, tIdx) => (
-                        <li key={tIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-zinc-200 font-sans">
-                          <CheckCircle2 className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
+                        <li key={tIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-plum-deep dark:text-zinc-200 font-sans">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist shrink-0 mt-0.5" />
                           <span>
                             {tIdx === 0 ? (
-                              <InkHighlight type="underline" color="var(--color-habit-gold, #f59e0b)">
+                              <InkHighlight type="underline" color="var(--color-solar-gold)">
                                 {takeaway}
                               </InkHighlight>
                             ) : (
@@ -664,7 +664,7 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
                 )}
 
                 {/* Footer Citation */}
-                <div className="p-3 rounded-xl bg-slate-100/60 dark:bg-zinc-800/40 text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-plum-soft/60 dark:bg-plum-royal/20 text-[11px] text-zinc-600 dark:text-zinc-400 flex items-center justify-between gap-2">
                   <span>📚 {hadith.referenceCitation}</span>
                   <span className="font-mono">سنة صحيحة معتمدة</span>
                 </div>
@@ -676,15 +676,15 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
         {/* ============================================================ */}
         {/* MODAL FOOTER ACTIONS                                         */}
         {/* ============================================================ */}
-        <div className="p-4 sm:p-5 border-t flex flex-wrap items-center justify-between gap-3 border-inherit bg-slate-50/60 dark:bg-zinc-900/60 shrink-0">
-          <div className="flex items-center gap-2">
+        <div className="p-4 sm:p-5 border-t flex flex-wrap items-center justify-between gap-3 border-inherit bg-opaline-canvas/80 dark:bg-plum-deep/60 shrink-0">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
               onClick={handleBookmarkToggle}
-              className={`py-2 px-3 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`min-h-[44px] py-2 px-3 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
                 isBookmarked
-                  ? 'bg-amber-100 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 shadow-2xs'
-                  : 'bg-white dark:bg-zinc-800 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50'
+                  ? 'bg-solar-gold-soft dark:bg-solar-gold/15 border-solar-gold/40 text-solar-gold-ink dark:text-solar-gold shadow-2xs'
+                  : 'bg-white dark:bg-plum-deep border-plum-border dark:border-white/15 text-zinc-700 dark:text-zinc-300 hover:bg-plum-soft/50 dark:hover:bg-plum-royal/30'
               }`}
             >
               <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
@@ -694,16 +694,16 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
             <button
               type="button"
               onClick={handleCopyText}
-              className="py-2 px-3 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              className="min-h-[44px] py-2 px-3 rounded-xl bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-zinc-700 dark:text-zinc-300 hover:bg-plum-soft/50 dark:hover:bg-plum-royal/30 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-mist" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ النص والشرح' : 'Copy Text')}</span>
             </button>
 
             <button
               type="button"
               onClick={handleShare}
-              className="py-2 px-3 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              className="min-h-[44px] py-2 px-3 rounded-xl bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-zinc-700 dark:text-zinc-300 hover:bg-plum-soft/50 dark:hover:bg-plum-royal/30 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
             >
               <Share2 className="w-3.5 h-3.5" />
               <span>{isAr ? 'مشاركة' : 'Share'}</span>
@@ -713,7 +713,7 @@ export const DailyTadabburModal: React.FC<DailyTadabburModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="py-2.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer"
+            className="min-h-[44px] py-2.5 px-6 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-jewel/20 active:scale-95 transition-all cursor-pointer"
           >
             {isAr ? 'تم التدبر والحمد لله' : 'Done & Close'}
           </button>

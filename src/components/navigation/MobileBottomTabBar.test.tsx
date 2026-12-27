@@ -118,7 +118,7 @@ describe('MobileBottomTabBar (4-Tab Obsidian Dock)', () => {
     expect(modalStore.getOverlayStackIds()).toEqual(['mobile-mihrab-sheet']);
 
     const mihrabDialog = Array.from(document.body.querySelectorAll<HTMLElement>('[role="dialog"]')).at(-1);
-    expect(mihrabDialog?.className).toContain('celestial-obsidian-stage');
+    expect(mihrabDialog?.className).toContain('plum-cockpit');
 
     // Click Masma‘ Audio inside Mihrab sheet
     const audioCard = Array.from(mihrabDialog!.querySelectorAll<HTMLButtonElement>('button')).find(

@@ -84,25 +84,25 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in">
       {/* Backdrop - Click outside to close */}
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm cursor-pointer"
+        className="fixed inset-0 bg-plum-deep/75 backdrop-blur-sm cursor-pointer"
         onClick={() => {
           soundSynth.playTactileClick();
           haptic.vibrateLight();
           onClose();
         }}
       />
-      <div className="relative z-10 w-full max-w-2xl rounded-[28px] modal-surface border border-white/15 flex flex-col max-h-[92dvh] overflow-hidden shadow-2xl">
-        {/* Header — Unified Hybrid 3D Celestial Stage */}
-        <div className="celestial-obsidian-stage text-white p-4 sm:p-5 border-b border-white/10 flex items-center justify-between shrink-0">
+      <div className="relative z-10 w-full max-w-2xl rounded-[28px] bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 flex flex-col max-h-[92dvh] overflow-hidden shadow-2xl">
+        {/* Header — Opaline Plum Cockpit */}
+        <div className="plum-cockpit text-white p-4 sm:p-5 border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-300/30 text-amber-300 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-solar-gold/20 border border-solar-gold/35 text-solar-gold flex items-center justify-center shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-bold text-white">
                 ضبط مواعيد العمل والرياضة والروتين اليومي 🧭
               </h2>
-              <p className="text-[11px] text-zinc-300">
+              <p className="text-[11px] text-plum-soft/90">
                 صمّم جدول يومك حسب مواعيد دوامك وراحتك ليتكيف التطبيق معك تلقائياً
               </p>
             </div>
@@ -112,25 +112,25 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="touch-target w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+            className="touch-target min-w-11 min-h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Wizard Steps Indicator */}
-        <div className="px-5 py-2.5 bg-slate-100/60 dark:bg-zinc-800/40 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
-          <span>الخطوة {step} من 5</span>
+        <div className="px-5 py-2.5 bg-plum-soft/60 dark:bg-zinc-900/70 border-b border-plum-border dark:border-white/10 flex items-center justify-between text-[11px] font-bold text-plum-royal dark:text-plum-border shrink-0">
+          <span className="tabular-nums">الخطوة {step} من 5</span>
           <div className="flex items-center gap-1.5">
             {[1, 2, 3, 4, 5].map((s) => (
               <div
                 key={s}
                 className={`h-1.5 rounded-full transition-all ${
                   s === step
-                    ? 'w-6 bg-amber-500'
+                    ? 'w-6 bg-solar-gold'
                     : s < step
-                    ? 'w-3 bg-emerald-500'
-                    : 'w-2 bg-slate-300 dark:bg-zinc-700'
+                    ? 'w-3 bg-emerald-jewel'
+                    : 'w-2 bg-plum-border dark:bg-zinc-700'
                 }`}
               />
             ))}
@@ -143,20 +143,20 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
           {step === 1 && (
             <div className="space-y-4 animate-fade-in">
               <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-plum-deep dark:text-white flex items-center gap-2">
                   <span>1️⃣</span>
                   <span>طبيعة يومك ومواعيد العمل أو الدراسة ⏰</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                   حدد نمطك وساعات دوامك حتى لا يقترح التطبيق وقت الرياضة أثناء انشغالك بالعمل
                 </p>
               </div>
 
               {/* Work Start & End Hours Quick Selector */}
-              <div className="p-4 rounded-2xl bento-3d-sky border border-sky-300/60 dark:border-sky-800/40 space-y-3">
+              <div className="p-4 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-zinc-200 mb-1.5">
+                    <label className="block text-xs font-bold text-plum-deep dark:text-zinc-200 mb-1.5">
                       🌅 بداية العمل / التركيز:
                     </label>
                     <div className="grid grid-cols-4 gap-1.5">
@@ -173,10 +173,10 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                             soundSynth.playTactileClick();
                             setAnswers({ ...answers, workStartHour: opt.h });
                           }}
-                          className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          className={`min-h-[44px] py-2 rounded-xl text-xs font-bold tabular-nums transition-all cursor-pointer ${
                             (answers.workStartHour ?? 9) === opt.h
-                              ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                              : 'bg-white/85 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-sky-200/70 dark:border-zinc-700'
+                              ? 'bg-plum-deep text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                              : 'bg-white/90 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/10'
                           }`}
                         >
                           {opt.label}
@@ -186,7 +186,7 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-zinc-200 mb-1.5">
+                    <label className="block text-xs font-bold text-plum-deep dark:text-zinc-200 mb-1.5">
                       🌇 نهاية ساعات العمل:
                     </label>
                     <div className="grid grid-cols-5 gap-1.5">
@@ -214,10 +214,10 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                               workoutStartHour: nextWorkoutH,
                             });
                           }}
-                          className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          className={`min-h-[44px] py-2 rounded-xl text-xs font-bold tabular-nums transition-all cursor-pointer ${
                             (answers.workEndHour ?? 17) === opt.h
-                              ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                              : 'bg-white/85 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-sky-200/70 dark:border-zinc-700'
+                              ? 'bg-plum-deep text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                              : 'bg-white/90 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/10'
                           }`}
                         >
                           {opt.label}
@@ -292,19 +292,19 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                       }}
                       className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
                         isSelected
-                          ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-500 shadow-sm ring-1 ring-amber-500'
-                          : 'bg-slate-50/70 dark:bg-zinc-800/40 border-slate-200 dark:border-zinc-800 hover:border-slate-300'
+                          ? 'bg-solar-gold-soft dark:bg-solar-gold/10 border-solar-gold/60 shadow-sm ring-1 ring-solar-gold/40'
+                          : 'opaline-glass hover:border-plum-royal/30 dark:hover:border-white/20'
                       }`}
                     >
                       <span className="text-2xl shrink-0">{item.icon}</span>
                       <div className="min-w-0">
                         <div className="flex items-center justify-between">
-                          <h4 className="text-xs font-black text-slate-900 dark:text-white">
+                          <h4 className="text-xs font-bold text-plum-deep dark:text-white">
                             {item.title}
                           </h4>
-                          {isSelected && <Check className="w-4 h-4 text-amber-500 shrink-0" />}
+                          {isSelected && <Check className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />}
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 leading-snug">
                           {item.desc}
                         </p>
                       </div>
@@ -319,11 +319,11 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
           {step === 2 && (
             <div className="space-y-4 animate-fade-in">
               <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-plum-deep dark:text-white flex items-center gap-2">
                   <span>2️⃣</span>
                   <span>المواصلات والتحرك اليومي 🚗</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                   كم دقيقة تستغرق المواصلات يومياً ذهاباً وعودة لمقر العمل أو الدراسة؟
                 </p>
               </div>
@@ -337,24 +337,24 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                   }}
                   className={`p-4 rounded-2xl border text-start transition-all cursor-pointer ${
                     answers.commuteMinutes === 0
-                      ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 ring-1 ring-emerald-500'
-                      : 'bg-slate-50 dark:bg-zinc-800/40 border-slate-200 dark:border-zinc-800'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/15 border-emerald-jewel/40 ring-1 ring-emerald-jewel/35'
+                      : 'opaline-glass hover:border-emerald-jewel/30'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-lg">🏡</span>
-                    {answers.commuteMinutes === 0 && <Check className="w-4 h-4 text-emerald-500" />}
+                    {answers.commuteMinutes === 0 && <Check className="w-4 h-4 text-emerald-jewel dark:text-emerald-300" />}
                   </div>
-                  <h4 className="text-xs font-black text-slate-900 dark:text-white mt-2">
+                  <h4 className="text-xs font-bold text-plum-deep dark:text-white mt-2">
                     أعمل / أدرس من المنزل (0 دقيقة مواصلات)
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
                     لا يوجد هدر في الطريق، واستثمار كامل لوقت الصباح في الورد والسكينة
                   </p>
                 </button>
 
-                <div className="p-4 rounded-2xl border bg-slate-50 dark:bg-zinc-800/40 border-slate-200 dark:border-zinc-800 space-y-2.5">
-                  <span className="text-xs font-bold text-slate-700 dark:text-zinc-300 block">
+                <div className="p-4 rounded-2xl opaline-glass space-y-2.5">
+                  <span className="text-xs font-bold text-plum-deep dark:text-zinc-200 block">
                     لدي مواصلات، وأستغرق تقريباً:
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -366,10 +366,10 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                           soundSynth.playTactileClick();
                           setAnswers({ ...answers, commuteMinutes: mins });
                         }}
-                        className={`py-2 px-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                        className={`min-h-[44px] py-2 px-2.5 rounded-xl text-xs font-bold tabular-nums transition-all cursor-pointer ${
                           answers.commuteMinutes === mins
-                            ? 'bg-amber-500 text-slate-950 shadow-sm'
-                            : 'bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700'
+                            ? 'bg-solar-gold text-plum-deep shadow-sm'
+                            : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/10'
                         }`}
                       >
                         {mins} دقيقة
@@ -385,11 +385,11 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
           {step === 3 && (
             <div className="space-y-4 animate-fade-in">
               <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-plum-deep dark:text-white flex items-center gap-2">
                   <span>3️⃣</span>
                   <span>الطبخ وإعداد الطعام والوجبات 🍳</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                   هل تطبخين/تطبخ بنفسك وما هو الوقت المناسب لإدراجه ضمن محطاتك؟
                 </p>
               </div>
@@ -403,15 +403,15 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                   }}
                   className={`p-4 rounded-2xl border text-start transition-all cursor-pointer ${
                     !answers.cooksFood
-                      ? 'bg-slate-100 dark:bg-zinc-800 border-slate-400 ring-1 ring-slate-400'
-                      : 'bg-slate-50 dark:bg-zinc-800/40 border-slate-200 dark:border-zinc-800'
+                      ? 'bg-plum-soft dark:bg-plum-royal/25 border-plum-royal/40 ring-1 ring-plum-royal/30'
+                      : 'opaline-glass hover:border-plum-royal/30'
                   }`}
                 >
                   <span className="text-lg">🚫</span>
-                  <h4 className="text-xs font-black text-slate-900 dark:text-white mt-2">
+                  <h4 className="text-xs font-bold text-plum-deep dark:text-white mt-2">
                     لست مسؤولاً عن الطبخ / وجبات جاهزة
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
                     لن يتم حجز محطة زمنية مخصصة للطهي في جدولك
                   </p>
                 </button>
@@ -424,24 +424,24 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                   }}
                   className={`p-4 rounded-2xl border text-start transition-all cursor-pointer ${
                     answers.cooksFood
-                      ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 ring-1 ring-rose-500'
-                      : 'bg-slate-50 dark:bg-zinc-800/40 border-slate-200 dark:border-zinc-800'
+                      ? 'bg-plum-soft dark:bg-plum-royal/25 border-plum-royal/60 ring-1 ring-plum-royal/40'
+                      : 'opaline-glass hover:border-plum-royal/30'
                   }`}
                 >
                   <span className="text-lg">🍲</span>
-                  <h4 className="text-xs font-black text-slate-900 dark:text-white mt-2">
+                  <h4 className="text-xs font-bold text-plum-deep dark:text-white mt-2">
                     نعم، أطبخ الوجبات وأريد إدراجها بجدولي
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
                     تخصيص وقت محدد مع تشغيل أذكار الطهي والسكينة الأسرية
                   </p>
                 </button>
               </div>
 
               {answers.cooksFood && (
-                <div className="p-4 rounded-2xl bg-rose-500/5 border border-rose-500/20 space-y-3 pt-4">
+                <div className="p-4 rounded-2xl bg-plum-soft/60 dark:bg-plum-royal/15 border border-plum-border dark:border-white/10 space-y-3 pt-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+                    <label className="block text-xs font-bold text-plum-deep dark:text-zinc-200 mb-1.5">
                       فترة الطهي المفضلة:
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -455,10 +455,10 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                           key={w.id}
                           type="button"
                           onClick={() => setAnswers({ ...answers, cookingWindow: w.id as any })}
-                          className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold tabular-nums transition-all cursor-pointer ${
                             answers.cookingWindow === w.id
-                              ? 'bg-rose-600 text-white shadow-xs'
-                              : 'bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700'
+                              ? 'bg-plum-royal text-white shadow-xs dark:bg-solar-gold dark:text-plum-deep'
+                              : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/10'
                           }`}
                         >
                           {w.label}
@@ -468,7 +468,7 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+                    <label className="block text-xs font-bold text-plum-deep dark:text-zinc-200 mb-1.5">
                       المدة التقريبية لإعداد الطعام:
                     </label>
                     <div className="flex items-center gap-2">
@@ -477,10 +477,10 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                           key={d}
                           type="button"
                           onClick={() => setAnswers({ ...answers, cookingMinutes: d })}
-                          className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          className={`flex-1 min-h-[44px] py-1.5 rounded-xl text-xs font-bold tabular-nums transition-all cursor-pointer ${
                             answers.cookingMinutes === d
-                              ? 'bg-rose-600 text-white'
-                              : 'bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700'
+                              ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep'
+                              : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/10'
                           }`}
                         >
                           {d} دقيقة
@@ -497,11 +497,11 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
           {step === 4 && (
             <div className="space-y-4 animate-fade-in">
               <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-plum-deep dark:text-white flex items-center gap-2">
                   <span>4️⃣</span>
                   <span>النشاط البدني والرياضة 🏋️</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                   اختر ما يناسب صحتك ورغبتك (بدون أي إجبار على الجيم!)
                 </p>
               </div>
@@ -552,19 +552,19 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                       }}
                       className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
                         isSelected
-                          ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-500 ring-1 ring-purple-500'
-                          : 'bg-slate-50/70 dark:bg-zinc-800/40 border-slate-200 dark:border-zinc-800 hover:border-slate-300'
+                          ? 'bg-plum-soft dark:bg-plum-royal/25 border-plum-royal ring-1 ring-plum-royal/40'
+                          : 'opaline-glass hover:border-plum-royal/30 dark:hover:border-white/20'
                       }`}
                     >
                       <span className="text-2xl shrink-0">{item.icon}</span>
                       <div className="min-w-0">
                         <div className="flex items-center justify-between">
-                          <h4 className="text-xs font-black text-slate-900 dark:text-white">
+                          <h4 className="text-xs font-bold text-plum-deep dark:text-white">
                             {item.title}
                           </h4>
-                          {isSelected && <Check className="w-4 h-4 text-purple-500 shrink-0" />}
+                          {isSelected && <Check className="w-4 h-4 text-plum-royal dark:text-plum-border shrink-0" />}
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 leading-snug">
                           {item.desc}
                         </p>
                       </div>
@@ -574,8 +574,8 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
               </div>
 
               {answers.workoutPreference !== 'none_rest' && (
-                <div className="p-4 rounded-2xl bento-3d-amber border border-amber-300/60 dark:border-amber-800/40 space-y-2.5">
-                  <label className="block text-xs font-bold text-slate-900 dark:text-amber-100">
+                <div className="p-4 rounded-2xl bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 space-y-2.5">
+                  <label className="block text-xs font-bold text-plum-deep dark:text-solar-gold">
                     ⏰ ما هو الموعد المناسب لرياضتك اليومية؟ (خارج ساعات عملك)
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -592,10 +592,10 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                           soundSynth.playTactileClick();
                           setAnswers({ ...answers, workoutStartHour: opt.h });
                         }}
-                        className={`py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[44px] py-2 px-2.5 rounded-xl text-xs font-bold tabular-nums transition-all cursor-pointer ${
                           (answers.workoutStartHour ?? 18) === opt.h
-                            ? 'bg-[#141517] text-white dark:bg-white dark:text-zinc-950 shadow-xs'
-                            : 'bg-white/85 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-amber-200/70 dark:border-zinc-700'
+                            ? 'bg-plum-deep text-white dark:bg-solar-gold dark:text-plum-deep shadow-xs'
+                            : 'bg-white/90 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-solar-gold/25 dark:border-white/10'
                         }`}
                       >
                         {opt.label}
@@ -611,24 +611,24 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
           {step === 5 && (
             <div className="space-y-5 animate-fade-in">
               <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-plum-deep dark:text-white flex items-center gap-2">
                   <span>5️⃣</span>
                   <span>المقترح الذكي لوقت الاستيقاظ والروتين 🌅</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                   محسوب بالذكاء الاصطناعي بناءً على صلاة الفجر ومواعيدك ومواصلاتك
                 </p>
               </div>
 
               {/* Wakeup Mode Toggle */}
-              <div className="p-3 rounded-2xl bg-slate-100 dark:bg-zinc-800/60 flex items-center gap-2">
+              <div className="p-2.5 rounded-2xl bg-plum-soft/70 dark:bg-zinc-900 border border-plum-border dark:border-white/10 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setAnswers({ ...answers, autoSuggestWakeup: true })}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                  className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     answers.autoSuggestWakeup
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-slate-600 dark:text-zinc-400'
+                      ? 'bg-emerald-jewel text-white shadow-xs'
+                      : 'text-zinc-600 dark:text-zinc-400'
                   }`}
                 >
                   ✨ اقتراح وقت الاستيقاظ آلياً (موصى به)
@@ -636,10 +636,10 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                 <button
                   type="button"
                   onClick={() => setAnswers({ ...answers, autoSuggestWakeup: false })}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                  className={`flex-1 min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     !answers.autoSuggestWakeup
-                      ? 'bg-amber-600 text-white shadow-xs'
-                      : 'text-slate-600 dark:text-zinc-400'
+                      ? 'bg-solar-gold text-plum-deep shadow-xs'
+                      : 'text-zinc-600 dark:text-zinc-400'
                   }`}
                 >
                   ⏰ تحديد وقت يدوي
@@ -647,36 +647,36 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
               </div>
 
               {!answers.autoSuggestWakeup && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                <div className="p-3.5 rounded-2xl bg-solar-gold-soft dark:bg-solar-gold/10 border border-solar-gold/25 flex items-center justify-between">
+                  <span className="text-xs font-bold text-solar-gold-ink dark:text-solar-gold">
                     وقت الاستيقاظ المفضل:
                   </span>
                   <input
                     type="time"
                     value={answers.customWakeupTime || '05:00'}
                     onChange={(e) => setAnswers({ ...answers, customWakeupTime: e.target.value })}
-                    className="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-amber-400 font-mono font-bold text-xs"
+                    className="min-h-[44px] px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-solar-gold/50 font-mono font-bold tabular-nums text-xs text-plum-deep dark:text-zinc-100"
                   />
                 </div>
               )}
 
               {/* Recommendation Card */}
-              <div className="p-5 rounded-3xl bg-linear-to-br from-emerald-500/10 via-teal-500/5 to-slate-900/5 dark:to-zinc-900/40 border border-emerald-500/30 space-y-4">
-                <div className="flex items-center justify-between border-b border-emerald-500/20 pb-3">
+              <div className="p-5 rounded-3xl bg-emerald-mist dark:bg-emerald-jewel/15 border border-emerald-jewel/20 space-y-4">
+                <div className="flex items-center justify-between border-b border-emerald-jewel/20 pb-3">
                   <div className="flex items-center gap-2">
                     <span className="text-xl">🎯</span>
                     <div>
-                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block uppercase">
+                      <span className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-300 block">
                         الخطة الزمنية المقترحة
                       </span>
-                      <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                      <h4 className="text-sm font-bold text-plum-deep dark:text-white tabular-nums">
                         استيقاظ مثالي: {scheduleRec.suggestedWakeupTime} ص • نوم مستهدف:{' '}
                         {scheduleRec.suggestedBedtime} م
                       </h4>
                     </div>
                   </div>
 
-                  <span className="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-jewel/15 text-emerald-jewel dark:text-emerald-200">
                     {scheduleRec.matchedPersona === 'homemaker_family'
                       ? '🌸 ربة منزل'
                       : scheduleRec.matchedPersona === 'remote_teacher_flexible'
@@ -691,23 +691,23 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-600 dark:text-zinc-300 space-y-2">
+                <div className="text-xs text-zinc-700 dark:text-zinc-200 space-y-2">
                   <div className="flex items-center gap-2">
-                    <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                    <Sun className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                     <span>{scheduleRec.fajrSyncNote}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Car className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                    <Car className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border shrink-0" />
                     <span>{scheduleRec.commuteSummary}</span>
                   </div>
                   {scheduleRec.cookingSummary && (
                     <div className="flex items-center gap-2">
-                      <Utensils className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                      <Utensils className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border shrink-0" />
                       <span>{scheduleRec.cookingSummary}</span>
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <Dumbbell className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                    <Dumbbell className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border shrink-0" />
                     <span>النشاط: {scheduleRec.workoutSummary}</span>
                   </div>
                 </div>
@@ -717,7 +717,7 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
         </div>
 
         {/* Wizard Footer Controls */}
-        <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between bg-slate-50/50 dark:bg-zinc-900/50 shrink-0">
+        <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-plum-border dark:border-white/10 flex items-center justify-between bg-plum-soft/40 dark:bg-zinc-900/60 shrink-0">
           {step > 1 ? (
             <button
               type="button"
@@ -725,7 +725,7 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                 soundSynth.playTactileClick();
                 setStep(step - 1);
               }}
-              className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-slate-600 dark:text-zinc-300 text-xs font-bold hover:bg-slate-200 dark:hover:bg-zinc-800 cursor-pointer"
+              className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl text-plum-deep dark:text-zinc-200 text-xs font-bold hover:bg-plum-soft dark:hover:bg-zinc-800 cursor-pointer"
             >
               <ArrowRight className="w-4 h-4" />
               <span>السابق</span>
@@ -741,7 +741,7 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
                 soundSynth.playTactileClick();
                 setStep(step + 1);
               }}
-              className="min-h-[44px] flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-black shadow-md shadow-amber-500/20 cursor-pointer"
+              className="min-h-[44px] flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-solar-gold hover:bg-solar-gold/90 active:scale-95 text-plum-deep text-xs font-bold shadow-md cursor-pointer"
             >
               <span>التالي</span>
               <ArrowLeft className="w-4 h-4" />
@@ -750,7 +750,7 @@ export const SmartRoutineWizardModal: React.FC<SmartRoutineWizardModalProps> = (
             <button
               type="button"
               onClick={handleApplySchedule}
-              className="min-h-[44px] flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-black shadow-lg shadow-emerald-600/30 cursor-pointer"
+              className="min-h-[44px] flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 active:scale-95 text-white text-xs font-bold shadow-lg cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>اعتماد وتطبيق هذا الروتين فوراً ✅</span>

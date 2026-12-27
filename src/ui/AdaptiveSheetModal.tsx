@@ -311,8 +311,8 @@ const DesktopDialogBody: React.FC<DesktopDialogBodyProps> = ({
 
   const isObsidian = variant === 'obsidian';
   const surfaceClass = isObsidian
-    ? 'celestial-obsidian-stage border border-white/15 text-white'
-    : 'modal-surface border border-zinc-200/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100';
+    ? 'plum-cockpit border border-solar-gold/20 text-white'
+    : 'modal-surface border border-plum-border/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100';
 
   const closeBtnClass = isObsidian
     ? 'bg-white/10 hover:bg-white/20 text-zinc-100 border border-white/15'

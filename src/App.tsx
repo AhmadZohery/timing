@@ -1158,7 +1158,7 @@ export function App() {
             <section className="hidden lg:block lg:col-span-4 xl:col-span-3">
               <Suspense
                 fallback={
-                  <div className="h-72 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+                  <div className="h-72 rounded-[24px] opaline-glass dark:border-white/10 motion-safe:animate-pulse" />
                 }
               >
                 <CompanionSidebar
@@ -1248,7 +1248,7 @@ export function App() {
             <div className="p-4 overflow-y-auto overscroll-contain space-y-4">
               <Suspense
                 fallback={
-                  <div className="h-64 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 motion-safe:animate-pulse" />
+                  <div className="h-64 rounded-[24px] opaline-glass dark:border-white/10 motion-safe:animate-pulse" />
                 }
               >
                 <CompanionSidebar
@@ -1397,8 +1397,8 @@ export function App() {
         <Suspense
           fallback={
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs animate-fade-in">
-              <div className="px-5 py-3.5 rounded-2xl celestial-obsidian-stage text-white border border-white/15 shadow-2xl flex items-center gap-3 text-xs font-bold">
-                <span className="w-4 h-4 rounded-full border-2 border-[#bce8c2] border-t-transparent animate-spin" />
+              <div className="px-5 py-3.5 rounded-2xl plum-cockpit text-white flex items-center gap-3 text-xs font-bold">
+                <span className="w-4 h-4 rounded-full border-2 border-solar-gold border-t-transparent motion-safe:animate-spin" aria-hidden="true" />
                 <span>{language === 'ar' ? 'جاري فتح النافذة...' : 'Opening window...'}</span>
               </div>
             </div>

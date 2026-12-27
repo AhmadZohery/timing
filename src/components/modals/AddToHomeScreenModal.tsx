@@ -43,25 +43,25 @@ export const AddToHomeScreenModal: React.FC<AddToHomeScreenModalProps> = ({
     >
       {/* Backdrop - Click outside to close */}
       <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-sm cursor-pointer"
+        className="fixed inset-0 bg-plum-deep/70 backdrop-blur-sm cursor-pointer"
         onClick={onClose}
       />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden transition-all max-h-[88dvh] flex flex-col animate-scale-in"
+        className="relative z-10 w-full max-w-md bg-opaline-canvas dark:bg-zinc-950 rounded-3xl shadow-2xl border border-plum-border dark:border-white/10 overflow-hidden transition-all max-h-[88dvh] flex flex-col animate-scale-in"
         dir="rtl"
       >
-        {/* Celestial Obsidian 3D Header */}
-        <div className="celestial-obsidian-stage px-6 pt-5 pb-6 text-white relative shrink-0">
+        {/* Opaline Plum Cockpit Header */}
+        <div className="plum-cockpit px-6 pt-5 pb-6 text-white relative shrink-0 border-b border-white/10">
           <div className="flex items-center justify-between mb-4">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-[11px] font-bold text-amber-300">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-solar-gold/20 border border-solar-gold/35 text-[11px] font-semibold text-solar-gold">
               <Sparkles className="w-3.5 h-3.5" />
               تثبيت أيقونة الموبايل الدائمة
             </span>
             <button
               type="button"
               onClick={onClose}
-              className="touch-target p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="touch-target min-w-11 min-h-11 flex items-center justify-center p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-plum-soft hover:text-white transition-colors cursor-pointer"
               title="إغلاق"
               aria-label="إغلاق"
             >
@@ -73,13 +73,13 @@ export const AddToHomeScreenModal: React.FC<AddToHomeScreenModalProps> = ({
             <img
               src="./favicon.svg?v=20261020"
               alt="مِضمار"
-              className="w-14 h-14 rounded-2xl shadow-lg shadow-emerald-950/50 border border-amber-400/35 shrink-0"
+              className="w-14 h-14 rounded-2xl shadow-lg border border-solar-gold/40 shrink-0"
             />
             <div>
-              <h3 className="text-lg font-black text-white leading-tight">
+              <h3 className="text-lg font-bold text-white leading-normal">
                 ثبّت تطبيق «مِضمار» على هاتفك
               </h3>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+              <p className="text-xs text-plum-soft/90 mt-1 leading-relaxed">
                 افتح مِضمار بضغطة واحدة من شاشة هاتفك الرئيسية (أيقونة فورية أو ملف APK مستقل قابل للتحديث دائماً).
               </p>
             </div>
@@ -93,7 +93,7 @@ export const AddToHomeScreenModal: React.FC<AddToHomeScreenModalProps> = ({
             <button
               type="button"
               onClick={handleInstallClick}
-              className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 text-sm transition-all transform active:scale-98 cursor-pointer"
+              className="w-full min-h-[44px] py-3.5 px-4 bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm transition-all transform active:scale-98 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>📲 تثبيت الأيقونة الذكية فوراً (تتحدث تلقائياً)</span>
@@ -106,13 +106,13 @@ export const AddToHomeScreenModal: React.FC<AddToHomeScreenModalProps> = ({
               href="https://github.com/AhmadZohery/timing/releases/download/latest/midmar-lifeos.apk"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3.5 px-4 bg-[#141517] hover:bg-zinc-800 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-bold rounded-2xl shadow-md flex items-center justify-between gap-2 text-xs sm:text-sm transition-all active:scale-98 cursor-pointer"
+              className="w-full min-h-[44px] py-3.5 px-4 bg-plum-deep hover:bg-plum-royal dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 text-solar-gold border border-solar-gold/40 font-bold rounded-2xl shadow-md flex items-center justify-between gap-2 text-xs sm:text-sm transition-all active:scale-98 cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                <Download className="w-4 h-4 text-amber-400 shrink-0" />
+                <Download className="w-4 h-4 text-solar-gold shrink-0" />
                 <span>📦 تحميل / تحديث ملف الأندرويد المباشر (APK)</span>
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-black shrink-0">
+              <span className="px-2.5 py-0.5 rounded-full bg-solar-gold text-plum-deep text-[11px] font-bold shrink-0">
                 APK رسمي
               </span>
             </a>
@@ -120,47 +120,47 @@ export const AddToHomeScreenModal: React.FC<AddToHomeScreenModalProps> = ({
 
           {/* Step-by-Step Instructions for iOS or Android */}
           {pwaState.isIos ? (
-            <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-4 space-y-3">
-              <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold text-sm">
-                <Smartphone className="w-4 h-4 text-amber-600" />
+            <div className="bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 rounded-2xl p-4 space-y-3">
+              <div className="flex items-center gap-2 text-solar-gold-ink dark:text-solar-gold font-bold text-sm">
+                <Smartphone className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
                 <span>خطوتان سريعتان في متصفح Safari (آيفون):</span>
               </div>
-              <div className="space-y-2.5 text-xs text-amber-800 dark:text-amber-300">
-                <div className="flex items-start gap-2.5 bg-white/70 dark:bg-slate-900/60 p-2.5 rounded-xl border border-amber-100 dark:border-amber-900/40">
-                  <span className="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+              <div className="space-y-2.5 text-xs text-zinc-800 dark:text-zinc-200">
+                <div className="flex items-start gap-2.5 opaline-glass p-2.5 rounded-xl">
+                  <span className="w-5 h-5 rounded-full bg-solar-gold text-plum-deep flex items-center justify-center text-xs font-bold tabular-nums shrink-0 mt-0.5">1</span>
                   <div>
-                    اضغط على زر المشاركة <Share className="inline w-3.5 h-3.5 mx-1 text-sky-600" /> في شريط سفاري السفلي.
+                    اضغط على زر المشاركة <Share className="inline w-3.5 h-3.5 mx-1 text-plum-royal dark:text-plum-border" /> في شريط سفاري السفلي.
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5 bg-white/70 dark:bg-slate-900/60 p-2.5 rounded-xl border border-amber-100 dark:border-amber-900/40">
-                  <span className="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                <div className="flex items-start gap-2.5 opaline-glass p-2.5 rounded-xl">
+                  <span className="w-5 h-5 rounded-full bg-solar-gold text-plum-deep flex items-center justify-center text-xs font-bold tabular-nums shrink-0 mt-0.5">2</span>
                   <div>
-                    مرر لأسفل القائمة واضغط على <span className="font-bold underline text-amber-900 dark:text-amber-200">«إضافة إلى الصفحة الرئيسية» (Add to Home Screen)</span> <PlusSquare className="inline w-3.5 h-3.5 mx-1 text-slate-700 dark:text-slate-300" />.
+                    مرر لأسفل القائمة واضغط على <span className="font-bold underline text-solar-gold-ink dark:text-solar-gold">«إضافة إلى الصفحة الرئيسية» (Add to Home Screen)</span> <PlusSquare className="inline w-3.5 h-3.5 mx-1 text-zinc-700 dark:text-zinc-300" />.
                   </div>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4 space-y-3">
-              <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200 font-bold text-xs sm:text-sm">
-                <Smartphone className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div className="bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 rounded-2xl p-4 space-y-3">
+              <div className="flex items-center gap-2 text-emerald-jewel dark:text-emerald-300 font-bold text-xs sm:text-sm">
+                <Smartphone className="w-4 h-4 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                 <span>
                   {pwaState.isInstallable
                     ? 'أو ثبّت الأيقونة يدوياً من قائمة المتصفح:'
                     : 'خطوتان سريعتان لتثبيت الأيقونة على شاشة هاتفك (أندرويد / Chrome):'}
                 </span>
               </div>
-              <div className="space-y-2.5 text-xs text-emerald-900 dark:text-emerald-200">
-                <div className="flex items-start gap-2.5 bg-white/80 dark:bg-slate-900/70 p-2.5 rounded-xl border border-emerald-200/70 dark:border-emerald-800/50">
-                  <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+              <div className="space-y-2.5 text-xs text-zinc-800 dark:text-zinc-200">
+                <div className="flex items-start gap-2.5 opaline-glass p-2.5 rounded-xl">
+                  <span className="w-5 h-5 rounded-full bg-emerald-jewel text-white flex items-center justify-center text-xs font-bold tabular-nums shrink-0 mt-0.5">1</span>
                   <div>
-                    اضغط على أيقونة القائمة <MoreVertical className="inline w-3.5 h-3.5 mx-0.5 text-emerald-600 dark:text-emerald-400" /> <span className="font-bold">(الثلاث نقاط أعلى المتصفح)</span>.
+                    اضغط على أيقونة القائمة <MoreVertical className="inline w-3.5 h-3.5 mx-0.5 text-emerald-jewel dark:text-emerald-300" /> <span className="font-bold">(الثلاث نقاط أعلى المتصفح)</span>.
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5 bg-white/80 dark:bg-slate-900/70 p-2.5 rounded-xl border border-emerald-200/70 dark:border-emerald-800/50">
-                  <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                <div className="flex items-start gap-2.5 opaline-glass p-2.5 rounded-xl">
+                  <span className="w-5 h-5 rounded-full bg-emerald-jewel text-white flex items-center justify-center text-xs font-bold tabular-nums shrink-0 mt-0.5">2</span>
                   <div>
-                    اختر <span className="font-bold underline text-emerald-700 dark:text-emerald-300">«تثبيت التطبيق» (Install app)</span> أو <span className="font-bold underline text-emerald-700 dark:text-emerald-300">«الإضافة إلى الشاشة الرئيسية» (Add to Home screen)</span>.
+                    اختر <span className="font-bold underline text-emerald-jewel dark:text-emerald-300">«تثبيت التطبيق» (Install app)</span> أو <span className="font-bold underline text-emerald-jewel dark:text-emerald-300">«الإضافة إلى الشاشة الرئيسية» (Add to Home screen)</span>.
                   </div>
                 </div>
               </div>
@@ -168,20 +168,20 @@ export const AddToHomeScreenModal: React.FC<AddToHomeScreenModalProps> = ({
           )}
 
           {/* Action Buttons: Never Ask Again / Dismiss */}
-          <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <div className="space-y-2 pt-1 border-t border-plum-border dark:border-white/10">
             <button
               type="button"
               onClick={handleAlreadyInstalled}
-              className="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300" />
               <span>لدي الأيقونة بالفعل على الشاشة</span>
             </button>
 
             <button
               type="button"
               onClick={handleDismissLater}
-              className="w-full py-2 px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-xs font-medium transition-colors cursor-pointer"
+              className="w-full min-h-[44px] py-2 px-3 text-zinc-500 hover:text-plum-royal dark:text-zinc-400 dark:hover:text-zinc-200 text-xs font-medium transition-colors cursor-pointer"
             >
               تذكيري لاحقاً
             </button>

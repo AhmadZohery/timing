@@ -190,18 +190,18 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
           onClose();
         }}
       />
-      <div className="relative z-10 w-full max-w-4xl xl:max-w-5xl rounded-3xl modal-surface border border-slate-200 dark:border-zinc-800 max-h-[92dvh] overflow-hidden flex flex-col">
+      <div className="relative z-10 w-full max-w-4xl xl:max-w-5xl rounded-3xl modal-surface border border-plum-border dark:border-white/10 max-h-[92dvh] overflow-hidden flex flex-col">
         {/* Modal Header */}
-        <div className="p-4 sm:p-6 celestial-obsidian-stage border-b border-white/10 flex items-center justify-between text-white shrink-0">
+        <div className="p-4 sm:p-6 plum-cockpit border-b border-white/10 flex items-center justify-between text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0 shadow-inner">
+            <div className="p-3 rounded-xl bg-emerald-jewel/25 text-emerald-mist border border-emerald-jewel/40 shrink-0 shadow-inner">
               <Target className="w-6 h-6" />
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white">
                 {t('goals_modal_title')}
               </h3>
-              <p className="text-xs text-emerald-200">
+              <p className="text-xs text-emerald-mist/90">
                 {t('goals_modal_sub')}
               </p>
             </div>
@@ -210,7 +210,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowAddGoal(!showAddGoal)}
-              className="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-bold flex items-center gap-1 border border-emerald-400/40 cursor-pointer shadow-inner transition-colors"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-jewel/25 hover:bg-emerald-jewel/35 text-emerald-mist text-xs font-bold flex items-center gap-1 border border-emerald-jewel/40 cursor-pointer shadow-inner transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{t('add_goal_btn')}</span>
@@ -218,7 +218,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
 
             <button
               onClick={onClose}
-              className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+              className="touch-target w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
               aria-label={t('close')}
             >
               <X className="w-4 h-4" />
@@ -231,9 +231,9 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
           {showAddGoal && (
             <form
               onSubmit={handleAddGoal}
-              className="p-4 rounded-xl bento-3d-mint space-y-3 animate-fade-in"
+              className="p-4 rounded-xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30 space-y-3 animate-fade-in"
             >
-              <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+              <h4 className="text-xs font-bold text-plum-deep dark:text-zinc-200">
                 {t('add_goal_btn')}
               </h4>
 
@@ -242,7 +242,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                 placeholder={t('goal_title_placeholder')}
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500 shadow-2xs"
+                className="w-full px-3 py-2 rounded-lg bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 focus:outline-none focus:border-emerald-jewel shadow-2xs"
                 required
               />
 
@@ -250,7 +250,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                 <select
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value as GoalCategory)}
-                  className="px-2 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 text-xs text-slate-700 dark:text-zinc-300 focus:outline-none shadow-2xs"
+                  className="px-2 py-2 rounded-lg bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-300 focus:outline-none focus:border-emerald-jewel shadow-2xs"
                 >
                   <option value="career">{language === 'ar' ? 'مهني وتقني' : 'Career'}</option>
                   <option value="learning">{language === 'ar' ? 'تعلم ومعرفة' : 'Learning'}</option>
@@ -264,7 +264,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                   placeholder={t('goal_target_placeholder')}
                   value={newTarget}
                   onChange={(e) => setNewTarget(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500 shadow-2xs"
+                  className="px-2.5 py-2 rounded-lg bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 focus:outline-none focus:border-emerald-jewel shadow-2xs"
                   required
                 />
 
@@ -273,7 +273,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                   placeholder={t('goal_unit_placeholder')}
                   value={newUnit}
                   onChange={(e) => setNewUnit(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-emerald-500 shadow-2xs"
+                  className="px-2.5 py-2 rounded-lg bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-xs text-plum-deep dark:text-zinc-100 focus:outline-none focus:border-emerald-jewel shadow-2xs"
                   required
                 />
               </div>
@@ -282,13 +282,13 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAddGoal(false)}
-                  className="px-3 py-1 text-xs text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer"
+                  className="min-h-[44px] px-3 py-1 text-xs text-zinc-600 hover:text-plum-deep dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer"
                 >
                   {t('cancel')}
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs cursor-pointer"
+                  className="min-h-[44px] px-4 py-1.5 rounded-lg bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold shadow-xs cursor-pointer"
                 >
                   {t('save_lead')}
                 </button>
@@ -297,12 +297,12 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
           )}
 
           {/* Daily Anchor Selection Directive */}
-          <div className="p-3.5 rounded-xl bento-3d-mint text-xs text-slate-700 dark:text-zinc-300 space-y-1.5 leading-relaxed">
-            <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 fill-emerald-500" />
+          <div className="p-3.5 rounded-xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30 text-xs text-plum-deep dark:text-zinc-200 space-y-1.5 leading-relaxed">
+            <span className="font-bold text-emerald-jewel dark:text-emerald-mist flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 fill-emerald-jewel dark:fill-emerald-mist" />
               <span>{t('morning_anchor_title')}</span>
             </span>
-            <p className="text-slate-600 dark:text-zinc-400">
+            <p className="text-zinc-700 dark:text-zinc-300">
               {t('morning_anchor_desc')}
             </p>
           </div>
@@ -316,7 +316,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
               return (
                 <div
                   key={goal.id}
-                  className="p-4 rounded-2xl surface-card-3d space-y-3 transition-all"
+                  className="p-4 rounded-2xl opaline-glass space-y-3 transition-all"
                 >
                 {/* Goal Title & Progress Bar */}
                 <div
@@ -330,31 +330,31 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                       setExpandedGoalId(isExpanded ? null : goal.id);
                     }
                   }}
-                  className="flex items-center justify-between cursor-pointer select-none"
+                  className="flex items-center justify-between cursor-pointer select-none min-h-[44px]"
                 >
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">{goal.title}</h4>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-400 font-medium">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100">{goal.title}</h4>
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-plum-soft dark:bg-plum-royal/30 text-plum-royal dark:text-plum-soft border border-plum-border dark:border-white/10 font-medium">
                         {goal.category}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+                    <div className="text-[11px] text-zinc-600 dark:text-zinc-400 font-mono tabular-nums">
                       {goal.currentValue} / {goal.targetValue} {goal.unit} ({percent}%)
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-slate-400 dark:text-zinc-400">
-                    <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">{percent}%</span>
+                  <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+                    <span className="text-xs font-mono font-bold text-emerald-jewel dark:text-emerald-mist tabular-nums">{percent}%</span>
                     {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </div>
                 </div>
 
                 {/* Progress bar with Quick Progress Button */}
                 <div className="space-y-1.5">
-                  <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+                  <div className="w-full h-2 rounded-full bg-plum-soft dark:bg-white/10 overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500"
+                      className="h-full bg-emerald-jewel transition-all duration-500 rounded-full"
                       style={{ width: `${percent}%` }}
                     />
                   </div>
@@ -366,7 +366,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                           e.stopPropagation();
                           handleIncrementGoalProgress(goal.id, 1);
                         }}
-                        className="px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-emerald-400 dark:hover:border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold cursor-pointer shadow-2xs"
+                        className="touch-target px-2.5 py-1 rounded-lg bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 hover:border-emerald-jewel text-emerald-jewel dark:text-emerald-mist font-bold cursor-pointer shadow-2xs tabular-nums"
                       >
                         +1 {goal.unit}
                       </button>
@@ -375,7 +375,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                           e.stopPropagation();
                           handleIncrementGoalProgress(goal.id, 5);
                         }}
-                        className="px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-emerald-400 dark:hover:border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold cursor-pointer shadow-2xs"
+                        className="touch-target px-2.5 py-1 rounded-lg bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 hover:border-emerald-jewel text-emerald-jewel dark:text-emerald-mist font-bold cursor-pointer shadow-2xs tabular-nums"
                       >
                         +5
                       </button>
@@ -386,7 +386,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                         e.stopPropagation();
                         handleDeleteGoal(goal.id);
                       }}
-                      className="touch-target text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1 cursor-pointer transition-colors"
+                      className="touch-target w-9 h-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer transition-colors"
                       title={t('delete_goal_btn')}
                       aria-label={t('delete_goal_btn')}
                     >
@@ -396,17 +396,17 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                 </div>
 
                 {/* Velocity ETA Projection */}
-                <div className="p-2 rounded bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800/80 text-[11px] text-slate-700 dark:text-zinc-300 flex items-center gap-1.5 shadow-2xs">
-                  <TrendingUp className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400 shrink-0" />
+                <div className="p-2.5 rounded-lg bg-plum-soft/60 dark:bg-plum-royal/20 border border-plum-border dark:border-white/10 text-[11px] text-plum-deep dark:text-zinc-300 flex items-center gap-1.5 shadow-2xs tabular-nums">
+                  <TrendingUp className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold shrink-0" />
                   <span>{calculateVelocityEta(goal)}</span>
                 </div>
 
                 {/* Expanded Details: Milestones & Micro-Steps */}
                 {isExpanded && (
-                  <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
+                  <div className="pt-3 border-t border-plum-border dark:border-white/10 grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
                     {/* Milestones Column */}
-                    <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800/60">
-                      <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 block pb-1 border-b border-slate-100 dark:border-zinc-800">
+                    <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-plum-deep/60 border border-plum-border/80 dark:border-white/10">
+                      <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-300 block pb-1 border-b border-plum-border/60 dark:border-white/10">
                         {t('milestones_label')}
                       </span>
                       {goal.milestones.map((m) => (
@@ -421,18 +421,18 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                               handleToggleMilestone(goal.id, m.id);
                             }
                           }}
-                          className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer p-1.5 rounded hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors"
+                          className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer min-h-[44px] p-1.5 rounded-lg hover:bg-plum-soft/60 dark:hover:bg-plum-royal/25 transition-colors"
                         >
                           <div
-                            className={`w-4 h-4 rounded border flex items-center justify-center ${
+                            className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                               m.completed
-                                ? 'bg-emerald-600 border-emerald-600 text-white'
-                                : 'border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900'
+                                ? 'bg-emerald-jewel border-emerald-jewel text-white'
+                                : 'border-plum-border dark:border-white/25 bg-white dark:bg-plum-deep'
                             }`}
                           >
                             {m.completed && <CheckCircle className="w-3 h-3 stroke-[3]" />}
                           </div>
-                          <span className={m.completed ? 'line-through text-slate-400 dark:text-zinc-500' : ''}>
+                          <span className={m.completed ? 'line-through text-zinc-400 dark:text-zinc-500' : ''}>
                             {m.title}
                           </span>
                         </div>
@@ -440,27 +440,27 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                     </div>
 
                     {/* Micro-Steps Column */}
-                    <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800/60">
-                      <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-zinc-800">
-                        <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 block">
+                    <div className="space-y-1.5 p-3 rounded-xl bg-white/90 dark:bg-plum-deep/60 border border-plum-border/80 dark:border-white/10">
+                      <div className="flex items-center justify-between pb-1 border-b border-plum-border/60 dark:border-white/10">
+                        <span className="text-[11px] font-bold text-plum-deep dark:text-zinc-300 block">
                           {t('micro_steps_label')}
                         </span>
                         <button
                           onClick={() => setAddingMicroForGoalId(addingMicroForGoalId === goal.id ? null : goal.id)}
-                          className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer"
+                          className="touch-target text-[11px] text-emerald-jewel dark:text-emerald-mist font-bold hover:underline cursor-pointer"
                         >
                           {t('add_micro_step_btn')}
                         </button>
                       </div>
 
                       {addingMicroForGoalId === goal.id && (
-                        <div className="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-emerald-700/60 shadow-2xs">
+                        <div className="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-plum-deep border border-emerald-jewel/40 shadow-2xs">
                           <input
                             type="text"
                             placeholder={t('micro_step_placeholder')}
                             value={newMicroTitle}
                             onChange={(e) => setNewMicroTitle(e.target.value)}
-                            className="flex-1 px-2 py-1 text-xs bg-transparent border-0 focus:outline-none text-slate-900 dark:text-zinc-100"
+                            className="flex-1 px-2 py-1 text-xs bg-transparent border-0 focus:outline-none text-plum-deep dark:text-zinc-100"
                             autoFocus
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') {
@@ -471,7 +471,7 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                           />
                           <button
                             onClick={() => handleAddMicroStep(goal.id)}
-                            className="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold cursor-pointer"
+                            className="touch-target min-w-[36px] min-h-[36px] px-2.5 py-1 rounded bg-emerald-jewel text-white text-[11px] font-bold cursor-pointer"
                           >
                             +
                           </button>
@@ -486,8 +486,8 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                             key={step.id}
                             className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 transition-all ${
                               isAnchor
-                                ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-500/50 text-emerald-900 dark:text-emerald-300 shadow-2xs'
-                                : 'bg-white dark:bg-zinc-900/60 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300'
+                                ? 'bg-emerald-mist dark:bg-emerald-jewel/15 border-emerald-jewel/40 text-plum-deep dark:text-emerald-mist shadow-2xs'
+                                : 'bg-white dark:bg-plum-deep/40 border-plum-border dark:border-white/10 text-zinc-700 dark:text-zinc-300'
                             }`}
                           >
                             <div
@@ -500,21 +500,21 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                                   handleToggleMicroStep(goal.id, step.id);
                                 }
                               }}
-                              className="flex items-center gap-2 text-xs cursor-pointer flex-1"
+                              className="flex items-center gap-2 text-xs cursor-pointer flex-1 min-h-[36px]"
                             >
                               <div
                                 className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                                   step.completed
-                                    ? 'bg-emerald-600 border-emerald-600 text-white'
-                                    : 'border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900'
+                                    ? 'bg-emerald-jewel border-emerald-jewel text-white'
+                                    : 'border-plum-border dark:border-white/25 bg-white dark:bg-plum-deep'
                                 }`}
                               >
                                 {step.completed && <CheckCircle className="w-3 h-3 stroke-[3]" />}
                               </div>
-                              <span className={step.completed ? 'line-through text-slate-400 dark:text-zinc-500' : ''}>
+                              <span className={step.completed ? 'line-through text-zinc-400 dark:text-zinc-500' : ''}>
                                 {step.title}
                               </span>
-                              <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">
+                              <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                                 ({step.durationMin}m)
                               </span>
                             </div>
@@ -522,10 +522,10 @@ export const GoalVelocityModal: React.FC<GoalVelocityModalProps> = ({
                             {/* Select as Anchor Button */}
                             <button
                               onClick={() => handleSelectAnchor(step.id)}
-                              className={`text-[10px] px-2 py-1 rounded font-bold cursor-pointer transition-colors ${
+                              className={`touch-target text-[11px] px-2.5 py-1 rounded-lg font-bold cursor-pointer transition-colors ${
                                 isAnchor
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300'
+                                  ? 'bg-emerald-jewel text-white'
+                                  : 'bg-plum-soft hover:bg-plum-border dark:bg-plum-royal/30 dark:hover:bg-plum-royal/50 text-plum-royal dark:text-plum-soft'
                               }`}
                             >
                               {isAnchor ? t('anchor_selected_badge') : t('select_as_anchor')}

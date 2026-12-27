@@ -550,31 +550,31 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 animate-fade-in transition-colors duration-200">
       {/* Backdrop - Click outside to close */}
       <div
-        className="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm cursor-pointer"
+        className="fixed inset-0 bg-plum-deep/70 backdrop-blur-sm cursor-pointer"
         onClick={() => {
           soundSynth.playTactileClick();
           haptic.vibrateLight();
           onClose();
         }}
       />
-      <div className="relative z-10 w-full max-w-3xl rounded-3xl modal-surface border border-slate-200 dark:border-zinc-800 max-h-[92dvh] overflow-hidden flex flex-col">
+      <div className="relative z-10 w-full max-w-3xl rounded-3xl bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 shadow-2xl max-h-[92dvh] overflow-hidden flex flex-col">
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 celestial-obsidian-stage border-b border-white/10 flex items-center justify-between text-white shrink-0">
+        <div className="p-5 sm:p-6 plum-cockpit border-b border-white/10 flex items-center justify-between text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-white/10 text-emerald-300 border border-white/15 shrink-0 shadow-inner">
+            <div className="p-3 rounded-xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 shrink-0">
               <Settings className="w-6 h-6" />
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white">
                 {t('settings_modal_title')}
               </h3>
-              <p className="text-xs text-slate-300 font-medium">{t('settings_modal_sub')}</p>
+              <p className="text-xs text-plum-soft/90 font-medium">{t('settings_modal_sub')}</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/10 text-plum-soft hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
             aria-label={t('close')}
           >
             <X className="w-4 h-4" />
@@ -583,66 +583,66 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
 
         <div className="p-4 sm:p-6 md:p-8 space-y-6 overflow-y-auto flex-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           {/* Behavioral & Hardware Controls */}
-          <div className="p-4 rounded-2xl surface-card-3d space-y-3">
-            <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-300">{t('settings_haptics_title')}</h4>
+          <div className="p-4 rounded-2xl opaline-glass space-y-3">
+            <h4 className="text-xs font-bold text-plum-deep dark:text-zinc-200">{t('settings_haptics_title')}</h4>
 
           {/* Fajr Grace Period Toggle */}
-          <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+          <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
             <span className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <Clock className="w-4 h-4 text-emerald-jewel dark:text-emerald-300" />
               <span>{t('fajr_grace_label')}</span>
             </span>
             <input
               type="checkbox"
               checked={userState?.settings?.fajrGracePeriodActive ?? true}
               onChange={(e) => handleUpdateSettings({ fajrGracePeriodActive: e.target.checked })}
-              className="w-4 h-4 accent-emerald-600 cursor-pointer"
+              className="w-4 h-4 accent-emerald-jewel cursor-pointer"
             />
           </div>
 
           {/* OLED Burn-in Protection Toggle */}
-          <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+          <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
             <span className="flex items-center gap-2">
-              <Moon className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+              <Moon className="w-4 h-4 text-plum-royal dark:text-plum-border" />
               <span>{t('oled_protect_label')}</span>
             </span>
             <input
               type="checkbox"
               checked={userState?.settings?.oledBurnInProtect ?? true}
               onChange={(e) => handleUpdateSettings({ oledBurnInProtect: e.target.checked })}
-              className="w-4 h-4 accent-cyan-600 cursor-pointer"
+              className="w-4 h-4 accent-plum-royal cursor-pointer"
             />
           </div>
 
           {/* Sound & Haptics */}
-          <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+          <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
             <span className="flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <Volume2 className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
               <span>{t('sound_fx_label')}</span>
             </span>
             <input
               type="checkbox"
               checked={userState?.settings?.soundEnabled ?? true}
               onChange={(e) => handleUpdateSettings({ soundEnabled: e.target.checked })}
-              className="w-4 h-4 accent-amber-600 cursor-pointer"
+              className="w-4 h-4 accent-solar-gold cursor-pointer"
             />
           </div>
 
-          <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+          <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
             <span className="flex items-center gap-2">
-              <Vibrate className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <Vibrate className="w-4 h-4 text-plum-royal dark:text-plum-border" />
               <span>{t('smartwatch_vibrate_label')}</span>
             </span>
             <input
               type="checkbox"
               checked={userState?.settings?.vibrationEnabled ?? true}
               onChange={(e) => handleUpdateSettings({ vibrationEnabled: e.target.checked })}
-              className="w-4 h-4 accent-purple-600 cursor-pointer"
+              className="w-4 h-4 accent-plum-royal cursor-pointer"
             />
           </div>
 
           {/* Differentiated Cognitive Notification Tones Entry Button */}
-          <div className="pt-1.5 border-t border-slate-200 dark:border-zinc-800">
+          <div className="pt-1.5 border-t border-plum-border dark:border-white/10">
             <button
               type="button"
               onClick={() => {
@@ -650,22 +650,22 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 haptic.vibrateLight();
                 setIsSoundTonesModalOpen(true);
               }}
-              className="w-full p-3 rounded-xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-slate-800/40 border border-amber-500/30 hover:border-amber-500/60 transition-all flex items-center justify-between gap-3 text-right cursor-pointer group shadow-2xs"
+              className="w-full min-h-[44px] p-3 rounded-xl bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 hover:border-solar-gold/50 transition-all flex items-center justify-between gap-3 text-start cursor-pointer group"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-500 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-lg bg-solar-gold/20 text-solar-gold-ink dark:text-solar-gold flex items-center justify-center shrink-0 border border-solar-gold/30 group-hover:scale-105 transition-transform">
                   <Headphones className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-xs font-bold text-slate-800 dark:text-zinc-200 truncate">
+                    <p className="text-xs font-bold text-plum-deep dark:text-zinc-100 truncate">
                       {language === 'ar' ? 'تخصيص نغمات الإشعارات والأذان' : 'Customize Notification & Adhan Tones'}
                     </p>
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0">
+                    <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-solar-gold/25 text-solar-gold-ink dark:text-solar-gold shrink-0">
                       جديد 🎵
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-500 dark:text-zinc-400 line-clamp-1">
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-1">
                     {language === 'ar'
                       ? 'التمييز الصوتي الإدراكي (نغمات خاصة للصلاة، السبرنتات، الأوراد، الاستراحات)'
                       : 'Cognitive acoustic identity for prayers, sprints, wirts, and breaks'}
@@ -673,9 +673,9 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 </div>
               </div>
 
-              <div className="text-xs font-bold text-amber-600 dark:text-amber-400 shrink-0 flex items-center gap-1 group-hover:translate-x-[-2px] transition-transform">
+              <div className="text-xs font-bold text-solar-gold-ink dark:text-solar-gold shrink-0 flex items-center gap-1 transition-transform">
                 <span>{language === 'ar' ? 'تخصيص' : 'Customize'}</span>
-                <span>←</span>
+                <span>{isRTL ? '←' : '→'}</span>
               </div>
             </button>
           </div>
@@ -689,19 +689,19 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
             currentRhythmConfig.dayTypes || WEEKEND_PRESET_MAPS[currentPreset] || WEEKEND_PRESET_MAPS.friday_saturday;
 
           return (
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-4 shadow-2xs">
+            <div className="p-4 rounded-2xl opaline-glass space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                  <Calendar className="w-4 h-4 text-emerald-jewel dark:text-emerald-300" />
+                  <h4 className="text-xs font-bold text-plum-deep dark:text-zinc-200">
                     {language === 'ar' ? 'نظام أيام العمل والعطلات الأسبوعية' : 'Work Schedule & Weekends'}
                   </h4>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-mist dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/15">
                   {WEEKEND_PRESETS_INFO.find((p) => p.id === currentPreset)?.badge || 'مخصص'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 {language === 'ar'
                   ? 'اختر النظام المناسب لنمط حياتك، أو انقر على أي يوم لتخصيصه بنفسك لحماية شعلتك وراحتك دون ضغط:'
                   : 'Choose your weekly rhythm or click on any day to customize your schedule and protect your streak:'}
@@ -729,17 +729,17 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                           },
                         });
                       }}
-                      className={`p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
+                      className={`min-h-[44px] p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500 font-bold'
-                          : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:border-slate-300'
+                          ? 'bg-emerald-mist dark:bg-emerald-jewel/15 border-emerald-jewel/50 text-plum-deep dark:text-emerald-100 ring-1 ring-emerald-jewel/40 font-bold'
+                          : 'bg-white dark:bg-zinc-900 border-plum-border dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:border-emerald-jewel/40'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs">
                         <span className="truncate">{p.titleAr}</span>
-                        {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
+                        {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />}
                       </div>
-                      <span className="text-[10px] text-slate-500 dark:text-zinc-400 block mt-0.5 line-clamp-1">
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block mt-0.5 line-clamp-1">
                         {p.descAr}
                       </span>
                     </button>
@@ -748,8 +748,8 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
               </div>
 
               {/* Interactive 7-Day Matrix */}
-              <div className="space-y-1.5 pt-2 border-t border-slate-200/80 dark:border-zinc-800">
-                <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-400 block">
+              <div className="space-y-1.5 pt-2 border-t border-plum-border dark:border-white/10">
+                <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 block">
                   {language === 'ar' ? 'تخصيص أيام الأسبوع (انقر لتبديل حالة أي يوم):' : 'Customize Days (tap to cycle):'}
                 </span>
                 <div className="grid grid-cols-7 gap-1 text-center">
@@ -782,19 +782,19 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                             },
                           });
                         }}
-                        className={`p-1.5 rounded-xl border flex flex-col items-center gap-0.5 transition-all cursor-pointer text-xs select-none active:scale-95 ${
+                        className={`min-h-[44px] p-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer text-xs select-none active:scale-95 ${
                           isRest
-                            ? 'bg-emerald-100 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-bold'
+                            ? 'bg-emerald-mist dark:bg-emerald-jewel/20 border-emerald-jewel/30 text-emerald-jewel dark:text-emerald-200 font-bold'
                             : isHalf
-                            ? 'bg-amber-100 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-bold'
+                            ? 'bg-solar-gold-soft dark:bg-solar-gold/15 border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold font-bold'
                             : isFri
-                            ? 'bg-indigo-100 dark:bg-indigo-950/60 border-indigo-300 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200 font-bold'
-                            : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300'
+                            ? 'bg-plum-soft dark:bg-plum-royal/30 border-plum-border dark:border-white/15 text-plum-royal dark:text-plum-border font-bold'
+                            : 'bg-white dark:bg-zinc-900 border-plum-border dark:border-white/10 text-zinc-700 dark:text-zinc-300'
                         }`}
                         title="انقر للتبديل بين (عمل كامل / نصف يوم / عطلة)"
                       >
-                        <span className="text-[10px] font-bold">{DAYS_AR[dayIdx]}</span>
-                        <span className="text-[9px] font-mono leading-none">
+                        <span className="text-[11px] font-bold">{DAYS_AR[dayIdx]}</span>
+                        <span className="text-[11px] leading-snug">
                           {isRest ? '🌴 عطلة' : isHalf ? '⚡ نصف' : isFri ? '🕌 سنن' : '🎯 عمل'}
                         </span>
                       </button>
@@ -807,24 +807,24 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
         })()}
 
         {/* Smart Late Accountability Reminders Card ("تنبيهات الاستدراك الذكية عند التأخر") */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-3.5 shadow-2xs">
+        <div className="p-4 rounded-2xl opaline-glass space-y-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold flex items-center justify-center shrink-0">
                 <AlertCircle className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                  <h4 className="text-xs font-bold text-plum-deep dark:text-zinc-200">
                     {language === 'ar' ? 'تنبيهات المتابعة والاستدراك الإضافية (اختيارية)' : 'Extra Accountability & Follow-Up Alerts'}
                   </h4>
-                  <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded-md bg-emerald-mist dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-300 text-[11px] font-bold">
                     {userState?.settings?.accountabilityNotificationsEnabled === true
                       ? (language === 'ar' ? 'مُفعّلة' : 'Active')
                       : (language === 'ar' ? 'وضع الهدوء 🔕 (الأساسيات فقط)' : 'Calm Mode 🔕')}
                   </span>
                 </div>
-                <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
                   {language === 'ar'
                     ? 'افتراضياً يصلك تنبيه واحد هادئ عند دخول وقت الصلاة ومنبهاتك الخاصة فقط. فعّل هذا الخيار إذا أردت تنبيهات متابعة إضافية.'
                     : 'By default only 1 calm alert per prayer + your custom alarms fire. Enable this only if you want extra follow-up alerts.'}
@@ -842,7 +842,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 }
                 className="sr-only peer"
               />
-              <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-zinc-600 peer-checked:bg-amber-600"></div>
+              <div className="w-9 h-5 bg-plum-border peer-focus:outline-none rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-plum-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-zinc-600 peer-checked:bg-solar-gold"></div>
             </label>
           </div>
 
@@ -861,7 +861,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 );
                 setTimeout(() => setNotificationMsg(null), 5000);
               }}
-              className="w-full py-2 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+              className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-emerald-mist hover:bg-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:hover:bg-emerald-jewel/25 border border-emerald-jewel/25 text-emerald-jewel dark:text-emerald-300 text-[11px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
             >
               <span>🔕</span>
               <span>
@@ -874,11 +874,11 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
 
           {/* Sub-toggles (shown only if master explicitly enabled) */}
           {userState?.settings?.accountabilityNotificationsEnabled === true && (
-            <div className="space-y-2.5 pt-2 border-t border-slate-200/70 dark:border-zinc-800 animate-fade-in">
+            <div className="space-y-2.5 pt-2 border-t border-plum-border dark:border-white/10 animate-fade-in">
               {/* Late Prayer Toggle */}
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+              <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
                 <span className="flex items-center gap-2">
-                  <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <Clock className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                   <span>
                     {language === 'ar'
                       ? 'تذكير استدراك الصلاة المتأخرة (إذا مضت 45 دقيقة دون تسجيل)'
@@ -891,14 +891,14 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                   onChange={(e) =>
                     handleUpdateSettings({ latePrayerReminderEnabled: e.target.checked })
                   }
-                  className="w-4 h-4 accent-emerald-600 cursor-pointer"
+                  className="w-4 h-4 accent-emerald-jewel cursor-pointer"
                 />
               </div>
 
               {/* Late Quran Wird Toggle */}
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+              <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
                 <span className="flex items-center gap-2">
-                  <BookOpen className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <BookOpen className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                   <span>
                     {language === 'ar'
                       ? 'تذكير ورد سورة البقرة المباركة (إذا انتصف النهار أو أقبل المساء دون إتمام)'
@@ -911,14 +911,14 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                   onChange={(e) =>
                     handleUpdateSettings({ lateWirdReminderEnabled: e.target.checked })
                   }
-                  className="w-4 h-4 accent-amber-600 cursor-pointer"
+                  className="w-4 h-4 accent-solar-gold cursor-pointer"
                 />
               </div>
 
               {/* Late Check-in Toggle */}
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+              <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
                 <span className="flex items-center gap-2">
-                  <Moon className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                  <Moon className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border shrink-0" />
                   <span>
                     {language === 'ar'
                       ? 'تذكير تفقد حصاد اليوم وإغلاق المحطات (مساءً عند 21:30)'
@@ -931,14 +931,14 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                   onChange={(e) =>
                     handleUpdateSettings({ lateCheckinReminderEnabled: e.target.checked })
                   }
-                  className="w-4 h-4 accent-indigo-600 cursor-pointer"
+                  className="w-4 h-4 accent-plum-royal cursor-pointer"
                 />
               </div>
 
               {/* Sunnah Fasting Toggle */}
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+              <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
                 <span className="flex items-center gap-2">
-                  <Moon className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <Moon className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                   <span>
                     {language === 'ar'
                       ? 'تنبيهات صيام السنن النبوية (ليلة الاثنين والخميس، والأيام البيض 13 و 14 و 15)'
@@ -951,14 +951,14 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                   onChange={(e) =>
                     handleUpdateSettings({ sunnahFastingRemindersEnabled: e.target.checked })
                   }
-                  className="w-4 h-4 accent-amber-600 cursor-pointer"
+                  className="w-4 h-4 accent-solar-gold cursor-pointer"
                 />
               </div>
 
               {/* Morning & Evening Adhkar Toggle */}
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+              <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
                 <span className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                   <span>
                     {language === 'ar'
                       ? 'أذكار الصباح والمساء النبوية (بعد الشروق وبعد العصر)'
@@ -971,14 +971,14 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                   onChange={(e) =>
                     handleUpdateSettings({ morningEveningAdhkarRemindersEnabled: e.target.checked })
                   }
-                  className="w-4 h-4 accent-emerald-600 cursor-pointer"
+                  className="w-4 h-4 accent-emerald-jewel cursor-pointer"
                 />
               </div>
 
               {/* Schedule Stations Transition Toggle */}
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+              <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
                 <span className="flex items-center gap-2">
-                  <Calendar className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                  <Calendar className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border shrink-0" />
                   <span>
                     {language === 'ar'
                       ? 'تنبيهات محطات اليوم والجدول (بدء ساعات العمل، تمرين الرياضة، الاستعداد للنوم)'
@@ -991,14 +991,14 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                   onChange={(e) =>
                     handleUpdateSettings({ scheduleStationRemindersEnabled: e.target.checked })
                   }
-                  className="w-4 h-4 accent-sky-600 cursor-pointer"
+                  className="w-4 h-4 accent-plum-royal cursor-pointer"
                 />
               </div>
 
               {/* Custom Reminders Engine Toggle */}
-              <div className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
+              <div className="flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
                 <span className="flex items-center gap-2">
-                  <BellRing className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                  <BellRing className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border shrink-0" />
                   <span>
                     {language === 'ar'
                       ? 'تنبيهات المهام والمنبهات المخصصة المسجلة'
@@ -1011,34 +1011,34 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                   onChange={(e) =>
                     handleUpdateSettings({ customRemindersEnabled: e.target.checked })
                   }
-                  className="w-4 h-4 accent-purple-600 cursor-pointer"
+                  className="w-4 h-4 accent-plum-royal cursor-pointer"
                 />
               </div>
 
               {/* Interactive Test Triggers */}
               <div className="pt-2">
-                <span className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 block mb-1.5">
+                <span className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 block mb-1.5">
                   {language === 'ar' ? 'اختبار الإشعارات فوراً على جهازك:' : 'Instant test on your device:'}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => handleTestAccountability('prayer')}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 transition-colors cursor-pointer"
+                    className="min-h-[44px] px-3 py-1 rounded-lg bg-emerald-mist dark:bg-emerald-jewel/20 border border-emerald-jewel/25 text-[11px] font-bold text-emerald-jewel dark:text-emerald-300 hover:bg-emerald-jewel/15 transition-colors cursor-pointer"
                   >
                     {language === 'ar' ? '🕌 تجربة صلاة متأخرة' : '🕌 Test Late Prayer'}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleTestAccountability('wird')}
-                    className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 transition-colors cursor-pointer"
+                    className="min-h-[44px] px-3 py-1 rounded-lg bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 text-[11px] font-bold text-solar-gold-ink dark:text-solar-gold hover:bg-solar-gold/20 transition-colors cursor-pointer"
                   >
                     {language === 'ar' ? '📖 تجربة ورد البقرة' : '📖 Test Baqarah Wird'}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleTestAccountability('checkin')}
-                    className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-300 dark:border-indigo-800 text-[11px] font-bold text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 transition-colors cursor-pointer"
+                    className="min-h-[44px] px-3 py-1 rounded-lg bg-plum-soft dark:bg-plum-royal/30 border border-plum-border dark:border-white/15 text-[11px] font-bold text-plum-royal dark:text-plum-border hover:bg-plum-border/60 transition-colors cursor-pointer"
                   >
                     {language === 'ar' ? '🌙 تجربة إغلاق اليوم' : '🌙 Test Day Check-in'}
                   </button>
@@ -1049,18 +1049,18 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
         </div>
 
         {/* Actionable Notifications & Autonomous Lockscreen Alarms */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-3.5 shadow-2xs">
+        <div className="p-4 rounded-2xl opaline-glass space-y-3.5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sky-700 dark:text-sky-400 font-bold text-xs">
+            <div className="flex items-center gap-2 text-plum-royal dark:text-plum-border font-bold text-xs">
               <BellRing className="w-4 h-4" />
               <span>{language === 'ar' ? 'محرك التنبيهات المستقلة خلف الشاشة (Background Alarms)' : 'Autonomous Background Alarms'}</span>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300">
+            <span className="text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-md bg-plum-soft dark:bg-plum-royal/30 text-plum-royal dark:text-plum-border border border-plum-border dark:border-white/10">
               {language === 'ar' ? 'مجدول لـ 48 ساعة' : '48h Pre-scheduled'}
             </span>
           </div>
 
-          <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {language === 'ar'
               ? 'يستخدم مِضمار تقنية جدولة منبهات النظام (Notification Triggers & Service Worker) لجدولة الصلوات مسبقاً، لترن حتى عند إغلاق المتصفح أو قفل الشاشة دون الحاجة لفتح الموقع.'
               : 'Midmar uses OS AlarmManager (Notification Triggers & SW Queue) to pre-schedule alarms, firing even when screen is locked or browser is closed.'}
@@ -1071,7 +1071,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
               type="button"
               onClick={handleTestLockscreenAlarm}
               disabled={isTestingLockscreen}
-              className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-amber-600/20 disabled:opacity-50"
+              className="min-h-[44px] py-2.5 px-3 rounded-xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-50"
             >
               <Smartphone className="w-4 h-4 shrink-0" />
               <span>
@@ -1084,7 +1084,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
             <button
               type="button"
               onClick={handleTestActionableNotification}
-              className="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-sky-600/20"
+              className="min-h-[44px] py-2.5 px-3 rounded-xl bg-plum-royal hover:bg-plum-deep text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
             >
               <BellRing className="w-4 h-4 shrink-0" />
               <span>{language === 'ar' ? '🔔 تجربة إشعار فوري' : '🔔 Send Instant Alert'}</span>
@@ -1099,25 +1099,25 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 haptic.vibrateLight();
                 onOpenBatteryGuide();
               }}
-              className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-slate-200 dark:border-zinc-700"
+              className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-plum-soft/60 hover:bg-plum-soft dark:bg-zinc-900 dark:hover:bg-zinc-800 text-plum-deep dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-plum-border dark:border-white/10"
             >
-              <BatteryCharging className="w-4 h-4 text-amber-500 shrink-0" />
+              <BatteryCharging className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
               <span>{language === 'ar' ? '🔋 استثناء مِضمار من توفير شحن البطارية (Battery Whitelist)' : '🔋 Battery Optimization Whitelist Guide'}</span>
             </button>
           )}
 
           {notificationMsg && (
-            <div className="p-2.5 rounded-lg text-xs bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 font-bold animate-fade-in flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+            <div className="p-2.5 rounded-lg text-xs bg-emerald-mist dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/25 font-bold animate-fade-in flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-jewel dark:text-emerald-300" />
               <span>{notificationMsg}</span>
             </div>
           )}
         </div>
 
         {/* Cloud Server Sync & Web Push Hub (Docker / Coolify Persistent Storage) */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-4 shadow-2xs">
+        <div className="p-4 rounded-2xl opaline-glass space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-400 font-bold text-xs">
+            <div className="flex items-center gap-2 text-plum-royal dark:text-plum-border font-bold text-xs">
               <Server className="w-4 h-4" />
               <span>{language === 'ar' ? 'السيرفر الخاص والمزامنة السحابية (Docker / Coolify)' : 'Private Server Sync & Web Push'}</span>
             </div>
@@ -1125,10 +1125,10 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
             <div className="flex items-center gap-1.5">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  serverStatus.isServerAvailable ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                  serverStatus.isServerAvailable ? 'bg-emerald-jewel animate-pulse' : 'bg-zinc-400'
                 }`}
               />
-              <span className="text-[10px] font-bold font-mono text-slate-600 dark:text-zinc-400">
+              <span className="text-[11px] font-bold font-mono text-zinc-600 dark:text-zinc-400">
                 {serverStatus.isServerAvailable
                   ? (language === 'ar' ? 'السيرفر متصل 🟢' : 'Online 🟢')
                   : (language === 'ar' ? 'وضع محلي ⚪' : 'Local Mode ⚪')}
@@ -1137,16 +1137,16 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
           </div>
 
           {/* Privacy & Zero-Cloud Guarantee Badge */}
-          <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-500/20 flex items-center justify-between gap-2">
+          <div className="p-2.5 rounded-xl bg-emerald-mist dark:bg-emerald-jewel/15 border border-emerald-jewel/20 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-emerald-jewel dark:text-emerald-300 shrink-0" />
               <div className="min-w-0">
-                <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200 block truncate">
+                <span className="text-xs font-bold text-emerald-jewel dark:text-emerald-200 block truncate">
                   {language === 'ar'
                     ? 'نظام تشغيل محلي 100% وبخصوصية تامة'
                     : '100% Private On-Device Operating System'}
                 </span>
-                <span className="text-[10px] text-emerald-700 dark:text-emerald-400 block truncate">
+                <span className="text-[11px] text-zinc-600 dark:text-zinc-300 block truncate">
                   {language === 'ar'
                     ? 'كافة البيانات والخطط تُعالج وتُخزن على جهازك دون إرسالها لأي طرف ثالث'
                     : 'All plans and data processed and stored on-device without third-party sharing'}
@@ -1155,7 +1155,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {language === 'ar'
               ? 'اربط تطبيقك بحاوية Docker / Coolify الخاصة بك لمزامنة مساراتك، مهامك، وسجلاتك وحمايتها، وتشغيل تنبيهات قفل الشاشة الدقيقة (Web Push).'
               : 'Sync your study tracks, tasks, and logs with your private Docker/Coolify server, and enable OS-level lockscreen push alarms.'}
@@ -1167,7 +1167,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
               type="button"
               onClick={handlePushToServer}
               disabled={isSyncingPush}
-              className="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-indigo-600/20 disabled:opacity-50"
+              className="min-h-[44px] py-2.5 px-3 rounded-xl bg-plum-royal hover:bg-plum-deep text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-50"
             >
               <Cloud className="w-4 h-4 shrink-0" />
               <span>
@@ -1181,9 +1181,9 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
               type="button"
               onClick={handlePullFromServer}
               disabled={isSyncingPull}
-              className="py-2.5 px-3 rounded-xl bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-slate-800 dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
+              className="min-h-[44px] py-2.5 px-3 rounded-xl bg-white dark:bg-zinc-900 hover:bg-plum-soft dark:hover:bg-zinc-800 border border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
-              <Download className="w-4 h-4 shrink-0 text-indigo-500" />
+              <Download className="w-4 h-4 shrink-0 text-plum-royal dark:text-plum-border" />
               <span>
                 {isSyncingPull
                   ? (language === 'ar' ? 'جاري الاسترجاع...' : 'Pulling...')
@@ -1193,17 +1193,17 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
           </div>
 
           {/* Web Push Device Registration & Test */}
-          <div className="pt-2 border-t border-slate-200/80 dark:border-zinc-800 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-amber-500" />
+          <div className="pt-2 border-t border-plum-border dark:border-white/10 space-y-2">
+            <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
+              <span className="font-bold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <Radio className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                 <span>{language === 'ar' ? 'إشعارات قفل الشاشة من السيرفر (Web Push VAPID):' : 'Server Lockscreen Push (VAPID):'}</span>
               </span>
               <span
-                className={`text-[10px] font-mono px-2 py-0.5 rounded-md font-bold ${
+                className={`text-[11px] font-mono px-2 py-0.5 rounded-md font-bold ${
                   isPushSubscribed
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    ? 'bg-emerald-mist dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-300'
+                    : 'bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold'
                 }`}
               >
                 {isPushSubscribed
@@ -1216,9 +1216,9 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
               <button
                 type="button"
                 onClick={handleRegisterPushDevice}
-                className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-slate-800 dark:text-zinc-200 font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[44px] py-2 px-3 rounded-xl bg-plum-soft/60 hover:bg-plum-soft dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-200 font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Radio className="w-3.5 h-3.5 text-indigo-500" />
+                <Radio className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border" />
                 <span>{language === 'ar' ? 'تفعيل / تجديد اشتراك الجهاز' : 'Register / Refresh Push'}</span>
               </button>
 
@@ -1226,17 +1226,17 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 type="button"
                 onClick={handleTestServerLockscreenPush}
                 disabled={isTestingServerPush}
-                className="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] py-2 px-3 rounded-xl bg-solar-gold-soft hover:bg-solar-gold/25 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 border border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
               >
-                <Smartphone className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <Smartphone className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                 <span>{language === 'ar' ? 'تجربة إشعار السيرفر (5 ثوانٍ)' : 'Test Server Push (5s)'}</span>
               </button>
             </div>
           </div>
 
           {/* Check Server Button & Status text */}
-          <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/60 dark:border-zinc-800/60">
-            <span className="text-slate-400">
+          <div className="flex items-center justify-between text-[11px] pt-1 border-t border-plum-border/60 dark:border-white/10">
+            <span className="text-zinc-500 dark:text-zinc-400 tabular-nums">
               {serverStatus.lastSyncedAt
                 ? `${language === 'ar' ? 'آخر مزامنة:' : 'Last sync:'} ${new Date(serverStatus.lastSyncedAt).toLocaleTimeString()}`
                 : (language === 'ar' ? 'لم تتم المزامنة بعد' : 'No sync recorded')}
@@ -1246,7 +1246,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
               type="button"
               onClick={handleCheckServer}
               disabled={isCheckingServer}
-              className="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-bold cursor-pointer"
+              className="min-h-[44px] text-plum-royal dark:text-solar-gold hover:underline flex items-center gap-1 font-bold cursor-pointer"
             >
               <RefreshCw className={`w-3 h-3 ${isCheckingServer ? 'animate-spin' : ''}`} />
               <span>{language === 'ar' ? 'فحص الاتصال بالسيرفر' : 'Check Server Status'}</span>
@@ -1257,8 +1257,8 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
             <div
               className={`p-2.5 rounded-lg text-xs font-bold animate-fade-in flex items-center gap-2 ${
                 serverSyncMsg.success
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50'
-                  : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50'
+                  ? 'bg-emerald-mist dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/25'
+                  : 'bg-plum-soft dark:bg-plum-royal/25 text-plum-royal dark:text-plum-border border border-plum-border dark:border-white/15'
               }`}
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -1268,28 +1268,28 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
         </div>
 
         {/* Local QR Code Zero-Cloud Sync */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-3 shadow-2xs">
+        <div className="p-4 rounded-2xl opaline-glass space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xs">
+            <div className="flex items-center gap-2 text-emerald-jewel dark:text-emerald-300 font-bold text-xs">
               <QrCode className="w-4 h-4" />
               <span>{t('qr_sync_title')}</span>
             </div>
             <button
               onClick={() => setShowQrSync(!showQrSync)}
-              className="text-[11px] text-emerald-700 dark:text-emerald-400 underline cursor-pointer font-bold"
+              className="min-h-[44px] text-[11px] text-emerald-jewel dark:text-emerald-300 underline cursor-pointer font-bold"
             >
               {showQrSync ? t('hide_qr') : t('generate_qr')}
             </button>
           </div>
 
-          <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {t('qr_sync_desc')}
           </p>
 
           {showQrSync && (
-            <div className="flex flex-col items-center justify-center p-3 bg-white rounded-xl space-y-2 border border-slate-200 shadow-sm">
+            <div className="flex flex-col items-center justify-center p-3 bg-white rounded-xl space-y-2 border border-plum-border shadow-sm">
               <canvas ref={qrCanvasRef} className="max-w-[200px]" />
-              <span className="text-[10px] text-slate-700 font-mono font-bold">
+              <span className="text-[11px] text-plum-deep font-mono font-bold">
                 {t('scan_qr_hint')}
               </span>
             </div>
@@ -1302,12 +1302,12 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
               placeholder={language === 'ar' ? 'أو الصق كود المزامنة السريعة هنا...' : 'Or paste raw sync payload here...'}
               value={pasteSyncText}
               onChange={(e) => setPasteSyncText(e.target.value)}
-              className="w-full p-2 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] text-slate-800 dark:text-zinc-200 font-mono resize-none focus:outline-none focus:border-emerald-500 shadow-2xs"
+              className="w-full p-2 rounded-lg bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 text-[11px] text-plum-deep dark:text-zinc-200 font-mono resize-none focus:outline-none focus:border-emerald-jewel"
             />
             {pasteSyncText && (
               <button
                 onClick={handleApplyPasteSync}
-                className="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                className="w-full min-h-[44px] py-1.5 rounded-lg bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold transition-all cursor-pointer"
               >
                 {t('paste_sync_btn')}
               </button>
@@ -1316,42 +1316,42 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
         </div>
 
         {/* AI Behavioral Coach API Key Configuration Box */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-3 shadow-2xs">
+        <div className="p-4 rounded-2xl opaline-glass space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-slate-800 dark:text-zinc-300 font-bold text-xs">
-              <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <div className="flex items-center gap-2 text-plum-deep dark:text-zinc-200 font-bold text-xs">
+              <Bot className="w-4 h-4 text-plum-royal dark:text-plum-border" />
               <span>{isRTL ? 'إعدادات المرشد الذكي (AI Coach API)' : 'AI Behavioral Coach API'}</span>
             </div>
 
-            <label className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 cursor-pointer">
+            <label className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 cursor-pointer">
               <span>{isRTL ? 'تفعيل' : 'Enabled'}</span>
               <input
                 type="checkbox"
                 checked={aiEnabled}
                 onChange={(e) => setAiEnabled(e.target.checked)}
-                className="w-4 h-4 accent-indigo-600 cursor-pointer"
+                className="w-4 h-4 accent-plum-royal cursor-pointer"
               />
             </label>
           </div>
 
-          <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {isRTL
               ? 'اربط مفتاح Google Gemini API المجاني تماماً لتمكين المرشد الذكي من فهم سياقك وتفكيك مهامك الصعبة. يُحفظ المفتاح محلياً في جهازك فقط دون أي خوادم خارجية.'
               : 'Connect free Google Gemini API to empower the coach. Stored 100% locally on your device.'}
           </p>
 
           {/* Provider Selector: Gemini vs DeepSeek vs OpenAI */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-plum-soft/60 dark:bg-zinc-900 border border-plum-border dark:border-white/10">
             <button
               type="button"
               onClick={() => {
                 setAiProvider('gemini');
                 setAiModel('gemini-2.0-flash');
               }}
-              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex-1 min-h-[44px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 aiProvider === 'gemini'
-                  ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-2xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                  ? 'bg-white dark:bg-zinc-800 text-plum-royal dark:text-solar-gold shadow-2xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
               }`}
             >
               Google Gemini
@@ -1362,10 +1362,10 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 setAiProvider('deepseek');
                 setAiModel('deepseek-chat');
               }}
-              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex-1 min-h-[44px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 aiProvider === 'deepseek'
-                  ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-2xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                  ? 'bg-white dark:bg-zinc-800 text-plum-royal dark:text-solar-gold shadow-2xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
               }`}
             >
               🐋 DeepSeek (V3/R1)
@@ -1376,10 +1376,10 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 setAiProvider('openai');
                 setAiModel('gpt-4o-mini');
               }}
-              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex-1 min-h-[44px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 aiProvider === 'openai'
-                  ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-2xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                  ? 'bg-white dark:bg-zinc-800 text-plum-royal dark:text-solar-gold shadow-2xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
               }`}
             >
               OpenAI
@@ -1403,14 +1403,14 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 }
                 value={aiApiKey}
                 onChange={(e) => setAiApiKey(e.target.value)}
-                className="flex-1 py-2 px-3 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono text-slate-900 dark:text-zinc-100 focus:outline-hidden focus:border-indigo-500"
+                className="flex-1 min-h-[44px] py-2 px-3 rounded-lg bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 text-xs font-mono text-plum-deep dark:text-zinc-100 focus:outline-hidden focus:border-plum-royal dark:focus:border-solar-gold"
               />
 
               <button
                 type="button"
                 onClick={handleTestAi}
                 disabled={!aiApiKey.trim() || isTestingAi}
-                className="py-2 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs disabled:opacity-40 cursor-pointer shrink-0"
+                className="min-h-[44px] py-2 px-3.5 rounded-lg bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep dark:hover:bg-solar-gold/90 text-white font-bold text-xs flex items-center gap-1.5 transition-all disabled:opacity-40 cursor-pointer shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{isTestingAi ? (isRTL ? 'جاري الفحص...' : 'Testing...') : (isRTL ? 'فحص وحفظ ⚡' : 'Test & Save ⚡')}</span>
@@ -1428,7 +1428,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-1"
+                className="text-plum-royal dark:text-solar-gold font-semibold hover:underline flex items-center gap-1"
               >
                 <ExternalLink className="w-3 h-3" />
                 <span>
@@ -1451,7 +1451,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                     setAiApiKey('');
                     handleSaveAi();
                   }}
-                  className="text-slate-400 hover:text-rose-500 text-[10px] cursor-pointer"
+                  className="text-zinc-500 hover:text-plum-royal dark:hover:text-solar-gold text-[11px] cursor-pointer"
                 >
                   {isRTL ? 'مسح المفتاح' : 'Clear Key'}
                 </button>
@@ -1462,8 +1462,8 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
               <div
                 className={`p-2.5 rounded-lg text-xs flex items-center gap-2 ${
                   aiTestResult.success
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50'
-                    : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50'
+                    ? 'bg-emerald-mist dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/25'
+                    : 'bg-plum-soft dark:bg-plum-royal/25 text-plum-royal dark:text-plum-border border border-plum-border dark:border-white/15'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -1474,28 +1474,28 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
         </div>
 
         {/* Security & Authentication Management */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-slate-800 dark:text-zinc-300 font-bold text-xs">
-              <Lock className="w-4 h-4 text-amber-500" />
+        <div className="p-4 rounded-2xl opaline-glass space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 text-plum-deep dark:text-zinc-200 font-bold text-xs">
+              <Lock className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
               <span>{language === 'ar' ? 'الأمان وحساب تسجيل الدخول' : 'Security & Access Credentials'}</span>
             </div>
             {session && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/25">
                 @{session.username} ({session.displayName})
               </span>
             )}
           </div>
 
           {securityStatus && (
-            <div className="p-2.5 rounded-lg text-xs bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300">
+            <div className="p-2.5 rounded-lg text-xs bg-solar-gold-soft dark:bg-solar-gold/15 border border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold">
               {securityStatus}
             </div>
           )}
 
           {/* 1. Change Password Form */}
-          <form onSubmit={handleChangePassword} className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2.5 text-xs">
-            <span className="font-bold text-slate-700 dark:text-zinc-200 block">
+          <form onSubmit={handleChangePassword} className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 space-y-2.5 text-xs">
+            <span className="font-bold text-plum-deep dark:text-zinc-200 block">
               {language === 'ar' ? 'تغيير كلمة مرور الحساب:' : 'Change Account Password:'}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1505,7 +1505,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 value={currPassword}
                 onChange={(e) => setCurrPassword(e.target.value)}
                 placeholder={language === 'ar' ? 'كلمة المرور الحالية' : 'Current Password'}
-                className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-white"
+                className="min-h-[44px] px-3 py-2 rounded-lg bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 text-plum-deep dark:text-white"
               />
               <input
                 type="password"
@@ -1513,12 +1513,12 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder={language === 'ar' ? 'كلمة المرور الجديدة' : 'New Password'}
-                className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-white"
+                className="min-h-[44px] px-3 py-2 rounded-lg bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 text-plum-deep dark:text-white"
               />
             </div>
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-black font-bold text-[11px] cursor-pointer"
+              className="min-h-[44px] px-4 py-1.5 rounded-lg bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-xs cursor-pointer"
             >
               {language === 'ar' ? 'حفظ كلمة المرور الجديدة' : 'Save New Password'}
             </button>
@@ -1527,9 +1527,9 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
           {/* 2. Quick PIN & Auto-Lock */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             {/* PIN Setup */}
-            <form onSubmit={handleUpdatePin} className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2">
-              <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-zinc-200">
-                <KeyRound className="w-3.5 h-3.5 text-amber-500" />
+            <form onSubmit={handleUpdatePin} className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 space-y-2">
+              <div className="flex items-center gap-1.5 font-bold text-plum-deep dark:text-zinc-200">
+                <KeyRound className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                 <span>{language === 'ar' ? 'رمز الـ PIN السريع (4-6 أرقام):' : 'Quick Numeric PIN:'}</span>
               </div>
               <div className="flex gap-2">
@@ -1539,12 +1539,12 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="••••"
-                  className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-white font-mono"
+                  className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 text-plum-deep dark:text-white font-mono tabular-nums"
                 />
                 <button
                   type="submit"
                   disabled={!newPin || newPin.length < 4}
-                  className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-900 dark:text-white font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                  className="min-h-[44px] px-3 py-1.5 rounded-lg bg-plum-soft hover:bg-plum-border/70 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-white font-bold disabled:opacity-50 cursor-pointer shrink-0"
                 >
                   {language === 'ar' ? 'حفظ' : 'Save'}
                 </button>
@@ -1552,9 +1552,9 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
             </form>
 
             {/* Auto Lock Timer */}
-            <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-2">
-              <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-zinc-200">
-                <Clock className="w-3.5 h-3.5 text-indigo-500" />
+            <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 space-y-2">
+              <div className="flex items-center gap-1.5 font-bold text-plum-deep dark:text-zinc-200">
+                <Clock className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border" />
                 <span>{language === 'ar' ? 'القفل التلقائي عند الخمول:' : 'Auto-Lock Inactivity:'}</span>
               </div>
               <div className="grid grid-cols-4 gap-1">
@@ -1568,10 +1568,10 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
                     key={opt.value}
                     type="button"
                     onClick={() => handleChangeAutoLock(opt.value)}
-                    className={`py-1.5 rounded-lg font-bold text-[11px] cursor-pointer transition-colors ${
+                    className={`min-h-[44px] py-1.5 rounded-lg font-bold tabular-nums text-[11px] cursor-pointer transition-colors ${
                       autoLockMin === opt.value
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 hover:bg-slate-200'
+                        ? 'bg-plum-royal text-white dark:bg-solar-gold dark:text-plum-deep'
+                        : 'bg-plum-soft/60 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-plum-soft dark:hover:bg-zinc-700'
                     }`}
                   >
                     {opt.label}
@@ -1583,16 +1583,16 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
         </div>
 
         {/* JSON Backup & Restore Box (100% Free / Zero Cloud) */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-3 shadow-2xs">
-          <div className="flex items-center gap-2 text-slate-800 dark:text-zinc-300 font-bold text-xs">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+        <div className="p-4 rounded-2xl opaline-glass space-y-3">
+          <div className="flex items-center gap-2 text-plum-deep dark:text-zinc-200 font-bold text-xs">
+            <ShieldCheck className="w-4 h-4 text-emerald-jewel dark:text-emerald-300" />
             <span>{t('json_backup_title')}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-1">
             <button
               onClick={handleExportBackup}
-              className="py-2.5 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              className="min-h-[44px] py-2.5 px-3 rounded-lg bg-emerald-mist hover:bg-emerald-jewel/15 dark:bg-emerald-jewel/20 dark:hover:bg-emerald-jewel/30 border border-emerald-jewel/25 text-emerald-jewel dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>{t('export_json')}</span>
@@ -1600,7 +1600,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
 
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="py-2.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              className="min-h-[44px] py-2.5 px-3 rounded-lg bg-plum-soft hover:bg-plum-border/60 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-plum-deep dark:text-zinc-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <Upload className="w-4 h-4" />
               <span>{t('import_json')}</span>
@@ -1616,10 +1616,10 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
           />
 
           {/* Optional Military-Grade AES-GCM-256 Encryption */}
-          <div className="pt-2 border-t border-slate-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className="pt-2 border-t border-plum-border dark:border-white/10 space-y-1.5">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-amber-500" />
+              <span className="font-bold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                 <span>{language === 'ar' ? 'تشفير اختياري بكلمة مرور (AES-256):' : 'Optional Password Encryption (AES-256):'}</span>
               </span>
             </div>
@@ -1628,34 +1628,34 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
               value={backupPassword}
               onChange={(e) => setBackupPassword(e.target.value)}
               placeholder={language === 'ar' ? 'اتركه فارغاً للتصدير العادي، أو اكتب كلمة مرور للتشفير...' : 'Leave blank for plain JSON, or type password to encrypt...'}
-              className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] text-slate-900 dark:text-white"
+              className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 text-[11px] text-plum-deep dark:text-white"
             />
             {backupPassword && (
-              <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold animate-fade-in">
+              <p className="text-[11px] text-emerald-jewel dark:text-emerald-300 font-bold animate-fade-in">
                 🔒 {language === 'ar' ? 'سيتم تشفير النسخة محلياً بخوارزمية AES-GCM-256 قبل التحميل.' : 'Backup will be encrypted with AES-GCM-256 locally.'}
               </p>
             )}
           </div>
 
           {importStatus && (
-            <p className="text-xs text-amber-700 dark:text-amber-300 text-center font-medium animate-fade-in">{importStatus}</p>
+            <p className="text-xs text-solar-gold-ink dark:text-solar-gold text-center font-medium animate-fade-in">{importStatus}</p>
           )}
         </div>
 
         {/* Obsidian / Markdown Export Box */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2 shadow-2xs">
+        <div className="p-4 rounded-2xl opaline-glass space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-slate-800 dark:text-zinc-300 font-bold text-xs">
-              <Download className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+            <div className="flex items-center gap-2 text-plum-deep dark:text-zinc-200 font-bold text-xs">
+              <Download className="w-4 h-4 text-plum-royal dark:text-plum-border" />
               <span>{t('markdown_export_title')}</span>
             </div>
           </div>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {t('markdown_export_desc')}
           </p>
           <button
             onClick={handleExportMarkdown}
-            className="w-full py-2.5 px-3 rounded-lg bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/40 border border-purple-200 dark:border-purple-800/50 text-purple-800 dark:text-purple-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+            className="w-full min-h-[44px] py-2.5 px-3 rounded-lg bg-plum-soft hover:bg-plum-border/60 dark:bg-plum-royal/25 dark:hover:bg-plum-royal/35 border border-plum-border dark:border-white/15 text-plum-royal dark:text-plum-border font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>{t('export_markdown')} (.md)</span>
@@ -1665,7 +1665,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 font-bold text-xs transition-all cursor-pointer shadow-2xs"
+          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep dark:hover:bg-solar-gold/90 text-white font-bold text-xs transition-all cursor-pointer"
         >
           {t('close')}
         </button>

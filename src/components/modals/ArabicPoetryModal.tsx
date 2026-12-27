@@ -116,24 +116,24 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={isAr ? 'ديوان الحكمة والشعر العربي المشروح' : 'Classical Arabic Poetry & Wisdom Diwan'}
-        className="relative z-10 modal-surface border border-amber-300/40 dark:border-amber-500/20 w-full max-w-3xl max-h-[90vh] rounded-3xl flex flex-col overflow-hidden"
+        className="relative z-10 modal-surface border border-plum-border dark:border-white/10 w-full max-w-3xl max-h-[90vh] rounded-3xl flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="p-4 sm:p-6 celestial-obsidian-stage border-b border-white/10 flex items-center justify-between text-white">
+        <div className="p-4 sm:p-6 plum-cockpit border-b border-white/10 flex items-center justify-between text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-400/30 flex items-center justify-center font-bold text-lg shadow-inner">
+            <div className="w-10 h-10 rounded-2xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 flex items-center justify-center font-bold text-lg shadow-inner shrink-0">
               <Feather className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-white font-serif">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-base sm:text-lg font-bold text-white font-serif">
                   {isAr ? 'ديوان الحكمة والشعر العربي المشروح' : 'Classical Arabic Poetry & Wisdom Diwan'}
                 </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-solar-gold/20 text-solar-gold-soft border border-solar-gold/35 tabular-nums">
                   {filteredPoems.length} {isAr ? 'بيتاً محققاً' : 'Verses'}
                 </span>
               </div>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-plum-soft/85">
                 {isAr
                   ? 'عيون الشعر التليد، تفكيك المفردات اللغوية الصعبة، والدروس العملية لحياتك اليومية'
                   : 'Masterpiece classical verses with word roots, context, and life takeaways'}
@@ -149,22 +149,22 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
               onClose();
             }}
             aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Search & Themes Filter */}
-        <div className="p-3 sm:p-4 border-b border-slate-100 dark:border-white/[0.06] space-y-3 bg-slate-50/50 dark:bg-zinc-900/30">
+        <div className="p-3 sm:p-4 border-b border-plum-border dark:border-white/10 space-y-3 bg-opaline-canvas/70 dark:bg-plum-deep/40">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isAr ? 'ابحث عن بيت، شاعر (المتنبي، الشافعي)، أو كلمة معينة...' : 'Search verse, poet, or keyword...'}
-              className="w-full ps-9 pe-4 py-2 text-xs rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+              className="w-full ps-9 pe-4 py-2 text-xs rounded-xl bg-white dark:bg-plum-deep border border-plum-border dark:border-white/15 text-plum-deep dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-plum-royal/30"
             />
           </div>
 
@@ -178,10 +178,10 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                   soundSynth.playTactileClick();
                   setSelectedTheme(th.id);
                 }}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer active:scale-95 ${
+                className={`touch-target-y px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer active:scale-95 ${
                   selectedTheme === th.id
-                    ? 'bg-amber-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 hover:border-amber-400'
+                    ? 'bg-plum-royal text-white shadow-xs'
+                    : 'bg-white dark:bg-plum-deep text-zinc-700 dark:text-zinc-300 border border-plum-border dark:border-white/15 hover:border-solar-gold'
                 }`}
               >
                 <span>{th.icon}</span>
@@ -194,7 +194,7 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
         {/* Poems List */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
           {filteredPoems.length === 0 ? (
-            <div className="py-12 text-center text-slate-400 dark:text-zinc-500">
+            <div className="py-12 text-center text-zinc-400 dark:text-zinc-500">
               <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-50" />
               <p className="text-sm font-bold">{isAr ? 'لم نجد أبياتاً مطابقة لبحثك' : 'No verses found'}</p>
             </div>
@@ -206,19 +206,19 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="rounded-2xl surface-card-3d p-4 sm:p-5 transition-all hover:border-amber-300/80"
+                  className="rounded-2xl opaline-glass p-4 sm:p-5 transition-all hover:border-solar-gold/50"
                 >
                   {/* Top Meta Bar */}
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/50">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/25">
                         {item.themeIcon} {item.theme}
                       </span>
-                      <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-500 font-bold">
+                      <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 font-bold">
                         {item.poet} • {item.era}
                       </span>
                       {item.meter && (
-                        <span className="text-[10px] font-mono text-slate-400 dark:text-zinc-500 hidden sm:inline">
+                        <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 hidden sm:inline">
                           [{item.meter}]
                         </span>
                       )}
@@ -228,7 +228,7 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSpeak(item)}
-                        className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer"
+                        className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-zinc-500 hover:text-solar-gold-ink hover:bg-solar-gold-soft dark:hover:text-solar-gold dark:hover:bg-solar-gold/15 transition-colors cursor-pointer"
                         title={isAr ? 'استمع للإلقاء الصوتي' : 'Listen'}
                         aria-label={isAr ? 'استمع للإلقاء الصوتي' : 'Listen'}
                       >
@@ -238,11 +238,11 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopy(item)}
-                        className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
+                        className="touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg text-zinc-500 hover:text-emerald-jewel hover:bg-emerald-mist dark:hover:text-emerald-mist dark:hover:bg-emerald-jewel/20 transition-colors cursor-pointer"
                         title={isAr ? 'نسخ البيت' : 'Copy'}
                         aria-label={isAr ? 'نسخ البيت' : 'Copy'}
                       >
-                        {copiedId === item.id ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                        {copiedId === item.id ? <Check className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist" /> : <Copy className="w-4 h-4" />}
                       </button>
 
                       <button
@@ -250,8 +250,8 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                         onClick={() => toggleBookmark(item.id)}
                         className={`touch-target min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                           isBookmarked
-                            ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/40'
-                            : 'text-slate-400 hover:text-amber-600'
+                            ? 'text-solar-gold-ink dark:text-solar-gold bg-solar-gold-soft dark:bg-solar-gold/15'
+                            : 'text-zinc-500 hover:text-solar-gold-ink dark:hover:text-solar-gold'
                         }`}
                         title={isAr ? 'حفظ في المفضلة' : 'Bookmark'}
                         aria-label={isAr ? 'حفظ في المفضلة' : 'Bookmark'}
@@ -262,29 +262,29 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                   </div>
 
                   {/* Poetic Verse with Tashkeel & Dignified Typography */}
-                  <div className="text-center py-4 px-3 bento-3d-amber rounded-2xl mb-3 overflow-hidden">
+                  <div className="text-center py-5 px-3 bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 dark:border-solar-gold/25 rounded-2xl mb-3">
                     <div
                       dir="rtl"
                       lang="ar"
-                      className="text-sm xs:text-base sm:text-xl font-bold font-serif text-slate-900 dark:text-amber-100 poetic-calligraphy tashkeel-text select-text leading-[2.2] space-y-1"
+                      className="text-base sm:text-xl font-bold font-serif text-plum-deep dark:text-solar-gold-soft poetic-calligraphy tashkeel-text select-text leading-[2.5] space-y-2 py-1"
                     >
                       {item.verse.split('\n').map((line, lIdx) => (
-                        <p key={lIdx} className="whitespace-nowrap overflow-x-auto scrollbar-none px-1">
+                        <p key={lIdx} className="px-1 break-words">
                           {line}
                         </p>
                       ))}
                     </div>
                     {item.meterMnemonic && (
-                      <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-[11px] font-mono font-bold text-amber-800 dark:text-amber-300">
-                        <span className="opacity-75">{isAr ? 'عروض البحر:' : 'Meter Rhythm:'}</span>
+                      <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/70 dark:bg-plum-deep/60 border border-solar-gold/30 text-[11px] font-mono font-bold text-solar-gold-ink dark:text-solar-gold">
+                        <span className="opacity-80">{isAr ? 'عروض البحر:' : 'Meter Rhythm:'}</span>
                         <span>{item.meterMnemonic}</span>
                       </div>
                     )}
                   </div>
 
                   {/* Quick Life Takeaway Banner */}
-                  <div className="p-2.5 rounded-xl bento-3d-mint flex items-start gap-2 text-xs text-emerald-950 dark:text-emerald-200">
-                    <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="p-2.5 rounded-xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30 flex items-start gap-2 text-xs text-plum-deep dark:text-emerald-mist">
+                    <Sparkles className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist shrink-0 mt-0.5" />
                     <p className="font-medium leading-relaxed">
                       <span className="font-bold">{isAr ? 'الحكمة لواقعك:' : 'Life Takeaway:'}</span> {item.wisdomTakeaway}
                     </p>
@@ -297,7 +297,7 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                       soundSynth.playTactileClick();
                       setExpandedPoemId(isExpanded ? null : item.id);
                     }}
-                    className="mt-3 w-full py-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline flex items-center justify-center gap-1 cursor-pointer"
+                    className="mt-3 w-full min-h-[44px] py-1 text-[11px] font-bold text-solar-gold-ink dark:text-solar-gold hover:underline flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <span>{isExpanded ? (isAr ? 'إخفاء الشرح والمفردات اللغوية' : 'Hide details') : (isAr ? 'عرض تفكيك المفردات وشرح السياق' : 'Show vocabulary & context')}</span>
                     {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -305,21 +305,21 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
 
                   {/* Expanded Linguistic Breakdown & Context */}
                   {isExpanded && (
-                    <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-3 animate-fade-in text-xs">
+                    <div className="mt-3 pt-3 border-t border-plum-border dark:border-white/10 space-y-3 animate-fade-in text-xs">
                       {/* Context Explanation */}
                       <div>
-                        <h4 className="font-bold text-slate-800 dark:text-zinc-200 mb-1 flex items-center gap-1">
+                        <h4 className="font-bold text-plum-deep dark:text-zinc-200 mb-1 flex items-center gap-1">
                           <span>📖</span>
                           <span>{isAr ? 'شرح المعنى والسياق:' : 'Context & Meaning:'}</span>
                         </h4>
-                        <p className="text-slate-600 dark:text-zinc-300 leading-relaxed ps-5">
+                        <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed ps-5">
                           {item.explanation}
                         </p>
                       </div>
 
                       {/* Vocabulary Breakdown Grid */}
                       <div>
-                        <h4 className="font-bold text-slate-800 dark:text-zinc-200 mb-1.5 flex items-center gap-1">
+                        <h4 className="font-bold text-plum-deep dark:text-zinc-200 mb-1.5 flex items-center gap-1">
                           <span>🔍</span>
                           <span>{isAr ? 'معاني المفردات اللغوية في المعجم:' : 'Vocabulary Root Breakdown:'}</span>
                         </h4>
@@ -327,12 +327,12 @@ export const ArabicPoetryModal: React.FC<ArabicPoetryModalProps> = ({
                           {item.vocabularyBreakdown.map((vocab, vIdx) => (
                             <div
                               key={vIdx}
-                              className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-800/80 border border-slate-200/80 dark:border-zinc-700/60"
+                              className="p-2.5 rounded-lg bg-plum-soft/60 dark:bg-plum-royal/20 border border-plum-border dark:border-white/10"
                             >
-                              <span className="font-bold text-amber-700 dark:text-amber-400 font-serif text-sm">
+                              <span className="font-bold text-plum-royal dark:text-solar-gold font-serif text-sm">
                                 {vocab.word}
                               </span>
-                              <p className="text-[11px] text-slate-600 dark:text-zinc-300 mt-0.5">
+                              <p className="text-[11px] text-zinc-700 dark:text-zinc-300 mt-0.5 leading-relaxed">
                                 {vocab.meaning}
                               </p>
                             </div>

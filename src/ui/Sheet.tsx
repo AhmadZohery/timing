@@ -18,6 +18,7 @@ import {
 } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useOverlayBackHandler } from '../services/modalStore';
+import { lockBodyScroll } from './scrollLock';
 import { useTranslation } from '../i18n/LanguageContext';
 
 export type SheetVariant = 'light' | 'obsidian';
@@ -33,7 +34,7 @@ export interface SheetProps {
   headerActions?: React.ReactNode;
   /** Optional sticky footer rendered below the scrollable content area. */
   footer?: React.ReactNode;
-  /** Surface variant: light (`sheet-surface`, dark-mode aware) or obsidian (`celestial-obsidian-stage`). */
+  /** Surface variant: light (`sheet-surface`, dark-mode aware) or obsidian (Edition 3 `plum-cockpit`). */
   variant?: SheetVariant;
   /**
    * Optional viewport-height snap ratios in `(0, 1]`, e.g. `[0.5, 0.9]`.
@@ -78,24 +79,6 @@ const FOCUSABLE_SELECTOR = [
   'textarea:not([disabled])',
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
-
-let openSheetLockCount = 0;
-let previousBodyOverflow = '';
-
-function lockBodyScroll(): () => void {
-  if (typeof document === 'undefined') return () => {};
-  if (openSheetLockCount === 0) {
-    previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-  }
-  openSheetLockCount += 1;
-  return () => {
-    openSheetLockCount = Math.max(0, openSheetLockCount - 1);
-    if (openSheetLockCount === 0) {
-      document.body.style.overflow = previousBodyOverflow;
-    }
-  };
-}
 
 function getViewportHeight(): number {
   if (typeof window === 'undefined') return 800;
@@ -382,8 +365,8 @@ const SheetBody: React.FC<SheetBodyProps> = ({
 
   const isObsidian = variant === 'obsidian';
   const surfaceClass = isObsidian
-    ? 'celestial-obsidian-stage border-t border-x border-white/15 text-white'
-    : 'sheet-surface border-t border-x border-zinc-200/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100';
+    ? 'plum-cockpit border-t border-x border-solar-gold/20 text-white'
+    : 'sheet-surface border-t border-x border-plum-border/80 dark:border-white/10 text-zinc-900 dark:text-zinc-100';
 
   const closeBtnClass = isObsidian
     ? 'bg-white/10 hover:bg-white/20 text-zinc-100 border border-white/15'

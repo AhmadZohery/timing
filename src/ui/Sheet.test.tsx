@@ -53,7 +53,7 @@ describe('Sheet primitive', () => {
     expect(dialog).not.toBeNull();
     expect(dialog?.getAttribute('aria-modal')).toBe('true');
     expect(dialog?.getAttribute('data-sheet')).toBe('true');
-    expect(dialog?.className).toContain('celestial-obsidian-stage');
+    expect(dialog?.className).toContain('plum-cockpit');
     expect(dialog?.className).toContain('rounded-t-[28px]');
 
     const labelledBy = dialog?.getAttribute('aria-labelledby');

@@ -84,7 +84,7 @@ export const VirtualizedHeatmapGrid: React.FC<VirtualizedHeatmapGridProps> = ({
   return (
     <div
       ref={scrollRef}
-      className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 overflow-x-auto shadow-inner"
+      className="p-4 rounded-2xl opaline-glass overflow-x-auto"
     >
       <div className="space-y-2" style={{ width: `${totalWidth}px`, minWidth: '100%' }}>
         <div
@@ -121,7 +121,7 @@ export const VirtualizedHeatmapGrid: React.FC<VirtualizedHeatmapGridProps> = ({
           })}
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-zinc-500 pt-2 font-mono">
+        <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 pt-2 font-mono tabular-nums">
           <span>{yearlyDays[0]?.dateStr}</span>
           <span>{yearlyDays[Math.floor(yearlyDays.length / 2)]?.dateStr}</span>
           <span>{yearlyDays[yearlyDays.length - 1]?.dateStr}</span>
@@ -248,11 +248,11 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
   const yearlyDays = useMemo(() => generateYearlyDays(), [todayDate, logsMap]);
 
   const getHeatmapColor = (points: number) => {
-    if (points === 0) return 'bg-slate-100 dark:bg-zinc-800/80 hover:ring-1 hover:ring-slate-400';
-    if (points < 25) return 'bg-emerald-200 dark:bg-emerald-900/60 hover:ring-1 hover:ring-emerald-400';
-    if (points < 50) return 'bg-emerald-400 dark:bg-emerald-700 hover:ring-1 hover:ring-emerald-300';
-    if (points < 80) return 'bg-emerald-500 dark:bg-emerald-600 hover:ring-1 hover:ring-emerald-200';
-    return 'bg-emerald-600 dark:bg-emerald-400 hover:ring-2 hover:ring-amber-400 shadow-xs';
+    if (points === 0) return 'bg-plum-soft/80 dark:bg-zinc-800/80 hover:ring-1 hover:ring-plum-border';
+    if (points < 25) return 'bg-emerald-mist dark:bg-emerald-jewel/30 hover:ring-1 hover:ring-emerald-jewel/40';
+    if (points < 50) return 'bg-emerald-jewel/40 dark:bg-emerald-jewel/55 hover:ring-1 hover:ring-emerald-jewel/60';
+    if (points < 80) return 'bg-emerald-jewel/70 dark:bg-emerald-jewel/75 hover:ring-1 hover:ring-emerald-jewel';
+    return 'bg-emerald-jewel dark:bg-emerald-400 hover:ring-2 hover:ring-solar-gold shadow-xs';
   };
 
   const stationNameMap: Record<StationId, { ar: string; en: string }> = {
@@ -273,28 +273,28 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 animate-fade-in">
       {/* Backdrop - Click outside to close */}
       <div
-        className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm cursor-pointer"
+        className="fixed inset-0 bg-plum-deep/70 backdrop-blur-sm cursor-pointer"
         onClick={() => {
           soundSynth.playTactileClick();
           haptic.vibrateLight();
           onClose();
         }}
       />
-      <div className="relative z-10 w-full max-w-5xl max-h-[92vh] rounded-3xl modal-surface border border-slate-200 dark:border-zinc-800 flex flex-col overflow-hidden">
+      <div className="relative z-10 w-full max-w-5xl max-h-[92vh] rounded-3xl bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 shadow-2xl flex flex-col overflow-hidden">
         {/* Top Header */}
-        <div className="p-4 sm:p-5 celestial-obsidian-stage border-b border-white/10 flex items-center justify-between text-white shrink-0">
+        <div className="p-4 sm:p-5 plum-cockpit border-b border-white/10 flex items-center justify-between text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20 border border-emerald-400/30">
+            <div className="p-2.5 rounded-xl bg-emerald-jewel/35 text-emerald-mist border border-emerald-mist/30">
               <CalendarIcon className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                 {t('archive_modal_title')}
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40">
+                <span className="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-emerald-jewel/30 text-emerald-mist border border-emerald-mist/30">
                   {dailyLogs.length} {isAr ? 'يوماً مسجلاً' : 'Days Tracked'}
                 </span>
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-plum-soft/90">
                 {t('archive_modal_sub')}
               </p>
             </div>
@@ -303,20 +303,20 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
           <button
             onClick={onClose}
             aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="touch-target p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/10 hover:bg-white/20 text-plum-soft hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="px-4 pt-3 border-b border-slate-200 dark:border-zinc-800 flex items-center gap-2 bg-slate-50/40 dark:bg-zinc-900/30">
+        <div className="px-4 pt-3 border-b border-plum-border dark:border-white/10 flex items-center gap-2 bg-plum-soft/40 dark:bg-zinc-900/50">
           <button
             onClick={() => setActiveTab('calendar')}
-            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
               activeTab === 'calendar'
-                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-white dark:bg-zinc-950 rounded-t-lg'
-                : 'border-transparent text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300 bg-opaline-canvas dark:bg-zinc-950 rounded-t-lg'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-plum-royal dark:hover:text-zinc-200'
             }`}
           >
             <CalendarDays className="w-4 h-4" />
@@ -325,25 +325,25 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
 
           <button
             onClick={() => setActiveTab('heatmap')}
-            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
               activeTab === 'heatmap'
-                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-white dark:bg-zinc-950 rounded-t-lg'
-                : 'border-transparent text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300 bg-opaline-canvas dark:bg-zinc-950 rounded-t-lg'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-plum-royal dark:hover:text-zinc-200'
             }`}
           >
-            <Flame className="w-4 h-4 text-amber-500" />
+            <Flame className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
             <span>{t('heatmap_tab')}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('analytics')}
-            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
               activeTab === 'analytics'
-                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-white dark:bg-zinc-950 rounded-t-lg'
-                : 'border-transparent text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300 bg-opaline-canvas dark:bg-zinc-950 rounded-t-lg'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-plum-royal dark:hover:text-zinc-200'
             }`}
           >
-            <BarChart3 className="w-4 h-4 text-sky-500" />
+            <BarChart3 className="w-4 h-4 text-plum-royal dark:text-plum-border" />
             <span>{t('analytics_tab')}</span>
           </button>
         </div>
@@ -356,22 +356,24 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
               {/* Calendar Grid Column */}
               <div className="lg:col-span-7 space-y-4">
                 {/* Month Navigator Toolbar */}
-                <div className="p-3 rounded-xl surface-card-3d flex items-center justify-between">
+                <div className="p-3 rounded-xl opaline-glass flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handlePrevMonth}
-                      className="p-2 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-700 cursor-pointer shadow-2xs"
+                      className="min-w-11 min-h-11 flex items-center justify-center p-2 rounded-lg bg-white dark:bg-zinc-800 border border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-200 hover:bg-plum-soft dark:hover:bg-zinc-700 cursor-pointer"
                       title={t('prev_month')}
+                      aria-label={t('prev_month')}
                     >
                       {isRTL ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
                     </button>
-                    <span className="text-sm font-bold text-slate-900 dark:text-zinc-100 min-w-[130px] text-center">
+                    <span className="text-sm font-bold tabular-nums text-plum-deep dark:text-zinc-100 min-w-[130px] text-center">
                       {currentMonthName} {currentYear}
                     </span>
                     <button
                       onClick={handleNextMonth}
-                      className="p-2 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-700 cursor-pointer shadow-2xs"
+                      className="min-w-11 min-h-11 flex items-center justify-center p-2 rounded-lg bg-white dark:bg-zinc-800 border border-plum-border dark:border-white/10 text-plum-deep dark:text-zinc-200 hover:bg-plum-soft dark:hover:bg-zinc-700 cursor-pointer"
                       title={t('next_month')}
+                      aria-label={t('next_month')}
                     >
                       {isRTL ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                     </button>
@@ -379,7 +381,7 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
 
                   <button
                     onClick={handleTodayJump}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer"
+                    className="min-h-[44px] px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-mist dark:bg-emerald-jewel/15 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/25 hover:bg-emerald-jewel/15 dark:hover:bg-emerald-jewel/25 cursor-pointer"
                   >
                     {isAr ? 'اليوم' : 'Today'}
                   </button>
@@ -390,7 +392,7 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
                   {weekDayLabels.map((dayLabel, idx) => (
                     <div
                       key={idx}
-                      className="py-1.5 text-[11px] font-bold text-slate-500 dark:text-zinc-400"
+                      className="py-1.5 text-[11px] font-bold text-zinc-600 dark:text-zinc-400"
                     >
                       {dayLabel}
                     </div>
@@ -403,7 +405,7 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
                   {Array.from({ length: firstDayOfWeek }).map((_, i) => (
                     <div
                       key={`empty-${i}`}
-                      className="h-14 sm:h-18 rounded-xl bg-slate-50/50 dark:bg-zinc-900/30 border border-dashed border-slate-200/60 dark:border-zinc-800/40 opacity-40"
+                      className="h-14 sm:h-18 rounded-xl bg-plum-soft/30 dark:bg-zinc-900/30 border border-dashed border-plum-border/60 dark:border-white/5 opacity-50"
                     />
                   ))}
 
@@ -428,41 +430,41 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
                         }}
                         className={`h-14 sm:h-18 p-1.5 sm:p-2 rounded-xl text-start flex flex-col justify-between border transition-all cursor-pointer relative overflow-hidden ${
                           isSelected
-                            ? 'ring-2 ring-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-600 shadow-sm'
+                            ? 'ring-2 ring-emerald-jewel bg-emerald-mist dark:bg-emerald-jewel/20 border-emerald-jewel/50 shadow-sm'
                             : isToday
-                            ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-300 dark:border-amber-600/60'
+                            ? 'bg-solar-gold-soft dark:bg-solar-gold/10 border-solar-gold/40'
                             : dayLog
-                            ? 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 hover:border-emerald-300 dark:hover:border-zinc-700'
-                            : 'bg-slate-50/60 dark:bg-zinc-900/40 border-slate-200/70 dark:border-zinc-850 opacity-80 hover:opacity-100'
+                            ? 'opaline-glass hover:border-emerald-jewel/40'
+                            : 'bg-plum-soft/25 dark:bg-zinc-900/40 border-plum-border/60 dark:border-white/5 opacity-80 hover:opacity-100'
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
                           <span
-                            className={`text-xs font-mono font-bold ${
+                            className={`text-xs font-mono font-bold tabular-nums ${
                               isSelected
-                                ? 'text-emerald-700 dark:text-emerald-300 font-black'
+                                ? 'text-emerald-jewel dark:text-emerald-300'
                                 : isToday
-                                ? 'text-amber-700 dark:text-amber-400 font-black'
-                                : 'text-slate-800 dark:text-zinc-200'
+                                ? 'text-solar-gold-ink dark:text-solar-gold'
+                                : 'text-plum-deep dark:text-zinc-200'
                             }`}
                           >
                             {dayNum}
                           </span>
 
                           {isToday && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-solar-gold" />
                           )}
                         </div>
 
                         {/* Day Badges */}
                         <div className="w-full space-y-0.5">
                           {points > 0 ? (
-                            <div className="flex items-center justify-between text-[10px] font-mono leading-none">
-                              <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                            <div className="flex items-center justify-between text-[11px] font-mono tabular-nums leading-none">
+                              <span className="font-bold text-emerald-jewel dark:text-emerald-300">
                                 +{points}
                               </span>
                               {focusMin > 0 && (
-                                <span className="text-slate-500 dark:text-zinc-400 text-[9px]">
+                                <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">
                                   {focusMin}m
                                 </span>
                               )}
@@ -476,7 +478,7 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
                               {Array.from({ length: Math.min(stationsCount, 5) }).map((_, dotIdx) => (
                                 <span
                                   key={dotIdx}
-                                  className="w-1 h-1 rounded-full bg-emerald-500"
+                                  className="w-1 h-1 rounded-full bg-emerald-jewel dark:bg-emerald-400"
                                 />
                               ))}
                             </div>
@@ -488,36 +490,36 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
                 </div>
 
                 {/* Monthly Summary Bar */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded-xl opaline-glass text-center">
                   <div>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-medium">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block font-medium">
                       {t('monthly_hours_worked')}
                     </span>
-                    <span className="text-sm font-bold font-mono text-sky-600 dark:text-cyan-400">
+                    <span className="text-sm font-bold font-mono tabular-nums text-plum-royal dark:text-plum-border">
                       {(totalMonthlyFocusMin / 60).toFixed(1)} {isAr ? 'ساعة' : 'hrs'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-medium">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block font-medium">
                       {t('monthly_days_active')}
                     </span>
-                    <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                    <span className="text-sm font-bold font-mono tabular-nums text-emerald-jewel dark:text-emerald-300">
                       {activeDaysThisMonth} / {daysInMonth}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-medium">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block font-medium">
                       {t('monthly_workout_sessions')}
                     </span>
-                    <span className="text-sm font-bold font-mono text-purple-600 dark:text-purple-400">
+                    <span className="text-sm font-bold font-mono tabular-nums text-plum-royal dark:text-plum-border">
                       {totalMonthlyWorkouts} {isAr ? 'جلسات' : 'sessions'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-medium">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block font-medium">
                       {isAr ? 'نقاط الشهر المحصلة' : 'Monthly Points'}
                     </span>
-                    <span className="text-sm font-bold font-mono text-amber-600 dark:text-amber-400">
+                    <span className="text-sm font-bold font-mono tabular-nums text-solar-gold-ink dark:text-solar-gold">
                       {totalMonthlyPoints}
                     </span>
                   </div>
@@ -525,16 +527,16 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
               </div>
 
               {/* Selected Day Inspector Column */}
-              <div className="lg:col-span-5 p-5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-zinc-800">
+              <div className="lg:col-span-5 p-5 rounded-2xl opaline-glass space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-plum-border dark:border-white/10">
                   <div className="flex items-center gap-2">
-                    <CalendarDays className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
-                      {t('selected_day_details')} <span className="font-mono text-emerald-600 dark:text-emerald-400">{selectedDate}</span>
+                    <CalendarDays className="w-4 h-4 text-emerald-jewel dark:text-emerald-300" />
+                    <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100">
+                      {t('selected_day_details')} <span className="font-mono tabular-nums text-emerald-jewel dark:text-emerald-300">{selectedDate}</span>
                     </h4>
                   </div>
                   {selectedDate === todayDate && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-400 border border-amber-300 dark:border-amber-700/50">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-solar-gold-soft dark:bg-solar-gold/15 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/30">
                       {isAr ? 'اليوم النشط' : 'Today'}
                     </span>
                   )}
@@ -544,21 +546,21 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
                   <div className="space-y-4">
                     {/* Performance Metrics */}
                     <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700">
-                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">{isAr ? 'النقاط' : 'Points'}</span>
-                        <span className="text-base font-black font-mono text-emerald-600 dark:text-emerald-400">
+                      <div className="p-2.5 rounded-xl bg-opaline-canvas dark:bg-zinc-900 border border-plum-border dark:border-white/10">
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block">{isAr ? 'النقاط' : 'Points'}</span>
+                        <span className="text-base font-bold font-mono tabular-nums text-emerald-jewel dark:text-emerald-300">
                           +{selectedLog.pointsEarned}
                         </span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700">
-                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">{isAr ? 'دقائق التركيز' : 'Focus Time'}</span>
-                        <span className="text-base font-black font-mono text-sky-600 dark:text-cyan-400">
+                      <div className="p-2.5 rounded-xl bg-opaline-canvas dark:bg-zinc-900 border border-plum-border dark:border-white/10">
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block">{isAr ? 'دقائق التركيز' : 'Focus Time'}</span>
+                        <span className="text-base font-bold font-mono tabular-nums text-plum-royal dark:text-plum-border">
                           {selectedLog.totalFocusMinutes || 0}m
                         </span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700">
-                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">{isAr ? 'المحطات' : 'Stations'}</span>
-                        <span className="text-base font-black font-mono text-purple-600 dark:text-purple-400">
+                      <div className="p-2.5 rounded-xl bg-opaline-canvas dark:bg-zinc-900 border border-plum-border dark:border-white/10">
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block">{isAr ? 'المحطات' : 'Stations'}</span>
+                        <span className="text-base font-bold font-mono tabular-nums text-solar-gold-ink dark:text-solar-gold">
                           {selectedLog.completedStations.length}/6
                         </span>
                       </div>
@@ -566,7 +568,7 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
 
                     {/* Stations Completed List */}
                     <div className="space-y-1.5">
-                      <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 block">
+                      <span className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 block">
                         {isAr ? 'المحطات المنجزة في هذا اليوم:' : 'Stations Completed:'}
                       </span>
                       {selectedLog.completedStations.length > 0 ? (
@@ -574,17 +576,17 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
                           {selectedLog.completedStations.map((stId) => (
                             <div
                               key={stId}
-                              className="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700/60 text-xs"
+                              className="flex items-center gap-2 p-2 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-plum-border/70 dark:border-white/10 text-xs"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                              <span className="font-medium text-slate-800 dark:text-zinc-200">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />
+                              <span className="font-medium text-plum-deep dark:text-zinc-200">
                                 {stationNameMap[stId]?.[language as 'ar' | 'en'] || stId}
                               </span>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-slate-400 dark:text-zinc-500 italic">
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 italic">
                           {isAr ? 'لم تسجل محطات مكتملة' : 'No stations completed'}
                         </p>
                       )}
@@ -592,20 +594,20 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
 
                     {/* Workday Tasks */}
                     {selectedLog.workdayTasks && selectedLog.workdayTasks.length > 0 && (
-                      <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-zinc-800">
-                        <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 block">
+                      <div className="space-y-1.5 pt-2 border-t border-plum-border dark:border-white/10">
+                        <span className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 block">
                           {isAr ? 'مهام العمل المسجلة:' : 'Workday Tasks:'}
                         </span>
                         <div className="space-y-1">
                           {selectedLog.workdayTasks.map((t) => (
                             <div
                               key={t.id}
-                              className="flex items-center justify-between p-2 rounded-lg bg-white dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700/60 text-xs"
+                              className="flex items-center justify-between p-2 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-plum-border/70 dark:border-white/10 text-xs"
                             >
-                              <span className={`font-medium ${t.completed ? 'line-through text-slate-400 dark:text-zinc-500' : 'text-slate-800 dark:text-zinc-200'}`}>
+                              <span className={`font-medium ${t.completed ? 'line-through text-zinc-400 dark:text-zinc-500' : 'text-plum-deep dark:text-zinc-200'}`}>
                                 {t.title}
                               </span>
-                              <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-400">
+                              <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                                 {t.estimatedMinutes}m
                               </span>
                             </div>
@@ -616,26 +618,26 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
 
                     {/* Golden Nugget / Wins */}
                     {(selectedLog.goldenNugget || (selectedLog.wins && selectedLog.wins.length > 0)) && (
-                      <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
+                      <div className="space-y-2 pt-2 border-t border-plum-border dark:border-white/10">
                         {selectedLog.goldenNugget && (
-                          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-xs space-y-1">
-                            <span className="font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-                              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                          <div className="p-3 rounded-xl bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 text-xs space-y-1">
+                            <span className="font-bold text-solar-gold-ink dark:text-solar-gold flex items-center gap-1.5">
+                              <Sparkles className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                               {isAr ? 'فكرة اليوم الذهبية:' : 'Golden Nugget:'}
                             </span>
-                            <p className="text-slate-800 dark:text-zinc-200 italic">
+                            <p className="text-zinc-800 dark:text-zinc-200 italic">
                               "{selectedLog.goldenNugget}"
                             </p>
                           </div>
                         )}
 
                         {selectedLog.wins && selectedLog.wins.some((w) => w.trim().length > 0) && (
-                          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs space-y-1">
-                            <span className="font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
-                              <Trophy className="w-3.5 h-3.5 text-emerald-600" />
+                          <div className="p-3 rounded-xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 text-xs space-y-1">
+                            <span className="font-bold text-emerald-jewel dark:text-emerald-300 flex items-center gap-1.5">
+                              <Trophy className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300" />
                               {isAr ? 'انتصارات اليوم الصغيرة:' : 'Daily Wins:'}
                             </span>
-                            <ul className="list-disc list-inside text-slate-700 dark:text-zinc-300 space-y-0.5">
+                            <ul className="list-disc list-inside text-zinc-700 dark:text-zinc-200 space-y-0.5">
                               {selectedLog.wins.filter((w) => w.trim().length > 0).map((win, idx) => (
                                 <li key={idx}>{win}</li>
                               ))}
@@ -647,12 +649,12 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
 
                     {/* Voice Notes Audio Transcript */}
                     {selectedLog.voiceNotes && (
-                      <div className="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/40 text-xs space-y-1">
-                        <span className="font-bold text-purple-900 dark:text-purple-300 flex items-center gap-1.5">
-                          <Mic className="w-3.5 h-3.5 text-purple-600" />
+                      <div className="p-3 rounded-xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 text-xs space-y-1">
+                        <span className="font-bold text-plum-royal dark:text-plum-border flex items-center gap-1.5">
+                          <Mic className="w-3.5 h-3.5 text-plum-royal dark:text-plum-border" />
                           {isAr ? 'تسجيل المراجعة الصوتية:' : 'Voice Reflection Transcript:'}
                         </span>
-                        <p className="text-slate-700 dark:text-zinc-300 leading-relaxed">
+                        <p className="text-zinc-700 dark:text-zinc-200 leading-relaxed">
                           {selectedLog.voiceNotes}
                         </p>
                       </div>
@@ -660,15 +662,15 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
 
                     {/* Workout Details */}
                     {selectedLog.workoutRoutine && (
-                      <div className="p-2.5 rounded-xl bg-sky-50 dark:bg-cyan-950/30 border border-sky-200 dark:border-cyan-800/40 text-xs flex items-center justify-between">
+                      <div className="p-2.5 rounded-xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 text-xs flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Dumbbell className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
-                          <span className="font-bold text-sky-900 dark:text-cyan-200">
+                          <Dumbbell className="w-4 h-4 text-plum-royal dark:text-plum-border" />
+                          <span className="font-bold text-plum-deep dark:text-zinc-100">
                             {selectedLog.workoutRoutine}
                           </span>
                         </div>
                         {selectedLog.endorphinRating && (
-                          <span className="font-mono font-bold text-sky-700 dark:text-cyan-300">
+                          <span className="font-mono font-bold tabular-nums text-solar-gold-ink dark:text-solar-gold">
                             ⚡ {selectedLog.endorphinRating}/10
                           </span>
                         )}
@@ -677,8 +679,8 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
                   </div>
                 ) : (
                   <div className="py-12 text-center space-y-2">
-                    <CalendarDays className="w-10 h-10 text-slate-300 dark:text-zinc-600 mx-auto" />
-                    <p className="text-xs text-slate-500 dark:text-zinc-400">
+                    <CalendarDays className="w-10 h-10 text-plum-border dark:text-zinc-600 mx-auto" />
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
                       {t('no_data_for_day')}
                     </p>
                   </div>
@@ -690,25 +692,25 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
           {/* TAB 2: YEARLY CONSISTENCY HEATMAP (365 DAYS) */}
           {activeTab === 'heatmap' && (
             <div className="space-y-6">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl opaline-glass flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
-                    <Flame className="w-4 h-4 text-amber-500" />
+                  <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-2">
+                    <Flame className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
                     {isAr ? 'مصفوفة الاتساق السنوية (365 يوماً - 52 أسبوعاً)' : 'Yearly Consistency Matrix (365 Days)'}
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
                     {isAr ? 'كل مربع يمثل يوماً. انقر على أي مربع لاستعراض أنشطة ذلك اليوم.' : 'Each block represents a day. Click any day to view its logs.'}
                   </p>
                 </div>
 
                 {/* Heatmap Legend */}
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                   <span>{isAr ? 'أقل' : 'Less'}</span>
-                  <span className="w-3 h-3 rounded-xs bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
-                  <span className="w-3 h-3 rounded-xs bg-emerald-200 dark:bg-emerald-900/60" />
-                  <span className="w-3 h-3 rounded-xs bg-emerald-400 dark:bg-emerald-700" />
-                  <span className="w-3 h-3 rounded-xs bg-emerald-500 dark:bg-emerald-600" />
-                  <span className="w-3 h-3 rounded-xs bg-emerald-600 dark:bg-emerald-400" />
+                  <span className="w-3 h-3 rounded-xs bg-plum-soft/80 dark:bg-zinc-800 border border-plum-border dark:border-zinc-700" />
+                  <span className="w-3 h-3 rounded-xs bg-emerald-mist dark:bg-emerald-jewel/30" />
+                  <span className="w-3 h-3 rounded-xs bg-emerald-jewel/40 dark:bg-emerald-jewel/55" />
+                  <span className="w-3 h-3 rounded-xs bg-emerald-jewel/70 dark:bg-emerald-jewel/75" />
+                  <span className="w-3 h-3 rounded-xs bg-emerald-jewel dark:bg-emerald-400" />
                   <span>{isAr ? 'أكثر' : 'More'}</span>
                 </div>
               </div>
@@ -734,62 +736,62 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
           {activeTab === 'analytics' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-sky-50 to-indigo-50/50 dark:from-sky-950/30 dark:to-indigo-950/20 border border-sky-200 dark:border-sky-800/40 space-y-2">
+                <div className="p-4 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-sky-800 dark:text-sky-300">
+                    <span className="text-xs font-bold text-plum-royal dark:text-plum-border">
                       {isAr ? 'إجمالي ساعات التركيز الكلية' : 'Total Focus Hours'}
                     </span>
-                    <Clock className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <Clock className="w-4 h-4 text-plum-royal dark:text-plum-border" />
                   </div>
-                  <span className="text-2xl font-black font-mono text-sky-900 dark:text-sky-200">
+                  <span className="text-2xl font-bold font-mono tabular-nums text-plum-deep dark:text-white">
                     {(dailyLogs.reduce((acc, l) => acc + (l.totalFocusMinutes || 0), 0) / 60).toFixed(1)}
                   </span>
-                  <span className="text-[11px] text-sky-700 dark:text-sky-400 block font-semibold">
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-300 block font-semibold">
                     {isAr ? 'ساعة عمل وعمق محسوبة بدقة' : 'Hours of deep work logged'}
                   </span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/50 dark:from-emerald-950/30 dark:to-teal-950/20 border border-emerald-200 dark:border-emerald-800/40 space-y-2">
+                <div className="p-4 rounded-2xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                    <span className="text-xs font-bold text-emerald-jewel dark:text-emerald-300">
                       {isAr ? 'أيام الالتزام والنشاط' : 'Active Tracked Days'}
                     </span>
-                    <CalendarDays className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <CalendarDays className="w-4 h-4 text-emerald-jewel dark:text-emerald-300" />
                   </div>
-                  <span className="text-2xl font-black font-mono text-emerald-900 dark:text-emerald-200">
+                  <span className="text-2xl font-bold font-mono tabular-nums text-plum-deep dark:text-white">
                     {dailyLogs.length}
                   </span>
-                  <span className="text-[11px] text-emerald-700 dark:text-emerald-400 block font-semibold">
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-300 block font-semibold">
                     {isAr ? 'يوماً مسجلاً في قاعدة البيانات' : 'Days stored in offline db'}
                   </span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-50 to-pink-50/50 dark:from-purple-950/30 dark:to-pink-950/20 border border-purple-200 dark:border-purple-800/40 space-y-2">
+                <div className="p-4 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-purple-800 dark:text-purple-300">
+                    <span className="text-xs font-bold text-plum-royal dark:text-plum-border">
                       {isAr ? 'جلسات الرياضة المكتملة' : 'Gym Workouts Done'}
                     </span>
-                    <Dumbbell className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                    <Dumbbell className="w-4 h-4 text-plum-royal dark:text-plum-border" />
                   </div>
-                  <span className="text-2xl font-black font-mono text-purple-900 dark:text-purple-200">
+                  <span className="text-2xl font-bold font-mono tabular-nums text-plum-deep dark:text-white">
                     {dailyLogs.filter((l) => l.workoutLog && l.workoutLog.length > 0).length}
                   </span>
-                  <span className="text-[11px] text-purple-700 dark:text-purple-400 block font-semibold">
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-300 block font-semibold">
                     {isAr ? 'جلسة تمرين بنجاح' : 'Successful workout anchors'}
                   </span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/50 dark:from-amber-950/30 dark:to-orange-950/20 border border-amber-200 dark:border-amber-800/40 space-y-2">
+                <div className="p-4 rounded-2xl bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                    <span className="text-xs font-bold text-solar-gold-ink dark:text-solar-gold">
                       {isAr ? 'إجمالي النقاط والمكافآت' : 'Lifetime Points Earned'}
                     </span>
-                    <Trophy className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <Trophy className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
                   </div>
-                  <span className="text-2xl font-black font-mono text-amber-900 dark:text-amber-200">
+                  <span className="text-2xl font-bold font-mono tabular-nums text-plum-deep dark:text-white">
                     {dailyLogs.reduce((acc, l) => acc + (l.pointsEarned || 0), 0)}
                   </span>
-                  <span className="text-[11px] text-amber-700 dark:text-amber-400 block font-semibold">
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-300 block font-semibold">
                     {isAr ? 'نقطة محصلة عبر كل المحطات' : 'Points earned through stations'}
                   </span>
                 </div>
@@ -799,15 +801,15 @@ export const HistoryArchiveModal: React.FC<HistoryArchiveModalProps> = ({
         </div>
 
         {/* Modal Bottom Footer */}
-        <div className="p-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between bg-slate-50/80 dark:bg-zinc-900/60">
-          <div className="text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-500" />
+        <div className="p-4 border-t border-plum-border dark:border-white/10 flex items-center justify-between bg-plum-soft/40 dark:bg-zinc-900/60">
+          <div className="text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-emerald-jewel dark:text-emerald-300" />
             <span>{isAr ? 'البيانات محفوظة بالكامل في جهازك بدون أي اشتراكات أو خوادم خارجية' : 'All history is preserved locally on device (Zero-Cloud / 100% Free)'}</span>
           </div>
 
           <button
             onClick={onClose}
-            className="py-2 px-5 rounded-xl bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 text-xs font-bold transition-all cursor-pointer"
+            className="min-h-[44px] py-2 px-5 rounded-xl bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep dark:hover:bg-solar-gold/90 text-white text-xs font-bold transition-all cursor-pointer"
           >
             {t('close_archive')}
           </button>

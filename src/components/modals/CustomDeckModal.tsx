@@ -129,22 +129,22 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
       dir={isRTL ? 'rtl' : 'ltr'}
     >
       <div
-        className="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm cursor-pointer"
+        className="fixed inset-0 bg-plum-deep/70 backdrop-blur-sm cursor-pointer"
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl modal-surface border border-slate-200 dark:border-zinc-800 overflow-hidden">
+      <div className="relative z-10 w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl bg-opaline-canvas dark:bg-zinc-950 border border-plum-border dark:border-white/10 shadow-2xl overflow-hidden">
         {/* Modal Header */}
-        <div className="p-6 celestial-obsidian-stage border-b border-white/10 flex items-center justify-between text-white">
+        <div className="p-6 plum-cockpit border-b border-white/10 flex items-center justify-between text-white">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shadow-inner">
+            <div className="p-3 rounded-2xl bg-emerald-jewel/35 text-emerald-mist border border-emerald-mist/30">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-white tracking-tight">
+              <h3 className="text-lg font-bold text-white">
                 استيراد وتخصيص حزم البطاقات (CEFR / Anki)
               </h3>
-              <p className="text-xs text-slate-300 mt-0.5">
+              <p className="text-xs text-plum-soft/90 mt-0.5">
                 توسيع حصيلتك اللغوية باستيراد ملفات CSV، TSV، أو حزم Anki مع تطهير فوري للبيانات
               </p>
             </div>
@@ -152,46 +152,46 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
           <button
             onClick={onClose}
             aria-label={isRTL ? 'إغلاق' : 'Close'}
-            className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="touch-target min-w-11 min-h-11 flex items-center justify-center p-2 rounded-full bg-white/10 text-plum-soft hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Security Badge */}
-        <div className="px-6 py-2.5 bg-emerald-500/5 dark:bg-emerald-500/10 border-b border-emerald-500/10 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-          <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" />
+        <div className="px-6 py-2.5 bg-emerald-mist dark:bg-emerald-jewel/15 border-b border-emerald-jewel/15 flex items-center gap-2 text-xs text-emerald-jewel dark:text-emerald-300 font-medium">
+          <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-jewel dark:text-emerald-300" />
           <span>🔒 سيادة بيانات كاملة: معالجة الملفات تتم محلياً 100% داخل متصفحك دون رفع أي بيانات لأي خادم.</span>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-100 dark:border-zinc-800/80 px-6 pt-3 gap-2">
+        <div className="flex border-b border-plum-border dark:border-white/10 px-6 pt-3 gap-2">
           <button
             onClick={() => setActiveTab('upload')}
-            className={`pb-3 px-3 text-xs font-bold transition-all border-b-2 ${
+            className={`min-h-[44px] pb-3 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer ${
               activeTab === 'upload'
-                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400'
-                : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300'
+                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300'
+                : 'border-transparent text-zinc-500 hover:text-plum-royal dark:text-zinc-400 dark:hover:text-zinc-200'
             }`}
           >
             استيراد ملف (CSV / TSV / JSON)
           </button>
           <button
             onClick={() => setActiveTab('paste')}
-            className={`pb-3 px-3 text-xs font-bold transition-all border-b-2 ${
+            className={`min-h-[44px] pb-3 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer ${
               activeTab === 'paste'
-                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400'
-                : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300'
+                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300'
+                : 'border-transparent text-zinc-500 hover:text-plum-royal dark:text-zinc-400 dark:hover:text-zinc-200'
             }`}
           >
             لصق مباشر
           </button>
           <button
             onClick={() => setActiveTab('export')}
-            className={`pb-3 px-3 text-xs font-bold transition-all border-b-2 ${
+            className={`min-h-[44px] pb-3 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer ${
               activeTab === 'export'
-                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400'
-                : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300'
+                ? 'border-emerald-jewel text-emerald-jewel dark:text-emerald-300'
+                : 'border-transparent text-zinc-500 hover:text-plum-royal dark:text-zinc-400 dark:hover:text-zinc-200'
             }`}
           >
             تصدير بصيغة Anki
@@ -204,7 +204,7 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+                  <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     اسم الحزمة أو الموضوع
                   </label>
                   <input
@@ -212,17 +212,17 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
                     value={deckTitle}
                     onChange={(e) => setDeckTitle(e.target.value)}
                     placeholder="مثلاً: مفردات الذكاء الاصطناعي / القانون"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 focus:outline-none focus:border-emerald-500"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 focus:outline-none focus:border-emerald-jewel"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1.5">
+                  <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     مستوى الإتقان المستهدف (CEFR)
                   </label>
                   <select
                     value={targetLevel}
                     onChange={(e) => setTargetLevel(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 focus:outline-none focus:border-emerald-500"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 focus:outline-none focus:border-emerald-jewel"
                   >
                     <option value="A1">A1 - مبتدئ تأسيسي</option>
                     <option value="A2">A2 - أساسي يومي</option>
@@ -235,12 +235,12 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
               </div>
 
               {/* Upload Drop Zone */}
-              <label className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-emerald-400/50 rounded-2xl bento-3d-mint hover:border-emerald-500 transition-all cursor-pointer">
-                <Upload className="w-8 h-8 text-emerald-600 dark:text-emerald-400 mb-2" />
-                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+              <label className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-emerald-jewel/35 rounded-2xl bg-emerald-mist dark:bg-emerald-jewel/15 hover:border-emerald-jewel transition-all cursor-pointer">
+                <Upload className="w-8 h-8 text-emerald-jewel dark:text-emerald-300 mb-2" />
+                <span className="text-xs font-bold text-plum-deep dark:text-zinc-100">
                   انقر لاختيار ملف أو اسحبه إلى هنا
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">
+                <span className="text-[11px] text-zinc-600 dark:text-zinc-300 mt-1">
                   يدعم صيغ .csv, .tsv, .txt, .json وحزم Anki المصدرة
                 </span>
                 <input
@@ -255,7 +255,7 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
 
           {activeTab === 'paste' && (
             <div className="space-y-4">
-              <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300">
+              <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
                 الصق الكلمات وترجماتها (سطر لكل كلمة: الكلمة - الترجمة)
               </label>
               <textarea
@@ -263,12 +263,12 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
                 value={pastedText}
                 onChange={(e) => setPastedText(e.target.value)}
                 placeholder={`Cognitive - الإدراك والمعرفة\nPerseverance - المثابرة والاستمرار\nEquanimity - رباطة الجأش والسكينة`}
-                className="w-full p-3.5 rounded-2xl text-xs bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 focus:outline-none focus:border-emerald-500 font-mono"
+                className="w-full p-3.5 rounded-2xl text-xs bg-white dark:bg-zinc-900 border border-plum-border dark:border-white/10 focus:outline-none focus:border-emerald-jewel font-mono"
               />
               <button
                 type="button"
                 onClick={handleParsePasted}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-emerald-600 transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-plum-royal hover:bg-plum-deep dark:bg-solar-gold dark:text-plum-deep dark:hover:bg-solar-gold/90 text-white transition-colors cursor-pointer"
               >
                 تحليل وتدقيق الأسطر
               </button>
@@ -276,19 +276,19 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
           )}
 
           {activeTab === 'export' && (
-            <div className="p-8 text-center space-y-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200/80 dark:border-zinc-800">
-              <Download className="w-10 h-10 text-emerald-500 mx-auto" />
+            <div className="p-8 text-center space-y-4 rounded-2xl opaline-glass">
+              <Download className="w-10 h-10 text-emerald-jewel dark:text-emerald-300 mx-auto" />
               <div>
-                <h4 className="text-sm font-bold text-slate-800 dark:text-zinc-200">
+                <h4 className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                   تصدير بنك المفردات بصيغة Anki المعتمدة
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-md mx-auto">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 max-w-md mx-auto">
                   تنزيل ملف .tsv جاهز للاستيراد الفوري في برنامج Anki لسطح المكتب أو الهاتف المحمول.
                 </p>
               </div>
               <button
                 onClick={handleExportExisting}
-                className="px-6 py-2.5 rounded-2xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-lg shadow-emerald-600/20"
+                className="min-h-[44px] px-6 py-2.5 rounded-2xl text-xs font-bold bg-emerald-jewel hover:bg-emerald-jewel/90 text-white transition-all shadow-md cursor-pointer"
               >
                 تنزيل ملف Anki (.tsv)
               </button>
@@ -299,47 +299,47 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
           {report && (
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-700 dark:text-zinc-300">
+                <span className="text-zinc-700 dark:text-zinc-200 tabular-nums">
                   معاينة البطاقات ({report.validCards.length} صالحة / {report.invalidCards.length} استثناء)
                 </span>
                 {report.detectedDelimiter && (
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     الفاصل التلقائي: {report.detectedDelimiter === '\t' ? 'Tab' : report.detectedDelimiter}
                   </span>
                 )}
               </div>
 
               {report.invalidCards.length > 0 && (
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-400 flex items-start gap-2">
+                <div className="p-3 rounded-xl bg-solar-gold-soft dark:bg-solar-gold/10 border border-solar-gold/25 text-xs text-solar-gold-ink dark:text-solar-gold flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold">تم تجاهل {report.invalidCards.length} أسطر لعدم اكتمال الحقول.</span>
+                    <span className="font-bold tabular-nums">تم تجاهل {report.invalidCards.length} أسطر لعدم اكتمال الحقول.</span>
                   </div>
                 </div>
               )}
 
               {/* Table Preview */}
-              <div className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 dark:border-zinc-800 text-xs">
-                <table className="w-full text-right">
-                  <thead className="bg-slate-50 dark:bg-zinc-800/80 text-[11px] font-bold text-slate-500 dark:text-zinc-400 sticky top-0">
+              <div className="max-h-48 overflow-y-auto rounded-xl border border-plum-border dark:border-white/10 text-xs">
+                <table className="w-full text-start">
+                  <thead className="bg-plum-soft/60 dark:bg-zinc-900 text-[11px] font-bold text-plum-royal dark:text-plum-border sticky top-0">
                     <tr>
-                      <th className="p-2.5">المصطلح</th>
-                      <th className="p-2.5">المعنى / الترجمة</th>
-                      <th className="p-2.5">المستوى</th>
-                      <th className="p-2.5">الوسوم</th>
+                      <th className="p-2.5 text-start">المصطلح</th>
+                      <th className="p-2.5 text-start">المعنى / الترجمة</th>
+                      <th className="p-2.5 text-start">المستوى</th>
+                      <th className="p-2.5 text-start">الوسوم</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 text-slate-800 dark:text-zinc-200">
+                  <tbody className="divide-y divide-plum-border/60 dark:divide-white/10 text-zinc-800 dark:text-zinc-200">
                     {report.validCards.slice(0, 10).map((card, i) => (
-                      <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/40">
+                      <tr key={i} className="hover:bg-plum-soft/40 dark:hover:bg-white/5">
                         <td className="p-2.5 font-bold">{card.term}</td>
                         <td className="p-2.5">{card.translation}</td>
                         <td className="p-2.5">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-mist dark:bg-emerald-jewel/20 text-emerald-jewel dark:text-emerald-300">
                             {card.cefrLevel}
                           </span>
                         </td>
-                        <td className="p-2.5 text-slate-400 text-[11px]">
+                        <td className="p-2.5 text-zinc-500 dark:text-zinc-400 text-[11px]">
                           {card.tags.join(', ') || '-'}
                         </td>
                       </tr>
@@ -352,10 +352,10 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-6 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between">
+        <div className="p-6 border-t border-plum-border dark:border-white/10 flex items-center justify-between bg-plum-soft/30 dark:bg-zinc-900/50">
           <button
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:bg-plum-soft dark:hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             إلغاء
           </button>
@@ -364,10 +364,10 @@ export const CustomDeckModal: React.FC<CustomDeckModalProps> = ({
             <button
               onClick={handleSaveCards}
               disabled={isProcessing}
-              className="px-6 py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-lg shadow-emerald-600/20 flex items-center gap-2"
+              className="min-h-[44px] px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-jewel hover:bg-emerald-jewel/90 text-white transition-all shadow-md flex items-center gap-2 cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>استيراد {report.validCards.length} بطاقة إلى بنكي</span>
+              <span className="tabular-nums">استيراد {report.validCards.length} بطاقة إلى بنكي</span>
             </button>
           )}
         </div>

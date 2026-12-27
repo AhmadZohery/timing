@@ -368,20 +368,20 @@ const EvaluationReportModalContent: React.FC<EvaluationReportModalProps> = ({
   }, [sortedLogs]);
 
   // Dynamic Grade categorization
-  let gradeBadgeColor = 'from-emerald-600 to-teal-600 text-white';
+  let gradeBadgeColor = 'bg-emerald-jewel text-white';
   let gradeTitle = isAr ? 'يوم استثنائي متوازن 🌟' : 'Exceptional Balanced Day 🌟';
   let gradeSummary = isAr
     ? 'أحسنت! حافظت على الصلوات في وقتها وقدمت أداءً إيمانياً وعملياً رفيعاً مع راحة واعية.'
     : 'Outstanding spiritual, productive, and restorative alignment today.';
 
   if (dailyMetrics.lifeBalanceScore < 50) {
-    gradeBadgeColor = 'from-amber-600 to-orange-600 text-white';
+    gradeBadgeColor = 'bg-solar-gold-ink text-white';
     gradeTitle = isAr ? 'يوم استشفاء وبقاء 🛡️' : 'Survival & Recovery Day 🛡️';
     gradeSummary = isAr
       ? 'اليوم طاقته منخفضة؛ المهم هو حماية شعلتك وعدم لوم نفسك، والنوم مبكراً للتعويض.'
       : 'Low energy day. The priority is protecting your streak and resting early.';
   } else if (dailyMetrics.lifeBalanceScore < 75) {
-    gradeBadgeColor = 'from-sky-600 to-indigo-600 text-white';
+    gradeBadgeColor = 'bg-plum-royal text-white';
     gradeTitle = isAr ? 'أداء طيب ومنجز ✨' : 'Good & Meaningful ✨';
     gradeSummary = isAr
       ? 'أداء رائع في معظم الجوانب، خطوة بسيطة تفصلك عن التوازن الذهبي الكامل غداً.'
@@ -483,29 +483,29 @@ ${actionText}`;
           onClose();
         }}
       />
-      <div className="relative z-10 w-full max-w-2xl modal-surface border border-slate-200 dark:border-zinc-800 rounded-3xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative z-10 w-full max-w-2xl modal-surface border border-plum-border dark:border-white/10 rounded-3xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Top Header */}
-        <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between celestial-obsidian-stage text-white">
+        <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between plum-cockpit text-white">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shadow-inner">
+            <div className="p-2.5 rounded-2xl bg-emerald-jewel/25 text-emerald-mist border border-emerald-jewel/40 shadow-inner">
               <Trophy className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-white">
                 {isAr ? 'لوحة التقييم الدوري والتحفيز' : 'Midmar Scorecard & Motivation'}
               </h2>
-              <p className="text-[11px] text-slate-300">
+              <p className="text-[11px] text-plum-soft/85">
                 {isAr ? 'مؤشر توازن الحياة الحقيقي، تقارير الأسبوع والشهر، والتوجيه الذكي' : 'Daily, weekly & monthly holistic performance'}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             {userState && (
-              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/30 text-xs font-bold text-amber-300">
-                <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-solar-gold/20 border border-solar-gold/35 text-xs font-bold text-solar-gold-soft tabular-nums">
+                <Flame className="w-3.5 h-3.5 fill-solar-gold text-solar-gold" />
                 <span>{userState.streakDays || 0} {isAr ? 'أيام تتابع' : 'days'}</span>
-                <span className="text-amber-500/50">|</span>
-                <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400/40" />
+                <span className="text-solar-gold/50">|</span>
+                <Star className="w-3.5 h-3.5 text-solar-gold fill-solar-gold/40" />
                 <span>{userState.totalPoints || 0} {isAr ? 'نقطة' : 'pts'}</span>
               </div>
             )}
@@ -513,7 +513,7 @@ ${actionText}`;
               type="button"
               onClick={onClose}
               aria-label={isAr ? 'إغلاق' : 'Close'}
-              className="touch-target p-2 rounded-xl hover:bg-white/10 text-white/70 hover:text-white cursor-pointer transition-colors"
+              className="touch-target w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-white/10 text-white/75 hover:text-white cursor-pointer transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -521,7 +521,7 @@ ${actionText}`;
         </div>
 
         {/* 4 Tabs Bar: 100% visible on mobile with 0 horizontal scroll */}
-        <div className="grid grid-cols-4 border-b border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 px-2 pt-2 gap-1 text-center">
+        <div className="grid grid-cols-4 border-b border-plum-border dark:border-white/10 bg-opaline-canvas dark:bg-plum-deep/60 px-2 pt-2 gap-1 text-center">
           {[
             { id: 'daily' as const, shortLabel: isAr ? 'اليومي' : 'Daily', label: isAr ? 'التقييم اليومي الشامل' : 'Daily Balance' },
             { id: 'weekly' as const, shortLabel: isAr ? 'الأسبوعي' : 'Weekly', label: isAr ? 'التقرير الأسبوعي (7 أيام)' : 'Weekly (7 Days)' },
@@ -532,10 +532,10 @@ ${actionText}`;
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`py-2 px-1 rounded-t-xl text-xs font-bold transition-all cursor-pointer select-none text-center truncate ${
+              className={`min-h-[44px] py-2 px-1 rounded-t-xl text-xs font-bold transition-all cursor-pointer select-none text-center truncate ${
                 activeTab === tab.id
-                  ? 'bg-white dark:bg-zinc-900 border-t border-x border-slate-200 dark:border-zinc-800 text-emerald-800 dark:text-emerald-300 shadow-xs'
-                  : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                  ? 'bg-white dark:bg-plum-deep border-t border-x border-plum-border dark:border-white/10 text-emerald-jewel dark:text-emerald-mist shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-plum-deep dark:hover:text-zinc-200'
               }`}
             >
               <span className="sm:hidden">{tab.shortLabel}</span>
@@ -550,22 +550,22 @@ ${actionText}`;
           {activeTab === 'daily' && (
             <div className="space-y-4 animate-fade-in">
               {/* Daily Balance Score Banner */}
-              <div className="p-4 rounded-2xl bento-3d-mint flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="p-4 rounded-2xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <div className={`p-3.5 rounded-2xl bg-gradient-to-br ${gradeBadgeColor} shadow-md shrink-0 flex flex-col items-center justify-center text-center min-w-[64px]`}>
-                    <span className="text-xl font-bold font-mono leading-none">{dailyMetrics.lifeBalanceScore}</span>
-                    <span className="text-[9px] font-bold opacity-90 mt-0.5">/ 100</span>
+                  <div className={`p-3.5 rounded-2xl ${gradeBadgeColor} shadow-md shrink-0 flex flex-col items-center justify-center text-center min-w-[64px]`}>
+                    <span className="text-xl font-bold font-mono leading-none tabular-nums">{dailyMetrics.lifeBalanceScore}</span>
+                    <span className="text-[11px] font-bold opacity-90 mt-0.5 tabular-nums">/ 100</span>
                   </div>
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-base font-bold text-plum-deep dark:text-zinc-100">
                         {gradeTitle}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold font-mono">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-jewel text-white text-[11px] font-bold font-mono tabular-nums">
                         +{dailyMetrics.totalPointsToday} {isAr ? 'نقطة' : 'pts'}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed max-w-md">
+                    <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-md">
                       {gradeSummary}
                     </p>
                   </div>
@@ -575,7 +575,7 @@ ${actionText}`;
                   type="button"
                   onClick={handleGenerateAiEvaluation}
                   disabled={isGeneratingAi}
-                  className="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer shrink-0"
+                  className="w-full sm:w-auto min-h-[44px] py-2.5 px-4 rounded-xl bg-plum-royal hover:bg-plum-deep text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-plum-royal/20 active:scale-95 transition-all cursor-pointer shrink-0"
                 >
                   <Activity className={`w-4 h-4 ${isGeneratingAi ? 'animate-spin' : ''}`} />
                   <span>{isGeneratingAi ? (isAr ? 'جارِ التحليل...' : 'Analyzing...') : (isAr ? 'تحليل اليوم الإدراكي' : 'Cognitive Diagnosis')}</span>
@@ -584,9 +584,9 @@ ${actionText}`;
 
               {/* AI Deep Analysis Output Card (if generated) */}
               {aiAnalysisResult && (
-                <div className="p-4 rounded-2xl bento-3d-lavender space-y-2 animate-fade-in text-xs leading-relaxed text-indigo-950 dark:text-indigo-200">
-                  <div className="flex items-center justify-between pb-1 border-b border-indigo-200/60 dark:border-indigo-800/40">
-                    <span className="font-bold flex items-center gap-1.5 text-indigo-800 dark:text-indigo-300">
+                <div className="p-4 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-2 animate-fade-in text-xs leading-relaxed text-plum-deep dark:text-plum-soft">
+                  <div className="flex items-center justify-between pb-1 border-b border-plum-border dark:border-white/10">
+                    <span className="font-bold flex items-center gap-1.5 text-plum-royal dark:text-solar-gold">
                       <Brain className="w-4 h-4" />
                       <span>{isAr ? 'التشخيص السلوكي والإدراكي' : 'Cognitive Behavioral Diagnosis'}</span>
                     </span>
@@ -594,12 +594,12 @@ ${actionText}`;
                       type="button"
                       onClick={() => setAiAnalysisResult(null)}
                       aria-label={isAr ? 'إغلاق' : 'Close'}
-                      className="touch-target text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                      className="touch-target w-9 h-9 flex items-center justify-center rounded-lg text-zinc-500 hover:text-plum-deep dark:hover:text-white cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <div className="whitespace-pre-line font-medium text-slate-800 dark:text-zinc-200">
+                  <div className="whitespace-pre-line font-medium text-plum-deep dark:text-zinc-200">
                     {aiAnalysisResult}
                   </div>
                 </div>
@@ -607,105 +607,105 @@ ${actionText}`;
 
               {/* 4 Pillars Real Life Balance Grid */}
               <div className="space-y-2 pt-1">
-                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
-                  <Activity className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-xs font-bold text-plum-deep dark:text-zinc-200 flex items-center gap-1.5">
+                  <Activity className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist" />
                   <span>{isAr ? 'تفصيل أركان التوازن اليومي الأربعة:' : 'Four Pillars Balance Matrix:'}</span>
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Pillar 1: Spiritual & Prayers (35%) */}
-                  <div className="p-3.5 rounded-2xl bento-3d-mint space-y-2">
+                  <div className="p-3.5 rounded-2xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-1.5">
                         <span>🕌</span>
                         <span>{isAr ? 'الركن الإيماني والصلوات (35%)' : 'Spiritual & Prayers'}</span>
                       </span>
-                      <span className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                      <span className="text-xs font-bold font-mono text-emerald-jewel dark:text-emerald-mist tabular-nums">
                         {dailyMetrics.spiritualScore}%
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-zinc-700 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-white/80 dark:bg-white/10 overflow-hidden">
                       <div
-                        className="h-full bg-emerald-500 transition-all duration-500 rounded-full"
+                        className="h-full bg-emerald-jewel transition-all duration-500 rounded-full"
                         style={{ width: `${dailyMetrics.spiritualScore}%` }}
                       />
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+                    <div className="text-[11px] text-zinc-700 dark:text-zinc-300 flex items-center justify-between tabular-nums">
                       <span>{dailyMetrics.completedPrayersCount} / 5 {isAr ? 'صلوات في وقتها' : 'prayers'}</span>
-                      <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      <span className="font-semibold text-emerald-jewel dark:text-emerald-mist">
                         {dailyMetrics.fajrDoneOnTime ? (isAr ? '👑 الفجر أُنجز' : 'Fajr done') : (isAr ? '⚠️ الفجر مؤجل' : 'Fajr delayed')}
                       </span>
                     </div>
                   </div>
 
                   {/* Pillar 2: Deep Work & Career (30%) */}
-                  <div className="p-3.5 rounded-2xl bento-3d-sky space-y-2">
+                  <div className="p-3.5 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
-                        <Briefcase className="w-3.5 h-3.5 text-sky-600" />
+                      <span className="text-xs font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-1.5">
+                        <Briefcase className="w-3.5 h-3.5 text-plum-royal dark:text-plum-soft" />
                         <span>{isAr ? 'ركن العمل والتركيز العميق (30%)' : 'Deep Work & Focus'}</span>
                       </span>
-                      <span className="text-xs font-bold font-mono text-sky-600 dark:text-cyan-400">
+                      <span className="text-xs font-bold font-mono text-plum-royal dark:text-plum-soft tabular-nums">
                         {dailyMetrics.workScore}%
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-zinc-700 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-white/80 dark:bg-white/10 overflow-hidden">
                       <div
-                        className="h-full bg-sky-500 transition-all duration-500 rounded-full"
+                        className="h-full bg-plum-royal dark:bg-solar-gold transition-all duration-500 rounded-full"
                         style={{ width: `${dailyMetrics.workScore}%` }}
                       />
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+                    <div className="text-[11px] text-zinc-700 dark:text-zinc-300 flex items-center justify-between tabular-nums">
                       <span>{dailyMetrics.focusMins} {isAr ? 'دقيقة تركيز صافٍ' : 'focus mins'}</span>
-                      <span className="font-mono font-bold text-sky-700 dark:text-cyan-400">
+                      <span className="font-mono font-bold text-plum-royal dark:text-plum-soft">
                         {dailyMetrics.focusSessions} {isAr ? 'جلسات' : 'sessions'}
                       </span>
                     </div>
                   </div>
 
                   {/* Pillar 3: Circadian Rest & Recovery (20%) */}
-                  <div className="p-3.5 rounded-2xl bento-3d-lavender space-y-2">
+                  <div className="p-3.5 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
-                        <Moon className="w-3.5 h-3.5 text-indigo-500" />
+                      <span className="text-xs font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-1.5">
+                        <Moon className="w-3.5 h-3.5 text-plum-royal dark:text-solar-gold" />
                         <span>{isAr ? 'ركن الاستشفاء والنوم (20%)' : 'Sleep & Recovery'}</span>
                       </span>
-                      <span className="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400">
+                      <span className="text-xs font-bold font-mono text-plum-royal dark:text-solar-gold tabular-nums">
                         {dailyMetrics.sleepScore}%
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-zinc-700 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-white/80 dark:bg-white/10 overflow-hidden">
                       <div
-                        className="h-full bg-indigo-500 transition-all duration-500 rounded-full"
+                        className="h-full bg-plum-royal dark:bg-plum-soft/80 transition-all duration-500 rounded-full"
                         style={{ width: `${dailyMetrics.sleepScore}%` }}
                       />
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+                    <div className="text-[11px] text-zinc-700 dark:text-zinc-300 flex items-center justify-between tabular-nums">
                       <span>{dailyMetrics.sleepHours} {isAr ? 'ساعات نوم' : 'hrs sleep'} ({dailyMetrics.sleepQuality})</span>
-                      <span className="text-indigo-600 dark:text-indigo-400 font-bold">
+                      <span className="text-plum-royal dark:text-solar-gold font-bold">
                         {todayLog?.powerNapDone ? (isAr ? '☕ قيلولة ظهر ✔' : 'Power Nap ✔') : (isAr ? '— بدون قيلولة' : 'No Nap')}
                       </span>
                     </div>
                   </div>
 
                   {/* Pillar 4: Physical Anchor & Mind (15%) */}
-                  <div className="p-3.5 rounded-2xl bento-3d-rose space-y-2">
+                  <div className="p-3.5 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
-                        <Heart className="w-3.5 h-3.5 text-rose-500" />
+                      <span className="text-xs font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-1.5">
+                        <Heart className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold" />
                         <span>{isAr ? 'الصحة البدنية والصفاء (15%)' : 'Physical & Mind'}</span>
                       </span>
-                      <span className="text-xs font-bold font-mono text-rose-600 dark:text-rose-400">
+                      <span className="text-xs font-bold font-mono text-solar-gold-ink dark:text-solar-gold tabular-nums">
                         {dailyMetrics.physicalMindScore}%
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-zinc-700 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-white/80 dark:bg-white/10 overflow-hidden">
                       <div
-                        className="h-full bg-rose-500 transition-all duration-500 rounded-full"
+                        className="h-full bg-solar-gold transition-all duration-500 rounded-full"
                         style={{ width: `${dailyMetrics.physicalMindScore}%` }}
                       />
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+                    <div className="text-[11px] text-zinc-700 dark:text-zinc-300 flex items-center justify-between">
                       <span>{dailyMetrics.gymDone ? (isAr ? '🏋️‍♂️ الجيم منجز' : 'Gym Done') : (isAr ? '— استشفاء/راحة' : 'Rest')}</span>
                       <span>{dailyMetrics.retrospectiveDone ? (isAr ? '📝 المراجعة تمت' : 'Review Done') : (isAr ? 'قيد الانتظار' : 'Pending')}</span>
                     </div>
@@ -718,32 +718,32 @@ ${actionText}`;
           {/* TAB 2: WEEKLY EVALUATION */}
           {activeTab === 'weekly' && (
             <div className="space-y-4 animate-fade-in">
-              <div className="p-4 rounded-2xl bento-3d-lavender flex items-center justify-between">
+              <div className="p-4 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                  <span className={`text-[11px] font-bold text-plum-royal dark:text-solar-gold ${isAr ? '' : 'uppercase tracking-wider'}`}>
                     {isAr ? 'تقرير آخر 7 أيام فعلية' : 'True 7-Day Performance'}
                   </span>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100">
+                  <h3 className="text-base font-bold text-plum-deep dark:text-zinc-100">
                     {isAr ? 'مصفوفة الاتساق والالتزام الأسبوعي' : 'Weekly Consistency Scorecard'}
                   </h3>
                 </div>
                 <div className="text-end">
-                  <div className="text-xl font-bold text-indigo-700 dark:text-indigo-400 font-mono">
+                  <div className="text-xl font-bold text-plum-royal dark:text-solar-gold font-mono tabular-nums">
                     {weeklyMetrics.weeklyPrayerConsistency}%
                   </div>
-                  <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     {isAr ? 'نسبة الصلوات في وقتها' : 'Prayers on time'}
                   </span>
                 </div>
               </div>
 
               {/* 7-Day Visual Mini Bar Chart */}
-              <div className="p-4 rounded-2xl surface-card-3d space-y-3">
+              <div className="p-4 rounded-2xl opaline-glass space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-zinc-200">
+                  <span className="font-bold text-plum-deep dark:text-zinc-200">
                     {isAr ? 'رسم بياني لأداء الأيام السبعة:' : '7-Day Activity Chart:'}
                   </span>
-                  <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     {isAr ? 'معدل الصلاة والنقاط لكل يوم' : 'Daily prayer & points ratio'}
                   </span>
                 </div>
@@ -756,17 +756,17 @@ ${actionText}`;
                           style={{ height: `${Math.max(15, bar.prayerScore * 0.65)}px` }}
                           className={`w-full rounded-t-lg transition-all ${
                             bar.prayerScore === 100
-                              ? 'bg-emerald-500'
+                              ? 'bg-emerald-jewel'
                               : bar.prayerScore >= 60
-                              ? 'bg-sky-500'
-                              : 'bg-amber-500'
-                          } ${bar.isToday ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-zinc-900' : ''}`}
+                              ? 'bg-plum-royal dark:bg-plum-soft/80'
+                              : 'bg-solar-gold'
+                          } ${bar.isToday ? 'ring-2 ring-plum-royal dark:ring-solar-gold ring-offset-1 dark:ring-offset-plum-deep' : ''}`}
                         />
                       </div>
-                      <span className="text-[10px] font-mono font-bold text-slate-700 dark:text-zinc-300">
+                      <span className="text-[11px] font-mono font-bold text-plum-deep dark:text-zinc-300 tabular-nums">
                         {bar.prayersOnTime}/5
                       </span>
-                      <span className={`text-[10px] font-bold truncate max-w-[40px] ${bar.isToday ? 'text-indigo-600 dark:text-indigo-400 font-black' : 'text-slate-400'}`}>
+                      <span className={`text-[11px] font-bold truncate max-w-[44px] ${bar.isToday ? 'text-plum-royal dark:text-solar-gold' : 'text-zinc-500 dark:text-zinc-400'}`}>
                         {bar.dayLabel}
                       </span>
                     </div>
@@ -776,45 +776,45 @@ ${actionText}`;
 
               {/* 4 Weekly Metric Cards */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700/60">
-                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 block mb-1">
+                <div className="p-3.5 rounded-xl bg-plum-soft/50 dark:bg-plum-royal/20 border border-plum-border dark:border-white/10">
+                  <span className="text-xs font-bold text-plum-deep dark:text-zinc-200 block mb-1">
                     👑 {isAr ? 'حارس الفجر الأسبوعي:' : 'Fajr Keeper:'}
                   </span>
-                  <div className="text-base font-black text-emerald-600 font-mono">
+                  <div className="text-base font-bold text-emerald-jewel dark:text-emerald-mist font-mono tabular-nums">
                     {weeklyMetrics.totalFajrOnTime} / {weeklyMetrics.dailyBars.length} {isAr ? 'أيام في وقته' : 'days'}
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700/60">
-                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 block mb-1">
+                <div className="p-3.5 rounded-xl bg-plum-soft/50 dark:bg-plum-royal/20 border border-plum-border dark:border-white/10">
+                  <span className="text-xs font-bold text-plum-deep dark:text-zinc-200 block mb-1">
                     📖 {isAr ? 'سورة البقرة والختمات:' : 'Baqarah Completions:'}
                   </span>
-                  <div className="text-base font-black text-indigo-600 font-mono">
+                  <div className="text-base font-bold text-plum-royal dark:text-plum-soft font-mono tabular-nums">
                     {weeklyMetrics.totalBaqarahDone} {isAr ? 'مرات إتمام' : 'times'}
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700/60">
-                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 block mb-1">
+                <div className="p-3.5 rounded-xl bg-plum-soft/50 dark:bg-plum-royal/20 border border-plum-border dark:border-white/10">
+                  <span className="text-xs font-bold text-plum-deep dark:text-zinc-200 block mb-1">
                     ⏱️ {isAr ? 'ساعات العمل المركز:' : 'Focus Hours:'}
                   </span>
-                  <div className="text-base font-black text-sky-600 font-mono">
+                  <div className="text-base font-bold text-solar-gold-ink dark:text-solar-gold font-mono tabular-nums">
                     {weeklyMetrics.totalFocusHours} {isAr ? 'ساعة عمل صافٍ' : 'hrs'}
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700/60">
-                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 block mb-1">
+                <div className="p-3.5 rounded-xl bg-plum-soft/50 dark:bg-plum-royal/20 border border-plum-border dark:border-white/10">
+                  <span className="text-xs font-bold text-plum-deep dark:text-zinc-200 block mb-1">
                     🌙 {isAr ? 'متوسط ساعات النوم:' : 'Avg Sleep:'}
                   </span>
-                  <div className="text-base font-black text-purple-600 font-mono">
+                  <div className="text-base font-bold text-plum-royal dark:text-solar-gold font-mono tabular-nums">
                     {weeklyMetrics.avgSleepHours} {isAr ? 'ساعة / ليلة' : 'hrs/night'}
                   </div>
                 </div>
               </div>
 
               {/* Weekly Advice */}
-              <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-[11px] text-emerald-900 dark:text-emerald-200 leading-relaxed">
+              <div className="p-3.5 rounded-2xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30 text-[11px] text-plum-deep dark:text-emerald-mist leading-relaxed">
                 <span className="font-bold block mb-1">
                   💡 {isAr ? 'خطة الأسبوع القادم المقترحة:' : 'Next Week Strategy:'}
                 </span>
@@ -829,16 +829,16 @@ ${actionText}`;
           {activeTab === 'monthly' && (
             <div className="space-y-4 animate-fade-in">
               {/* Month Header & Challenge Controls Bar */}
-              <div className="p-4 rounded-3xl bg-gradient-to-l from-emerald-50 via-white to-teal-50 dark:from-emerald-950/40 dark:via-zinc-900 dark:to-teal-950/30 border border-emerald-200 dark:border-emerald-800/50 shadow-xs space-y-3">
+              <div className="p-4 rounded-3xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <span className="text-base">🗓️</span>
-                      <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-zinc-100">
+                      <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-zinc-100">
                         {isAr ? `تحديات وتقييم شهر ${monthDisplayName}` : `${monthDisplayName} Challenges & Evaluation`}
                       </h3>
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-zinc-400">
+                    <p className="text-[11px] text-zinc-700 dark:text-zinc-300 tabular-nums">
                       {isAr
                         ? `التحديات المركزة لهذا الشهر: ${activeChallenges.length} تحديات محددة`
                         : `Active Monthly Focus: ${activeChallenges.length} challenges selected`}
@@ -852,7 +852,7 @@ ${actionText}`;
                       haptic.vibrateLight();
                       setIsEditingChallenges((prev) => !prev);
                     }}
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
                   >
                     {isEditingChallenges ? (
                       <>
@@ -870,7 +870,7 @@ ${actionText}`;
 
                 {/* New Month Welcome Announcement (if current month was not explicitly set yet) */}
                 {isNewMonthUnset && !isEditingChallenges && (
-                  <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 flex flex-wrap items-center justify-between gap-2.5 text-xs text-amber-950 dark:text-amber-200">
+                  <div className="p-3 rounded-2xl bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 dark:border-solar-gold/25 flex flex-wrap items-center justify-between gap-2.5 text-xs text-solar-gold-ink dark:text-solar-gold-soft">
                     <div className="flex items-center gap-2">
                       <span className="text-base">✨</span>
                       <span className="font-semibold leading-relaxed">
@@ -882,7 +882,7 @@ ${actionText}`;
                     <button
                       type="button"
                       onClick={() => setIsEditingChallenges(true)}
-                      className="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-xs cursor-pointer transition-transform active:scale-95"
+                      className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-solar-gold hover:bg-solar-gold/90 text-plum-deep font-bold text-xs shadow-xs cursor-pointer transition-transform active:scale-95"
                     >
                       {isAr ? 'تحديد تحديات الشهر 🚀' : 'Set Challenges 🚀'}
                     </button>
@@ -892,18 +892,18 @@ ${actionText}`;
 
               {/* Challenge Editor Box (Available whenever user wants to modify challenges) */}
               {isEditingChallenges ? (
-                <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-zinc-900 border-2 border-emerald-500/50 shadow-md space-y-4 animate-fade-in">
+                <div className="p-4 sm:p-5 rounded-3xl opaline-glass border-2 border-emerald-jewel/40 shadow-md space-y-4 animate-fade-in">
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-zinc-100 flex items-center gap-1.5">
-                        <Target className="w-4 h-4 text-emerald-600" />
+                      <h4 className="text-xs sm:text-sm font-bold text-plum-deep dark:text-zinc-100 flex items-center gap-1.5">
+                        <Target className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist" />
                         <span>{isAr ? `تحديد تحديات شهر ${monthDisplayName}:` : `Select ${monthDisplayName} Challenges:`}</span>
                       </h4>
-                      <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800">
+                      <span className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-mist bg-emerald-mist dark:bg-emerald-jewel/25 px-2 py-0.5 rounded-full border border-emerald-jewel/20 tabular-nums">
                         {isAr ? `تم تحديد ${editingSelection.length}` : `${editingSelection.length} selected`}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                       {isAr
                         ? '💡 يمكنك اختيار أكثر من تحدٍ، ويمكنك تعديلها في أي وقت خلال الشهر بحسب متطلبات حياتك.'
                         : '💡 Select multiple challenges. You can adjust them anytime during the month.'}
@@ -918,27 +918,27 @@ ${actionText}`;
                           key={c.id}
                           type="button"
                           onClick={() => handleToggleEditingChallenge(c.id)}
-                          className={`p-3 rounded-2xl border text-right transition-all cursor-pointer flex items-start gap-2.5 ${
+                          className={`min-h-[44px] p-3 rounded-2xl border text-start transition-all cursor-pointer flex items-start gap-2.5 ${
                             isSelected
-                              ? 'border-emerald-600 bg-emerald-50/90 dark:bg-emerald-950/50 font-bold ring-2 ring-emerald-500/50 shadow-xs'
-                              : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/60 hover:border-slate-300 text-slate-700 dark:text-zinc-300'
+                              ? 'border-emerald-jewel bg-emerald-mist dark:bg-emerald-jewel/15 font-bold ring-2 ring-emerald-jewel/30 shadow-xs'
+                              : 'border-plum-border dark:border-white/10 bg-plum-soft/40 dark:bg-plum-royal/20 hover:border-emerald-jewel/40 text-zinc-700 dark:text-zinc-300'
                           }`}
                         >
                           <div
                             className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                               isSelected
-                                ? 'bg-emerald-600 text-white'
-                                : 'border border-slate-300 dark:border-zinc-600 bg-white dark:bg-zinc-700'
+                                ? 'bg-emerald-jewel text-white'
+                                : 'border border-plum-border dark:border-white/20 bg-white dark:bg-plum-deep'
                             }`}
                           >
                             {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-black flex items-center gap-1.5 text-slate-900 dark:text-white">
+                            <div className="text-xs font-bold flex items-center gap-1.5 text-plum-deep dark:text-white">
                               <span>{isAr ? c.titleAr : c.titleEn}</span>
                               <span>{c.emoji}</span>
                             </div>
-                            <div className="text-[10px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+                            <div className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 leading-relaxed">
                               {isAr ? c.descAr : c.descEn}
                             </div>
                           </div>
@@ -947,18 +947,18 @@ ${actionText}`;
                     })}
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-plum-border dark:border-white/10">
                     <button
                       type="button"
                       onClick={() => setIsEditingChallenges(false)}
-                      className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 font-bold text-xs transition-colors cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-plum-soft dark:bg-plum-royal/30 hover:bg-plum-border dark:hover:bg-plum-royal/50 text-plum-deep dark:text-zinc-200 font-bold text-xs transition-colors cursor-pointer"
                     >
                       {isAr ? 'إلغاء' : 'Cancel'}
                     </button>
                     <button
                       type="button"
                       onClick={handleSaveMonthlyChallenges}
-                      className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition-all cursor-pointer active:scale-95 flex items-center gap-1.5"
+                      className="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs shadow-md transition-all cursor-pointer active:scale-95 flex items-center gap-1.5"
                     >
                       <Check className="w-4 h-4 stroke-[2.5]" />
                       <span>{isAr ? 'حفظ واعتماد التحديات ✔' : 'Save Challenges ✔'}</span>
@@ -969,11 +969,11 @@ ${actionText}`;
                 /* Active Challenge Performance Scorecards */
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-xs px-1">
-                    <span className="font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
+                    <span className="font-bold text-plum-deep dark:text-zinc-200 flex items-center gap-1.5">
                       <span>🎯</span>
                       <span>{isAr ? 'مؤشرات أداء التحديات المختارة لهذا الشهر:' : 'Active Monthly Challenge Trackers:'}</span>
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                       {isAr ? 'آخر 30 يوماً' : '30-Day Window'}
                     </span>
                   </div>
@@ -986,16 +986,16 @@ ${actionText}`;
                       return (
                         <div
                           key={chId}
-                          className="p-3.5 rounded-2xl bg-white dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 shadow-2xs space-y-2.5"
+                          className="p-3.5 rounded-2xl opaline-glass space-y-2.5"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5 min-w-0">
                               <span className="text-base">{meta.emoji}</span>
-                              <span className="text-xs font-black text-slate-900 dark:text-zinc-100 truncate">
+                              <span className="text-xs font-bold text-plum-deep dark:text-zinc-100 truncate">
                                 {isAr ? meta.titleAr : meta.titleEn}
                               </span>
                             </div>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${stats.statusBadgeColor}`}>
+                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${stats.statusBadgeColor}`}>
                               {stats.statusText}
                             </span>
                           </div>
@@ -1003,20 +1003,20 @@ ${actionText}`;
                           {/* Progress Bar */}
                           <div className="space-y-1">
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="text-slate-600 dark:text-zinc-400 font-semibold">{stats.mainMetricText}</span>
-                              <span className="font-mono font-black text-slate-900 dark:text-zinc-100">{stats.scorePct}%</span>
+                              <span className="text-zinc-600 dark:text-zinc-400 font-semibold">{stats.mainMetricText}</span>
+                              <span className="font-mono font-bold text-plum-deep dark:text-zinc-100 tabular-nums">{stats.scorePct}%</span>
                             </div>
-                            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-zinc-700 overflow-hidden">
+                            <div className="w-full h-2 rounded-full bg-plum-soft dark:bg-white/10 overflow-hidden">
                               <div
-                                className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500 rounded-full"
+                                className="h-full bg-emerald-jewel transition-all duration-500 rounded-full"
                                 style={{ width: `${stats.scorePct}%` }}
                               />
                             </div>
                           </div>
 
-                          <div className="text-[10px] text-slate-500 dark:text-zinc-400 flex items-center justify-between pt-0.5">
+                          <div className="text-[11px] text-zinc-600 dark:text-zinc-400 flex items-center justify-between pt-0.5">
                             <span>{stats.subMetricText}</span>
-                            <span className="font-bold text-emerald-700 dark:text-emerald-400">{meta.badgeAr}</span>
+                            <span className="font-bold text-emerald-jewel dark:text-emerald-mist">{meta.badgeAr}</span>
                           </div>
                         </div>
                       );
@@ -1026,16 +1026,16 @@ ${actionText}`;
               )}
 
               {/* Cumulative 30-Day Trajectory */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 space-y-2">
+              <div className="p-4 rounded-2xl opaline-glass space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+                  <h3 className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                     {isAr ? 'مسار الـ 30 يوماً الماضية الحقيقية' : '30-Day True Trajectory'}
                   </h3>
-                  <span className="text-xs font-extrabold text-emerald-600 font-mono">
+                  <span className="text-xs font-bold text-emerald-jewel dark:text-emerald-mist font-mono tabular-nums">
                     {monthlyMetrics.monthlyTotalPoints} {isAr ? 'نقطة إجمالية' : 'total pts'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed tabular-nums">
                   {isAr
                     ? `تم تسجيل ${monthlyMetrics.activeDays} يوماً نشطاً هذا الشهر. تم أداء ${monthlyMetrics.monthlyPrayersDone} صلاة في وقتها (${monthlyMetrics.monthlyConsistencyPct}%)، وإنجاز ${monthlyMetrics.monthlyFocusHours} ساعة عمل مركز.`
                     : `${monthlyMetrics.activeDays} active days recorded with ${monthlyMetrics.monthlyPrayersDone} prayers on time.`}
@@ -1043,12 +1043,12 @@ ${actionText}`;
               </div>
 
               {/* Monthly Top Milestone */}
-              <div className="p-4 rounded-2xl bg-gradient-to-l from-amber-50 to-white dark:from-amber-950/20 dark:to-zinc-900 border border-amber-200 dark:border-amber-800/30 text-xs text-amber-900 dark:text-amber-200 space-y-1">
+              <div className="p-4 rounded-2xl bg-solar-gold-soft border border-solar-gold/25 dark:bg-solar-gold/10 dark:border-solar-gold/25 text-xs text-solar-gold-ink dark:text-solar-gold-soft space-y-1">
                 <span className="font-bold flex items-center gap-1">
-                  <Star className="w-4 h-4 text-amber-600" />
+                  <Star className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold" />
                   {isAr ? 'الإنجاز الأبرز لهذا الشهر:' : 'Monthly Top Milestone:'}
                 </span>
-                <p className="text-[11px] text-slate-700 dark:text-zinc-300">
+                <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
                   {isAr
                     ? 'بناء عادات الصلاة في وقتها وقراءة سورة البقرة والنوم المنضبط أحدث فارقاً ملموساً في بركة الوقت والتركيز الذهني دون إجهاد.'
                     : 'Consistent prayer on time and circadian rest have unlocked substantial daily barakah.'}
@@ -1060,23 +1060,27 @@ ${actionText}`;
           {/* TAB 4: CONTINUOUS SPIRITUAL MOTIVATION */}
           {activeTab === 'motivation' && (
             <div className="space-y-3 animate-fade-in">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-zinc-200 mb-1">
-                <Quote className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center gap-2 text-xs font-bold text-plum-deep dark:text-zinc-200 mb-1">
+                <Quote className="w-4 h-4 text-emerald-jewel dark:text-emerald-mist" />
                 <span>{isAr ? 'أنوار نبوية وحِكم تحفيزية مستمرة:' : 'Spiritual Motivation & Hadiths:'}</span>
               </div>
 
               {SPIRITUAL_HADITHS_WISDOM.map((item, idx) => (
                 <div
                   key={idx}
-                  className="p-3.5 rounded-2xl bg-emerald-50/50 dark:bg-zinc-800/60 border border-emerald-100 dark:border-zinc-800 space-y-1.5"
+                  className="p-3.5 rounded-2xl bg-emerald-mist/60 dark:bg-emerald-jewel/15 border border-emerald-jewel/15 dark:border-emerald-jewel/30 space-y-1.5"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-emerald-jewel dark:text-emerald-mist bg-emerald-mist dark:bg-emerald-jewel/25 px-2 py-0.5 rounded-md">
                       {item.topic}
                     </span>
-                    <span className="text-[10px] text-slate-400 dark:text-zinc-500">{item.source}</span>
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{item.source}</span>
                   </div>
-                  <p className="text-xs font-semibold text-slate-900 dark:text-zinc-100 leading-relaxed font-serif">
+                  <p
+                    dir="rtl"
+                    lang="ar"
+                    className="text-sm font-semibold text-plum-deep dark:text-zinc-100 leading-[2.2] tashkeel-text font-serif"
+                  >
                     {item.hadith}
                   </p>
                 </div>

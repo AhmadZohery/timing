@@ -98,18 +98,18 @@ export const ZeroInertiaModal: React.FC<ZeroInertiaModalProps> = ({
           onClose();
         }}
       />
-      <div className="relative z-10 w-full max-w-md rounded-3xl modal-surface border border-rose-200 dark:border-rose-500/40 overflow-hidden">
+      <div className="relative z-10 w-full max-w-md rounded-3xl modal-surface border border-plum-border dark:border-white/10 overflow-hidden">
         {/* Modal Header */}
-        <div className="px-6 py-4 celestial-obsidian-stage border-b border-white/10 flex items-center justify-between text-white">
+        <div className="px-6 py-4 plum-cockpit border-b border-white/10 flex items-center justify-between text-white">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/30 shrink-0 animate-pulse">
+            <div className="p-3 rounded-xl bg-solar-gold/20 text-solar-gold border border-solar-gold/35 shrink-0">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div>
               <h3 className="text-base font-bold text-white">
                 {t('panic_modal_title')}
               </h3>
-              <p className="text-xs text-rose-200">
+              <p className="text-xs text-solar-gold-soft">
                 {t('panic_modal_sub')}
               </p>
             </div>
@@ -118,7 +118,7 @@ export const ZeroInertiaModal: React.FC<ZeroInertiaModalProps> = ({
           <button
             onClick={onClose}
             aria-label={t('close')}
-            className="touch-target p-2 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="touch-target w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -128,12 +128,12 @@ export const ZeroInertiaModal: React.FC<ZeroInertiaModalProps> = ({
           {!isDone ? (
             <>
               {/* Cognitive Safe Space Message */}
-              <div className="p-3.5 rounded-xl bento-3d-rose text-xs text-slate-700 dark:text-zinc-300 space-y-1.5 leading-relaxed">
-                <span className="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
+              <div className="p-3.5 rounded-xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 text-xs text-plum-deep dark:text-zinc-200 space-y-1.5 leading-relaxed">
+                <span className="font-bold text-solar-gold-ink dark:text-solar-gold flex items-center gap-1">
                   <Smile className="w-3.5 h-3.5" />
                   <span>{t('panic_safe_space_title')}</span>
                 </span>
-                <p className="text-slate-600 dark:text-zinc-400">
+                <p className="text-zinc-700 dark:text-zinc-300">
                   {t('panic_safe_space_desc')}
                 </p>
               </div>
@@ -141,7 +141,7 @@ export const ZeroInertiaModal: React.FC<ZeroInertiaModalProps> = ({
               {/* Micro-Tasks Selection */}
               {!isStarted && (
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block">
+                  <label className="text-xs font-semibold text-plum-deep dark:text-zinc-300 block">
                     {t('panic_choose_task')}
                   </label>
                   {microTasks.map((task, idx) => (
@@ -151,14 +151,14 @@ export const ZeroInertiaModal: React.FC<ZeroInertiaModalProps> = ({
                         soundSynth.playTactileClick();
                         setSelectedTaskIndex(idx);
                       }}
-                      className={`w-full p-2.5 rounded-xl text-xs text-start transition-all cursor-pointer flex items-center justify-between ${
+                      className={`w-full min-h-[44px] p-2.5 rounded-xl text-xs text-start transition-all cursor-pointer flex items-center justify-between gap-2 ${
                         selectedTaskIndex === idx
-                          ? 'bento-3d-rose text-rose-800 dark:text-rose-200 font-semibold ring-2 ring-rose-500/30'
-                          : 'surface-card-3d text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                          ? 'bg-plum-soft border border-plum-royal/40 dark:bg-plum-royal/30 dark:border-solar-gold/40 text-plum-royal dark:text-plum-soft font-bold ring-2 ring-plum-royal/20'
+                          : 'opaline-glass text-zinc-700 dark:text-zinc-300 hover:text-plum-deep dark:hover:text-zinc-100'
                       }`}
                     >
                       <span>{task}</span>
-                      {selectedTaskIndex === idx && <Zap className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />}
+                      {selectedTaskIndex === idx && <Zap className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />}
                     </button>
                   ))}
                 </div>
@@ -166,17 +166,17 @@ export const ZeroInertiaModal: React.FC<ZeroInertiaModalProps> = ({
 
               {/* Timer Active View */}
               {isStarted && (
-                <div className="p-6 rounded-2xl bento-3d-rose text-center space-y-3">
-                  <div className="text-xs text-slate-500 dark:text-zinc-400 font-medium">
+                <div className="p-6 rounded-2xl bg-plum-soft border border-plum-border dark:bg-plum-royal/25 dark:border-white/10 text-center space-y-3">
+                  <div className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">
                     {language === 'ar' ? 'المهمة المجهرية الجارية الآن:' : 'Task in progress:'}
                   </div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+                  <div className="text-sm font-bold text-plum-deep dark:text-zinc-100">
                     {microTasks[selectedTaskIndex]}
                   </div>
-                  <div className="text-4xl font-mono font-black text-rose-600 dark:text-rose-400 tabular-nums">
+                  <div className="text-4xl font-mono font-bold text-plum-royal dark:text-solar-gold tabular-nums">
                     <bdi dir="ltr">{formatTime(timer.remainingSec)}</bdi>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 font-medium">
                     {language === 'ar' ? 'ابقَ مع هذه الدقائق الـ 3 فقط. ضغط خارجي منعدم تماماً.' : 'Stay with these 3 minutes. Zero external pressure.'}
                   </p>
                 </div>
@@ -187,7 +187,7 @@ export const ZeroInertiaModal: React.FC<ZeroInertiaModalProps> = ({
                 {!isStarted ? (
                   <button
                     onClick={handleStartMicroTask}
-                    className="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-rose-500/20 active:scale-95 cursor-pointer"
+                    className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-plum-royal hover:bg-plum-deep text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-plum-royal/20 active:scale-95 cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-white" />
                     <span>{t('panic_start_btn')}</span>
@@ -195,7 +195,7 @@ export const ZeroInertiaModal: React.FC<ZeroInertiaModalProps> = ({
                 ) : (
                   <button
                     onClick={handleCompleteEarly}
-                    className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
                   >
                     <CheckCircle className="w-4 h-4" />
                     <span>{t('panic_early_done')}</span>
@@ -205,23 +205,23 @@ export const ZeroInertiaModal: React.FC<ZeroInertiaModalProps> = ({
             </>
           ) : (
             /* Success Screen */
-            <div className="p-6 rounded-2xl bento-3d-mint text-center space-y-4">
-              <div className="w-12 h-12 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-xs">
+            <div className="p-6 rounded-2xl bg-emerald-mist border border-emerald-jewel/15 dark:bg-emerald-jewel/15 dark:border-emerald-jewel/30 text-center space-y-4">
+              <div className="w-12 h-12 mx-auto rounded-full bg-emerald-jewel/15 text-emerald-jewel dark:text-emerald-mist flex items-center justify-center shadow-xs">
                 <CheckCircle className="w-6 h-6" />
               </div>
 
               <div className="space-y-1">
-                <h4 className="text-base font-bold text-emerald-800 dark:text-emerald-300">
+                <h4 className="text-base font-bold text-emerald-jewel dark:text-emerald-mist">
                   {t('panic_success_title')}
                 </h4>
-                <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                   {t('panic_success_desc')}
                 </p>
               </div>
 
               <button
                 onClick={handleFinishAndResume}
-                className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all cursor-pointer shadow-md"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white font-bold text-xs transition-all cursor-pointer shadow-md"
               >
                 {t('panic_resume_btn')}
               </button>
