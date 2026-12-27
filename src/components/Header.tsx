@@ -836,7 +836,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-30 w-full pt-[env(safe-area-inset-top)] md:px-4 md:pt-[max(0.5rem,env(safe-area-inset-top))] md:pb-1 transition-colors duration-200">
       {/* Clean 52px Mobile Header (< md) — Silky Opaline Glass */}
-      <div className="flex md:hidden min-h-[52px] w-full items-center justify-between gap-2 px-4 py-1 bg-[#f9f8fa]/90 dark:bg-[#120d18]/90 backdrop-blur-md border-b border-[#3f234b]/8 dark:border-white/10">
+      <div className="flex md:hidden min-h-[52px] w-full items-center justify-between gap-2 px-4 py-1 bg-opaline-canvas/90 dark:bg-plum-night/90 backdrop-blur-md border-b border-plum-border/70 dark:border-white/10">
         {/* Start side: standalone 44x44 Profile Avatar + single-line greeting & compact Hijri subtitle */}
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
@@ -884,7 +884,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={handleStreakClick}
             title={streakTier.title}
             aria-label={language === 'ar' ? `سلسلة الإنجاز: ${streakDays} يوم` : `Streak: ${streakDays} days`}
-            className="min-h-[44px] h-11 px-3 rounded-full bg-white/85 dark:bg-white/10 border border-[#3f234b]/12 dark:border-white/12 text-plum-royal dark:text-white flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
+            className="min-h-[44px] h-11 px-3 rounded-full bg-white/85 dark:bg-white/10 border border-plum-border dark:border-white/12 text-plum-royal dark:text-white flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
           >
             <Flame className="w-4 h-4 fill-solar-gold text-solar-gold shrink-0" aria-hidden="true" />
             <AnimatedNumber value={streakDays} />
@@ -903,7 +903,7 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             title={language === 'ar' ? 'البحث الشامل والأوامر (⌘K)' : 'Quick Search & Commands (⌘K)'}
             aria-label={language === 'ar' ? 'البحث الشامل والأوامر' : 'Search & Commands'}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/85 dark:bg-white/10 border border-[#3f234b]/12 dark:border-white/12 text-plum-royal dark:text-white flex items-center justify-center shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/85 dark:bg-white/10 border border-plum-border dark:border-white/12 text-plum-royal dark:text-white flex items-center justify-center shadow-(--shadow-photometric-sm) active:scale-[0.97] motion-reduce:active:scale-100 transition-transform cursor-pointer"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -911,7 +911,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Desktop Header (md+) — Preserved Intact */}
-      <div className={`hidden md:flex w-full ${isFullWidth ? 'max-w-none' : 'max-w-[1720px] mx-auto'} rounded-[20px] bg-white/95 dark:bg-[#141517]/95 backdrop-blur-xl border border-zinc-200/80 dark:border-white/10 shadow-xl shadow-zinc-200/30 dark:shadow-black/40 px-5 py-2 items-center justify-between gap-4 transition-all duration-300`}>
+      <div className={`hidden md:flex w-full ${isFullWidth ? 'max-w-none' : 'max-w-[1720px] mx-auto'} rounded-[20px] opaline-glass border border-plum-border/80 dark:border-plum-soft/10 px-5 py-2 items-center justify-between gap-4 transition-all duration-300`}>
         {/* Logo & Brand on Desktop (md+) */}
         <button
           type="button"
@@ -1013,13 +1013,13 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               className={`min-h-[38px] flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all cursor-pointer shadow-xs ${
                 showControlCenter
-                  ? 'bg-habit-green-ink text-white border-[#1eb814] shadow-emerald-600/20 ring-2 ring-emerald-500/20'
-                  : 'bg-[#141517] dark:bg-white/10 border-[#141517] dark:border-white/10 text-white hover:opacity-90'
+                  ? 'bg-emerald-jewel text-white border-emerald-jewel shadow-sm ring-2 ring-emerald-jewel/25'
+                  : 'bg-plum-royal dark:bg-plum-soft/15 border-plum-royal dark:border-plum-soft/20 text-white hover:bg-plum-deep dark:hover:bg-plum-soft/25'
               }`}
               title={language === 'ar' ? 'مركز التحكم والإنتاجية' : 'Midmar Control Center'}
               aria-label={language === 'ar' ? 'مركز التحكم والإنتاجية' : 'Midmar Control Center'}
             >
-              <SlidersHorizontal className={`w-3.5 h-3.5 ${showControlCenter ? 'text-white' : 'text-[#bce8c2]'}`} />
+              <SlidersHorizontal className={`w-3.5 h-3.5 ${showControlCenter ? 'text-white' : 'text-solar-gold'}`} />
               <span>{language === 'ar' ? 'مركز التحكم' : 'Control Center'}</span>
               <ChevronDown className={`w-3 h-3 transition-transform ${showControlCenter ? 'rotate-180' : ''}`} />
             </button>
@@ -1037,12 +1037,12 @@ export const Header: React.FC<HeaderProps> = ({
         closeLabel={language === 'ar' ? 'إغلاق مركز التحكم' : 'Close control center'}
         contentClassName="p-3 space-y-2.5 pb-24 lg:pb-4"
       >
-                  {/* Obsidian Hero Profile & Live Status Card */}
-                  <div className="rounded-[22px] celestial-obsidian-stage text-white p-3.5 border border-white/10 space-y-2.5">
+                  {/* Plum Cockpit Hero Profile & Live Status Card */}
+                  <div className="rounded-[22px] plum-cockpit text-white p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#1eb814] to-emerald-400 p-0.5 shrink-0">
-                          <div className="w-full h-full rounded-full bg-[#141517] flex items-center justify-center text-sm">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-solar-gold to-emerald-jewel p-0.5 shrink-0">
+                          <div className="w-full h-full rounded-full bg-plum-deep flex items-center justify-center text-sm">
                             {activeProfileEmoji || '🦅'}
                           </div>
                         </div>
@@ -1050,12 +1050,12 @@ export const Header: React.FC<HeaderProps> = ({
                           <div className="text-xs font-bold text-white truncate">
                             {activeProfileName || (language === 'ar' ? 'مركز قيادة مِضمار' : 'Midmar Command')}
                           </div>
-                          <div className="text-[10px] text-zinc-400 flex items-center gap-2 font-mono">
+                          <div className="text-[10px] text-plum-soft/80 flex items-center gap-2 font-mono">
                             <span>🔥 {streakDays}d</span>
                             <span>•</span>
                             <span>🛡️ {userState?.streakShields ?? 0}</span>
                             <span>•</span>
-                            <span className="text-[#bce8c2]">🏆 {userState?.totalPoints ?? 0} XP</span>
+                            <span className="text-solar-gold">🏆 {userState?.totalPoints ?? 0} XP</span>
                           </div>
                         </div>
                       </div>
@@ -1067,7 +1067,7 @@ export const Header: React.FC<HeaderProps> = ({
                           haptic.vibrateLight();
                           setIsPinModalOpen(true);
                         }}
-                        className="px-2.5 py-1 rounded-full bg-[#bce8c2] hover:bg-[#a7dfb0] text-zinc-950 text-[10px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+                        className="px-2.5 py-1 rounded-full bg-solar-gold hover:bg-solar-gold/90 text-plum-deep text-[10px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
                         title={language === 'ar' ? 'تخصيص الأزرار العلوية' : 'Customize Top Pins'}
                       >
                         <Pin className="w-3 h-3" />
@@ -1079,7 +1079,7 @@ export const Header: React.FC<HeaderProps> = ({
                     {pinnedActions.length > 0 && (
                       <div className="pt-1 border-t border-white/10">
                         <div className="flex items-center justify-between mb-1.5 px-0.5">
-                          <span className="text-[10px] font-bold text-[#bce8c2]">
+                          <span className="text-[10px] font-bold text-solar-gold">
                             📌 {language === 'ar' ? 'اختصاراتك المثبتة للوصول الفوري' : 'Your Pinned Shortcuts'}
                           </span>
                         </div>
@@ -1117,7 +1117,7 @@ export const Header: React.FC<HeaderProps> = ({
                                 }}
                                 className="flex-1 min-w-[72px] py-1.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center gap-1.5 text-[11px] font-bold text-white cursor-pointer active:scale-95 transition-all"
                               >
-                                <IconComp className="w-3.5 h-3.5 text-[#bce8c2] shrink-0" />
+                                <IconComp className="w-3.5 h-3.5 text-solar-gold shrink-0" />
                                 <span className="truncate">{language === 'ar' ? opt.labelAr : opt.labelEn}</span>
                               </button>
                             );
@@ -1140,10 +1140,10 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-between text-xs font-bold text-white cursor-pointer transition-colors"
                         >
                           <span className="flex items-center gap-2">
-                            <Bell className="w-3.5 h-3.5 text-[#bce8c2]" />
+                            <Bell className="w-3.5 h-3.5 text-solar-gold" />
                             <span>{language === 'ar' ? 'مركز المنبهات والأذان والإشعارات' : 'Alarms, Adhan & Notifications'}</span>
                           </span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-habit-green-ink text-white">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-jewel text-white">
                             {language === 'ar' ? 'فتح ←' : 'Open →'}
                           </span>
                         </button>
@@ -1166,13 +1166,13 @@ export const Header: React.FC<HeaderProps> = ({
                               onOpenA2hsModal();
                             }
                           }}
-                          className="w-full py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 flex items-center justify-between text-xs font-bold text-emerald-100 cursor-pointer transition-colors"
+                          className="w-full py-2 px-3 rounded-xl bg-emerald-jewel/25 hover:bg-emerald-jewel/35 border border-emerald-mist/30 flex items-center justify-between text-xs font-bold text-emerald-mist cursor-pointer transition-colors"
                         >
                           <span className="flex items-center gap-2">
-                            <Download className="w-3.5 h-3.5 text-emerald-300" />
+                            <Download className="w-3.5 h-3.5 text-emerald-mist" />
                             <span>{language === 'ar' ? '📲 تثبيت أيقونة التطبيق على شاشة الموبايل' : '📲 Pin App Icon to Home Screen'}</span>
                           </span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500 text-zinc-950 font-black">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-jewel text-white font-bold">
                             {language === 'ar' ? 'تثبيت' : 'Install'}
                           </span>
                         </button>
@@ -1188,22 +1188,22 @@ export const Header: React.FC<HeaderProps> = ({
                           haptic.vibrateLight();
                           setShowControlCenter(false);
                         }}
-                        className="w-full py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 flex items-center justify-between text-xs font-bold text-amber-100 cursor-pointer transition-colors"
+                        className="w-full py-2 px-3 rounded-xl bg-solar-gold/15 hover:bg-solar-gold/25 border border-solar-gold/35 flex items-center justify-between text-xs font-bold text-solar-gold-soft cursor-pointer transition-colors"
                       >
                         <span className="flex items-center gap-2">
-                          <Download className="w-3.5 h-3.5 text-amber-300" />
+                          <Download className="w-3.5 h-3.5 text-solar-gold" />
                           <span>{language === 'ar' ? '📦 تحميل / تحديث تطبيق الأندرويد المباشر (APK)' : '📦 Download / Update Android APK'}</span>
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-zinc-950 font-black">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-solar-gold text-plum-deep font-bold">
                           APK
                         </span>
                       </a>
                     </div>
                   </div>
 
-                  {/* Quick Action Strip (Habitline Pastel Bento Tiles) */}
-                  <div className="p-2.5 rounded-[22px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-2 shadow-2xs">
-                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 px-1 block">
+                  {/* Quick Action Strip (Edition 3 Opaline Plum Tiles) */}
+                  <div className="p-2.5 rounded-[22px] opaline-glass border border-plum-border/80 dark:border-plum-soft/10 space-y-2">
+                    <span className="text-[10px] font-bold text-plum-royal/70 dark:text-plum-soft/65 px-1 block">
                       {language === 'ar' ? 'أوضاع الطوارئ والوصول السريع' : 'Quick Modes & Controls'}
                     </span>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1214,26 +1214,26 @@ export const Header: React.FC<HeaderProps> = ({
                           setShowControlCenter(false);
                           handlePanicClick();
                         }}
-                        className="bento-3d-rose bento-press flex items-center gap-1.5 p-2.5 rounded-2xl text-rose-950 dark:text-rose-200 text-xs font-bold cursor-pointer transition-transform"
+                        className="flex items-center gap-1.5 p-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/55 border border-rose-200/80 dark:border-rose-500/30 text-rose-900 dark:text-rose-200 text-xs font-bold cursor-pointer active:scale-[0.98] transition-all"
                       >
-                        <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                        <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-300 shrink-0" />
                         <span className="truncate">{t('panic_button')}</span>
                       </button>
 
-                      {/* Survival MVD (Soft Amber) */}
+                      {/* Survival MVD (Solar Gold) */}
                       <button
                         type="button"
                         onClick={() => {
                           setShowControlCenter(false);
                           handleSurvivalToggle();
                         }}
-                        className={`flex items-center gap-1.5 p-2.5 rounded-2xl text-xs font-bold cursor-pointer active:scale-95 transition-all ${
+                        className={`flex items-center gap-1.5 p-2.5 rounded-2xl text-xs font-bold cursor-pointer active:scale-[0.98] transition-all ${
                           isSurvival
-                            ? 'bg-habit-flame-ink text-white shadow-xs'
-                            : 'bg-[#fde6d8] dark:bg-amber-950/50 text-amber-950 dark:text-amber-200'
+                            ? 'bg-solar-gold text-plum-deep shadow-xs'
+                            : 'bg-solar-gold-soft hover:bg-solar-gold/20 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 border border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold'
                         }`}
                       >
-                        <ShieldAlert className={`w-3.5 h-3.5 shrink-0 ${isSurvival ? 'text-white' : 'text-amber-600'}`} />
+                        <ShieldAlert className={`w-3.5 h-3.5 shrink-0 ${isSurvival ? 'text-plum-deep' : 'text-solar-gold-ink dark:text-solar-gold'}`} />
                         <span className="truncate">{isSurvival ? 'إلغاء MVD' : 'وضع الطوارئ MVD'}</span>
                       </button>
 
@@ -1244,13 +1244,13 @@ export const Header: React.FC<HeaderProps> = ({
                           setShowControlCenter(false);
                           onOpenBufferModal();
                         }}
-                        className="bento-3d-sky bento-press flex items-center gap-1.5 p-2.5 rounded-2xl text-sky-950 dark:text-sky-200 text-xs font-bold cursor-pointer transition-transform"
+                        className="flex items-center gap-1.5 p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/35 dark:hover:bg-sky-950/50 border border-sky-200/80 dark:border-sky-500/25 text-sky-900 dark:text-sky-200 text-xs font-bold cursor-pointer active:scale-[0.98] transition-all"
                       >
-                        <Clock className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                        <Clock className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300 shrink-0" />
                         <span className="truncate">{language === 'ar' ? 'صندوق التأجيل' : 'Buffer'} {pendingBufferCount > 0 && `(${pendingBufferCount})`}</span>
                       </button>
 
-                      {/* Sleep Rest (Soft Lavender) */}
+                      {/* Sleep Rest (Plum Soft) */}
                       {onOpenSleepRest && (
                         <button
                           type="button"
@@ -1258,9 +1258,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenSleepRest();
                           }}
-                          className="bento-3d-lavender bento-press flex items-center gap-1.5 p-2.5 rounded-2xl text-indigo-950 dark:text-indigo-200 text-xs font-bold cursor-pointer transition-transform"
+                          className="flex items-center gap-1.5 p-2.5 rounded-2xl bg-plum-soft hover:bg-plum-border/70 dark:bg-plum-royal/35 dark:hover:bg-plum-royal/50 border border-plum-border dark:border-plum-soft/15 text-plum-deep dark:text-plum-soft text-xs font-bold cursor-pointer active:scale-[0.98] transition-all"
                         >
-                          <Moon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                          <Moon className="w-3.5 h-3.5 text-plum-royal dark:text-plum-soft shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'بروتوكول النوم' : 'Sleep'}</span>
                         </button>
                       )}
@@ -1269,13 +1269,13 @@ export const Header: React.FC<HeaderProps> = ({
                       <button
                         type="button"
                         onClick={handleToggleMute}
-                        className={`flex items-center gap-1.5 p-2.5 rounded-2xl text-xs font-bold cursor-pointer active:scale-95 transition-all ${
+                        className={`flex items-center gap-1.5 p-2.5 rounded-2xl text-xs font-bold cursor-pointer active:scale-[0.98] transition-all ${
                           isMuted
-                            ? 'bg-[#fce2e6] dark:bg-rose-950/40 text-rose-800 dark:text-rose-300'
-                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200'
+                            ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
+                            : 'bg-plum-soft/60 dark:bg-plum-royal/25 border border-plum-border/80 dark:border-plum-soft/10 text-plum-deep dark:text-plum-soft'
                         }`}
                       >
-                        {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-600 shrink-0" /> : <Volume2 className="w-3.5 h-3.5 text-[#1eb814] shrink-0" />}
+                        {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-600 dark:text-rose-300 shrink-0" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />}
                         <span className="truncate">{isMuted ? (language === 'ar' ? 'تشغيل الصوت' : 'Unmute') : (language === 'ar' ? 'كتم الصوت' : 'Mute')}</span>
                       </button>
 
@@ -1285,9 +1285,9 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={() => {
                           handleThemeToggle();
                         }}
-                        className="flex items-center gap-1.5 p-2.5 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold cursor-pointer active:scale-95 transition-transform"
+                        className="flex items-center gap-1.5 p-2.5 rounded-2xl bg-plum-soft/60 dark:bg-plum-royal/25 border border-plum-border/80 dark:border-plum-soft/10 text-plum-deep dark:text-plum-soft text-xs font-bold cursor-pointer active:scale-[0.98] transition-all"
                       >
-                        {theme === 'light' ? <Moon className="w-3.5 h-3.5 text-zinc-800 shrink-0" /> : <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                        {theme === 'light' ? <Moon className="w-3.5 h-3.5 text-plum-royal shrink-0" /> : <Sun className="w-3.5 h-3.5 text-solar-gold shrink-0" />}
                         <span className="truncate">{theme === 'light' ? (language === 'ar' ? 'الوضع الليلي' : 'Dark Mode') : (language === 'ar' ? 'الوضع النهاري' : 'Light Mode')}</span>
                       </button>
 
@@ -1299,9 +1299,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             promptInstall();
                           }}
-                          className="bento-3d-mint bento-press flex items-center gap-1.5 p-2.5 rounded-2xl text-zinc-900 dark:text-emerald-200 text-xs font-bold col-span-2 justify-center cursor-pointer"
+                          className="flex items-center gap-1.5 p-2.5 rounded-2xl bg-emerald-mist hover:bg-emerald-mist/75 dark:bg-emerald-jewel/25 dark:hover:bg-emerald-jewel/35 border border-emerald-jewel/25 dark:border-emerald-300/25 text-emerald-jewel dark:text-emerald-mist text-xs font-bold col-span-2 justify-center cursor-pointer active:scale-[0.98] transition-all"
                         >
-                          <Download className="w-3.5 h-3.5 text-[#1eb814] shrink-0" />
+                          <Download className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                           <span>{t('install_app_btn')}</span>
                         </button>
                       )}
@@ -1309,8 +1309,8 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
 
                   {/* Category 1: Analytics & Productivity */}
-                  <div className="p-2.5 rounded-[22px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-1.5 shadow-2xs">
-                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 px-1 block">
+                  <div className="p-2.5 rounded-[22px] opaline-glass border border-plum-border/80 dark:border-plum-soft/10 space-y-1.5">
+                    <span className="text-[10px] font-bold text-plum-royal/70 dark:text-plum-soft/65 px-1 block">
                       {language === 'ar' ? 'الإنتاجية والمسارات والتقارير' : 'Productivity & Analytics'}
                     </span>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1321,9 +1321,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenCourses();
                           }}
-                          className="bento-3d-lavender bento-press flex items-center gap-2 p-2.5 rounded-2xl hover:text-zinc-900 dark:text-indigo-200 text-xs font-bold transition-colors cursor-pointer text-start col-span-2"
+                          className="flex items-center gap-2 p-2.5 rounded-2xl bg-plum-soft hover:bg-plum-border/70 dark:bg-plum-royal/35 dark:hover:bg-plum-royal/50 border border-plum-border dark:border-plum-soft/15 text-plum-deep dark:text-plum-soft text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start col-span-2"
                         >
-                          <GraduationCap className="w-4 h-4 text-indigo-700 dark:text-indigo-400 shrink-0" />
+                          <GraduationCap className="w-4 h-4 text-plum-royal dark:text-plum-soft shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'محراب المذاكرة ومسار الكورسات (AI) 📚' : 'AI Course Study Roadmap 📚'}</span>
                         </button>
                       )}
@@ -1334,9 +1334,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenArchiveModal();
                           }}
-                          className="bento-3d-mint bento-press flex items-center gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 hover:text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-emerald-mist hover:bg-emerald-mist/75 dark:bg-emerald-jewel/25 dark:hover:bg-emerald-jewel/35 border border-emerald-jewel/20 dark:border-emerald-300/20 text-emerald-jewel dark:text-emerald-mist text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <Calendar className="w-3.5 h-3.5 text-[#1eb814] shrink-0" />
+                          <Calendar className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                           <span className="truncate">{t('history_archive')}</span>
                         </button>
                       )}
@@ -1348,9 +1348,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenEvaluationModal();
                           }}
-                          className="bento-3d-amber bento-press flex items-center gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 hover:text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-solar-gold-soft hover:bg-solar-gold/20 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 border border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          <Trophy className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'التقييم الدوري' : 'Evaluation'}</span>
                         </button>
                       )}
@@ -1361,9 +1361,9 @@ export const Header: React.FC<HeaderProps> = ({
                           setShowControlCenter(false);
                           onOpenGoalsModal();
                         }}
-                        className="bento-3d-sky bento-press flex items-center gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 hover:text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-start"
+                        className="flex items-center gap-2 p-2 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/35 dark:hover:bg-sky-950/50 border border-sky-200/80 dark:border-sky-500/25 text-sky-900 dark:text-sky-200 text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                       >
-                        <Target className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                        <Target className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300 shrink-0" />
                         <span className="truncate">{t('goals_velocity')}</span>
                       </button>
 
@@ -1374,9 +1374,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenRewardsModal();
                           }}
-                          className="bento-3d-amber bento-press flex items-center gap-2 p-2 rounded-xl hover:text-zinc-900 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-solar-gold-soft hover:bg-solar-gold/20 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 border border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <Gift className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <Gift className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'متجر المكافآت' : 'Rewards Store'}</span>
                         </button>
                       )}
@@ -1388,9 +1388,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenPrideTicket();
                           }}
-                          className="bento-3d-mint bento-press flex items-center gap-2 p-2.5 rounded-2xl hover:text-zinc-900 dark:text-emerald-200 text-xs font-bold transition-colors cursor-pointer text-start col-span-2"
+                          className="flex items-center gap-2 p-2.5 rounded-2xl bg-emerald-mist hover:bg-emerald-mist/75 dark:bg-emerald-jewel/25 dark:hover:bg-emerald-jewel/35 border border-emerald-jewel/20 dark:border-emerald-300/20 text-emerald-jewel dark:text-emerald-mist text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start col-span-2"
                         >
-                          <Ticket className="w-4 h-4 text-[#1eb814] shrink-0" />
+                          <Ticket className="w-4 h-4 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'تذكرة إنجاز اليوم (Pride Ticket)' : 'Daily Pride Ticket'}</span>
                         </button>
                       )}
@@ -1398,8 +1398,8 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
 
                   {/* Category 2: Guidance & Spiritual */}
-                  <div className="p-2.5 rounded-[22px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-1.5 shadow-2xs">
-                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 px-1 block">
+                  <div className="p-2.5 rounded-[22px] opaline-glass border border-plum-border/80 dark:border-plum-soft/10 space-y-1.5">
+                    <span className="text-[10px] font-bold text-plum-royal/70 dark:text-plum-soft/65 px-1 block">
                       {language === 'ar' ? 'التوجيه والعادات والروحانيات' : 'Guidance & Spiritual'}
                     </span>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1410,9 +1410,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenAiCoach();
                           }}
-                          className="bento-3d-lavender bento-press flex items-center gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 hover:text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-plum-royal/35 dark:hover:bg-plum-royal/50 border border-plum-border dark:border-plum-soft/15 text-plum-deep dark:text-plum-soft text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <Lightbulb className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                          <Lightbulb className="w-3.5 h-3.5 text-plum-royal dark:text-plum-soft shrink-0" />
                           <span className="truncate">{t('ai_coach_title')}</span>
                         </button>
                       )}
@@ -1424,9 +1424,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenHabitModal();
                           }}
-                          className="bento-3d-mint bento-press flex items-center gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 hover:text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-emerald-mist hover:bg-emerald-mist/75 dark:bg-emerald-jewel/25 dark:hover:bg-emerald-jewel/35 border border-emerald-jewel/20 dark:border-emerald-300/20 text-emerald-jewel dark:text-emerald-mist text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <PlusCircle className="w-3.5 h-3.5 text-[#1eb814] shrink-0" />
+                          <PlusCircle className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'إضافة عبادة/عادة' : 'Add Habit'}</span>
                         </button>
                       )}
@@ -1438,9 +1438,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenOnboardingWizard();
                           }}
-                          className="bento-3d-amber bento-press flex items-center gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 hover:text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-solar-gold-soft hover:bg-solar-gold/20 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 border border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <SlidersHorizontal className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          <SlidersHorizontal className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'تخصيص مجالك' : 'Domain'}</span>
                         </button>
                       )}
@@ -1452,9 +1452,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenPrayerLocation();
                           }}
-                          className="bento-3d-mint bento-press flex items-center gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 hover:text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-emerald-mist hover:bg-emerald-mist/75 dark:bg-emerald-jewel/25 dark:hover:bg-emerald-jewel/35 border border-emerald-jewel/20 dark:border-emerald-300/20 text-emerald-jewel dark:text-emerald-mist text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <MapPin className="w-3.5 h-3.5 text-[#1eb814] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'مواقيت وموقع الصلاة' : 'Prayer Location'}</span>
                         </button>
                       )}
@@ -1466,9 +1466,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenSmartTasbih();
                           }}
-                          className="bento-3d-mint bento-press flex items-center gap-2 p-2 rounded-xl hover:text-zinc-900 dark:text-teal-300 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-emerald-mist hover:bg-emerald-mist/75 dark:bg-emerald-jewel/25 dark:hover:bg-emerald-jewel/35 border border-emerald-jewel/20 dark:border-emerald-300/20 text-emerald-jewel dark:text-emerald-mist text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <Disc className="w-4 h-4 text-[#1eb814] shrink-0" />
+                          <Disc className="w-4 h-4 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'مسبحة الأذكار الذكية' : 'Digital Tasbih'}</span>
                         </button>
                       )}
@@ -1480,9 +1480,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenWirdModal();
                           }}
-                          className="bento-3d-mint bento-press flex items-center gap-2 p-2 rounded-xl hover:text-zinc-900 dark:text-emerald-300 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-emerald-mist hover:bg-emerald-mist/75 dark:bg-emerald-jewel/25 dark:hover:bg-emerald-jewel/35 border border-emerald-jewel/20 dark:border-emerald-300/20 text-emerald-jewel dark:text-emerald-mist text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <BookOpen className="w-4 h-4 text-[#1eb814] shrink-0" />
+                          <BookOpen className="w-4 h-4 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'الورد القرآني' : 'Quran Wird'}</span>
                         </button>
                       )}
@@ -1494,9 +1494,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenLifestyleModal();
                           }}
-                          className="bento-3d-sky bento-press flex items-center gap-2 p-2.5 rounded-2xl hover:text-zinc-900 dark:text-sky-300 text-xs font-bold transition-colors cursor-pointer text-start col-span-2"
+                          className="flex items-center gap-2 p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/35 dark:hover:bg-sky-950/50 border border-sky-200/80 dark:border-sky-500/25 text-sky-900 dark:text-sky-200 text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start col-span-2"
                         >
-                          <Compass className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                          <Compass className="w-4 h-4 text-sky-600 dark:text-sky-300 shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'نمط الحياة وخريطة المحطات' : 'Lifestyle Flow'}</span>
                         </button>
                       )}
@@ -1508,9 +1508,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenArabicPoetry();
                           }}
-                          className="bento-3d-amber bento-press flex items-center gap-2 p-2 rounded-xl hover:text-zinc-900 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-solar-gold-soft hover:bg-solar-gold/20 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 border border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <Scroll className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
+                          <Scroll className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'ديوان الشعر العربي' : 'Classical Poetry'}</span>
                         </button>
                       )}
@@ -1522,9 +1522,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenLifeWisdom();
                           }}
-                          className="bento-3d-lavender bento-press flex items-center gap-2 p-2 rounded-xl hover:text-zinc-900 dark:text-indigo-300 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-plum-soft hover:bg-plum-border/70 dark:bg-plum-royal/35 dark:hover:bg-plum-royal/50 border border-plum-border dark:border-plum-soft/15 text-plum-deep dark:text-plum-soft text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <Lightbulb className="w-4 h-4 text-indigo-700 dark:text-indigo-400 shrink-0" />
+                          <Lightbulb className="w-4 h-4 text-plum-royal dark:text-plum-soft shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'منارة الحكمة' : 'Life Wisdom'}</span>
                         </button>
                       )}
@@ -1536,9 +1536,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenNiyyahModal();
                           }}
-                          className="bento-3d-amber bento-press flex items-center gap-2 p-2.5 rounded-2xl hover:text-zinc-900 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer text-start col-span-2"
+                          className="flex items-center gap-2 p-2.5 rounded-2xl bg-solar-gold-soft hover:bg-solar-gold/20 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 border border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start col-span-2"
                         >
-                          <Compass className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
+                          <Compass className="w-4 h-4 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'محراب استحضار وتجديد النوايا' : 'Niyyah Sanctuary'}</span>
                         </button>
                       )}
@@ -1546,8 +1546,8 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
 
                   {/* Category 3: System & Tools */}
-                  <div className="p-2.5 rounded-[22px] surface-card-3d border border-zinc-200/80 dark:border-white/10 space-y-1.5 shadow-2xs">
-                    <span className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 px-1 block">
+                  <div className="p-2.5 rounded-[22px] opaline-glass border border-plum-border/80 dark:border-plum-soft/10 space-y-1.5">
+                    <span className="text-[10px] font-bold text-plum-royal/70 dark:text-plum-soft/65 px-1 block">
                       {language === 'ar' ? 'أدوات النظام والمظهر' : 'System & Themes'}
                     </span>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1558,9 +1558,9 @@ export const Header: React.FC<HeaderProps> = ({
                             setShowControlCenter(false);
                             onOpenPaletteModal();
                           }}
-                          className="flex items-center gap-2 p-2.5 rounded-2xl bg-[#141517] dark:bg-white text-white dark:text-zinc-950 text-xs font-bold transition-opacity hover:opacity-90 cursor-pointer text-start col-span-2"
+                          className="flex items-center gap-2 p-2.5 rounded-2xl bg-plum-royal hover:bg-plum-deep dark:bg-plum-soft dark:hover:bg-plum-soft/90 text-white dark:text-plum-deep text-xs font-bold transition-colors cursor-pointer text-start col-span-2"
                         >
-                          <Palette className="w-4 h-4 text-[#bce8c2] dark:text-[#1eb814] shrink-0" />
+                          <Palette className="w-4 h-4 text-solar-gold dark:text-plum-royal shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'تخصيص المظهر والطراز اللوني 🎨' : 'Atelier Color Palette 🎨'}</span>
                         </button>
                       )}
@@ -1599,9 +1599,9 @@ export const Header: React.FC<HeaderProps> = ({
                             soundSynth.playTactileClick();
                             onOpenPinModal();
                           }}
-                          className="bento-3d-amber bento-press flex items-center gap-2 p-2 rounded-xl hover:text-zinc-900 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer text-start"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-solar-gold-soft hover:bg-solar-gold/20 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 border border-solar-gold/30 text-solar-gold-ink dark:text-solar-gold text-xs font-bold transition-all active:scale-[0.98] cursor-pointer text-start"
                         >
-                          <KeyRound className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <KeyRound className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'تغيير الـ PIN 🔑' : 'Change PIN 🔑'}</span>
                         </button>
                       )}
@@ -1627,7 +1627,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="flex items-center gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/70 hover:bg-zinc-100 text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer text-start"
                         >
-                          <Download className="w-3.5 h-3.5 text-[#1eb814] shrink-0" />
+                          <Download className="w-3.5 h-3.5 text-emerald-jewel dark:text-emerald-300 shrink-0" />
                           <span className="truncate">{language === 'ar' ? 'تثبيت الأيقونة' : 'Install Icon'}</span>
                         </button>
                       )}
@@ -1640,9 +1640,9 @@ export const Header: React.FC<HeaderProps> = ({
                           soundSynth.playTactileClick();
                           setShowControlCenter(false);
                         }}
-                        className="flex items-center gap-2 p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-900 dark:text-amber-200 border border-amber-300/60 dark:border-amber-500/30 text-xs font-bold transition-colors cursor-pointer text-start"
+                        className="flex items-center gap-2 p-2 rounded-xl bg-solar-gold-soft hover:bg-solar-gold/20 dark:bg-solar-gold/15 dark:hover:bg-solar-gold/25 text-solar-gold-ink dark:text-solar-gold border border-solar-gold/30 text-xs font-bold transition-colors cursor-pointer text-start"
                       >
-                        <Download className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                        <Download className="w-3.5 h-3.5 text-solar-gold-ink dark:text-solar-gold shrink-0" />
                         <span className="truncate">{language === 'ar' ? 'تحميل APK 📦' : 'Download APK 📦'}</span>
                       </a>
 
@@ -1698,7 +1698,7 @@ export const Header: React.FC<HeaderProps> = ({
                           setShowControlCenter(false);
                           onLogout();
                         }}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#fce2e6] dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 text-xs font-bold cursor-pointer hover:opacity-90 transition-opacity ms-auto"
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/45 border border-rose-200/80 dark:border-rose-500/30 text-rose-800 dark:text-rose-200 text-xs font-bold cursor-pointer transition-colors ms-auto"
                       >
                         <Lock className="w-3.5 h-3.5 shrink-0" />
                         <span>{language === 'ar' ? 'قفل وخروج' : 'Logout'}</span>
@@ -1730,11 +1730,11 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-zinc-800 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-2xl bg-emerald-mist dark:bg-emerald-jewel/25 text-emerald-jewel dark:text-emerald-300 border border-emerald-jewel/25 dark:border-emerald-300/25 flex items-center justify-center">
                   <Pin className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                  <h3 className="text-sm sm:text-base font-bold text-plum-deep dark:text-white">
                     {language === 'ar' ? 'تخصيص أزرار الشريط العلوي' : 'Customize Top Header Pins'}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-zinc-400">
@@ -1764,7 +1764,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={handleResetPins}
-                className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                className="flex items-center gap-1 text-[11px] font-bold text-plum-royal dark:text-solar-gold hover:underline cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>{language === 'ar' ? 'استعادة الافتراضي' : 'Reset default'}</span>
@@ -1786,7 +1786,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onClick={() => handleTogglePin(opt.id)}
                     className={`p-3 rounded-2xl border text-start transition-all cursor-pointer flex items-start gap-3 select-none ${
                       isPinned
-                        ? 'bg-emerald-500/10 dark:bg-emerald-500/20 border-emerald-500/50 shadow-xs ring-1 ring-emerald-500/30'
+                        ? 'bg-emerald-mist/70 dark:bg-emerald-jewel/20 border-emerald-jewel/40 dark:border-emerald-300/35 shadow-xs ring-1 ring-emerald-jewel/25'
                         : isMaxReached
                         ? 'opacity-40 cursor-not-allowed bg-slate-50 dark:bg-zinc-900/40 border-slate-200/50 dark:border-zinc-800/40'
                         : 'bg-white dark:bg-zinc-900/90 border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
@@ -1803,7 +1803,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <div
                           className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
                             isPinned
-                              ? 'bg-emerald-600 border-emerald-600 text-white'
+                              ? 'bg-emerald-jewel border-emerald-jewel text-white'
                               : 'border-slate-300 dark:border-zinc-700'
                           }`}
                         >
@@ -1828,7 +1828,7 @@ export const Header: React.FC<HeaderProps> = ({
                   haptic.vibrateLight();
                   setIsPinModalOpen(false);
                 }}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md cursor-pointer transition-all active:scale-95"
+                className="px-5 py-2.5 rounded-xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold shadow-md cursor-pointer transition-all active:scale-95"
               >
                 {language === 'ar' ? 'حفظ وتأكيد ✔' : 'Done & Save ✔'}
               </button>

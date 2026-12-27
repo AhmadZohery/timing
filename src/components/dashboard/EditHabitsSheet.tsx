@@ -97,7 +97,7 @@ export const EditHabitsSheet: React.FC<EditHabitsSheetProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[44px] px-4 py-2.5 rounded-[14px] bg-habit-green-ink hover:bg-habit-green-ink-deep text-white text-sm font-semibold cursor-pointer transition-transform active:scale-[0.97]"
+          className="w-full min-h-[44px] px-4 py-2.5 rounded-[14px] bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-sm font-semibold cursor-pointer transition-transform active:scale-[0.97]"
         >
           {isAr ? 'تم' : 'Done'}
         </button>
@@ -123,7 +123,7 @@ export const EditHabitsSheet: React.FC<EditHabitsSheetProps> = ({
                 onClick={() => handleToggle(habit.id)}
                 className={`w-full min-h-[52px] px-3.5 py-2.5 rounded-[14px] border flex items-center justify-between gap-3 text-start cursor-pointer transition-colors active:scale-[0.99] ${
                   isSelected
-                    ? 'bg-habit-mint-soft/70 dark:bg-emerald-950/35 border-habit-green-ink/35 dark:border-habit-emerald/40 text-zinc-900 dark:text-zinc-100'
+                    ? 'bg-emerald-mist dark:bg-emerald-jewel/20 border-emerald-jewel/35 dark:border-emerald-300/30 text-plum-deep dark:text-plum-soft'
                     : 'bg-zinc-50 dark:bg-zinc-850 border-zinc-200 dark:border-zinc-700/80 text-zinc-700 dark:text-zinc-300'
                 }`}
               >
@@ -131,7 +131,7 @@ export const EditHabitsSheet: React.FC<EditHabitsSheetProps> = ({
                   <span
                     className={`w-9 h-9 rounded-[14px] flex items-center justify-center shrink-0 ${
                       isSelected
-                        ? 'bg-habit-green-ink text-white'
+                        ? 'bg-emerald-jewel text-white'
                         : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -153,7 +153,7 @@ export const EditHabitsSheet: React.FC<EditHabitsSheetProps> = ({
                   aria-hidden="true"
                   className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                     isSelected
-                      ? 'bg-habit-green-ink border-habit-green-ink text-white'
+                      ? 'bg-emerald-jewel border-emerald-jewel text-white'
                       : 'bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-600'
                   }`}
                 >

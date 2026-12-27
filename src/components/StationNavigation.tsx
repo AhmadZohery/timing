@@ -100,10 +100,10 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
     <nav className={`w-full px-2.5 sm:px-4 py-1.5 transition-colors duration-200 ${currentStation === 'HOME' ? 'hidden lg:block' : 'block'}`}>
       <div className={`w-full ${isFullWidth ? 'max-w-none' : 'max-w-[1720px] mx-auto'} transition-all duration-300 space-y-2`}>
         {/* ============================================================ */}
-        {/* MOBILE HABITLINE OBSIDIAN BAR (< lg, Active Station View)    */}
+        {/* MOBILE EDITION 3 PLUM COCKPIT BAR (< lg, Active Station)     */}
         {/* Tapping center pill opens interactive 8-station switcher!    */}
         {/* ============================================================ */}
-        <div className="lg:hidden rounded-[24px] bg-[#141517] text-white p-2 shadow-lg border border-white/10 flex items-center justify-between gap-2">
+        <div className="lg:hidden rounded-[24px] plum-cockpit text-white p-2 flex items-center justify-between gap-2">
           {/* Start: Return Home Pill */}
           <button
             type="button"
@@ -111,7 +111,7 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
             className="h-9 px-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-bold shrink-0 flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer border border-white/10"
             title={isAr ? 'العودة للرئيسية' : 'Back to Home'}
           >
-            <Home className="w-3.5 h-3.5 text-[#1eb814] shrink-0" />
+            <Home className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
             <span>{isAr ? 'الرئيسية' : 'Home'}</span>
           </button>
 
@@ -129,20 +129,20 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
             <span className="text-xs font-bold text-white truncate">
               {currentMeta ? (isAr ? currentMeta.titleAr : currentMeta.titleEn) : ''}
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-habit-flame-ink text-white text-[10px] font-mono font-bold shrink-0">
+            <span className="px-2 py-0.5 rounded-full bg-solar-gold text-plum-deep text-[10px] font-mono font-bold shrink-0">
               <bdi dir="ltr">{currentIndex + 1}/{stationIds.length}</bdi>
             </span>
             {isCompleted && (
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#1eb814] shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
             )}
-            <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform ${isMobilePickerOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-3.5 h-3.5 text-plum-soft/75 shrink-0 transition-transform ${isMobilePickerOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {/* End: Next Station Pill */}
           <button
             type="button"
             onClick={() => handleSelect(nextStation)}
-            className="h-9 px-3.5 rounded-full bg-habit-green-ink hover:bg-habit-green-ink-deep text-white text-xs font-bold shrink-0 flex items-center gap-1 active:scale-95 transition-all cursor-pointer shadow-xs"
+            className="h-9 px-3.5 rounded-full bg-emerald-jewel hover:bg-emerald-jewel/90 text-white text-xs font-bold shrink-0 flex items-center gap-1 active:scale-95 transition-all cursor-pointer shadow-xs"
             title={isAr ? 'المحطة التالية' : 'Next Station'}
           >
             <span className="max-w-[78px] sm:max-w-[110px] truncate">
@@ -172,9 +172,9 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               className="lg:hidden overflow-hidden"
             >
-              <div className="p-3 rounded-[24px] surface-card-3d border border-zinc-200/80 dark:border-white/10 shadow-xl space-y-2.5">
+              <div className="p-3 rounded-[24px] opaline-glass border border-plum-border dark:border-plum-soft/15 space-y-2.5">
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-bold text-zinc-900 dark:text-white">
+                  <span className="text-xs font-bold text-plum-deep dark:text-white">
                     {isAr ? '🧭 التنقل السريع بين المحطات (٨ محطات)' : '🧭 Quick Station Switcher'}
                   </span>
                   {onOpenLifestyleModal && (
@@ -184,7 +184,7 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
                         setIsMobilePickerOpen(false);
                         onOpenLifestyleModal();
                       }}
-                      className="text-[11px] font-bold text-[#5448e8] dark:text-indigo-400 flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] font-bold text-plum-royal dark:text-solar-gold hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <Sliders className="w-3 h-3" />
                       <span>{isAr ? 'تخصيص المحطات' : 'Customize'}</span>
@@ -204,19 +204,19 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
                         onClick={() => handleSelect(st.id)}
                         className={`p-2.5 rounded-2xl border text-start flex items-center gap-2 transition-all cursor-pointer active:scale-95 ${
                           isAct
-                            ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 border-[#141517] dark:border-white font-bold shadow-xs'
+                            ? 'bg-plum-royal dark:bg-plum-soft text-white dark:text-plum-deep border-plum-royal dark:border-plum-soft font-bold shadow-xs'
                             : isComp
-                            ? 'bg-[#bce8c2] dark:bg-emerald-950/60 border-[#1eb814]/40 text-zinc-900 dark:text-emerald-100 font-bold'
-                            : 'bg-zinc-50 dark:bg-zinc-800/70 border-zinc-200/70 dark:border-white/10 text-zinc-700 dark:text-zinc-300'
+                            ? 'bg-emerald-mist dark:bg-emerald-jewel/25 border-emerald-jewel/35 dark:border-emerald-300/30 text-plum-deep dark:text-emerald-mist font-bold'
+                            : 'bg-opaline-canvas dark:bg-plum-night/70 border-plum-border dark:border-plum-soft/10 text-plum-royal dark:text-plum-soft/85'
                         }`}
                       >
                         <div
                           className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-xs ${
                             isAct
-                              ? 'bg-habit-flame-ink text-white'
+                              ? 'bg-solar-gold text-plum-deep'
                               : isComp
-                              ? 'bg-habit-green-ink text-white'
-                              : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
+                              ? 'bg-emerald-jewel text-white'
+                              : 'bg-white dark:bg-plum-deep text-plum-royal/75 dark:text-plum-soft/75'
                           }`}
                         >
                           {isComp ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Icon className="w-3.5 h-3.5" />}
@@ -239,15 +239,15 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
         </AnimatePresence>
 
         {/* ============================================================ */}
-        {/* DESKTOP HABITLINE FLOATING PILL BAR (lg+)                    */}
-        {/* Obsidian Active Pill + Mint Completed Pills                  */}
+        {/* DESKTOP EDITION 3 OPALINE FLOATING PILL BAR (lg+)            */}
+        {/* Plum Active Pill + Emerald Mist Completed Pills              */}
         {/* ============================================================ */}
-        <div className="hidden lg:flex items-center gap-1.5 rounded-[24px] bg-white/95 dark:bg-zinc-900/95 p-1.5 shadow-lg border border-zinc-200/80 dark:border-white/10 backdrop-blur-xl">
+        <div className="hidden lg:flex items-center gap-1.5 rounded-[24px] opaline-glass p-1.5 border border-plum-border dark:border-plum-soft/10">
           {/* Quick Prev Station Button */}
           <button
             type="button"
             onClick={() => handleSelect(prevStation)}
-            className="w-10 h-10 rounded-2xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-800/80 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-95"
+            className="w-10 h-10 rounded-2xl bg-plum-soft hover:bg-plum-border/70 dark:bg-plum-royal/40 dark:hover:bg-plum-royal/60 text-plum-royal dark:text-plum-soft flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-95"
             title={isAr ? 'المحطة السابقة' : 'Previous Station'}
           >
             <PrevChevron className="w-4 h-4" />
@@ -261,15 +261,15 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
               onClick={() => handleSelect('HOME')}
               className={`flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2 rounded-2xl text-start transition-all cursor-pointer select-none ${
                 currentStation === 'HOME'
-                  ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-md'
-                  : 'bg-transparent border border-transparent text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/80'
+                  ? 'bg-plum-royal dark:bg-plum-soft text-white dark:text-plum-deep shadow-md'
+                  : 'bg-transparent border border-transparent text-plum-royal/75 dark:text-plum-soft/75 hover:bg-plum-soft/70 dark:hover:bg-plum-royal/30'
               }`}
             >
               <div
                 className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                   currentStation === 'HOME'
-                    ? 'bg-habit-green-ink text-white'
-                    : 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-500'
+                    ? 'bg-emerald-jewel text-white'
+                    : 'bg-plum-soft/80 dark:bg-plum-royal/35 text-plum-royal/75 dark:text-plum-soft/75'
                 }`}
               >
                 <span className="text-base">🏠</span>
@@ -277,7 +277,7 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
               <div className="overflow-hidden min-w-0">
                 <span
                   className={`text-[10px] font-bold block ${
-                    currentStation === 'HOME' ? 'text-emerald-300 dark:text-emerald-600' : 'text-[#1eb814]'
+                    currentStation === 'HOME' ? 'text-solar-gold dark:text-emerald-jewel' : 'text-emerald-jewel dark:text-emerald-300'
                   }`}
                 >
                   {isAr ? 'البداية ✦' : 'Start ✦'}
@@ -299,19 +299,19 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
                   onClick={() => handleSelect(station.id)}
                   className={`flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2 rounded-2xl text-start transition-all cursor-pointer select-none ${
                     isActive
-                      ? 'bg-[#141517] dark:bg-white text-white dark:text-zinc-950 shadow-md scale-[1.01]'
+                      ? 'bg-plum-royal dark:bg-plum-soft text-white dark:text-plum-deep shadow-md scale-[1.01]'
                       : isComp
-                      ? 'bg-[#d4f5dc] dark:bg-emerald-950/50 border border-[#1eb814]/40 text-zinc-900 dark:text-emerald-100 hover:bg-[#bce8c2]'
-                      : 'bg-transparent border border-transparent text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/80'
+                      ? 'bg-emerald-mist dark:bg-emerald-jewel/25 border border-emerald-jewel/30 dark:border-emerald-300/30 text-plum-deep dark:text-emerald-mist hover:bg-emerald-mist/80 dark:hover:bg-emerald-jewel/35'
+                      : 'bg-transparent border border-transparent text-plum-royal/75 dark:text-plum-soft/75 hover:bg-plum-soft/70 dark:hover:bg-plum-royal/30'
                   }`}
                 >
                   <div
                     className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       isActive
-                        ? 'bg-habit-flame-ink text-white'
+                        ? 'bg-solar-gold text-plum-deep'
                         : isComp
-                        ? 'bg-habit-green-ink text-white'
-                        : 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-500'
+                        ? 'bg-emerald-jewel text-white'
+                        : 'bg-plum-soft/80 dark:bg-plum-royal/35 text-plum-royal/75 dark:text-plum-soft/75'
                     }`}
                   >
                     {isComp ? <CheckCircle2 className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
@@ -340,7 +340,7 @@ export const StationNavigation: React.FC<StationNavigationProps> = ({
               if (nextStation) handleSelect(nextStation);
               else handleSelect('HOME');
             }}
-            className="w-10 h-10 rounded-2xl bg-habit-green-ink hover:bg-habit-green-ink-deep text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-xs active:scale-95"
+            className="w-10 h-10 rounded-2xl bg-emerald-jewel hover:bg-emerald-jewel/90 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-xs active:scale-95"
             title={isAr ? 'المحطة التالية ›' : 'Next Station ›'}
           >
             <NextChevron className="w-4 h-4" />
